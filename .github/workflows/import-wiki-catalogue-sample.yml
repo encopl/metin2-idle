@@ -38,6 +38,24 @@ jobs:
             --config importer/metin2-wiki-importer/categories.json \
             --sample 24 \
             --output wiki-catalogue-sample
+      - name: Import a bounded sample from actual Wiki categories
+        run: |
+          python importer/metin2-wiki-importer/importer.py \
+            --config importer/metin2-wiki-importer/categories.json \
+            --sample 24 \
+            --category-sample \
+            --output wiki-category-sample
+      - name: Validate category coverage
+        run: |
+          python - <<'PY'
+          import json
+          report = json.load(open("wiki-category-sample/import_report.json", encoding="utf-8"))
+          required = ("items", "weapons", "armors", "monsters", "maps", "quests", "skills", "npcs")
+          missing = [name for name in required if report["counts"].get(name, 0) == 0]
+          if missing:
+              raise SystemExit("Wiki categories with no pages found: " + ", ".join(missing))
+          print(json.dumps({"counts": report["counts"], "category_candidate_counts": report["category_candidate_counts"], "wikitext_total_chars": report["wikitext_total_chars"]}, ensure_ascii=False, indent=2))
+          PY
       - name: Validate source content and category coverage
         run: |
           python - <<'PY'
