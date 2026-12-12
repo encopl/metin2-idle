@@ -45,13 +45,51 @@ class ImporterTests(unittest.TestCase):
 
     def test_weapon_normalization_preserves_upgrade_ranges(self):
         got = normalize_source_fields("weapons", {
-            "Bronie/Layout.Poziom": "30",
+            "Bronie/Layout.PoziomMin": "30", "Bronie/Layout.PoziomMax": "30",
             "Bronie/Layout.AV0": "57-73",
             "Bronie/Layout.Costs1": "3.000"
         })
         self.assertEqual(got["required_level"], 30)
         self.assertEqual(got["attack_values_by_upgrade"]["0"], [57, 73])
         self.assertEqual(got["upgrade_costs"]["1"], 3000)
+
+
+    def test_weapon_uses_actual_polish_wiki_level_and_stats_fields(self):
+        got = normalize_source_fields("weapons", {
+            "Bronie/Layout.PoziomMin": "5", "Bronie/Layout.PoziomMax": "5",
+            "Bronie/Layout.AV0": "12-14", "Bronie/Layout.AS0": "28%",
+            "Bronie/Layout.Costs1": "600"
+        })
+        self.assertEqual(got["required_level"], 5)
+        self.assertEqual(got["attack_values_by_upgrade"]["0"], [12, 14])
+        self.assertEqual(got["attack_speed_by_upgrade"]["0"], 28)
+        self.assertEqual(got["upgrade_costs"]["1"], 600)
+
+    def test_armor_normalization_uses_actual_defense_and_cost_fields(self):
+        got = normalize_source_fields("armors", {
+            "Zbroja/Layout.Poziom": "1", "Zbroja/Layout.Obrona-0": "+12",
+            "Zbroja/Layout.Obrona-1": "+18", "Zbroja/Layout.KosztUlepszenia-1": "1.200",
+            "Zbroja/Layout.Klasa": "Szaman"
+        })
+        self.assertEqual(got["required_level"], 1)
+        self.assertEqual(got["defense_by_upgrade"], {"0": 12, "1": 18})
+        self.assertEqual(got["upgrade_costs"]["1"], 1200)
+
+    def test_quest_npc_and_item_fields_are_normalized(self):
+        quest = normalize_source_fields("quests", {
+            "Quest/LayoutV2.Poziom": "50", "Quest/LayoutV2.Nagroda": "* {{ti|Pajęczy Klucz}}",
+            "Quest/LayoutV2.1Go": "Kapitan"
+        })
+        npc = normalize_source_fields("npcs", {
+            "NPC/LayoutV2.Funkcja": "Questowy", "NPC/LayoutV2.Yongan": "695,657"
+        })
+        item = normalize_source_fields("items", {
+            "Item/Layout.Opis": "Opis przedmiotu", "Item/Layout.Kategoria1": "Ulepszacze"
+        })
+        self.assertEqual(quest["level"], 50)
+        self.assertIn("1Go", quest["steps"])
+        self.assertEqual(npc["locations_raw"]["Yongan"], "695,657")
+        self.assertEqual(item["description_raw"], "Opis przedmiotu")
 
     def test_revision_fallback_when_parse_has_no_wikitext(self):
         client = WikiClient()
