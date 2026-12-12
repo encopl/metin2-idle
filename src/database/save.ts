@@ -1,4 +1,141 @@
-import { db, type CharacterSave } from './db';
+import { db, type CharacterSave, type EquipmentSlot, type EquippedItem, type InventoryEntry, type BattleEvent, type MobCombatTarget } from './db';
+
+const equipmentSlots: EquipmentSlot[] = ['weapon', 'body', 'head', 'shield', 'bracelet', 'boots', 'necklace', 'earrings', 'belt'];
+const classSpecs: Record<CharacterSave['classId'], string[]> = {
+  warrior: ['body', 'mental'],
+  sura: ['weapon', 'black-magic'],
+  shaman: ['dragon', 'healer'],
+  ninja: ['blade', 'archer']
+};
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
+const finite = (value: unknown, fallback: number, min = 0) => typeof value === 'number' && Number.isFinite(value) && value >= min ? value : fallback;
+const requiredText = (value: unknown) => typeof value === 'string' && value.trim().length > 0;
+const defaultCombat = () => ({ enemyHp: 47, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 });
+
+function readInventory(value: unknown): InventoryEntry[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) throw new Error('Nieprawidłowy plecak w pliku zapisu.');
+  return value.map((entry): InventoryEntry => {
+    if (!isRecord(entry) || !requiredText(entry.id) || !requiredText(entry.name) ||
+      typeof entry.quantity !== 'number' || !Number.isInteger(entry.quantity) || entry.quantity < 1 ||
+      (entry.source !== 'game-balance' && entry.source !== 'wiki' && entry.source !== 'server-proto') ||
+      (entry.vnum !== undefined && (typeof entry.vnum !== 'number' || !Number.isInteger(entry.vnum) || entry.vnum < 0))) {
+      throw new Error('Plik zawiera nieprawidłowy przedmiot w plecaku.');
+    }
+    return { id: entry.id, name: entry.name, quantity: entry.quantity, source: entry.source, ...(typeof entry.vnum === 'number' ? { vnum: entry.vnum } : {}) };
+  });
+}
+
+function readEquipment(value: unknown): CharacterSave['equipment'] {
+  if (value === undefined || value === null) return {};
+  if (!isRecord(value)) throw new Error('Nieprawidłowy ekwipunek w pliku zapisu.');
+  const result: NonNullable<CharacterSave['equipment']> = {};
+  for (const slot of equipmentSlots) {
+    const raw = value[slot];
+    if (raw === undefined || raw === null) continue;
+    if (!isRecord(raw) || !Number.isInteger(raw.vnum) || (raw.vnum as number) < 0 ||
+      !requiredText(raw.name) || raw.slot !== slot || !Array.isArray(raw.applies) || !Array.isArray(raw.values)) {
+      throw new Error('Plik zawiera nieprawidłowy założony przedmiot.');
+    }
+    const applies = raw.applies.map(apply => {
+      if (!isRecord(apply) || !requiredText(apply.type) || typeof apply.value !== 'number' || !Number.isFinite(apply.value)) {
+        throw new Error('Plik zawiera nieprawidłowy bonus wyposażenia.');
+      }
+      return { type: apply.type, value: apply.value };
+    });
+    if (!raw.values.every(v => typeof v === 'number' && Number.isFinite(v))) throw new Error('Plik zawiera nieprawidłowe wartości przedmiotu.');
+    const item: EquippedItem = { vnum: raw.vnum as number, name: raw.name, slot, applies, values: raw.values as number[] };
+    result[slot] = item;
+  }
+  return result;
+}
+
+function readBattleLog(value: unknown): BattleEvent[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) throw new Error('Nieprawidłowy dziennik walki w pliku zapisu.');
+  return value.map(event => {
+    if (!isRecord(event) || !requiredText(event.at) || typeof event.text !== 'string' ||
+      !['hit', 'reward', 'level', 'death', 'info'].includes(String(event.kind))) {
+      throw new Error('Plik zawiera nieprawidłowy wpis dziennika walki.');
+    }
+    return { at: event.at, text: event.text, kind: event.kind as BattleEvent['kind'] };
+  });
+}
+
+function normalizeCharacter(raw: unknown): CharacterSave {
+  if (!isRecord(raw) || !requiredText(raw.id) || !requiredText(raw.name) ||
+    !['warrior', 'sura', 'shaman', 'ninja'].includes(String(raw.classId)) ||
+    !requiredText(raw.specializationId) ||
+    !classSpecs[raw.classId as CharacterSave['classId']].includes(raw.specializationId)) {
+    throw new Error('Plik zawiera niekompletną lub nieprawidłową postać.');
+  }
+  const now = Date.now();
+  const classId = raw.classId as CharacterSave['classId'];
+  const combat = isRecord(raw.combatState) ? raw.combatState : {};
+  const combatState = {
+    enemyHp: finite(combat.enemyHp, 47, 1),
+    playerClock: finite(combat.playerClock, 0),
+    enemyClock: finite(combat.enemyClock, 0),
+    skillClock: finite(combat.skillClock, 0),
+    respawn: finite(combat.respawn, 0)
+  };
+  const maxHp = finite(raw.maxHp, 100, 1);
+  const equipment = readEquipment(raw.equipment);
+  const item: CharacterSave = {
+    id: raw.id,
+    name: raw.name.trim().slice(0, 18),
+    classId,
+    specializationId: raw.specializationId,
+    level: Math.max(1, Math.floor(finite(raw.level, 1, 1))),
+    exp: finite(raw.exp, 0),
+    createdAt: requiredText(raw.createdAt) ? raw.createdAt : new Date(now).toISOString(),
+    updatedAt: new Date(now).toISOString(),
+    hp: Math.min(finite(raw.hp, 100), maxHp + Object.values(equipment).reduce((sum, equipped) => sum + (equipped?.applies ?? []).reduce((total, apply) => total + (apply.type === 'APPLY_MAX_HP' ? apply.value : 0), 0), 0)),
+    maxHp,
+    attack: finite(raw.attack, 10),
+    defense: finite(raw.defense, 2),
+    yang: finite(raw.yang, 0),
+    kills: finite(raw.kills, 0),
+    lastSimulatedAt: now,
+    totalOfflineSeconds: finite(raw.totalOfflineSeconds, 0),
+    battleLog: readBattleLog(raw.battleLog),
+    inventory: readInventory(raw.inventory),
+    equipment,
+    expedition: raw.expedition === null || raw.expedition === undefined ? null : isRecord(raw.expedition) &&
+      requiredText(raw.expedition.id) && requiredText(raw.expedition.name) &&
+      typeof raw.expedition.startedAt === 'number' && Number.isFinite(raw.expedition.startedAt) &&
+      typeof raw.expedition.endsAt === 'number' && Number.isFinite(raw.expedition.endsAt) &&
+      typeof raw.expedition.durationSeconds === 'number' && Number.isFinite(raw.expedition.durationSeconds)
+        ? { id: raw.expedition.id, name: raw.expedition.name, startedAt: raw.expedition.startedAt, endsAt: raw.expedition.endsAt, durationSeconds: raw.expedition.durationSeconds }
+        : (() => { throw new Error('Plik zawiera nieprawidłową wyprawę.'); })(),
+    autoCombat: typeof raw.autoCombat === 'boolean' ? raw.autoCombat : true,
+    combatState,
+    bossCooldowns: isRecord(raw.bossCooldowns) ? Object.fromEntries(Object.entries(raw.bossCooldowns).filter(([, timestamp]) => typeof timestamp === 'number' && Number.isFinite(timestamp))) as Record<string, number> : {},
+    activeBossFight: raw.activeBossFight === null || raw.activeBossFight === undefined ? null : isRecord(raw.activeBossFight) &&
+      requiredText(raw.activeBossFight.bossId) && typeof raw.activeBossFight.bossHp === 'number' && Number.isFinite(raw.activeBossFight.bossHp) &&
+      typeof raw.activeBossFight.playerClock === 'number' && Number.isFinite(raw.activeBossFight.playerClock) &&
+      typeof raw.activeBossFight.bossClock === 'number' && Number.isFinite(raw.activeBossFight.bossClock)
+        ? { bossId: raw.activeBossFight.bossId, bossHp: raw.activeBossFight.bossHp, playerClock: raw.activeBossFight.playerClock, bossClock: raw.activeBossFight.bossClock }
+        : (() => { throw new Error('Plik zawiera nieprawidłową walkę z bossem.'); })(),
+    targetMob: raw.targetMob === null || raw.targetMob === undefined ? null : readTargetMob(raw.targetMob)
+  };
+  return item;
+}
+
+function readTargetMob(value: unknown): MobCombatTarget {
+  if (!isRecord(value) || !Number.isInteger(value.id) || !requiredText(value.name) ||
+    !Number.isFinite(value.hp) || typeof value.hp !== 'number' || value.hp < 1 ||
+    !Number.isFinite(value.damageMin) || typeof value.damageMin !== 'number' ||
+    !Number.isFinite(value.damageMax) || typeof value.damageMax !== 'number' ||
+    !Number.isFinite(value.defense) || typeof value.defense !== 'number' ||
+    !Number.isFinite(value.exp) || typeof value.exp !== 'number' ||
+    !Number.isFinite(value.goldMin) || typeof value.goldMin !== 'number' ||
+    !Number.isFinite(value.goldMax) || typeof value.goldMax !== 'number') {
+    throw new Error('Plik zawiera nieprawidłowy cel polowania.');
+  }
+  return value as unknown as MobCombatTarget;
+}
+
 export async function getCharacter() { return (await db.characters.toArray())[0] ?? null; }
 export async function saveCharacter(character: CharacterSave) { await db.characters.put({ ...character, updatedAt: new Date().toISOString() }); }
 export async function exportSave() {
@@ -7,14 +144,14 @@ export async function exportSave() {
   const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'metin2-idle-save.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 export async function importSave(file: File) {
-  const parsed = JSON.parse(await file.text());
-  if (parsed?.format !== 'metin2-idle-save' || ![1, 2].includes(parsed?.version) || !Array.isArray(parsed.characters)) throw new Error('Nieprawidłowy plik zapisu.');
+  let parsed: unknown;
+  try { parsed = JSON.parse(await file.text()); } catch { throw new Error('Plik zapisu nie zawiera prawidłowego JSON.'); }
+  if (!isRecord(parsed) || parsed.format !== 'metin2-idle-save' || ![1, 2].includes(Number(parsed.version)) || !Array.isArray(parsed.characters)) {
+    throw new Error('Nieprawidłowy plik zapisu.');
+  }
+  // Validate every character before opening the transaction so a bad record cannot partially import a save.
+  const characters = parsed.characters.map(normalizeCharacter);
   await db.transaction('rw', db.characters, async () => {
-    for (const raw of parsed.characters as Partial<CharacterSave>[]) {
-      if (!raw.id || !raw.name || !raw.classId || !raw.specializationId) throw new Error('Plik zawiera niekompletną postać.');
-      const now = Date.now();
-      const item: CharacterSave = { ...raw, level: raw.level ?? 1, exp: raw.exp ?? 0, createdAt: raw.createdAt ?? new Date().toISOString(), updatedAt: new Date().toISOString(), hp: raw.hp ?? 100, maxHp: raw.maxHp ?? 100, attack: raw.attack ?? 10, defense: raw.defense ?? 2, yang: raw.yang ?? 0, kills: raw.kills ?? 0, lastSimulatedAt: now, totalOfflineSeconds: raw.totalOfflineSeconds ?? 0, battleLog: raw.battleLog ?? [], inventory: raw.inventory ?? [], expedition: raw.expedition ?? null, autoCombat: raw.autoCombat ?? true, combatState: raw.combatState ?? { enemyHp: 47, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } } as CharacterSave;
-      await db.characters.put(item);
-    }
+    for (const character of characters) await db.characters.put(character);
   });
 }
