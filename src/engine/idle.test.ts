@@ -749,7 +749,7 @@ describe('walki z bossami', () => {
     expect(mobWeaponResistance(armed, resistantBoss)).toBe(50);
     const plainResult = simulateBossFight(plain, resistantBoss, 2, 3000);
     const result = simulateBossFight(armed, resistantBoss, 2, 3000);
-    const lastDamage = (save: CharacterSave) => Number(save.battleLog.map(event => event.text).find(text => text.includes('Zadajesz bossowi'))?.match(/(\\d+) obrażeń bossowi/)?.[1] ?? 0);
+    const lastDamage = (save: CharacterSave) => Number(save.battleLog.map(event => event.text).find(text => text.includes('Zadajesz bossowi'))?.match(/(\d+) obrażeń bossowi/)?.[1] ?? 0);
     expect(lastDamage(result)).toBe(Math.floor(lastDamage(plainResult) * 0.5));
 
     const attacker = { ...boss, hp: 18000, attack_min: 200, attack_max: 200, battleType: 'MELEE' };
