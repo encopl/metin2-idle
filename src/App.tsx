@@ -161,7 +161,7 @@ export default function App() {
     const existing = character.inventory.some(item => item.vnum === current.vnum);
     const inventory = existing
       ? character.inventory.map(item => item.vnum === current.vnum ? { ...item, quantity: item.quantity + 1 } : item)
-      : [...character.inventory, { id: crypto.randomUUID(), name: current.name, quantity: 1, source: 'wiki', vnum: current.vnum }];
+      : [...character.inventory, { id: crypto.randomUUID(), name: current.name, quantity: 1, source: 'wiki' as const, vnum: current.vnum }];
     const equipment = { ...(character.equipment ?? {}), [slot]: null };
     const nextBase = { ...character, inventory, equipment, lastSimulatedAt: Date.now() };
     const next = { ...nextBase, hp: Math.min(character.hp, Math.max(1, character.maxHp + equipmentBonuses(nextBase).maxHp)) };
