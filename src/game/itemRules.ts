@@ -46,3 +46,18 @@ export function canEquipItemData(
     .reduce((highest, limit) => Math.max(highest, limit.value as number), 0);
   return level >= requiredLevel;
 }
+
+export function compareItemBonuses(
+  candidate: { applies?: { type: string; value: number | string | null }[] },
+  current: { applies?: { type: string; value: number }[] } | null | undefined
+): string[] {
+  if (!current) return ['Slot jest pusty — brak przedmiotu do porównania.'];
+  const candidateBonuses = new Map((candidate.applies ?? []).filter(a => a.type !== 'APPLY_NONE' && typeof a.value === 'number').map(a => [a.type, a.value as number]));
+  const currentBonuses = new Map((current.applies ?? []).map(a => [a.type, a.value]));
+  const types = new Set([...candidateBonuses.keys(), ...currentBonuses.keys()]);
+  const differences = [...types]
+    .map(type => ({ type, delta: (candidateBonuses.get(type) ?? 0) - (currentBonuses.get(type) ?? 0) }))
+    .filter(row => row.delta !== 0)
+    .map(row => row.type.replace('APPLY_', '') + ': ' + (row.delta > 0 ? '+' : '') + row.delta);
+  return differences.length ? differences : ['Brak różnic w dodatkowych bonusach.'];
+}
