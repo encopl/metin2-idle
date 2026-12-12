@@ -601,14 +601,15 @@ describe('walki z bossami', () => {
   });
 
   it('łączy typ ataku i odporności bossa z prototypem po dokładnym VNUM', () => {
-    const [enriched] = enrichBossesWithProto([boss], [{
-      id: Number(boss.id),
+    const vnumBoss = { ...boss, id: '591' };
+    const [enriched] = enrichBossesWithProto([vnumBoss], [{
+      id: 591,
       battleType: 'RANGE',
       resistances: { bow: 25, magic: 10 }
     }]);
     expect(enriched.battleType).toBe('RANGE');
     expect(enriched.resistances).toEqual({ bow: 25, magic: 10 });
-    expect(enrichBossesWithProto([boss], [{ id: 9999, battleType: 'MAGIC', resistances: {} }])[0]).toBe(boss);
+    expect(enrichBossesWithProto([vnumBoss], [{ id: 9999, battleType: 'MAGIC', resistances: {} }])[0]).toBe(vnumBoss);
   });
 
   it('przypisuje bezpieczne wartości domyślne bossom z brakującymi danymi Wiki', () => {
