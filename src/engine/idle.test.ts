@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
 import { bossCooldownLeft, canFightBoss, simulateBossFight, startBossFight } from './bosses';
 import { characterBonuses, equipmentBonuses, rollMobDrops, simulate } from './idle';
-import { skillForSpecialization } from '../game/classSkills';
+import { skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { dodgeFromDexterity, initialStatus, statusBonuses } from '../game/status';
 
 function character(overrides: Partial<CharacterSave> = {}): CharacterSave {
@@ -112,6 +112,33 @@ describe('umiejętności klasowe', () => {
     expect(skillForSpecialization('blade')).toMatchObject({ name: 'Zasadzka', cooldownSeconds: 15 });
     expect(skillForSpecialization('archer')).toMatchObject({ name: 'Powtarzalny Strzał', cooldownSeconds: 15 });
     expect(skillForSpecialization('unknown')).toBeNull();
+  });
+
+  it('udostępnia dokładnie sześć podstawowych umiejętności każdej z ośmiu specjalizacji', () => {
+    for (const specialization of ['body','mental','weapon','black-magic','dragon','healer','blade','archer']) {
+      expect(skillsForSpecialization(specialization)).toHaveLength(6);
+    }
+  });
+
+  it('pozwala automatycznie użyć odblokowanej umiejętności innej niż pierwsza na liście', () => {
+    const target = mob({ hp: 10000, damageMin: 0, damageMax: 0, drops: [] });
+    const trained = character({
+      specializationId: 'body',
+      skillProgress: { 'mw:2077': { basicPoints: 1, mastery: 'basic', bookSuccesses: 0, stoneSuccesses: 0, nextAttemptAt: 0 } },
+      combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 0, skillClocks: { 'mw:2077': 12 }, respawn: 0 }
+    });
+    const result = simulate({ ...trained, targetMob: target }, 2, 2000);
+    expect(result.battleLog.some(event => event.text.includes('Szarża'))).toBe(true);
+    expect(result.mp).toBe(34);
+  });
+
+  it('aktywuje autorską premię pasywną dopiero po rozwinięciu odpowiedniej umiejętności', () => {
+    const base = character({ specializationId: 'body' });
+    const trained = character({
+      specializationId: 'body',
+      skillProgress: { 'mw:10': { basicPoints: 17, mastery: 'master', bookSuccesses: 0, stoneSuccesses: 0, nextAttemptAt: 0 } }
+    });
+    expect(characterBonuses(trained).attack).toBeGreaterThan(characterBonuses(base).attack);
   });
 
   it('nie rzuca umiejętności bez wymaganej energii i regeneruje PE poza walką', () => {
