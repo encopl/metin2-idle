@@ -1,6 +1,6 @@
 import type { BattleEvent, CharacterSave, ExpeditionSave, InventoryEntry, MobCombatTarget } from '../database/db';
 import { specializationBonuses } from '../game/specializationRules';
-import { skillDamageRatio, skillForSpecialization } from '../game/classSkills';
+import { skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { statusBonuses } from '../game/status';
 
 // To są jawnie oznaczone parametry autorskiego balansu Idle, a nie statystyki z Wiki Metin2.
@@ -44,7 +44,16 @@ export function characterBonuses(c: CharacterSave) {
   const gear = equipmentBonuses(c);
   const spec = specializationBonuses(c);
   const status = statusBonuses(c);
-  return { attack: gear.attack + spec.attack + status.attack, defense: gear.defense + spec.defense + status.defense, maxHp: gear.maxHp + spec.maxHp + status.maxHp, maxMp: gear.maxMp + status.maxMp, magicAttack: gear.magicAttack + status.magicAttack, magicDefense: gear.magicDefense + status.magicDefense, dodge: gear.dodge + status.dodge };
+  const passive = skillsForSpecialization(c.specializationId).filter(skill => skill.role === 'passive' && skill.passiveBonus).reduce((sum, skill) => {
+    const progress = skillProgressFor(c, skill);
+    const ratio = Math.min(1, progress.basicPoints / 17);
+    sum.attack += Math.floor(c.attack * (skill.passiveBonus?.attack ?? 0) * ratio);
+    sum.defense += Math.floor(c.defense * (skill.passiveBonus?.defense ?? 0) * ratio);
+    sum.magicDefense += Math.floor(c.magicDefense * (skill.passiveBonus?.magicDefense ?? 0) * ratio);
+    sum.maxHp += Math.floor(c.maxHp * (skill.passiveBonus?.maxHp ?? 0) * ratio);
+    return sum;
+  }, { attack: 0, defense: 0, magicDefense: 0, maxHp: 0 });
+  return { attack: gear.attack + spec.attack + status.attack + passive.attack, defense: gear.defense + spec.defense + status.defense + passive.defense, maxHp: gear.maxHp + spec.maxHp + status.maxHp + passive.maxHp, maxMp: gear.maxMp + status.maxMp, magicAttack: gear.magicAttack + status.magicAttack, magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense, dodge: gear.dodge + status.dodge };
 }
 // Neutral-rate interpretation verified against the source server code:
  // Type=drop: chanceRaw is a percentage scaled by 10,000 and compared with a 4,000,000 range.
@@ -88,7 +97,9 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
   const seconds = Math.max(0, Math.min(Math.floor(elapsedSeconds), IDLE_BALANCE.offlineCapSeconds));
   let c: CharacterSave = { ...character, battleLog: [...character.battleLog], inventory: [...character.inventory] };
   const activeSkill = skillForSpecialization(c.specializationId);
-  const state = { ...c.combatState };
+  const activeSkills = skillsForSpecialization(c.specializationId);
+  const state = { ...c.combatState, skillClocks: { ...(c.combatState.skillClocks ?? {}) } };
+  if (activeSkill && state.skillClocks[activeSkill.id] === undefined) state.skillClocks[activeSkill.id] = state.skillClock ?? 0;
   if (!Number.isFinite(state.enemyHp) || state.enemyHp <= 0) state.enemyHp = enemyFor(c.level, c.targetMob).hp;
   const offline = seconds > 8;
   for (let s = 0; s < seconds; s++) {
@@ -115,20 +126,32 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
     if (state.respawn > 0) { state.respawn--; if (state.respawn === 0) c.hp = c.maxHp + characterBonuses(c).maxHp; continue; }
     const enemy = enemyFor(c.level, c.targetMob); const gear = characterBonuses(c); state.enemyHp = Math.min(state.enemyHp, enemy.hp);
     state.playerClock++; state.enemyClock++; state.skillClock++;
+    for (const candidate of activeSkills) if (candidate.role !== 'passive' && candidate.cooldownSeconds !== null && skillProgressFor(c, candidate).basicPoints > 0) state.skillClocks![candidate.id] = (state.skillClocks![candidate.id] ?? 0) + 1;
     let enemyDefeated = false;
     if (state.playerClock >= IDLE_BALANCE.playerAttackEvery) {
       state.playerClock = 0;
-      const skill = !!activeSkill && c.skillLevel > 0 && state.skillClock >= activeSkill.cooldownSeconds && c.mp >= activeSkill.manaCostWiki;
-      if (skill && activeSkill) {
-        state.skillClock = 0;
-        c.mp -= activeSkill.manaCostWiki;
-        c.battleLog = addLog(c.battleLog, `Użyto umiejętności: ${activeSkill.name} (-${activeSkill.manaCostWiki} PE).`, 'hit', t);
+      const skill = activeSkills.find(candidate => {
+        if (candidate.role === 'passive' || candidate.cooldownSeconds === null) return false;
+        const progress = skillProgressFor(c, candidate);
+        if (progress.basicPoints <= 0 || c.mp < candidate.manaCostWiki || (state.skillClocks![candidate.id] ?? 0) < candidate.cooldownSeconds) return false;
+        if (candidate.role === 'heal' && c.hp >= (c.maxHp + characterBonuses(c).maxHp) * 0.8) return false;
+        return true;
+      }) ?? null;
+      const skillProgress = skill ? skillProgressFor(c, skill) : null;
+      if (skill && skillProgress) {
+        state.skillClocks![skill.id] = 0;
+        if (skill.id === activeSkill?.id) state.skillClock = 0;
+        c.mp -= skill.manaCostWiki;
+        c.battleLog = addLog(c.battleLog, `Użyto umiejętności: ${skill.name} (-${skill.manaCostWiki} PE).`, 'hit', t);
       }
-      const effectiveAttack = c.attack + gear.attack;
+      const effectiveAttack = c.attack + characterBonuses(c).attack;
       const effectiveMagicAttack = c.magicAttack + gear.magicAttack;
-      const damage = skill && activeSkill?.damageType === 'magical'
-        ? (() => { const resistance = Math.max(0, Math.min(100, enemy.magicResistance)); const resisted = Math.max(1, effectiveMagicAttack - Math.floor(effectiveMagicAttack * resistance / 100)); return resisted + Math.floor(resisted * skillDamageRatio(activeSkill, c.skillLevel)); })()
-        : Math.max(1, effectiveAttack - enemy.defense + (skill && activeSkill ? Math.floor(effectiveAttack * skillDamageRatio(activeSkill, c.skillLevel)) : 0));
+      if (skill?.role === 'heal') {
+        c.hp = Math.min(c.maxHp + characterBonuses(c).maxHp, c.hp + Math.max(20, effectiveMagicAttack * 3 + (skillProgress?.basicPoints ?? 0) * 5));
+      }
+      const damage = skill && skill.role === 'attack' && skill.damageType === 'magical'
+        ? (() => { const resistance = Math.max(0, Math.min(100, enemy.magicResistance)); const resisted = Math.max(1, effectiveMagicAttack - Math.floor(effectiveMagicAttack * resistance / 100)); return resisted + Math.floor(resisted * skillDamageRatio(skill, (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0))); })()
+        : Math.max(1, effectiveAttack - enemy.defense + (skill?.role === 'attack' && skill.damageType === 'physical' ? Math.floor(effectiveAttack * skillDamageRatio(skill, (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0))) : 0));
       state.enemyHp -= damage;
       if (state.enemyHp <= 0) {
         enemyDefeated = true; c.kills++; c.yang += enemy.yang;
