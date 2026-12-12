@@ -108,41 +108,32 @@ jobs:
                 "source_url": (row.get("source") or {}).get("url"),
                 "normalized": {key: normalized.get(key) for key in keep if key in normalized}
               })
-            (target / f"{kind}.json").write_text(json.dumps(compact, ensure_ascii=False, separators=(",", ":")) + "\\n", encoding="utf-8")
+            (target / f"{kind}.json").write_text(json.dumps(compact, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
           report = json.loads((source / "import_report.json").read_text(encoding="utf-8"))
           summary = {"imported_at": report.get("imported_at"), "counts": report.get("counts", {}), "records_with_no_template_fields": report.get("records_with_no_template_fields"), "source": "Metin2 Wiki PL"}
-          (target / "manifest.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          (target / "manifest.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           print(json.dumps({"files": sorted(p.name for p in target.glob("*.json")), "bytes": sum(p.stat().st_size for p in target.glob("*.json")), "counts": summary["counts"]}, ensure_ascii=False, indent=2))
           PY
-      - name: Commit compact import summary for next-stage review
+      - name: Publish compact Wiki catalogue without racing concurrent pushes
         run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          root = Path("wiki-catalogue-full")
-          report = json.loads((root / "import_report.json").read_text(encoding="utf-8"))
-          preview = {}
-          for kind in ("items", "weapons", "armors", "monsters", "maps", "quests", "skills", "npcs"):
-              path = root / f"{kind}.json"
-              records = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
-              preview[kind] = [{
-                  "id": record.get("id"),
-                  "name": record.get("name"),
-                  "source": record.get("source"),
-                  "normalized": record.get("normalized"),
-                  "source_fields_preview": {k: str(v)[:240] for k, v in list(record.get("source_fields", {}).items())[:18]}
-              } for record in records[:2]]
-          summary = {"report": report, "preview": preview}
-          Path("docs/wiki-import-preview.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-          PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/wiki-import-preview.json public/data/wiki/
+          git add public/data/wiki/
           if git diff --cached --quiet; then
-            echo "Import preview unchanged."
+            echo "Wiki catalogue unchanged."
           else
-            git commit -m "data: publish compact validated Wiki import preview"
-            git push
+            git commit -m "data: publish compact validated Wiki catalogue"
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+              echo "Push attempt $attempt failed; retrying after fetching latest main."
+              sleep 2
+            done
+            echo "Could not publish Wiki catalogue after three attempts."
+            exit 1
           fi
       - name: Validate source content and category coverage
         run: |
