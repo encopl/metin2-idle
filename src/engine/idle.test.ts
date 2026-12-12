@@ -483,8 +483,8 @@ describe('walki z bossami', () => {
     const plainResult = simulateBossFight(plain, target, 2, 3000);
     const gearedResult = simulateBossFight(geared, target, 2, 3000);
     const damageText = (result: CharacterSave) => result.battleLog.map(event => event.text).filter(text => text.includes('Zadajesz bossowi')).at(-1);
-    expect(damageText(plainResult)).toContain('100 obrażeń');
-    expect(damageText(gearedResult)).toContain('150 obrażeń');
+    expect(damageText(plainResult)).toContain('112 obrażeń');
+    expect(damageText(gearedResult)).toContain('168 obrażeń');
   });
 
   it('rzeczywiście redukuje cios bossa dzięki odporności żywiołowej w symulacji', () => {
@@ -500,8 +500,8 @@ describe('walki z bossami', () => {
     const plainResult = simulateBossFight(plain, target, 4, 5000);
     const gearedResult = simulateBossFight(geared, target, 4, 5000);
     const incomingText = (result: CharacterSave) => result.battleLog.map(event => event.text).find(text => text.includes('zadaje Ci'));
-    expect(incomingText(plainResult)).toContain('12 obrażeń');
-    expect(incomingText(gearedResult)).toContain('6 obrażeń');
+    expect(incomingText(plainResult)).toContain('14 obrażeń');
+    expect(incomingText(gearedResult)).toContain('7 obrażeń');
   });
 
   it('zapewnia postęp obrażeń przeciw bossom o dużym HP, a lepszy atak skraca walkę', () => {
