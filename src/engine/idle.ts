@@ -1,4 +1,4 @@
-import type { BattleEvent, CharacterSave, ExpeditionSave, MobCombatTarget } from '../database/db';
+import type { BattleEvent, CharacterSave, ExpeditionSave, InventoryEntry, MobCombatTarget } from '../database/db';
 
 // To są jawnie oznaczone parametry autorskiego balansu Idle, a nie statystyki z Wiki Metin2.
 export const IDLE_BALANCE = { offlineCapSeconds: 8 * 60 * 60, playerAttackEvery: 2, enemyAttackEvery: 3, respawnSeconds: 5, skillEvery: 12 } as const;
@@ -17,6 +17,41 @@ export function equipmentBonuses(c: CharacterSave) {
   }
   return result;
 }
+// Neutral-rate interpretation verified against the source server code:
+ // Type=drop: chanceRaw is a percentage scaled by 10,000 and compared with a 4,000,000 range.
+ // Type=kill: one weighted entry is selected after a 1/killDrop trigger.
+ // Level-difference modifiers, premium bonuses and server event rates are intentionally not simulated.
+export function rollMobDrops(inventory: InventoryEntry[], target: MobCombatTarget): { inventory: InventoryEntry[]; dropped: InventoryEntry[] } {
+  const next = inventory.map(item => ({ ...item }));
+  const dropped: InventoryEntry[] = [];
+  const add = (entry: { itemVnum: number; itemName: string | null; quantity: number }) => {
+    if (!Number.isFinite(entry.itemVnum) || entry.itemVnum <= 0 || entry.quantity <= 0) return;
+    const name = entry.itemName?.trim() || `Przedmiot VNUM ${entry.itemVnum}`;
+    const existing = next.find(item => item.vnum === entry.itemVnum);
+    if (existing) existing.quantity += entry.quantity;
+    else next.push({ id: crypto.randomUUID(), name, quantity: entry.quantity, source: 'server-proto', vnum: entry.itemVnum });
+    dropped.push({ id: crypto.randomUUID(), name, quantity: entry.quantity, source: 'server-proto', vnum: entry.itemVnum });
+  };
+  for (const group of target.drops ?? []) {
+    if (group.type === 'drop') {
+      for (const entry of group.entries) {
+        const chance = Math.max(0, Math.min(100, entry.chanceRaw)) / 400;
+        if (Math.random() < chance / 100) add(entry);
+      }
+    } else if (group.type === 'kill' && (group.killDrop ?? 0) > 0 && group.entries.length) {
+      if (Math.random() < 1 / (group.killDrop as number)) {
+        const total = group.entries.reduce((sum, entry) => sum + Math.max(0, entry.chanceRaw), 0);
+        if (total > 0) {
+          let roll = Math.random() * total;
+          const selected = group.entries.find(entry => (roll -= Math.max(0, entry.chanceRaw)) < 0) ?? group.entries[group.entries.length - 1];
+          add(selected);
+        }
+      }
+    }
+  }
+  return { inventory: next, dropped };
+}
+
 const expNeeded = (level: number) => 80 + level * 45;
 const addLog = (log: BattleEvent[], text: string, kind: BattleEvent['kind'], at: number) => [...log, { at: new Date(at).toISOString(), text, kind }].slice(-30);
 
@@ -55,6 +90,14 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
         enemyDefeated = true; c.kills++; c.yang += enemy.yang;
         c = grantExp(c, enemy.exp, t);
         c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}: +${enemy.exp} EXP, +${enemy.yang} Yang.`, 'reward', t);
+        if (c.targetMob?.drops?.length) {
+          const result = rollMobDrops(c.inventory, c.targetMob);
+          c.inventory = result.inventory;
+          if (result.dropped.length) {
+            const summary = result.dropped.map(item => `${item.name} ×${item.quantity}`).join(', ');
+            c.battleLog = addLog(c.battleLog, `Łup: ${summary}.`, 'reward', t);
+          }
+        }
         state.enemyHp = enemyFor(c.level, c.targetMob).hp; state.enemyClock = 0;
       }
     }
