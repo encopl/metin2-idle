@@ -74,8 +74,14 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
         const healed = n.hp - beforeHeal;
         if (healed > 0) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `✚ Leczenie: odzyskano ${healed} PŻ.`, kind: 'heal' as const }].slice(-30);
       }
-      const skillBase = skill?.role === 'attack' && skill.damageType === 'magical' ? magicAttack : attack;
-      let damage = Math.max(1, skill?.role === 'attack' ? skillBase + Math.floor(skillBase * skillDamageRatio(skill, (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0))) : skillBase);
+      const isMagicalSkill = skill?.role === 'attack' && skill.damageType === 'magical';
+      const skillBase = isMagicalSkill ? magicAttack : attack;
+      const skillBonus = skill?.role === 'attack'
+        ? Math.floor(skillBase * skillDamageRatio(skill, (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0)))
+        : 0;
+      // Obrona bossa redukuje ataki fizyczne tak samo jak obrona zwykłego potwora.
+      // Ataki magiczne korzystają z magicznego ataku; BossRecord nie zawiera osobnej odporności magicznej.
+      let damage = Math.max(1, (isMagicalSkill ? skillBase : skillBase - Math.max(0, boss.defense ?? 0)) + skillBonus);
       if (skill?.role === 'attack') {
         const signature = (skill.name + ' ' + skill.effect).toLowerCase();
         if (/truj|otruc|trucizn/.test(signature) && Math.random() < 0.18) { fight.poisonSeconds = Math.max(fight.poisonSeconds ?? 0, 12); n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `☠️ Boss ${boss.name} został zatruty!`, kind: 'hit' as const }].slice(-30); }
