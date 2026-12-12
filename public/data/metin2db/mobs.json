@@ -1,0 +1,22 @@
+[
+  {
+    "source_id": 101,
+    "name": "Dziki Pies",
+    "grade": 1,
+    "level": 1,
+    "hp": 126,
+    "attack_min": 20,
+    "attack_max": 24,
+    "defense": 4,
+    "exp": 15,
+    "hp_regeneration": null,
+    "yang": null,
+    "drops": null,
+    "category": "monster",
+    "image_url": null,
+    "source_url": "https://db.metin2.forum/pl/mob/101-dziki-pies",
+    "source_version": "GF 26.2.9",
+    "import_status": "verified_sample",
+    "imported_at": "2026-12-12"
+  }
+]

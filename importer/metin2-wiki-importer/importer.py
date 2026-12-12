@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""Conservative MediaWiki importer for the Metin2 PL wiki.
+
+Fetches page metadata + raw wikitext. It deliberately does not infer game stats
+from prose; unknown structured fields remain null until a verified parser exists.
+"""
+from __future__ import annotations
+import argparse, hashlib, json, re, sys, time
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+from urllib.parse import quote
+from urllib.request import Request, urlopen
+
+API = "https://pl-wiki.metin2.gameforge.com/api.php"
+OUT_FILES = ["items", "weapons", "armors", "monsters", "maps", "quests", "skills", "npcs", "drop_tables"]
+
+@dataclass
+class WikiClient:
+    api: str = API
+    delay: float = 0.35
+    timeout: int = 30
+
+    def get(self, params: dict[str, Any]) -> dict[str, Any]:
+        from urllib.parse import urlencode
+        query = urlencode({**params, "format": "json", "formatversion": 2})
+        req = Request(f"{self.api}?{query}", headers={"User-Agent": "IdleMMORPGDataImporter/0.1 (respectful research client)"})
+        with urlopen(req, timeout=self.timeout) as response:
+            data = json.loads(response.read().decode("utf-8"))
+        if "error" in data:
+            raise RuntimeError(f"MediaWiki API error: {data['error']}")
+        time.sleep(self.delay)
+        return data
+
+    def pages_in_category(self, category: str):
+        params = {"action": "query", "list": "categorymembers", "cmtitle": category,
+                  "cmtype": "page|subcat", "cmlimit": "max"}
+        while True:
+            data = self.get(params)
+            for page in data.get("query", {}).get("categorymembers", []):
+                yield page
+            cont = data.get("continue")
+            if not cont: break
+            params.update(cont)
+
+    def all_pages(self, limit: int | None = None):
+        params = {"action": "query", "list": "allpages", "apnamespace": 0, "aplimit": "max"}
+        count = 0
+        while True:
+            data = self.get(params)
+            for page in data.get("query", {}).get("allpages", []):
+                yield page
+                count += 1
+                if limit and count >= limit: return
+            cont = data.get("continue")
+            if not cont: break
+            params.update(cont)
+
+    def fetch_pages(self, titles: list[str]):
+        # MediaWiki limits titles per request; 20 is conservative.
+        for start in range(0, len(titles), 20):
+            batch = titles[start:start+20]
+            data = self.get({"action": "query", "prop": "revisions|categories", "rvprop": "ids|timestamp|content",
+                             "rvslots": "main", "cllimit": "max", "titles": "|".join(batch)})
+            for page in data.get("query", {}).get("pages", []):
+                rev = (page.get("revisions") or [{}])[0]
+                slots = rev.get("slots", {})
+                wikitext = slots.get("main", {}).get("content", "")
+                yield {"pageid": page.get("pageid"), "title": page.get("title"),
+                       "revision_id": rev.get("revid"), "revision_timestamp": rev.get("timestamp"),
+                       "categories": [c["title"] for c in page.get("categories", [])],
+                       "wikitext": wikitext}
+
+
+def clean_title(title: str) -> str:
+    return re.sub(r"\s+", " ", title.replace("_", " ")).strip()
+
+def record_id(pageid: Any, title: str) -> str:
+    return f"mw:{pageid}" if pageid is not None else "title:" + hashlib.sha1(title.encode()).hexdigest()
+
+def base_record(page: dict[str, Any], imported_at: str) -> dict[str, Any]:
+    return {"id": record_id(page.get("pageid"), page["title"]), "name": clean_title(page["title"]),
+            "source": {"wiki": "Metin2 Wiki PL", "page_id": page.get("pageid"),
+                       "revision_id": page.get("revision_id"), "revision_timestamp": page.get("revision_timestamp"),
+                       "url": "https://pl-wiki.metin2.gameforge.com/index.php/" + quote(page["title"].replace(" ", "_"), safe="():,_-"),
+                       "categories": page.get("categories", [])},
+            "imported_at": imported_at, "source_fields": {}, "game_balance": {}}
+
+def classify(categories: list[str], title: str, rules: dict[str, list[str]]) -> set[str]:
+    haystack = " ".join(categories + [title]).casefold()
+    return {kind for kind, terms in rules.items() if any(term.casefold() in haystack for term in terms)}
+
+def extract_templates(wikitext: str) -> dict[str, str]:
+    """Keep raw template parameter values as evidence; no semantic guessing."""
+    result: dict[str, str] = {}
+    for match in re.finditer(r"\{\{\s*([^|{}]+)((?:\|[^{}]*)?)\}\}", wikitext or "", re.S):
+        template = match.group(1).strip()
+        params = match.group(2)
+        if not params: continue
+        for part in params.split("|")[1:]:
+            if "=" in part:
+                key, value = part.split("=", 1)
+                key = key.strip()
+                if key: result[f"{template}.{key}"] = value.strip()
+    return result
+
+def import_run(client: WikiClient, categories: dict[str, list[str]], sample: int | None, output: Path):
+    titles: dict[str, set[str]] = {k: set() for k in OUT_FILES}
+    errors: list[dict[str, str]] = []
+    if categories:
+        for kind, cats in categories.items():
+            if kind not in titles: continue
+            for cat in cats:
+                try:
+                    for p in client.pages_in_category(cat): titles[kind].add(p["title"])
+                except Exception as exc: errors.append({"category": cat, "error": str(exc)})
+    else:
+        for p in client.all_pages(limit=sample): titles["items"].add(p["title"])
+    all_titles = sorted(set().union(*titles.values()))
+    if sample: all_titles = all_titles[:sample]
+    imported_at = datetime.now(timezone.utc).isoformat()
+    datasets = {name: [] for name in OUT_FILES}
+    seen: set[str] = set(); duplicates = 0; missing = 0
+    rules = {k: [k[:-1]] for k in []}  # Classification is intentionally configuration-driven.
+    for page in client.fetch_pages(all_titles):
+        rec = base_record(page, imported_at)
+        rec["source_fields"] = extract_templates(page.get("wikitext", ""))
+        if not rec["source_fields"]: missing += 1
+        key = rec["id"]
+        if key in seen: duplicates += 1; continue
+        seen.add(key)
+        assigned = [kind for kind, names in titles.items() if page["title"] in names]
+        if not assigned: assigned = ["items"]
+        for kind in assigned:
+            datasets[kind].append(rec)
+        if "weapons" in assigned or "armors" in assigned: datasets["items"].append(rec)
+    output.mkdir(parents=True, exist_ok=True)
+    for name, records in datasets.items():
+        (output / f"{name}.json").write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
+    report = {"imported_at": imported_at, "counts": {k: len(v) for k, v in datasets.items()},
+              "records_with_no_template_fields": missing, "duplicates_skipped": duplicates,
+              "errors": errors, "sample_mode": bool(sample),
+              "note": "Counts reflect fetched pages, not guaranteed complete semantic records."}
+    (output / "import_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    return report
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", default="categories.json")
+    ap.add_argument("--sample", type=int, default=None, help="Limit to N pages (test/sample run)")
+    ap.add_argument("--output", default="data")
+    ap.add_argument("--api", default=API)
+    args = ap.parse_args()
+    config_path = Path(args.config)
+    config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
+    report = import_run(WikiClient(api=args.api), config, args.sample, Path(args.output))
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+
+if __name__ == "__main__": main()

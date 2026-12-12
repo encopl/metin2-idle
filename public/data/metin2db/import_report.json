@@ -1,0 +1,10 @@
+{
+  "source": "https://db.metin2.forum/pl/",
+  "status": "sample_only_network_blocked",
+  "verified_records": {"mobs": 1, "items": 1, "skills": 1, "maps": 1},
+  "total_verified_records": 4,
+  "full_import_completed": false,
+  "network_test": "failed: temporary DNS resolution failure in current execution environment",
+  "catalogue_counters_seen_on_site": {"mobs": 3222, "items": 7014, "skills": 136, "maps": 112},
+  "note": "Site counters are catalogue counts, not imported-record counts. The full import requires a browser-enabled environment with network access."
+}

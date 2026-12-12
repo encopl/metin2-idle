@@ -1,0 +1,125 @@
+# Metin2 Idle MMORPG – PWA prototype 0.2.0
+
+## Stan projektu
+To jest działający szkielet PWA i lokalnego zapisu, a nie ukończona gra ani zaimportowana baza Metin2. Pliki `public/data/*.json` są celowo puste. Nie zawierają wymyślonych przedmiotów, potworów, dropów ani questów.
+
+## Technologie
+- React + TypeScript + Vite
+- Dexie / IndexedDB dla lokalnych zapisów
+- Web App Manifest + Service Worker dla PWA/offline
+- JSON dla danych gry
+
+## Uruchomienie developerskie
+Wymagany Node.js 20.19+ lub 22.12+.
+
+```bash
+npm install
+npm run dev
+```
+
+Budowanie:
+
+```bash
+npm run build
+npm run preview
+```
+
+Gotowy katalog publikacyjny to `dist/`.
+
+## Instalacja na iPhonie
+1. Opublikuj zawartość `dist/` na hostingu HTTPS (np. GitHub Pages lub Cloudflare Pages).
+2. Otwórz adres w Safari na iPhonie.
+3. Wybierz Udostępnij → Dodaj do ekranu początkowego.
+4. Uruchom ikonę gry i pozostaw ją otwartą online, aż zasoby zostaną pobrane.
+5. Następnie sprawdź tryb samolotowy. Gra powinna uruchamiać się z cache.
+
+PWA na iOS wymaga HTTPS do działania Service Workera. Pierwsze uruchomienie i pobranie pełnej paczki wymaga internetu. Dane IndexedDB i cache zajmują miejsce na urządzeniu i mogą podlegać ograniczeniom systemowym.
+
+## Zapisy
+Postać jest przechowywana w IndexedDB na urządzeniu. W zakładce Opcje można eksportować i importować plik zapisu. Eksport jest zalecany przed czyszczeniem danych Safari lub reinstalacją.
+
+## Zasady danych Wiki
+- Dane źródłowe będą importowane oddzielnie od balansu gry.
+- Każdy rekord powinien zawierać identyfikator/tytuł źródłowy, URL, datę importu i pola pochodzenia.
+- Nieznane wartości pozostają `null`; brak danych nie może być zastępowany domysłami.
+- Przed masowym pobieraniem trzeba sprawdzić warunki korzystania, prawa do baz danych i licencje poszczególnych zasobów. Grafiki należy zastąpić własnymi lub licencjonowanymi.
+
+## Auto Combat i Idle – wersja 0.2.0
+- Walka automatyczna działa w pętli symulacji sekundowej, zarówno gdy aplikacja jest otwarta, jak i po rozliczeniu czasu offline.
+- Stan przeciwnika i zegary ataku są zapisywane w IndexedDB, więc postęp walki nie resetuje się między kolejnymi sekundami ani po zamknięciu aplikacji.
+- Postać otrzymuje EXP i Yang za pokonanych przeciwników; awans zwiększa HP, atak i obronę.
+- Auto Combat można wstrzymać i wznowić.
+- Wyprawy treningowe mają czas 15, 30 lub 60 minut; kończą się także podczas nieobecności i przyznają EXP/Yang po powrocie.
+- Rozliczanie nieobecności jest ograniczone do 8 godzin na jedno uruchomienie.
+- W wersji prototypowej przeciwnik „Konstrukt treningowy” i wyprawy treningowe są wyłącznie autorskim balansem testowym. Nie są danymi z Metin2 Wiki. Nie ma jeszcze dropu przedmiotów.
+- Schemat IndexedDB został podniesiony do wersji 2, z migracją istniejących zapisów.
+
+## Kolejne etapy
+1. Zainstalować zależności i wykonać pełny build w środowisku z dostępem do npm.
+2. Przetestować instalację PWA, cache i rozliczanie offline na iOS Safari.
+3. Dokończyć importer MediaWiki API i wykonać próbkę z realnej Wiki.
+4. Podłączyć zweryfikowane potwory, mapy, umiejętności i tabele dropu; usunąć przeciwnika testowego.
+5. Dodać ekwipunek, przedmioty, ulepszanie, questy, NPC i balans Idle.
+6. Testować aktualizacje bez utraty zapisów oraz pełną pracę offline.
+
+Importer Wiki (wersja początkowa) znajduje się w `importer/metin2-wiki-importer/`. Jego status i ograniczenia opisuje `STATUS.md`.
+
+
+## Polowania na bossów (v0.3)
+
+- Każdy boss ma osobny cooldown 30 minut liczony od jego pokonania.
+- Cooldown jest zapisywany w lokalnym zapisie postaci i działa po zamknięciu aplikacji.
+- Walka wymaga zweryfikowanych pól HP, ataku, EXP i Yang. Jeśli Wiki nie dostarcza pola, pozostaje `null` i boss nie jest udostępniany do walki.
+- Dane bossów po imporcie trafiają do `public/data/bosses.json`; wpisy są pochodną kategorii `Kategoria:Potwory/Bossy`.
+- Nie wprowadzamy fikcyjnych statystyk.
+
+
+## Aktualizacja v0.3.0 – polowania na bossów
+
+Wyprawy czasowe zostały zastąpione listą bossów. Po pokonaniu danego bossa jego osobisty respawn/cooldown wynosi 30 minut i jest przechowywany lokalnie. Cooldown działa również po zamknięciu aplikacji.
+
+Dane bossów są ładowane z `public/data/bosses.json`. Ten plik jest generowany przez importer. Walka jest dostępna wyłącznie wtedy, gdy rekord ma źródłowe HP, zakres ataku, EXP i Yang. Brakujące wartości pozostają `null`; boss z niekompletnymi danymi jest widoczny, ale nie można go zaatakować.
+
+Pełny import Wiki nie został wykonany w środowisku budowania, ponieważ nie ma ono dostępu DNS do serwera Wiki. W `../metin2_importer` znajduje się importer i instrukcja uruchomienia próbki oraz pełnego importu na komputerze z internetem.
+
+
+## Import potworów 1–25
+
+Zaimportowano indeks 59 nazw potworów ze strony Wiki `Potwory 1 - 25 poziom` (rewizja 119859). Strona indeksowa udostępnia nazwy, poziomy i mapy. Szczegółowe statystyki, stopnie, EXP, Yang i drop pozostają `null` do czasu odczytu i walidacji indywidualnych kart potworów. Raport: `public/data/monster_import_report.json`.
+
+
+## Database update v0.5.0
+
+Monster index extended through levels 1–50. The 26–50 Wiki index contributes names, displayed levels, maps and elements only. Detailed combat stats and drop remain null pending individual page extraction. Bera has a malformed displayed level (`3`) in the source index and is retained with normalized level null.
+
+
+Current database snapshot: 165 unique monster records from the level-index pages 1–25 and 26–50. The 26–50 page contributes 106 new rows. One source anomaly (Bera level displayed as `3`) is preserved as raw display and normalized level null.
+
+
+### Import 51–75 poziom (v0.6.0)
+
+Zaimportowano 153 unikalne rekordy z tabeli Wiki, zachowując poziom, lokalizacje, żywioł i status eventowy. Powtórzony wpis tego samego potwora przy poziomach 62 i 64 scalono w jeden rekord z oboma poziomami źródłowymi. Statystyki walki i dropu pozostają null, jeśli nie występują w tabeli indeksowej.
+
+
+## Import potworów 76–100 (v0.7.0)
+
+Dodano 111 unikalnych rekordów z tabeli [Potwory 76–100 poziom](https://pl-wiki.metin2.gameforge.com/index.php/Potwory_76_-_100_poziom) (rewizja 140801). Zachowano poziom, lokalizacje, żywioł i oznaczenie eventowe. Statystyki walki i dropu nieobecne w indeksie pozostają null.
+
+
+## Import bazy potworów – 2026-12-12
+
+Dodano listy potworów z zakresów 101–108, 109–125 oraz Potwory Yohara. Import zawiera nazwy, poziomy, mapy i żywioły widoczne na stronach indeksowych. Szczegółowe statystyki pozostają null do czasu importu kart indywidualnych.
+
+
+## Import katalogu potworów – kategoria Wiki (częściowy)
+
+- `public/data/monster_catalog.json`: 200 nazw zebranych z indeksu kategorii.
+- `public/data/monster_catalog_report.json`: raport zakresu i brakujących pól.
+- Ostatnia strona zaimportowana w tej iteracji: druga strona kategorii „Potwory” (w widoku Wiki do 200 stron na stronę).
+- To nie jest pełny import kategorii (Wiki pokazuje 1231 stron) ani szczegółowych kart. Brakujące wartości pozostają nieuzupełnione.
+
+## Metin2DB PL source import
+
+A resumable Playwright importer is available in `importer/metin2db-importer/`. A GitHub Actions workflow can run it from the repository's Actions tab (`Import Metin2DB PL`) without a local PC. First run with a small limit (e.g. 20), inspect `public/data/metin2db/import_report.json`, then run with limit `0` for all discoverable entries. Image mirroring is optional and should only be enabled when asset-use rights are confirmed.
+
+The current checked-in Metin2DB data is a four-record verified sample only. See `public/data/metin2db/import_report.json`; it is not the full database.

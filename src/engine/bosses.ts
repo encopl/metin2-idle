@@ -1,0 +1,41 @@
+import type { BossFightSave, BossRecord, CharacterSave } from '../database/db';
+
+export const BOSS_RESPAWN_MS = 30 * 60 * 1000;
+export function bossCooldownLeft(c: CharacterSave, bossId: string, now = Date.now()) {
+  return Math.max(0, (c.bossCooldowns?.[bossId] ?? 0) - now);
+}
+export function canFightBoss(c: CharacterSave, boss: BossRecord, now = Date.now()) {
+  return boss.hp !== null && boss.hp > 0 && boss.attack_min !== null && boss.attack_min >= 0 &&
+    boss.attack_max !== null && boss.attack_max >= boss.attack_min && boss.exp !== null && boss.yang !== null &&
+    bossCooldownLeft(c, boss.id, now) === 0 && !c.activeBossFight;
+}
+export function startBossFight(c: CharacterSave, boss: BossRecord, now = Date.now()): CharacterSave {
+  if (!canFightBoss(c, boss, now)) return c;
+  const fight: BossFightSave = { bossId: boss.id, bossHp: boss.hp!, playerClock: 0, bossClock: 0 };
+  return { ...c, activeBossFight: fight, lastSimulatedAt: now, battleLog: [...c.battleLog, { at: new Date(now).toISOString(), text: `Rozpoczęto walkę z bossem: ${boss.name}.`, kind: 'info' as const }].slice(-30) };
+}
+function grantBossExp(c: CharacterSave, amount: number, at: number): CharacterSave {
+  let n = { ...c, exp: c.exp + amount };
+  while (n.exp >= 80 + n.level * 45) { n.exp -= 80 + n.level * 45; n.level++; n.maxHp += 12; n.hp = n.maxHp; n.attack += 2; n.defense += 1; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Awans na poziom ${n.level}!`, kind: 'level' as const }].slice(-30); }
+  return n;
+}
+export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined, elapsedSeconds: number, now = Date.now()): CharacterSave {
+  if (!c.activeBossFight || !boss || boss.hp === null || boss.attack_min === null || boss.attack_max === null || boss.exp === null || boss.yang === null) return { ...c, lastSimulatedAt: now };
+  let n: CharacterSave = { ...c, bossCooldowns: { ...(c.bossCooldowns ?? {}) }, activeBossFight: { ...c.activeBossFight }, battleLog: [...c.battleLog] };
+  const fight = n.activeBossFight!;
+  for (let sec = 0; sec < Math.max(0, Math.min(28800, Math.floor(elapsedSeconds))); sec++) {
+    const at = now - (Math.max(0, Math.floor(elapsedSeconds)) - sec - 1) * 1000;
+    if (!n.activeBossFight) break;
+    if (n.hp <= 0) { n.hp = n.maxHp; n.activeBossFight = null; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Nie udało się pokonać bossa ${boss.name}. Walka zakończona porażką.`, kind: 'death' as const }].slice(-30); break; }
+    fight.playerClock++; fight.bossClock++;
+    if (fight.playerClock >= 2) { fight.playerClock = 0; fight.bossHp -= Math.max(1, n.attack); }
+    if (fight.bossHp <= 0) {
+      n.kills++; n.yang += boss.yang; n = grantBossExp(n, boss.exp, at);
+      n.bossCooldowns![boss.id] = at + BOSS_RESPAWN_MS; n.activeBossFight = null;
+      n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Pokonano bossa ${boss.name}: +${boss.exp} EXP, +${boss.yang} Yang. Respawn za 30 minut.`, kind: 'reward' as const }].slice(-30); break;
+    }
+    if (fight.bossClock >= 3) { fight.bossClock = 0; const incoming = Math.max(0, Math.floor((boss.attack_min + boss.attack_max) / 2) - n.defense); n.hp = Math.max(0, n.hp - incoming); }
+  }
+  n.activeBossFight = n.activeBossFight ? fight : null; n.lastSimulatedAt = now; return n;
+}
+export function formatCooldown(ms: number) { const total = Math.ceil(ms / 1000); const m = Math.floor(total / 60), s = total % 60; return `${m}:${String(s).padStart(2, '0')}`; }

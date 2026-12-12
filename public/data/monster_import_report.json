@@ -1,0 +1,45 @@
+{
+  "imported_at": "2026-12-12T03:00:00Z",
+  "sources": [
+    {
+      "url": "https://pl-wiki.metin2.gameforge.com/index.php/Potwory_101_-_108_poziom",
+      "revision_id": 96955,
+      "rows_read": 63
+    },
+    {
+      "url": "https://pl-wiki.metin2.gameforge.com/index.php/Potwory_109_-_125_poziom",
+      "revision_id": 128302,
+      "rows_read": 37
+    },
+    {
+      "url": "https://pl-wiki.metin2.gameforge.com/index.php/Potwory_Yohara",
+      "revision_id": 148808,
+      "rows_read": 2
+    }
+  ],
+  "previous_records": 429,
+  "new_unique_records": 102,
+  "total_unique_records": 531,
+  "duplicates_merged": 0,
+  "missing_fields": [
+    "grade",
+    "hp",
+    "hp_regeneration",
+    "defense",
+    "attack_min",
+    "attack_max",
+    "exp",
+    "yang",
+    "drops",
+    "monster_type",
+    "is_boss",
+    "is_metin_stone"
+  ],
+  "notes": [
+    "Import obejmuje listy indeksowe stron poziomowych i stronę Yohara, nie pełne karty indywidualnych potworów.",
+    "Wartości nieobecne w tabelach źródłowych pozostawiono null.",
+    "Zduplikowany wpis Silny Kat Ochao scalono.",
+    "Cyklop Mag ma poziom 100 mimo obecności na stronie 101-108; zachowano wartość źródłową."
+  ],
+  "status": "partial_index_import"
+}

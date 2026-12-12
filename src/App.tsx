@@ -1,0 +1,108 @@
+import { useEffect, useMemo, useState } from 'react';
+import { classes } from './game/classes';
+import { exportSave, getCharacter, importSave, saveCharacter } from './database/save';
+import type { BossRecord, CharacterSave } from './database/db';
+import { bossCooldownLeft, canFightBoss, formatCooldown, simulateBossFight, startBossFight } from './engine/bosses';
+import { expNeededFor, formatDuration, simulate } from './engine/idle';
+
+type Tab = 'postac' | 'wyprawy' | 'ekwipunek' | 'questy' | 'ustawienia';
+const fmt = (n: number) => Math.floor(n).toLocaleString('pl-PL');
+export default function App() {
+  const [character, setCharacter] = useState<CharacterSave | null>(null);
+  const [tab, setTab] = useState<Tab>('postac');
+  const [name, setName] = useState('');
+  const [classId, setClassId] = useState<(typeof classes)[number]['id']>('warrior');
+  const [specId, setSpecId] = useState('body');
+  const [online, setOnline] = useState(navigator.onLine);
+  const [message, setMessage] = useState('');
+  const [dataCounts, setDataCounts] = useState<Record<string, number>>({});
+  const [bosses, setBosses] = useState<BossRecord[]>([]);
+  const [now, setNow] = useState(Date.now());
+  const selectedClass = classes.find(c => c.id === classId)!;
+  useEffect(() => {
+    Promise.all([getCharacter(), fetch('./data/bosses.json').then(r => r.ok ? r.json() : []).catch(() => [])]).then(([saved, bossRows]) => {
+      setBosses(Array.isArray(bossRows) ? bossRows : []);
+      if (!saved) return;
+      const elapsed = Math.min(8 * 60 * 60, Math.max(0, Math.floor((Date.now() - (saved.lastSimulatedAt || Date.now())) / 1000)));
+      const recovered = simulate(saved, elapsed, Date.now());
+      const activeBoss = (Array.isArray(bossRows) ? bossRows : []).find((b: BossRecord) => b.id === recovered.activeBossFight?.bossId);
+      const bossRecovered = simulateBossFight(recovered, activeBoss, elapsed, Date.now());
+      setCharacter(bossRecovered); void saveCharacter(bossRecovered);
+      if (elapsed > 10) setMessage(`Witaj ponownie! Rozliczono ${formatDuration(elapsed)} postępu offline.`);
+    }).catch(() => setMessage('Nie udało się odczytać lokalnego zapisu lub danych bossów.'));
+    const on = () => setOnline(true), off = () => setOnline(false);
+    window.addEventListener('online', on); window.addEventListener('offline', off);
+    const files = ['items','weapons','armors','monsters','maps','quests','skills','npcs','drop_tables','bosses'];
+    Promise.all(files.map(async file => { try { const r = await fetch(`./data/${file}.json`); const j = await r.json(); return [file, Array.isArray(j) ? j.length : 0] as const; } catch { return [file, 0] as const; } })).then(rows => setDataCounts(Object.fromEntries(rows)));
+    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
+  }, []);
+  useEffect(() => { setSpecId(selectedClass.specs[0].id); }, [classId]);
+  useEffect(() => {
+    if (!character) return;
+    const timer = window.setInterval(() => {
+      setNow(Date.now());
+      setCharacter(prev => {
+        if (!prev) return prev;
+        const trained = simulate(prev, 1, Date.now());
+        const activeBoss = bosses.find(b => b.id === trained.activeBossFight?.bossId);
+        const next = simulateBossFight(trained, activeBoss, 1, Date.now());
+        void saveCharacter(next);
+        return next;
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [!!character, bosses]);
+  async function createCharacter() {
+    if (!name.trim()) { setMessage('Wpisz nazwę postaci.'); return; }
+    const nowMs = Date.now();
+    const next: CharacterSave = { id: crypto.randomUUID(), name: name.trim(), classId, specializationId: specId, level: 1, exp: 0, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), hp: 100, maxHp: 100, attack: 12, defense: 3, yang: 0, kills: 0, lastSimulatedAt: nowMs, totalOfflineSeconds: 0, battleLog: [{ at: new Date().toISOString(), text: 'Wyruszasz na trening. To autorski obszar testowy, nie lokacja z Wiki.', kind: 'info' }], inventory: [], expedition: null, autoCombat: true, bossCooldowns: {}, activeBossFight: null, combatState: { enemyHp: 47, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } };
+    await saveCharacter(next); setCharacter(next); setMessage('Postać utworzona. Auto Combat jest aktywny!');
+  }
+  async function handleImport(file?: File) {
+    if (!file) return;
+    try { await importSave(file); const saved = await getCharacter(); if (saved) { const next = { ...saved, lastSimulatedAt: Date.now() }; setCharacter(next); await saveCharacter(next); } setMessage('Zapis został zaimportowany.'); }
+    catch (e) { setMessage(e instanceof Error ? e.message : 'Błąd importu zapisu.'); }
+  }
+  async function beginBossFight(boss: BossRecord) {
+    if (!character || !canFightBoss(character, boss, Date.now())) return;
+    const next = startBossFight(character, boss, Date.now()); setCharacter(next); await saveCharacter(next);
+    setMessage(`Rozpoczęto walkę z bossem ${boss.name}.`);
+  }
+  async function toggleAuto() {
+    if (!character) return;
+    const next = { ...character, autoCombat: !character.autoCombat, lastSimulatedAt: Date.now() };
+    setCharacter(next); await saveCharacter(next);
+  }
+  const nav: {id:Tab,label:string,icon:string}[] = [{id:'postac',label:'Postać',icon:'♟'},{id:'wyprawy',label:'Wyprawy',icon:'⚔'},{id:'ekwipunek',label:'Ekwipunek',icon:'▦'},{id:'questy',label:'Questy',icon:'📜'},{id:'ustawienia',label:'Opcje',icon:'⚙'}];
+  const progress = character ? Math.min(100, character.exp / expNeededFor(character.level) * 100) : 0;
+  const latestEvents = useMemo(() => character?.battleLog.slice(-8).reverse() ?? [], [character?.battleLog]);
+  return <main className="app-shell">
+    <header className="topbar"><div className="brand-mark">M2</div><div><div className="brand-title">METIN2 <span>IDLE</span></div><div className="brand-sub">KRONIKI ŚWIATA</div></div><div className={`connection ${online?'online':'offline'}`}>{online?'ONLINE':'OFFLINE'}</div></header>
+    <section className="hero compact-hero"><div className="eyebrow">JEDNOOSOBOWE IDLE MMORPG</div><h1>Twoja legenda<br/><em>zaczyna się tutaj.</em></h1><p>Automatyczna walka, wyprawy i postęp offline. Twój świat pozostaje z Tobą.</p></section>
+    {!character ? <section className="panel create-panel"><div className="section-kicker">PIERWSZE KROKI</div><h2>Stwórz bohatera</h2><label className="field-label" htmlFor="hero-name">Nazwa postaci</label><input id="hero-name" value={name} onChange={e=>setName(e.target.value)} maxLength={18} placeholder="Wpisz nazwę..." />
+      <div className="section-kicker spaced">WYBIERZ KLASĘ</div><div className="class-grid">{classes.map(c=><button key={c.id} className={`class-card ${classId===c.id?'selected':''}`} onClick={()=>setClassId(c.id)}><span className="class-icon">{c.icon}</span><strong>{c.name}</strong><small>{c.description}</small></button>)}</div>
+      <div className="section-kicker spaced">SPECJALIZACJA</div><div className="spec-row">{selectedClass.specs.map(s=><button key={s.id} className={`spec-button ${specId===s.id?'selected':''}`} onClick={()=>setSpecId(s.id)}>{s.name}</button>)}</div>
+      <button className="primary-button" onClick={createCharacter}>Rozpocznij przygodę <span>→</span></button><p className="muted tiny">Postać i postęp będą zapisywane lokalnie na tym iPhonie.</p>
+    </section> : <>
+      <section className="character-strip"><div className="avatar">{classes.find(c=>c.id===character.classId)?.icon}</div><div className="char-info"><strong>{character.name}</strong><span>{classes.find(c=>c.id===character.classId)?.name} · {classes.find(c=>c.id===character.classId)?.specs.find(s=>s.id===character.specializationId)?.name}</span></div><div className="level">POZ. <b>{character.level}</b></div></section>
+      <nav className="tabs">{nav.map(n=><button key={n.id} className={tab===n.id?'active':''} onClick={()=>setTab(n.id)}><span>{n.icon}</span>{n.label}</button>)}</nav>
+      {tab==='postac' && <>
+        <section className="panel"><div className="panel-heading"><div><div className="section-kicker">KARTA POSTACI</div><h2>{character.name}</h2></div><span className="status-pill live">AUTO {character.autoCombat?'ON':'OFF'}</span></div>
+          <div className="stat-grid"><div><small>ZDROWIE</small><strong>{fmt(character.hp)} / {fmt(character.maxHp)}</strong><div className="mini-track"><i style={{width:`${character.hp/character.maxHp*100}%`}}/></div></div><div><small>ATAK</small><strong>{fmt(character.attack)}</strong></div><div><small>OBRONA</small><strong>{fmt(character.defense)}</strong></div><div><small>YANG</small><strong>{fmt(character.yang)}</strong></div></div>
+          <div className="exp-line"><span>DOŚWIADCZENIE</span><b>{fmt(character.exp)} / {fmt(expNeededFor(character.level))} EXP</b></div><div className="progress-track"><span style={{width:`${progress}%`}}/></div>
+          <div className="combat-controls"><button className={`primary-button ${character.autoCombat?'active-combat':''}`} onClick={toggleAuto}>{character.autoCombat?'Ⅱ Wstrzymaj auto walkę':'▶ Wznów auto walkę'}</button></div>
+          <div className="combat-summary"><span>☠ Pokonani: <b>{fmt(character.kills)}</b></span><span>◷ Offline: <b>{formatDuration(character.totalOfflineSeconds)}</b></span></div>
+        </section>
+        <section className="panel log-panel"><div className="section-kicker">DZIENNIK WALKI</div><h2>Ostatnie wydarzenia</h2>{latestEvents.length ? latestEvents.map((e,i)=><div className={`log-entry ${e.kind}`} key={`${e.at}-${i}`}><span>{e.kind==='reward'?'✦':e.kind==='level'?'⬆':e.kind==='death'?'✕':'·'}</span><p>{e.text}</p></div>) : <p className="muted">Brak wydarzeń.</p>}</section>
+      </>}
+      {tab==='wyprawy' && <section className="panel"><div className="section-kicker">POLOWANIA NA BOSSÓW</div><h2>{character.activeBossFight ? 'Walka z bossem' : 'Wybierz bossa'}</h2>
+        {character.activeBossFight ? <div className="expedition-card"><span className="expedition-icon">☠</span><strong>{bosses.find(b=>b.id===character.activeBossFight?.bossId)?.name ?? 'Boss'}</strong><p>Auto walka działa również offline. Po zwycięstwie boss otrzyma 30-minutowy cooldown.</p><div className="countdown">HP bossa: {fmt(character.activeBossFight.bossHp)}</div><div className="notice">Walka trwa. Nie rozpoczynaj drugiego polowania jednocześnie.</div></div> : <><p className="muted">Każdy boss ma indywidualny cooldown 30 minut liczony od pokonania. Statystyki i nagrody będą pochodzić wyłącznie z zaimportowanych danych Wiki.</p>{bosses.length ? <div className="boss-list">{bosses.map(b=>{ const left=bossCooldownLeft(character,b.id,now); const ready=canFightBoss(character,b,now); const complete=b.hp!==null&&b.attack_min!==null&&b.attack_max!==null&&b.exp!==null&&b.yang!==null; return <div className="boss-row" key={b.id}><div><strong>{b.name}</strong><small>{b.level===null?'Poziom: brak danych':`Poziom ${b.level}`} · {b.hp===null?'HP: brak danych':`HP ${fmt(b.hp)}`}</small><small>{left>0?`Respawn za ${formatCooldown(left)}`:complete?'Gotowy do walki':'Brak kompletnych statystyk walki'}</small></div><button className="secondary-button" disabled={!ready} onClick={()=>void beginBossFight(b)}>{left>0?'Cooldown':complete?'Atakuj':'Niedostępny'}</button></div>})}</div> : <div className="empty-state"><span>☠</span><strong>Baza bossów nie została jeszcze zaimportowana.</strong><p>Importer musi pobrać i zweryfikować rekordy Wiki. Nie dodajemy fikcyjnych bossów ani statystyk.</p></div>}</>}
+      </section>}
+      {tab==='ekwipunek' && <section className="panel"><div className="section-kicker">TWÓJ DOBYTEK</div><h2>Ekwipunek</h2>{character.inventory.length ? character.inventory.map(item=><div className="inventory-row" key={item.id}><span>▣</span><strong>{item.name}</strong><b>x{item.quantity}</b></div>) : <div className="empty-state"><span>▦</span><strong>Plecak jest pusty.</strong><p>Przedmioty zostaną dodane po imporcie i weryfikacji danych Wiki oraz tabel dropu.</p></div>}</section>}
+      {tab==='questy' && <section className="panel"><div className="section-kicker">DZIENNIK ZADAŃ</div><h2>Questy</h2><div className="empty-state"><span>📜</span><strong>Brak aktywnych zadań.</strong><p>Questy zostaną podłączone po imporcie rzeczywistych danych źródłowych.</p></div></section>}
+      {tab==='ustawienia' && <section className="panel"><div className="section-kicker">DANE I ZAPIS</div><h2>Ustawienia</h2><button className="secondary-button" onClick={()=>void exportSave()}>Eksportuj zapis postaci</button><label className="secondary-button file-button">Importuj zapis<input type="file" accept="application/json" onChange={e=>void handleImport(e.target.files?.[0])}/></label><div className="data-status"><strong>Lokalna baza gry</strong><span>Rekordy załadowane z paczek JSON</span>{Object.entries(dataCounts).map(([k,v])=><div key={k}><span>{k}.json</span><b>{v}</b></div>)}</div><p className="muted tiny">Zera oznaczają, że rzeczywisty import danych Wiki nie został jeszcze wykonany. Parametry walki treningowej są osobnym balansem gry.</p></section>}
+    </>}
+    {message && <div className="toast" role="status">{message}<button onClick={()=>setMessage('')}>×</button></div>}
+    <footer>METIN2 IDLE <span>·</span> WERSJA ROZWOJOWA 0.4.0</footer>
+  </main>;
+}

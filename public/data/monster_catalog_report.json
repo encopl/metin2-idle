@@ -1,0 +1,33 @@
+{
+  "dataset": "monster_catalog",
+  "source_category": "Kategoria:Potwory",
+  "source_page": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+  "source_page_ref": "turn939647view0",
+  "page_size_displayed": 200,
+  "records_on_this_page_transcribed": 200,
+  "unique_catalog_records_total": 200,
+  "new_records_added_this_run": 200,
+  "detail_fields_imported": [
+    "name"
+  ],
+  "fields_not_imported": [
+    "level",
+    "hp",
+    "hp_regeneration",
+    "defense",
+    "attack_min",
+    "attack_max",
+    "exp",
+    "yang",
+    "drops",
+    "maps",
+    "grade",
+    "element"
+  ],
+  "imported_at": "2026-12-12T03:59:07Z",
+  "limitations": [
+    "Jest to jedna strona paginowanego indeksu kategorii, nie pełne 1231 stron.",
+    "Wpisy z indeksu nie są traktowane jako pełne karty potworów.",
+    "Statystyki nie są zgadywane."
+  ]
+}

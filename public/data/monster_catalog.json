@@ -1,0 +1,2802 @@
+[
+  {
+    "id": "wiki-monster-catalog-du-y-drzewny-abi-przyw",
+    "name": "Duży Drzewny Żabi Przyw.",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-du-y-ysy-ork",
+    "name": "Duży Łysy Ork",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-du-y-ysy-ork-inwazja",
+    "name": "Duży Łysy Ork (inwazja)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-du-y-ysy-ork-czarodziej",
+    "name": "Duży Łysy Ork Czarodziej",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-du-y-ysy-ork-czarodziej-inwazja",
+    "name": "Duży Łysy Ork Czarodziej (inwazja)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-du-y-ysy-ork-genera",
+    "name": "Duży Łysy Ork Generał",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-du-y-ysy-ork-genera-inwazja",
+    "name": "Duży Łysy Ork Generał (inwazja)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-du-y-ysy-ork-wojownik",
+    "name": "Duży Łysy Ork Wojownik",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-du-y-ysy-ork-wojownik-inwazja",
+    "name": "Duży Łysy Ork Wojownik (inwazja)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-du-y-ysy-ork-zwiadowca",
+    "name": "Duży Łysy Ork Zwiadowca",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-du-y-ysy-ork-zwiadowca-inwazja",
+    "name": "Duży Łysy Ork Zwiadowca (inwazja)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-dwigant",
+    "name": "Dwigant",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-dwigant-zodiaku",
+    "name": "Dwigant Zodiaku",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-dwug-owy-strzelec",
+    "name": "Dwugłowy Strzelec",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-dwug-owy-strzelec-inwazja",
+    "name": "Dwugłowy Strzelec (inwazja)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-dziewi-ogon-w",
+    "name": "Dziewięć Ogonów",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-dzik",
+    "name": "Dzik",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-dzik-eventowy",
+    "name": "Dzik (eventowy)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-dziki-genera",
+    "name": "Dziki Generał",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-dziki-genera-zodiaku",
+    "name": "Dziki Generał Zodiaku",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-dziki-pies",
+    "name": "Dziki Pies",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-dziki-s-uga",
+    "name": "Dziki Sługa",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-dziki-s-uga-zodiaku",
+    "name": "Dziki Sługa Zodiaku",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-dziki-ucznik",
+    "name": "Dziki Łucznik",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-dziki-ucznik-zodiaku",
+    "name": "Dziki Łucznik Zodiaku",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-dziki-piech-zodiaku",
+    "name": "Dziki Ż. Piech Zodiaku",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-dziki-piech-zodiaku",
+    "name": "Dziki Ż. Piech. Zodiaku",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-dziki-o-nierz-piechoty",
+    "name": "Dziki Żołnierz Piechoty",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-echo-argos",
+    "name": "Echo Argos",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-echo-natanana",
+    "name": "Echo Natanana",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-echo-piekielnego-psa",
+    "name": "Echo Piekielnego Psa",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-echo-trolla-strzelca",
+    "name": "Echo Trolla Strzelca",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-echo-trolla-wojownika",
+    "name": "Echo Trolla Wojownika",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-echo-trolla-o-nierza",
+    "name": "Echo Trolla Żołnierza",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ork-czar-zodiaku",
+    "name": "Elit Ork Czar. Zodiaku",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ork-gen-zodiaku",
+    "name": "Elit Ork Gen. Zodiaku",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ork-zodiaku",
+    "name": "Elit Ork Zodiaku",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-dziewi-ogon-w",
+    "name": "Elit. Dziewięć Ogonów",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ezot-arahan",
+    "name": "Elit. Ezot. Arahan",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ezot-dr-czyciel",
+    "name": "Elit. Ezot. Dręczyciel",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ezot-egzekutor",
+    "name": "Elit. Ezot. Egzekutor",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ezot-fanatyk",
+    "name": "Elit. Ezot. Fanatyk",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ezot-przyzywacz",
+    "name": "Elit. Ezot. Przyzywacz",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ezot-wojownik",
+    "name": "Elit. Ezot. Wojownik",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ezot-w-dz",
+    "name": "Elit. Ezot. Wódz",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-kr-l-demon-w",
+    "name": "Elit. Król Demonów",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-kr-lowa-paj-k-w",
+    "name": "Elit. Królowa Pająków",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ogn-kr-l-zodiaku",
+    "name": "Elit. Ogn. Król Zodiaku",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ognisty-kr-l",
+    "name": "Elit. Ognisty Król",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-olbrzymi-w",
+    "name": "Elit. Olbrzymi Żółw",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ork",
+    "name": "Elit. Ork",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ork-inwazja",
+    "name": "Elit. Ork (inwazja)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ork-czar-zodiaku",
+    "name": "Elit. Ork Czar. Zodiaku",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ork-czarodziej",
+    "name": "Elit. Ork Czarodziej",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ork-czarodziej-inwazja",
+    "name": "Elit. Ork Czarodziej (inwazja)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ork-gen-zodiaku",
+    "name": "Elit. Ork Gen. Zodiaku",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ork-genera",
+    "name": "Elit. Ork Generał",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ork-genera-inwazja",
+    "name": "Elit. Ork Generał (inwazja)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ork-wojow-zodiaku",
+    "name": "Elit. Ork Wojow. Zodiaku",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ork-wojownik",
+    "name": "Elit. Ork Wojownik",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ork-wojownik-inwazja",
+    "name": "Elit. Ork Wojownik (inwazja)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ork-zodiaku",
+    "name": "Elit. Ork Zodiaku",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ork-zwiad-zodiaku",
+    "name": "Elit. Ork Zwiad. Zodiaku",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ork-zwiadowca",
+    "name": "Elit. Ork Zwiadowca",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ork-zwiadowca-inwazja",
+    "name": "Elit. Ork Zwiadowca (inwazja)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-pod-y-kr-l-demon-w",
+    "name": "Elit. Podły Król Demonów",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-truj-paj-k-o-n",
+    "name": "Elit. Truj. Pająk Żołn.",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-w-dz-ork-w",
+    "name": "Elit. Wódz Orków",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-zjawa-t-tygr",
+    "name": "Elit. Zjawa Żółt. Tygr.",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ork-wojow-zodiaku",
+    "name": "Elit.Ork Wojow. Zodiaku",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-elit-ork-zwiad-zodiaku",
+    "name": "Elit.Ork Zwiad. Zodiaku",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-ereb",
+    "name": "Ereb",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-eun-jung",
+    "name": "Eun-Jung",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-eun-jung-zodiaku",
+    "name": "Eun-Jung Zodiaku",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-event-beran-setaou",
+    "name": "Event Beran-Setaou",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-event-czerwonego-smoka",
+    "name": "Event Czerwonego Smoka",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-event-nemere",
+    "name": "Event Nemere",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-event-razadora",
+    "name": "Event Razadora",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-ezot-dr-czyciel",
+    "name": "Ezot. Dręczyciel",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-ezot-dr-czyciel-zodiaku",
+    "name": "Ezot. Dręczyciel Zodiaku",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-ezot-egzekutor",
+    "name": "Ezot. Egzekutor",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-ezot-fanatyk-zodiaku",
+    "name": "Ezot. Fanatyk Zodiaku",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-ezot-przyw",
+    "name": "Ezot. Przyw.",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-ezot-przyzywacz",
+    "name": "Ezot. Przyzywacz",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-ezot-wojow-arahan",
+    "name": "Ezot. Wojow. Arahan",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-ezot-wojownik-zodiaku",
+    "name": "Ezot. Wojownik Zodiaku",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-ezoteryczny-arahan",
+    "name": "Ezoteryczny Arahan",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-ezoteryczny-fanatyk",
+    "name": "Ezoteryczny Fanatyk",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-fantilla",
+    "name": "Fantilla",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-fatalne-skrzyd-a-mierci",
+    "name": "Fatalne Skrzydła Śmierci",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-gargulec",
+    "name": "Gargulec",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-albus",
+    "name": "Generał Albus",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-chena",
+    "name": "Generał Chena",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-chou",
+    "name": "Generał Chou",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-enigma",
+    "name": "Generał Enigma",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-fantilla",
+    "name": "Generał Fantilla",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-gladiator-ko-ci",
+    "name": "Generał Gladiator Kości",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-huashin",
+    "name": "Generał Huashin",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-kappa",
+    "name": "Generał Kappa",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-kentauros",
+    "name": "Generał Kentauros",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-kor",
+    "name": "Generał Kor",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-lobster",
+    "name": "Generał Lobster",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-mao",
+    "name": "Generał Mao",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-moloch",
+    "name": "Generał Moloch",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-ochao",
+    "name": "Generał Ochao",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-ogg",
+    "name": "Generał Ogg",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-ogg-b",
+    "name": "Generał Ogg (BŚ)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-outis",
+    "name": "Generał Outis",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-outis-b",
+    "name": "Generał Outis (BŚ)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-rekin",
+    "name": "Generał Rekin",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-schron-p-n-w-l-d",
+    "name": "Generał Schron. Płn. W. (lód)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-schron-p-n-w-l-d-b-yskawice",
+    "name": "Generał Schron. Płn. W. (lód, błyskawice)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-shen",
+    "name": "Generał Shen",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-si",
+    "name": "Generał Si",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-spartaner",
+    "name": "Generał Spartaner",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-uruk",
+    "name": "Generał Uruk",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-vargulf",
+    "name": "Generał Vargulf",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-wei",
+    "name": "Generał Wei",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-wu",
+    "name": "Generał Wu",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-xu",
+    "name": "Generał Xu",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-yin",
+    "name": "Generał Yin",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-yonghan",
+    "name": "Generał Yonghan",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-yonghan-pb",
+    "name": "Generał Yonghan (PB)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-yonghan-szc",
+    "name": "Generał Yonghan (SZC)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-yu",
+    "name": "Generał Yu",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-zi",
+    "name": "Generał Zi",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-genera-owa-zephyr",
+    "name": "Generałowa Zephyr",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-gigant-mag",
+    "name": "Gigant Mag",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-gigant-oprawca",
+    "name": "Gigant Oprawca",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-gigant-oprawca-zodiaku",
+    "name": "Gigant Oprawca Zodiaku",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-gigant-zgryzacz-zodiaku",
+    "name": "Gigant. Zgryzacz Zodiaku",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-gigantyczny-zgryzacz",
+    "name": "Gigantyczny Zgryzacz",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-gnoll-genera",
+    "name": "Gnoll Generał",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-gnoll-kapitan",
+    "name": "Gnoll Kapitan",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-gnoll-lord",
+    "name": "Gnoll Lord",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-gnoll-mag",
+    "name": "Gnoll Mag",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-gnoll-mag-lvl-120",
+    "name": "Gnoll Mag (lvl-120)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-gnoll-marsza-ek",
+    "name": "Gnoll Marszałek",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-gnoll-obro-ca",
+    "name": "Gnoll Obrońca",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-gnoll-szpieg",
+    "name": "Gnoll Szpieg",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-gnoll-wojownik",
+    "name": "Gnoll Wojownik",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-gnoll-wojownik-lvl-119",
+    "name": "Gnoll Wojownik (lvl-119)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-gnoll-zwiadowca",
+    "name": "Gnoll Zwiadowca",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-gnoll-ucznik",
+    "name": "Gnoll Łucznik",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-gnoll-ucznik-b",
+    "name": "Gnoll Łucznik (BŚ)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-gnoll-o-nierz",
+    "name": "Gnoll Żołnierz",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-go-pae-zodiaku",
+    "name": "Go-Pae Zodiaku",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-golem-lawy",
+    "name": "Golem Lawy",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-golem-p-n-wiatru-b-yskawice",
+    "name": "Golem Płn. Wiatru (błyskawice)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-golem-p-n-wiatru-l-d",
+    "name": "Golem Płn. Wiatru (lód)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-goo-pae",
+    "name": "Goo-Pae",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-goo-pae-zodiaku",
+    "name": "Goo-Pae Zodiaku",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-goryl-genera",
+    "name": "Goryl Generał",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-goryl-ochao",
+    "name": "Goryl Ochao",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-gu-ryung-czarnego-wiatru",
+    "name": "Gu-Ryung Czarnego Wiatru",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-g-odny-alfa-wilk",
+    "name": "Głodny Alfa Wilk",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-g-odny-bia-y-tygrys",
+    "name": "Głodny Biały Tygrys",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-g-odny-br-z-nied-w",
+    "name": "Głodny Brąz. Niedźw.",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-g-odny-czar-nied-w",
+    "name": "Głodny Czar. Niedźw.",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-g-odny-czerw-dzik",
+    "name": "Głodny Czerw. Dzik",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-g-odny-dzik",
+    "name": "Głodny Dzik",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-g-odny-nieb-alfa-wilk",
+    "name": "Głodny Nieb. Alfa Wilk",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-g-odny-nieb-wilk",
+    "name": "Głodny Nieb. Wilk",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-g-odny-nied-w",
+    "name": "Głodny Niedźw.",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-g-odny-nied-w-grizzly",
+    "name": "Głodny Niedźw. Grizzly",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-g-odny-szary-alfa-wilk",
+    "name": "Głodny Szary Alfa Wilk",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-g-odny-szary-wilk",
+    "name": "Głodny Szary Wilk",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-g-odny-tygrys",
+    "name": "Głodny Tygrys",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-g-odny-wilk",
+    "name": "Głodny Wilk",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-g-odny-zab-kany-pies",
+    "name": "Głodny Zabłąkany Pies",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-g-wny-gnoll-stra-nik",
+    "name": "Główny Gnoll Strażnik",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-hae-tae",
+    "name": "Hae-Tae",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-hwa-ryung",
+    "name": "Hwa-Ryung",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-hydra",
+    "name": "Hydra",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-ignator",
+    "name": "Ignator",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-ignator-pb",
+    "name": "Ignator (PB)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-ignator-szc",
+    "name": "Ignator (SZC)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-indrik",
+    "name": "Indrik",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-jack-torrance",
+    "name": "Jack Torrance",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-jak-to-czarnego-wiatru",
+    "name": "Jak-To Czarnego Wiatru",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-jason",
+    "name": "Jason",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-jednooki-zabijaka",
+    "name": "Jednooki Zabijaka",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-jin-bing-l-d",
+    "name": "Jin Bing (lód)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-jin-bing-mrok",
+    "name": "Jin Bing (mrok)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-jin-hee",
+    "name": "Jin-Hee",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-jin-hee-zodiaku",
+    "name": "Jin-Hee Zodiaku",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-joh-hwan-czarn-burzy",
+    "name": "Joh-Hwan Czarn. Burzy",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-jotun-thrym",
+    "name": "Jotun Thrym",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-jotun-thrym-pb",
+    "name": "Jotun Thrym (PB)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-jotun-thrym-szc",
+    "name": "Jotun Thrym (SZC)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-jug-hyul",
+    "name": "Jug-Hyul",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-kam-goryl",
+    "name": "Kam. Goryl",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-kamienna-ma-pa",
+    "name": "Kamienna Małpa",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-kamienny-golem",
+    "name": "Kamienny Golem",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-kao-l-d",
+    "name": "Kao (lód)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-kao-mrok",
+    "name": "Kao (mrok)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-kapitan-haak",
+    "name": "Kapitan Haak",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-kapitan-haak-101",
+    "name": "Kapitan Haak (101)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-kapitan-shrack",
+    "name": "Kapitan Shrack",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  },
+  {
+    "id": "wiki-monster-catalog-kapitan-yonghan-pb-110",
+    "name": "Kapitan Yonghan (PB-110)",
+    "level": null,
+    "catalog_only": true,
+    "source": {
+      "page_url": "https://pl-wiki.metin2.gameforge.com/index.php?pagefrom=Du%C5%BCy+Drzewny+%C5%BBabi+Przyw.%0ADu%C5%BCy+Drzewny+%C5%BBabi+Przyw.&title=Kategoria:Potwory",
+      "imported_at": "2026-12-12T03:59:07Z",
+      "fields_from_page": [
+        "name"
+      ],
+      "note": "Nazwa z indeksu kategorii; szczegóły karty potwora nie zostały jeszcze pobrane."
+    }
+  }
+]

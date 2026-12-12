@@ -1,0 +1,36 @@
+import Dexie, { type Table } from 'dexie';
+
+export interface BattleEvent { at: string; text: string; kind: 'hit' | 'reward' | 'level' | 'death' | 'info' }
+export interface InventoryEntry { id: string; name: string; quantity: number; source: 'game-balance' | 'wiki' }
+export interface ExpeditionSave { id: string; name: string; startedAt: number; endsAt: number; durationSeconds: number }
+export interface BossFightSave { bossId: string; bossHp: number; playerClock: number; bossClock: number }
+export interface BossRecord { id: string; name: string; level: number | null; hp: number | null; attack_min: number | null; attack_max: number | null; defense: number | null; exp: number | null; yang: number | null; source: { url: string; page_id: number | null }; }
+export interface CombatState { enemyHp: number; playerClock: number; enemyClock: number; skillClock: number; respawn: number }
+export interface CharacterSave {
+  id: string; name: string; classId: 'warrior' | 'sura' | 'shaman' | 'ninja'; specializationId: string;
+  level: number; exp: number; createdAt: string; updatedAt: string;
+  hp: number; maxHp: number; attack: number; defense: number; yang: number; kills: number;
+  lastSimulatedAt: number; totalOfflineSeconds: number; battleLog: BattleEvent[];
+  inventory: InventoryEntry[]; expedition: ExpeditionSave | null; autoCombat: boolean; combatState: CombatState;
+  bossCooldowns?: Record<string, number>; activeBossFight?: BossFightSave | null;
+}
+class GameDatabase extends Dexie {
+  characters!: Table<CharacterSave, string>;
+  constructor() {
+    super('metin2-idle-local');
+    this.version(1).stores({ characters: 'id, name, updatedAt' });
+    this.version(2).stores({ characters: 'id, name, updatedAt' }).upgrade(async tx => {
+      await tx.table('characters').toCollection().modify((c: Partial<CharacterSave>) => {
+        c.hp ??= 100; c.maxHp ??= 100; c.attack ??= 10; c.defense ??= 2; c.yang ??= 0; c.kills ??= 0;
+        c.lastSimulatedAt ??= Date.now(); c.totalOfflineSeconds ??= 0; c.battleLog ??= []; c.inventory ??= [];
+        c.expedition ??= null; c.autoCombat ??= true; c.combatState ??= { enemyHp: 47, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 };
+      });
+    });
+    this.version(3).stores({ characters: 'id, name, updatedAt' }).upgrade(async tx => {
+      await tx.table('characters').toCollection().modify((c: Partial<CharacterSave>) => {
+        c.bossCooldowns ??= {}; c.activeBossFight ??= null;
+      });
+    });
+  }
+}
+export const db = new GameDatabase();

@@ -1,0 +1,13 @@
+{
+  "source": "https://db.metin2.forum/pl/",
+  "source_language": "pl",
+  "source_client_version": "GF 26.2.9",
+  "catalogues": {
+    "mobs": {"url": "https://db.metin2.forum/pl/mobs", "site_counter_observed": 3222},
+    "items": {"url": "https://db.metin2.forum/pl", "site_counter_observed": 7014},
+    "skills": {"url": "https://db.metin2.forum/pl/skills", "site_counter_observed": 136},
+    "maps": {"url": "https://db.metin2.forum/pl/maps", "site_counter_observed": 112}
+  },
+  "warning": "site counters are not proof of imported record counts",
+  "import_state": "verified_sample_only"
+}
