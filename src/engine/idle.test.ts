@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
 import { bossCooldownLeft, canFightBoss, simulateBossFight, startBossFight } from './bosses';
 import { characterBonuses, equipmentBonuses, rollMobDrops, simulate } from './idle';
+import { skillForSpecialization } from '../game/classSkills';
 
 function character(overrides: Partial<CharacterSave> = {}): CharacterSave {
   return {
@@ -64,6 +65,28 @@ describe('premie specjalizacji w walce', () => {
     const mental = simulate(character({ specializationId: 'mental', targetMob: target, combatState: { enemyHp: 22, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } }), 2, 2000);
     expect(body.kills).toBe(1);
     expect(mental.kills).toBe(0);
+  });
+});
+
+describe('umiejętności klasowe', () => {
+  it('przypisuje każdej specjalizacji umiejętność z potwierdzonym cooldownem Wiki', () => {
+    expect(skillForSpecialization('body')).toMatchObject({ name: 'Wir Miecza', cooldownSeconds: 15, manaCostWiki: 56 });
+    expect(skillForSpecialization('weapon')).toMatchObject({ name: 'Uderzenie Palcem', cooldownSeconds: 10 });
+    expect(skillForSpecialization('black-magic')).toMatchObject({ name: 'Mroczne Uderzenie', cooldownSeconds: 7 });
+    expect(skillForSpecialization('dragon')).toMatchObject({ name: 'Strzelający Smok', cooldownSeconds: 8 });
+    expect(skillForSpecialization('healer')).toMatchObject({ name: 'Rzut Piorunem', cooldownSeconds: 7 });
+    expect(skillForSpecialization('blade')).toMatchObject({ name: 'Zasadzka', cooldownSeconds: 15 });
+    expect(skillForSpecialization('archer')).toMatchObject({ name: 'Powtarzalny Strzał', cooldownSeconds: 15 });
+    expect(skillForSpecialization('unknown')).toBeNull();
+  });
+
+  it('automatycznie używa umiejętności po upływie jej czasu ładowania', () => {
+    const target = mob({ hp: 10000, damageMin: 0, damageMax: 0, drops: [] });
+    const base = character({ specializationId: 'black-magic', targetMob: target, combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } });
+    const beforeCooldown = simulate(base, 6, 6000);
+    const afterCooldown = simulate(base, 7, 7000);
+    expect(beforeCooldown.battleLog.some(event => event.text.includes('Mroczne Uderzenie'))).toBe(false);
+    expect(afterCooldown.battleLog.some(event => event.text.includes('Mroczne Uderzenie'))).toBe(true);
   });
 });
 
