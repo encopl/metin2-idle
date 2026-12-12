@@ -96,7 +96,9 @@ export function equipmentBonuses(c: CharacterSave) {
       if (apply.type === 'APPLY_INT') statAdds.int += apply.value;
       if (apply.type === 'APPLY_STR') statAdds.str += apply.value;
       if (apply.type === 'APPLY_DEX') statAdds.dex += apply.value;
-      if (apply.type === 'APPLY_DODGE' && Number.isFinite(apply.value)) result.dodge += Math.max(0, apply.value);\n      if (apply.type === 'APPLY_BLOCK' && Number.isFinite(apply.value)) result.blockChance += Math.max(0, apply.value);\n      if (apply.type === 'APPLY_PENETRATE_PCT' && Number.isFinite(apply.value)) result.penetrateChance += Math.max(0, apply.value);
+      if (apply.type === 'APPLY_DODGE' && Number.isFinite(apply.value)) result.dodge += Math.max(0, apply.value);
+      if (apply.type === 'APPLY_BLOCK' && Number.isFinite(apply.value)) result.blockChance += Math.max(0, apply.value);
+      if (apply.type === 'APPLY_PENETRATE_PCT' && Number.isFinite(apply.value)) result.penetrateChance += Math.max(0, apply.value);
       if (apply.type === 'APPLY_CRITICAL_PCT' && Number.isFinite(apply.value)) result.criticalChance += Math.max(0, apply.value);
     }
     if (item.slot === 'weapon') result.attack += Math.max(0, Math.floor(((item.values?.[3] ?? 0) + (item.values?.[4] ?? 0)) / 2));
