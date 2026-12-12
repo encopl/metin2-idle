@@ -5,7 +5,9 @@ import type { BossRecord, CharacterSave } from './database/db';
 import { bossCooldownLeft, canFightBoss, formatCooldown, simulateBossFight, startBossFight } from './engine/bosses';
 import { expNeededFor, formatDuration, simulate } from './engine/idle';
 
-type Tab = 'postac' | 'wyprawy' | 'ekwipunek' | 'questy' | 'ustawienia';
+type Tab = 'postac' | 'wyprawy' | 'ekwipunek' | 'bestiariusz' | 'questy' | 'ustawienia';
+type ProtoItem = { id:number; name:string|null; type:string; subtype:string; size:number|null; refine:number|null; refineSet:number|null; values:(number|string|null)[]; applies:{type:string;value:number|string|null}[]; limits:{type:string;value:number|string|null}[] };
+type ProtoMob = { id:number; name:string|null; rank:string; type:string; battleType:string; level:number|null; hp:number|null; damageMin:number|null; damageMax:number|null; defense:number|null; exp:number|null; goldMin:number|null; goldMax:number|null; dropItem:number|null; resistances:Record<string,number|null> };
 const fmt = (n: number) => Math.floor(n).toLocaleString('pl-PL');
 export default function App() {
   const [character, setCharacter] = useState<CharacterSave | null>(null);
@@ -17,6 +19,9 @@ export default function App() {
   const [message, setMessage] = useState('');
   const [dataCounts, setDataCounts] = useState<Record<string, number>>({});
   const [bosses, setBosses] = useState<BossRecord[]>([]);
+  const [protoItems, setProtoItems] = useState<ProtoItem[]>([]);
+  const [protoMobs, setProtoMobs] = useState<ProtoMob[]>([]);
+  const [catalogQuery, setCatalogQuery] = useState('');
   const [now, setNow] = useState(Date.now());
   const selectedClass = classes.find(c => c.id === classId)!;
   useEffect(() => {
@@ -32,8 +37,15 @@ export default function App() {
     }).catch(() => setMessage('Nie udało się odczytać lokalnego zapisu lub danych bossów.'));
     const on = () => setOnline(true), off = () => setOnline(false);
     window.addEventListener('online', on); window.addEventListener('offline', off);
-    const files = ['items','weapons','armors','monsters','maps','quests','skills','npcs','drop_tables','bosses'];
-    Promise.all(files.map(async file => { try { const r = await fetch(`./data/${file}.json`); const j = await r.json(); return [file, Array.isArray(j) ? j.length : 0] as const; } catch { return [file, 0] as const; } })).then(rows => setDataCounts(Object.fromEntries(rows)));
+    const files = ['items','weapons','armors','monsters','maps','quests','skills','npcs','drop_tables','bosses','proto_items','proto_mobs'];
+    Promise.all(files.map(async file => { try { const r = await fetch(`./data/${file}.json`); const j = await r.json(); return [file, Array.isArray(j) ? j.length : Array.isArray(j.records) ? j.records.length : 0] as const; } catch { return [file, 0] as const; } })).then(rows => setDataCounts(Object.fromEntries(rows)));
+    Promise.all([
+      fetch('./data/proto_items.json').then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch('./data/proto_mobs.json').then(r => r.ok ? r.json() : null).catch(() => null)
+    ]).then(([itemsData, mobsData]) => {
+      setProtoItems(Array.isArray(itemsData?.records) ? itemsData.records : []);
+      setProtoMobs(Array.isArray(mobsData?.records) ? mobsData.records : []);
+    });
     return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
   }, []);
   useEffect(() => { setSpecId(selectedClass.specs[0].id); }, [classId]);
@@ -73,9 +85,17 @@ export default function App() {
     const next = { ...character, autoCombat: !character.autoCombat, lastSimulatedAt: Date.now() };
     setCharacter(next); await saveCharacter(next);
   }
-  const nav: {id:Tab,label:string,icon:string}[] = [{id:'postac',label:'Postać',icon:'♟'},{id:'wyprawy',label:'Wyprawy',icon:'⚔'},{id:'ekwipunek',label:'Ekwipunek',icon:'▦'},{id:'questy',label:'Questy',icon:'📜'},{id:'ustawienia',label:'Opcje',icon:'⚙'}];
+  const nav: {id:Tab,label:string,icon:string}[] = [{id:'postac',label:'Postać',icon:'♟'},{id:'wyprawy',label:'Wyprawy',icon:'⚔'},{id:'ekwipunek',label:'Ekwipunek',icon:'▦'},{id:'bestiariusz',label:'Bestiariusz',icon:'☠'},{id:'questy',label:'Questy',icon:'📜'},{id:'ustawienia',label:'Opcje',icon:'⚙'}];
   const progress = character ? Math.min(100, character.exp / expNeededFor(character.level) * 100) : 0;
   const latestEvents = useMemo(() => character?.battleLog.slice(-8).reverse() ?? [], [character?.battleLog]);
+  const filteredItems = useMemo(() => {
+    const q = catalogQuery.trim().toLocaleLowerCase('pl-PL');
+    return protoItems.filter(item => !q || item.name?.toLocaleLowerCase('pl-PL').includes(q) || String(item.id).includes(q) || item.type.toLowerCase().includes(q)).slice(0, 60);
+  }, [protoItems, catalogQuery]);
+  const filteredMobs = useMemo(() => {
+    const q = catalogQuery.trim().toLocaleLowerCase('pl-PL');
+    return protoMobs.filter(mob => !q || mob.name?.toLocaleLowerCase('pl-PL').includes(q) || String(mob.id).includes(q) || mob.rank.toLowerCase().includes(q)).slice(0, 100);
+  }, [protoMobs, catalogQuery]);
   return <main className="app-shell">
     <header className="topbar"><div className="brand-mark">M2</div><div><div className="brand-title">METIN2 <span>IDLE</span></div><div className="brand-sub">KRONIKI ŚWIATA</div></div><div className={`connection ${online?'online':'offline'}`}>{online?'ONLINE':'OFFLINE'}</div></header>
     <section className="hero compact-hero"><div className="eyebrow">JEDNOOSOBOWE IDLE MMORPG</div><h1>Twoja legenda<br/><em>zaczyna się tutaj.</em></h1><p>Automatyczna walka, wyprawy i postęp offline. Twój świat pozostaje z Tobą.</p></section>
@@ -98,7 +118,8 @@ export default function App() {
       {tab==='wyprawy' && <section className="panel"><div className="section-kicker">POLOWANIA NA BOSSÓW</div><h2>{character.activeBossFight ? 'Walka z bossem' : 'Wybierz bossa'}</h2>
         {character.activeBossFight ? <div className="expedition-card"><span className="expedition-icon">☠</span><strong>{bosses.find(b=>b.id===character.activeBossFight?.bossId)?.name ?? 'Boss'}</strong><p>Auto walka działa również offline. Po zwycięstwie boss otrzyma 30-minutowy cooldown.</p><div className="countdown">HP bossa: {fmt(character.activeBossFight.bossHp)}</div><div className="notice">Walka trwa. Nie rozpoczynaj drugiego polowania jednocześnie.</div></div> : <><p className="muted">Każdy boss ma indywidualny cooldown 30 minut liczony od pokonania. Statystyki i nagrody będą pochodzić wyłącznie z zaimportowanych danych Wiki.</p>{bosses.length ? <div className="boss-list">{bosses.map(b=>{ const left=bossCooldownLeft(character,b.id,now); const ready=canFightBoss(character,b,now); const complete=b.hp!==null&&b.attack_min!==null&&b.attack_max!==null&&b.exp!==null&&b.yang!==null; return <div className="boss-row" key={b.id}><div><strong>{b.name}</strong><small>{b.level===null?'Poziom: brak danych':`Poziom ${b.level}`} · {b.hp===null?'HP: brak danych':`HP ${fmt(b.hp)}`}</small><small>{left>0?`Respawn za ${formatCooldown(left)}`:complete?'Gotowy do walki':'Brak kompletnych statystyk walki'}</small></div><button className="secondary-button" disabled={!ready} onClick={()=>void beginBossFight(b)}>{left>0?'Cooldown':complete?'Atakuj':'Niedostępny'}</button></div>})}</div> : <div className="empty-state"><span>☠</span><strong>Baza bossów nie została jeszcze zaimportowana.</strong><p>Importer musi pobrać i zweryfikować rekordy Wiki. Nie dodajemy fikcyjnych bossów ani statystyk.</p></div>}</>}
       </section>}
-      {tab==='ekwipunek' && <section className="panel"><div className="section-kicker">TWÓJ DOBYTEK</div><h2>Ekwipunek</h2>{character.inventory.length ? character.inventory.map(item=><div className="inventory-row" key={item.id}><span>▣</span><strong>{item.name}</strong><b>x{item.quantity}</b></div>) : <div className="empty-state"><span>▦</span><strong>Plecak jest pusty.</strong><p>Przedmioty zostaną dodane po imporcie i weryfikacji danych Wiki oraz tabel dropu.</p></div>}</section>}
+      {tab==='ekwipunek' && <section className="panel"><div className="section-kicker">TWÓJ DOBYTEK</div><h2>Ekwipunek</h2>{character.inventory.length ? character.inventory.map(item=><div className="inventory-row" key={item.id}><span>▣</span><strong>{item.name}</strong><b>x{item.quantity}</b></div>) : <div className="empty-state"><span>▦</span><strong>Plecak jest pusty.</strong><p>Przedmioty dodamy do ekwipunku po podłączeniu zweryfikowanych tabel dropu.</p></div>}<div className="section-kicker spaced">KATALOG PRZEDMIOTÓW · {protoItems.length.toLocaleString('pl-PL')}</div><input aria-label="Szukaj przedmiotu" value={catalogQuery} onChange={e=>setCatalogQuery(e.target.value)} placeholder="Szukaj nazwy, VNUM lub typu..." />{filteredItems.length ? <div className="boss-list">{filteredItems.map(item=><div className="boss-row" key={item.id}><div><strong>{item.name ?? 'Nieznany przedmiot'}</strong><small>VNUM {item.id} · {item.type} / {item.subtype}</small><small>{item.applies.filter(a=>a.type!=='APPLY_NONE' && a.value!==0).map(a=>`${a.type}: ${a.value}`).join(' · ') || 'Brak dodatkowych bonusów w prototypie'}</small></div></div>)}</div> : <div className="empty-state"><strong>Nie znaleziono przedmiotów.</strong></div>}<p className="muted tiny">Wyświetlono maksymalnie 60 wyników. Dane źródłowe pochodzą z prototypu TMP4 2023 i mają angielskie nazwy.</p></section>}
+      {tab==='bestiariusz' && <section className="panel"><div className="section-kicker">ENCYCLOPEDIA POTWORÓW · {protoMobs.length.toLocaleString('pl-PL')}</div><h2>Bestiariusz</h2><input aria-label="Szukaj potwora" value={catalogQuery} onChange={e=>setCatalogQuery(e.target.value)} placeholder="Szukaj potwora, VNUM lub rangi..." />{filteredMobs.length ? <div className="boss-list">{filteredMobs.map(mob=><div className="boss-row" key={mob.id}><div><strong>{mob.name ?? 'Nieznany potwór'}</strong><small>VNUM {mob.id} · Poziom {mob.level ?? '—'} · {mob.rank} · {mob.battleType}</small><small>HP {mob.hp?.toLocaleString('pl-PL') ?? '—'} · DMG {mob.damageMin ?? '—'}–{mob.damageMax ?? '—'} · DEF {mob.defense ?? '—'}</small><small>EXP {mob.exp?.toLocaleString('pl-PL') ?? '—'} · Yang {mob.goldMin ?? '—'}–{mob.goldMax ?? '—'} · Drop VNUM {mob.dropItem || '—'}</small></div></div>)}</div> : <div className="empty-state"><strong>Nie znaleziono potworów.</strong></div>}<p className="muted tiny">Wyświetlono maksymalnie 100 wyników. Pole Drop VNUM nie oznacza procentowej szansy dropu. Dane pochodzą z prototypu TMP4 2023.</p></section>}
       {tab==='questy' && <section className="panel"><div className="section-kicker">DZIENNIK ZADAŃ</div><h2>Questy</h2><div className="empty-state"><span>📜</span><strong>Brak aktywnych zadań.</strong><p>Questy zostaną podłączone po imporcie rzeczywistych danych źródłowych.</p></div></section>}
       {tab==='ustawienia' && <section className="panel"><div className="section-kicker">DANE I ZAPIS</div><h2>Ustawienia</h2><button className="secondary-button" onClick={()=>void exportSave()}>Eksportuj zapis postaci</button><label className="secondary-button file-button">Importuj zapis<input type="file" accept="application/json" onChange={e=>void handleImport(e.target.files?.[0])}/></label><div className="data-status"><strong>Lokalna baza gry</strong><span>Rekordy załadowane z paczek JSON</span>{Object.entries(dataCounts).map(([k,v])=><div key={k}><span>{k}.json</span><b>{v}</b></div>)}</div><p className="muted tiny">Zera oznaczają, że rzeczywisty import danych Wiki nie został jeszcze wykonany. Parametry walki treningowej są osobnym balansem gry.</p></section>}
     </>}
