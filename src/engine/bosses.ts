@@ -29,6 +29,11 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
   for (let sec = 0; sec < Math.max(0, Math.min(28800, Math.floor(elapsedSeconds))); sec++) {
     const at = now - (Math.max(0, Math.floor(elapsedSeconds)) - sec - 1) * 1000;
     if (!n.activeBossFight) break;
+    n.combatState.mpRegenClock = (n.combatState.mpRegenClock ?? 0) + 1;
+    if (n.combatState.mpRegenClock >= IDLE_BALANCE.mpRegenEvery) {
+      n.combatState.mpRegenClock = 0;
+      n.mp = Math.min(n.maxMp, n.mp + 1);
+    }
     if (n.hp <= 0) { n.hp = n.maxHp + characterBonuses(n).maxHp; n.activeBossFight = null; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Nie udało się pokonać bossa ${boss.name}. Walka zakończona porażką.`, kind: 'death' as const }].slice(-30); break; }
     fight.playerClock++; fight.bossClock++; fight.skillClock = (fight.skillClock ?? 0) + 1;
     const gear = characterBonuses(n);
