@@ -1,4 +1,5 @@
 import type { BattleEvent, CharacterSave, ExpeditionSave, InventoryEntry, MobCombatTarget } from '../database/db';
+import { specializationBonuses } from '../game/specializationRules';
 
 // To są jawnie oznaczone parametry autorskiego balansu Idle, a nie statystyki z Wiki Metin2.
 export const IDLE_BALANCE = { offlineCapSeconds: 8 * 60 * 60, playerAttackEvery: 2, enemyAttackEvery: 3, respawnSeconds: 5, skillEvery: 12 } as const;
@@ -16,6 +17,11 @@ export function equipmentBonuses(c: CharacterSave) {
     if (['body', 'head', 'shield', 'boots'].includes(item.slot)) result.defense += Math.max(0, item.values?.[1] ?? 0);
   }
   return result;
+}
+export function characterBonuses(c: CharacterSave) {
+  const gear = equipmentBonuses(c);
+  const spec = specializationBonuses(c);
+  return { attack: gear.attack + spec.attack, defense: gear.defense + spec.defense, maxHp: gear.maxHp + spec.maxHp };
 }
 // Neutral-rate interpretation verified against the source server code:
  // Type=drop: chanceRaw is a percentage scaled by 10,000 and compared with a 4,000,000 range.
@@ -75,8 +81,8 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
     if (c.expedition) continue;
     if (c.activeBossFight) continue; // boss hunt replaces normal training combat
     if (!c.autoCombat) continue;
-    if (state.respawn > 0) { state.respawn--; if (state.respawn === 0) c.hp = c.maxHp + equipmentBonuses(c).maxHp; continue; }
-    const enemy = enemyFor(c.level, c.targetMob); const gear = equipmentBonuses(c); state.enemyHp = Math.min(state.enemyHp, enemy.hp);
+    if (state.respawn > 0) { state.respawn--; if (state.respawn === 0) c.hp = c.maxHp + characterBonuses(c).maxHp; continue; }
+    const enemy = enemyFor(c.level, c.targetMob); const gear = characterBonuses(c); state.enemyHp = Math.min(state.enemyHp, enemy.hp);
     state.playerClock++; state.enemyClock++; state.skillClock++;
     let enemyDefeated = false;
     if (state.playerClock >= IDLE_BALANCE.playerAttackEvery) {
@@ -126,7 +132,7 @@ function grantExp(c: CharacterSave, amount: number, at: number): CharacterSave {
   let next = { ...c, exp: c.exp + amount };
   while (next.exp >= expNeeded(next.level)) {
     next.exp -= expNeeded(next.level); next.level++;
-    next.maxHp += 12; next.hp = next.maxHp + equipmentBonuses(next).maxHp; next.attack += 2; next.defense += 1;
+    next.maxHp += 12; next.hp = next.maxHp + characterBonuses(next).maxHp; next.attack += 2; next.defense += 1;
     next.battleLog = addLog(next.battleLog, `Awans na poziom ${next.level}! Statystyki wzrosły.`, 'level', at);
   }
   return next;
