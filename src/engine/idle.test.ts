@@ -357,6 +357,18 @@ describe('efekty enchantów potworów', () => {
     expect(result.hp).toBe(80);
   });
 
+  it('stosuje krytyki i przebicia enchantów przy magicznym ataku potwora', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.2);
+    const target = mob({ hp: 100000, damageMin: 20, damageMax: 20, defense: 0, level: 1, battleType: 'MAGIC', enchant: { critical: 100, penetrate: 100 }, drops: [] });
+    const result = simulate(character({
+      hp: 1000, maxHp: 1000, defense: 50, magicDefense: 0, status: { vit: 0, int: 0, str: 0, dex: 0 }, targetMob: target,
+      combatState: { enemyHp: 100000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
+    }), 3, 3000);
+    expect(result.battleLog.some(event => event.text.includes('przebija Twoją obronę'))).toBe(true);
+    expect(result.battleLog.some(event => event.text.includes('cios krytyczny'))).toBe(true);
+    expect(result.hp).toBe(860);
+  });
+
   it('stosuje korektę poziomu trucizny z serwera', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const target = mob({ hp: 100000, damageMin: 0, damageMax: 0, level: 1, enchant: { poison: 100 }, drops: [] });
@@ -811,6 +823,19 @@ describe('walki z bossami', () => {
       equipment: { bracelet: { vnum: 65, name: 'Odporność magia', slot: 'bracelet', applies: [{ type: 'APPLY_RESIST_MAGIC', value: 100 }], values: [] } }
     }), magicBoss, 1000);
     expect(simulateBossFight(magicDefender, magicBoss, 4, 5000).hp).toBe(1000);
+  });
+
+  it('stosuje krytyki i przebicia enchantów przy magicznym ataku bossa', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.2);
+    const magicBoss = { ...boss, hp: 18000, attack_min: 200, attack_max: 200, level: 1, battleType: 'MAGIC', enchant: { critical: 100, penetrate: 100 } };
+    const started = startBossFight(character({
+      hp: 100000, maxHp: 100000, defense: 50, magicDefense: 0, attack: 1,
+      status: { vit: 0, int: 0, str: 0, dex: 0 }
+    }), magicBoss, 1000);
+    const result = simulateBossFight(started, magicBoss, 4, 5000);
+    expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss przebija Twoją obronę'))).toBe(true);
+    expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss zadaje cios krytyczny'))).toBe(true);
+    expect(result.hp).toBe(99874);
   });
 
   it('nakłada truciznę i ogłuszenie z enchantów bossa', () => {
