@@ -81,7 +81,7 @@ function normalizeCharacter(raw: unknown): CharacterSave {
   const maxHp = finite(raw.maxHp, 100, 1);
   const equipment = readEquipment(raw.equipment);
   const gearHpBonus = equipmentSlots.reduce((sum, slot) => {
-    const equipped = equipment[slot];
+    const equipped = equipment?.[slot];
     return sum + (equipped?.applies.reduce((total, apply) => total + (apply.type === 'APPLY_MAX_HP' ? apply.value : 0), 0) ?? 0);
   }, 0);
   const item: CharacterSave = {
