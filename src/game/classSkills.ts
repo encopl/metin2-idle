@@ -103,10 +103,10 @@ export function skillForSpecialization(specializationId: string): ClassSkill | n
   return CLASS_SKILLS[specializationId] ?? null;
 }
 
-/** Autorski przyrost obrażeń Idle: pierwszy punkt odblokowuje skill, kolejne dodają 5 pp do bonusu. */
+/** Autorski przyrost obrażeń Idle: pierwszy punkt odblokowuje skill, kolejne poziomy podstawowe, udane księgi i kamienie dodają 5 pp do bonusu. */
 export function skillDamageRatio(skill: ClassSkill, skillLevel: number): number {
   if (skillLevel < 1) return 0;
-  return skill.bonusDamageRatio + (Math.max(1, Math.min(17, Math.floor(skillLevel))) - 1) * 0.05;
+  return skill.bonusDamageRatio + (Math.max(1, Math.min(82, Math.floor(skillLevel))) - 1) * 0.05;
 }
 
 export function skillProgressFor(character: CharacterSave, skill: ClassSkill): SkillProgressSave {
