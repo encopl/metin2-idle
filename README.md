@@ -211,3 +211,12 @@ Dodano bezpieczny podgląd kolejnego poziomu ulepszania na podstawie pól `refin
 - Bonusy INT, WIT, SIŁ, ZRĘ i uników z założonego ekwipunku wpływają na pochodne statystyki. Przy zdjęciu przedmiotu PE i PŻ są ograniczane do nowych maksimów.
 
 Źródła: [Statystyki i Punkty Statusu](https://pl-wiki.metin2.gameforge.com/index.php/Statystyki_i_Punkty_Statusu), [Okno Statusu](https://pl-wiki.metin2.gameforge.com/index.php/Okno_Statusu), [Wojownik – Umiejętności](https://pl-wiki.metin2.gameforge.com/index.php/Wojownik/Umiej%C4%99tno%C5%9Bci), [Sura – Umiejętności](https://pl-wiki.metin2.gameforge.com/index.php/Sura/Umiej%C4%99tno%C5%9Bci), [Szaman – Umiejętności](https://pl-wiki.metin2.gameforge.com/index.php/Szaman/Umiej%C4%99tno%C5%9Bci), [Ninja – Umiejętności](https://pl-wiki.metin2.gameforge.com/index.php/Ninja/Umiej%C4%99tno%C5%9Bci).
+## Rozwój umiejętności specjalizacji
+
+- Za każdy awans poziomu postać otrzymuje 1 punkt umiejętności; punkty są zapisywane i uwzględniane w eksporcie/importcie postaci. Starsze zapisy otrzymują wyrównanie punktów według dotychczasowego poziomu.
+- Punkty można rozdawać od poziomu 5. W tej wersji rozwijana jest jedna umiejętność przypisana do wybranej specjalizacji; pierwsze wydane oczko odblokowuje automatyczne używanie skilla.
+- Maksymalnie można zainwestować 20 punktów. Każdy punkt po pierwszym zwiększa autorski mnożnik dodatkowych obrażeń Idle o 5 punktów procentowych. Koszt PE i cooldown pozostają przypisane do danej umiejętności.
+- To uproszczony etap systemu rozwoju: Wiki opisuje sześć umiejętności dla każdej klasy, wybór profesji od poziomu 5 oraz przejścia podstawowy → Mistrz → Wielki Mistrz → Perfekcyjny Mistrz. W grze Idle obecnie dostępny jest jeden skill na specjalizację i podstawowa pula 20 punktów; księgi, losowy awans 17–20, stopnie M/G/P i pozostałe umiejętności klasowe będą osobnym etapem.
+- Punkty umiejętności są odrębne od punktów statusu. W grze Metin2 każdy awans poziomu daje punkt umiejętności, a punkty statusu są przyznawane osobno.
+
+Źródła: [Umiejętności – Metin2 Wiki PL](https://pl-wiki.metin2.gameforge.com/index.php/Umiej%C4%99tno%C5%9Bci), [Pierwsze kroki do poziomu 5](https://pl-wiki.metin2.gameforge.com/index.php/Pierwsze_kroki_do_poziomu_5), [Poziom](https://pl-wiki.metin2.gameforge.com/index.php/Poziom).
