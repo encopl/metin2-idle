@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
 import { bossCooldownLeft, canFightBoss, simulateBossFight, startBossFight } from './bosses';
 import { characterBonuses, equipmentBonuses, rollMobDrops, simulate } from './idle';
@@ -62,6 +62,7 @@ function mob(overrides: Partial<MobCombatTarget> = {}): MobCombatTarget {
   };
 }
 
+beforeEach(() => { vi.spyOn(Math, 'random').mockReturnValue(0.99); });
 afterEach(() => vi.restoreAllMocks());
 
 describe('punkty statusu', () => {
