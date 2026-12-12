@@ -131,7 +131,7 @@ export default function App() {
       setMessage('Ten potwór nie ma kompletnych statystyk walki w źródłowym prototypie.');
       return;
     }
-    const target: MobCombatTarget = { id: mob.id, name: mob.name ?? `Potwór ${mob.id}`, level: mob.level, hp: mob.hp, damageMin: mob.damageMin, damageMax: mob.damageMax, defense: mob.defense, exp: mob.exp, goldMin: mob.goldMin, goldMax: mob.goldMax, drops: mob.drops ?? [] };
+    const target: MobCombatTarget = { id: mob.id, name: mob.name ?? `Potwór ${mob.id}`, level: mob.level, hp: mob.hp, damageMin: mob.damageMin, damageMax: mob.damageMax, defense: mob.defense, exp: mob.exp, goldMin: mob.goldMin, goldMax: mob.goldMax, battleType: mob.battleType, resistances: mob.resistances, drops: mob.drops ?? [] };
     const next: CharacterSave = { ...character, targetMob: target, combatState: { ...character.combatState, enemyHp: target.hp, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }, lastSimulatedAt: Date.now() };
     setCharacter(next); await saveCharacter(next); setMessage(`Wybrano cel polowania: ${target.name}. Auto walka wykorzystuje teraz jego statystyki.`);
   }
