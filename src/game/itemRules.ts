@@ -27,3 +27,22 @@ export function canClassUseItem(antiFlag: string | null | undefined, classId: Ch
 export function formatBlockedClasses(antiFlag: string | null | undefined): string {
   return blockedClassesByAntiFlag(antiFlag).map(classId => CLASS_NAMES[classId]).join(', ');
 }
+
+const EQUIPMENT_WEAR_FLAGS = new Set([
+  'WEAR_WEAPON', 'WEAR_BODY', 'WEAR_HEAD', 'WEAR_SHIELD', 'WEAR_WRIST',
+  'WEAR_FOOTS', 'WEAR_NECK', 'WEAR_EAR', 'WEAR_BELT'
+]);
+
+export function canEquipItemData(
+  item: { wear?: string; antiFlag?: string; limits?: { type: string; value: number | string | null }[] },
+  classId: CharacterSave['classId'],
+  level: number
+): boolean {
+  const wearFlags = (item.wear ?? '').split('|').map(flag => flag.trim());
+  if (!wearFlags.some(flag => EQUIPMENT_WEAR_FLAGS.has(flag))) return false;
+  if (!canClassUseItem(item.antiFlag, classId)) return false;
+  const requiredLevel = (item.limits ?? [])
+    .filter(limit => limit.type === 'LEVEL' && typeof limit.value === 'number')
+    .reduce((highest, limit) => Math.max(highest, limit.value as number), 0);
+  return level >= requiredLevel;
+}
