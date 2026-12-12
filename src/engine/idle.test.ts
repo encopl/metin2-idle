@@ -60,8 +60,8 @@ describe('premie specjalizacji w walce', () => {
 
   it('premia ofensywna specjalizacji zwiększa obrażenia zadawane potworowi', () => {
     const target = mob({ hp: 22, damageMin: 0, damageMax: 0, drops: [] });
-    const body = simulate(character({ specializationId: 'body', targetMob: target }), 2, 2000);
-    const mental = simulate(character({ specializationId: 'mental', targetMob: target }), 2, 2000);
+    const body = simulate(character({ specializationId: 'body', targetMob: target, combatState: { enemyHp: 22, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } }), 2, 2000);
+    const mental = simulate(character({ specializationId: 'mental', targetMob: target, combatState: { enemyHp: 22, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } }), 2, 2000);
     expect(body.kills).toBe(1);
     expect(mental.kills).toBe(0);
   });
