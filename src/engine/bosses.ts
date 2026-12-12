@@ -1,6 +1,6 @@
 import type { BossFightSave, BossRecord, CharacterSave } from '../database/db';
 import { characterBonuses, IDLE_BALANCE } from './idle';
-import { skillDamageRatio, skillForSpecialization } from '../game/classSkills';
+import { skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 
 export const BOSS_RESPAWN_MS = 30 * 60 * 1000;
 export function bossCooldownLeft(c: CharacterSave, bossId: string, now = Date.now()) {
@@ -13,7 +13,7 @@ export function canFightBoss(c: CharacterSave, boss: BossRecord, now = Date.now(
 }
 export function startBossFight(c: CharacterSave, boss: BossRecord, now = Date.now()): CharacterSave {
   if (!canFightBoss(c, boss, now)) return c;
-  const fight: BossFightSave = { bossId: boss.id, bossHp: boss.hp!, playerClock: 0, bossClock: 0, skillClock: 0 };
+  const fight: BossFightSave = { bossId: boss.id, bossHp: boss.hp!, playerClock: 0, bossClock: 0, skillClock: 0, skillClocks: {} };
   return { ...c, activeBossFight: fight, lastSimulatedAt: now, battleLog: [...c.battleLog, { at: new Date(now).toISOString(), text: `Rozpoczęto walkę z bossem: ${boss.name}.`, kind: 'info' as const }].slice(-30) };
 }
 function grantBossExp(c: CharacterSave, amount: number, at: number): CharacterSave {
@@ -26,6 +26,9 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
   let n: CharacterSave = { ...c, bossCooldowns: { ...(c.bossCooldowns ?? {}) }, activeBossFight: { ...c.activeBossFight }, battleLog: [...c.battleLog] };
   const fight = n.activeBossFight!;
   const activeSkill = skillForSpecialization(n.specializationId);
+  const activeSkills = skillsForSpecialization(n.specializationId);
+  fight.skillClocks ??= {};
+  if (activeSkill && fight.skillClocks[activeSkill.id] === undefined) fight.skillClocks[activeSkill.id] = fight.skillClock ?? 0;
   for (let sec = 0; sec < Math.max(0, Math.min(28800, Math.floor(elapsedSeconds))); sec++) {
     const at = now - (Math.max(0, Math.floor(elapsedSeconds)) - sec - 1) * 1000;
     if (!n.activeBossFight) break;
@@ -36,19 +39,29 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
     }
     if (n.hp <= 0) { n.hp = n.maxHp + characterBonuses(n).maxHp; n.activeBossFight = null; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Nie udało się pokonać bossa ${boss.name}. Walka zakończona porażką.`, kind: 'death' as const }].slice(-30); break; }
     fight.playerClock++; fight.bossClock++; fight.skillClock = (fight.skillClock ?? 0) + 1;
+    for (const candidate of activeSkills) if (candidate.role !== 'passive' && candidate.cooldownSeconds !== null && skillProgressFor(n, candidate).basicPoints > 0) fight.skillClocks![candidate.id] = (fight.skillClocks![candidate.id] ?? 0) + 1;
     const gear = characterBonuses(n);
     if (fight.playerClock >= 2) {
       fight.playerClock = 0;
-      const skill = !!activeSkill && n.skillLevel > 0 && fight.skillClock >= activeSkill.cooldownSeconds && n.mp >= activeSkill.manaCostWiki;
-      if (skill && activeSkill) {
-        fight.skillClock = 0;
-        n.mp -= activeSkill.manaCostWiki;
-        n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Użyto umiejętności: ${activeSkill.name} (-${activeSkill.manaCostWiki} PE).`, kind: 'hit' as const }].slice(-30);
+      const skill = activeSkills.find(candidate => {
+        if (candidate.role === 'passive' || candidate.cooldownSeconds === null) return false;
+        const progress = skillProgressFor(n, candidate);
+        if (progress.basicPoints <= 0 || n.mp < candidate.manaCostWiki || (fight.skillClocks![candidate.id] ?? 0) < candidate.cooldownSeconds) return false;
+        if (candidate.role === 'heal' && n.hp >= (n.maxHp + gear.maxHp) * 0.8) return false;
+        return true;
+      }) ?? null;
+      const skillProgress = skill ? skillProgressFor(n, skill) : null;
+      if (skill && skillProgress) {
+        fight.skillClocks![skill.id] = 0;
+        if (skill.id === activeSkill?.id) fight.skillClock = 0;
+        n.mp -= skill.manaCostWiki;
+        n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Użyto umiejętności: ${skill.name} (-${skill.manaCostWiki} PE).`, kind: 'hit' as const }].slice(-30);
       }
       const attack = n.attack + gear.attack;
       const magicAttack = n.magicAttack + gear.magicAttack;
-      const skillBase = skill && activeSkill?.damageType === 'magical' ? magicAttack : attack;
-      fight.bossHp -= Math.max(1, skillBase + (skill && activeSkill ? Math.floor(skillBase * skillDamageRatio(activeSkill, n.skillLevel)) : 0));
+      if (skill?.role === 'heal') n.hp = Math.min(n.maxHp + gear.maxHp, n.hp + Math.max(20, magicAttack * 3 + (skillProgress?.basicPoints ?? 0) * 5));
+      const skillBase = skill?.role === 'attack' && skill.damageType === 'magical' ? magicAttack : attack;
+      fight.bossHp -= Math.max(1, skill?.role === 'attack' ? skillBase + Math.floor(skillBase * skillDamageRatio(skill, (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0))) : skillBase);
     }
     if (fight.bossHp <= 0) {
       n.kills++; n.yang += boss.yang; n = grantBossExp(n, boss.exp, at);
