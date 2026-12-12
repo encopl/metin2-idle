@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie';
+import { initialStatus, statusPointsForLevel, type CharacterStatus } from '../game/status';
 
 export interface BattleEvent { at: string; text: string; kind: 'hit' | 'reward' | 'level' | 'death' | 'info' }
 export interface InventoryEntry { id: string; name: string; quantity: number; source: 'game-balance' | 'wiki' | 'server-proto'; vnum?: number }
@@ -15,7 +16,7 @@ export interface CombatState { enemyHp: number; playerClock: number; enemyClock:
 export interface CharacterSave {
   id: string; name: string; classId: 'warrior' | 'sura' | 'shaman' | 'ninja'; specializationId: string;
   level: number; exp: number; createdAt: string; updatedAt: string;
-  hp: number; maxHp: number; mp: number; maxMp: number; attack: number; defense: number; yang: number; kills: number;
+  hp: number; maxHp: number; mp: number; maxMp: number; status: CharacterStatus; statusPoints: number; attack: number; defense: number; yang: number; kills: number;
   lastSimulatedAt: number; totalOfflineSeconds: number; battleLog: BattleEvent[];
   inventory: InventoryEntry[]; equipment?: EquipmentSave; expedition: ExpeditionSave | null; autoCombat: boolean; combatState: CombatState;
   bossCooldowns?: Record<string, number>; activeBossFight?: BossFightSave | null; targetMob?: MobCombatTarget | null;
@@ -45,6 +46,13 @@ class GameDatabase extends Dexie {
         c.maxMp ??= 100 + Math.max(1, c.level ?? 1) * 5;
         c.mp ??= c.maxMp;
         if (c.combatState) c.combatState.mpRegenClock ??= 0;
+      });
+    });
+    this.version(6).stores({ characters: 'id, name, updatedAt' }).upgrade(async tx => {
+      await tx.table('characters').toCollection().modify((c: Partial<CharacterSave>) => {
+        const classId = c.classId ?? 'warrior';
+        c.status ??= initialStatus(classId);
+        c.statusPoints ??= statusPointsForLevel(c.level ?? 1);
       });
     });
   }
