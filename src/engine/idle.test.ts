@@ -813,6 +813,18 @@ describe('walki z bossami', () => {
     expect(simulateBossFight(magicDefender, magicBoss, 4, 5000).hp).toBe(1000);
   });
 
+  it('nakłada truciznę i ogłuszenie z enchantów bossa', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const enchantedBoss = { ...boss, hp: 18000, attack_min: 200, attack_max: 200, level: 1, enchant: { poison: 100, stun: 100 } };
+    const started = startBossFight(character({ hp: 1000, maxHp: 1000, defense: 0, attack: 1 }), enchantedBoss, 1000);
+    const result = simulateBossFight(started, enchantedBoss, 5, 6000);
+    expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss zatruwa Cię'))).toBe(true);
+    expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss ogłusza Cię'))).toBe(true);
+    expect(result.hp).toBe(938);
+    expect(result.activeBossFight?.playerPoisonTicksRemaining).toBe(9);
+    expect(result.activeBossFight?.playerStunSeconds).toBe(1);
+  });
+
   it('rzeczywiście redukuje cios bossa dzięki odporności żywiołowej w symulacji', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.99);
     const target = { ...boss, hp: 18000, attack_min: 200, attack_max: 200, element: 'wind' as const };
