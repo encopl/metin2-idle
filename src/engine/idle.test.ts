@@ -419,6 +419,11 @@ describe('walki z bossami', () => {
       bracelet: { vnum: 11, name: 'Bransoleta', slot: 'bracelet', applies: [{ type: 'APPLY_ATTBONUS_UNDEAD', value: 15 }], values: [] }
     } });
     expect(bossRaceDamageBonus(geared, undeadBoss)).toBe(35);
+    const genericGear = character({ equipment: {
+      weapon: { vnum: 14, name: 'Broń na potwory', slot: 'weapon', applies: [{ type: 'APPLY_ATTBONUS_MONSTER', value: 10 }], values: [] },
+      bracelet: { vnum: 15, name: 'Bonus rasowy', slot: 'bracelet', applies: [{ type: 'APPLY_ATTBONUS_UNDEAD', value: 15 }], values: [] }
+    } });
+    expect(bossRaceDamageBonus(genericGear, undeadBoss)).toBe(25);
     expect(bossRaceDamageBonus(character(), undeadBoss)).toBe(0);
   });
 
