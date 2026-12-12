@@ -46,7 +46,9 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
         n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Użyto umiejętności: ${activeSkill.name} (-${activeSkill.manaCostWiki} PE).`, kind: 'hit' as const }].slice(-30);
       }
       const attack = n.attack + gear.attack;
-      fight.bossHp -= Math.max(1, attack + (skill && activeSkill ? Math.floor(attack * activeSkill.bonusDamageRatio) : 0));
+      const magicAttack = n.magicAttack + gear.magicAttack;
+      const skillBase = skill && activeSkill?.damageType === 'magical' ? magicAttack : attack;
+      fight.bossHp -= Math.max(1, skillBase + (skill && activeSkill ? Math.floor(skillBase * activeSkill.bonusDamageRatio) : 0));
     }
     if (fight.bossHp <= 0) {
       n.kills++; n.yang += boss.yang; n = grantBossExp(n, boss.exp, at);
