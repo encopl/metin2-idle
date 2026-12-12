@@ -72,10 +72,16 @@ export function rollMobDrops(inventory: InventoryEntry[], target: MobCombatTarge
   const add = (entry: { itemVnum: number; itemName: string | null; quantity: number }) => {
     if (!Number.isFinite(entry.itemVnum) || entry.itemVnum <= 0 || entry.quantity <= 0) return;
     const name = entry.itemName?.trim() || `Przedmiot VNUM ${entry.itemVnum}`;
-    const existing = next.find(item => item.vnum === entry.itemVnum);
-    if (existing) existing.quantity += entry.quantity;
-    else next.push({ id: crypto.randomUUID(), name, quantity: entry.quantity, source: 'server-proto', vnum: entry.itemVnum });
-    dropped.push({ id: crypto.randomUUID(), name, quantity: entry.quantity, source: 'server-proto', vnum: entry.itemVnum });
+    const matching = next.filter(item => item.vnum === entry.itemVnum);
+    if (matching.length) {
+      matching[0].quantity += entry.quantity + matching.slice(1).reduce((sum, item) => sum + item.quantity, 0);
+      for (const duplicate of matching.slice(1)) next.splice(next.indexOf(duplicate), 1);
+    } else {
+      next.push({ id: crypto.randomUUID(), name, quantity: entry.quantity, source: 'server-proto', vnum: entry.itemVnum });
+    }
+    const alreadyDropped = dropped.find(item => item.vnum === entry.itemVnum);
+    if (alreadyDropped) alreadyDropped.quantity += entry.quantity;
+    else dropped.push({ id: crypto.randomUUID(), name, quantity: entry.quantity, source: 'server-proto', vnum: entry.itemVnum });
   };
   for (const group of target.drops ?? []) {
     if (group.type === 'drop') {
