@@ -17,6 +17,7 @@ function character(overrides: Partial<CharacterSave> = {}): CharacterSave {
     skillLevel: 0,
     skillMastery: 'basic',
     skillBookSuccesses: 0,
+    skillStoneSuccesses: 0,
     skillNextBookAt: 0,
     createdAt: new Date(0).toISOString(),
     updatedAt: new Date(0).toISOString(),
