@@ -67,6 +67,27 @@ export function mobElementResistance(c: CharacterSave, target: Pick<MobCombatTar
   return Math.max(0, Math.min(MOB_MAX_ELEMENTAL_RESISTANCE, total));
 }
 
+const MOB_WEAPON_RESIST_KEY: Record<string, string> = {
+  WEAPON_SWORD: 'sword',
+  WEAPON_TWO_HANDED: 'twoHand',
+  WEAPON_DAGGER: 'dagger',
+  WEAPON_BELL: 'bell',
+  WEAPON_FAN: 'fan',
+  WEAPON_BOW: 'bow'
+};
+
+export function mobWeaponResistance(c: CharacterSave, target: Pick<MobCombatTarget, 'resistances'>): number {
+  const weaponType = c.equipment?.weapon?.weaponType;
+  const key = weaponType ? MOB_WEAPON_RESIST_KEY[weaponType] : undefined;
+  const value = key ? target.resistances?.[key] : null;
+  return typeof value === 'number' && Number.isFinite(value) ? Math.max(-100, Math.min(100, value)) : 0;
+}
+
+export function applyMobWeaponResistance(damage: number, resistancePercent: number): number {
+  const resistance = Math.max(-100, Math.min(100, Number.isFinite(resistancePercent) ? resistancePercent : 0));
+  return Math.max(0, Math.floor(damage * (100 - resistance) / 100));
+}
+
 export function applyMobElementResistance(incomingDamage: number, resistancePercent: number): number {
   const resistance = Math.max(0, Math.min(MOB_MAX_ELEMENTAL_RESISTANCE, resistancePercent));
   return Math.max(1, Math.floor(incomingDamage * (1 - resistance / 100)));
@@ -277,6 +298,9 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
       let damage = skill && skill.role === 'attack' && skill.damageType === 'magical'
         ? (() => { const resistance = Math.max(0, Math.min(100, enemy.magicResistance)); const resisted = Math.max(1, effectiveMagicAttack - Math.floor(effectiveMagicAttack * resistance / 100)); return resisted + Math.floor(resisted * skillDamageRatio(skill, (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0))); })()
         : Math.max(1, effectiveAttack - (penetrates ? 0 : enemy.defense) + (skill?.role === 'attack' && skill.damageType === 'physical' ? Math.floor(effectiveAttack * skillDamageRatio(skill, (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0))) : 0));
+      if (c.targetMob && !(skill && skill.role === 'attack' && skill.damageType === 'magical')) {
+        damage = applyMobWeaponResistance(damage, mobWeaponResistance(c, c.targetMob));
+      }
       if (penetrates) c.battleLog = addLog(c.battleLog, '🛡️ Przebicie obrony przeciwnika!', 'info', t);
       if (skill?.role === 'attack') {
         const signature = (skill.name + ' ' + skill.effect).toLowerCase();
