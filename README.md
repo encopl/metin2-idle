@@ -280,3 +280,5 @@ Z prototypu TMP4 po dokładnym VNUM importowane są również enchanty ataków. 
 - Niepowodzenie pobiera koszt Yang, ale nie niszczy przedmiotu i nie obniża jego poziomu.
 - Aktualny autorski balans Idle: szanse +0→+1 do +8→+9 wynoszą kolejno 90%, 85%, 80%, 70%, 60%, 50%, 40%, 30% i 20%; koszty wynoszą 1 000, 2 500, 5 000, 10 000, 20 000, 40 000, 75 000, 125 000 i 200 000 Yang.
 - To jawna tabela balansu Idle, a nie odtworzenie serwerowej `refine_proto`. Materiały i kamienie ulepszające zostaną podłączone dopiero po imporcie wiarygodnych receptur; gra nie udaje, że zna brakujące koszty materiałowe.
+- Ulepszanie działa także na już założonym wyposażeniu; po sukcesie aktualizowane są VNUM, nazwa, wartości i bonusy z kolejnego rekordu prototypu. Przy zdejmowaniu lub zamianie przedmiotu poziom ulepszenia jest zachowywany.
+- Stosy dropu +0 są rozdzielane od przedmiotów ulepszonych, nawet jeśli mają ten sam VNUM, aby zwykły drop nie usuwał poziomu ulepszenia.
