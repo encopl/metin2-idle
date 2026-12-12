@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
-import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, startBossFight } from './bosses';
+import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, equipmentBossBonusSummary, startBossFight } from './bosses';
 import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, rollMobDrops, rollYangReward, simulate } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { dodgeFromDexterity, initialStatus, statusBonuses } from '../game/status';
@@ -432,6 +432,22 @@ describe('walki z bossami', () => {
     expect(applyBossElementResistance(100, 35)).toBe(65);
     expect(applyBossElementResistance(100, 100)).toBe(25);
     expect(bossElementResistance(character(), windBoss)).toBe(0);
+  });
+
+  it('pokazuje czytelne sumy bonusów rasowych i odporności z wyposażenia', () => {
+    const geared = character({ equipment: {
+      weapon: { vnum: 40, name: 'Miecz', slot: 'weapon', applies: [
+        { type: 'APPLY_ATTBONUS_UNDEAD', value: 10 },
+        { type: 'APPLY_ATTBONUS_UNDEAD', value: 5 }
+      ], values: [] },
+      bracelet: { vnum: 41, name: 'Bransoleta', slot: 'bracelet', applies: [
+        { type: 'APPLY_RESIST_WIND', value: 20 }
+      ], values: [] }
+    } });
+    expect(equipmentBossBonusSummary(geared)).toEqual([
+      'Silny przeciwko Nieumarli +15%',
+      'Odporność na Wiatr 20%'
+    ]);
   });
 
   it('ogranicza odporność i bonus rasowy oraz ignoruje ujemne lub niefinitywne wartości', () => {
