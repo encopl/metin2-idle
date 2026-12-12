@@ -261,4 +261,4 @@ W `docs/combat-mechanics-tmp4.md` zapisano reguły potwierdzone w kodzie serwera
 
 ### Enchanty potworów i bossów
 
-Z prototypu TMP4 po dokładnym VNUM importowane są również enchanty ataków. Silnik obsługuje truciznę, korektę jej szansy zależną od różnicy poziomów, redukcję obrażeń przez `APPLY_POISON_REDUCE` oraz ogłuszenie. Efekty gracza są zapisywane i rozliczane także w walce offline. Spowolnienie ruchu nie wpływa na tempo walki Idle i nie jest symulowane. Szczegóły źródłowe: `docs/combat-mechanics-tmp4.md`.
+Z prototypu TMP4 po dokładnym VNUM importowane są również enchanty ataków. Silnik obsługuje truciznę, korektę jej szansy zależną od różnicy poziomów, redukcję obrażeń przez `APPLY_POISON_REDUCE`, ogłuszenie oraz krytyki i przebicia w magicznych atakach potworów. Efekty gracza są zapisywane i rozliczane także w walce offline. Spowolnienie ruchu nie wpływa na tempo walki Idle i nie jest symulowane. Szczegóły źródłowe: `docs/combat-mechanics-tmp4.md`.
