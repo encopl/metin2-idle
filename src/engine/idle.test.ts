@@ -110,7 +110,7 @@ describe('bony przebicia, bloku i uniku', () => {
       combatState: { enemyHp: 1000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
     });
     const result = simulate(equipped, 2, 2000);
-    expect(result.combatState.enemyHp).toBe(980);
+    expect(result.combatState.enemyHp).toBe(968);
     expect(result.battleLog.some(event => event.text.includes('Przebicie obrony'))).toBe(true);
   });
 
@@ -369,7 +369,7 @@ describe('kategorie rasowe i żywioły zwykłych potworów', () => {
       combatState: { enemyHp: 18000, playerClock: 0, enemyClock: 2, skillClock: 0, respawn: 0 }
     }), 3, 3000);
     const incomingText = (result: CharacterSave) => result.battleLog.map(event => event.text).find(text => text.includes('zadaje Ci'));
-    expect(incomingText(plain)).toContain('191 obrażeń');
+    expect(incomingText(plain)).toContain('192 obrażeń');
     expect(incomingText(geared)).toContain('95 obrażeń');
   });
 });
@@ -428,14 +428,14 @@ describe('silnik walki i nagród', () => {
     expect(result.inventory).toHaveLength(0);
   });
 
-  it('stosuje obronę magiczną przeciw potworowi typu MAGIC i obronę fizyczną z unikami przeciw MELEE', () => {
+  it('stosuje obronę magiczną i fizyczną, nie traktując uniku jako dodatkowej obrony wręcz', () => {
     const magicTarget = mob({ hp: 10000, damageMin: 20, damageMax: 20, battleType: 'MAGIC', drops: [] });
     const meleeTarget = mob({ hp: 10000, damageMin: 20, damageMax: 20, battleType: 'MELEE', drops: [] });
     const base = { hp: 100, magicDefense: 10, targetMob: magicTarget, combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } };
     const magicResult = simulate(character(base), 3, 3000);
     const meleeResult = simulate(character({ ...base, targetMob: meleeTarget }), 3, 3000);
     expect(magicResult.hp).toBe(94);
-    expect(meleeResult.hp).toBe(89);
+    expect(meleeResult.hp).toBe(88);
   });
 
   it('przyznaje EXP i przedmiot po pokonaniu potwora bez kary poziomów', () => {
