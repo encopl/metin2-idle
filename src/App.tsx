@@ -6,6 +6,7 @@ import type { BossRecord, CharacterSave, MobCombatTarget, EquipmentSlot, Equippe
 import { bossCooldownLeft, canFightBoss, formatCooldown, simulateBossFight, startBossFight } from './engine/bosses';
 import { characterBonuses, equipmentBonuses, expNeededFor, formatDuration, simulate } from './engine/idle';
 import { specializationBonuses } from './game/specializationRules';
+import { skillForSpecialization } from './game/classSkills';
 
 type Tab = 'postac' | 'wyprawy' | 'ekwipunek' | 'bestiariusz' | 'questy' | 'swiat' | 'ustawienia';
 type ProtoItem = { id:number; name:string|null; type:string; subtype:string; antiFlag?:string; wear?:string; size:number|null; refine:number|null; refineSet:number|null; values:(number|string|null)[]; applies:{type:string;value:number|string|null}[]; limits:{type:string;value:number|string|null}[] };
@@ -193,6 +194,7 @@ export default function App() {
   const nav: {id:Tab,label:string,icon:string}[] = [{id:'postac',label:'Postać',icon:'♟'},{id:'wyprawy',label:'Wyprawy',icon:'⚔'},{id:'ekwipunek',label:'Ekwipunek',icon:'▦'},{id:'bestiariusz',label:'Bestiariusz',icon:'☠'},{id:'questy',label:'Questy',icon:'📜'},{id:'swiat',label:'Świat',icon:'🌍'},{id:'ustawienia',label:'Opcje',icon:'⚙'}];
   const progress = character ? Math.min(100, character.exp / expNeededFor(character.level) * 100) : 0;
   const effectiveMaxHp = character ? Math.max(1, character.maxHp + characterBonuses(character).maxHp) : 1;
+  const currentSkill = character ? skillForSpecialization(character.specializationId) : null;
   const latestEvents = useMemo(() => character?.battleLog.slice(-8).reverse() ?? [], [character?.battleLog]);
   const filteredItems = useMemo(() => {
     const q = catalogQuery.trim().toLocaleLowerCase('pl-PL');
@@ -265,7 +267,7 @@ export default function App() {
       <nav className="tabs">{nav.map(n=><button key={n.id} className={tab===n.id?'active':''} onClick={()=>setTab(n.id)}><span>{n.icon}</span>{n.label}</button>)}</nav>
       {tab==='postac' && <>
         <section className="panel"><div className="panel-heading"><div><div className="section-kicker">KARTA POSTACI</div><h2>{character.name}</h2></div><span className="status-pill live">AUTO {character.autoCombat?'ON':'OFF'}</span></div>
-          <div className="stat-grid"><div><small>ZDROWIE</small><strong>{fmt(character.hp)} / {fmt(character.maxHp + characterBonuses(character).maxHp)}</strong><div className="mini-track"><i style={{width:`${Math.max(0,Math.min(100,character.hp/effectiveMaxHp*100))}%`}}/></div></div><div><small>ATAK</small><strong>{fmt(character.attack + characterBonuses(character).attack)}</strong></div><div><small>OBRONA</small><strong>{fmt(character.defense + characterBonuses(character).defense)}</strong></div><div><small>YANG</small><strong>{fmt(character.yang)}</strong></div></div>
+          <div className="stat-grid"><div><small>ZDROWIE</small><strong>{fmt(character.hp)} / {fmt(character.maxHp + characterBonuses(character).maxHp)}</strong><div className="mini-track"><i style={{width:`${Math.max(0,Math.min(100,character.hp/effectiveMaxHp*100))}%`}}/></div></div><div><small>ATAK</small><strong>{fmt(character.attack + characterBonuses(character).attack)}</strong></div><div><small>OBRONA</small><strong>{fmt(character.defense + characterBonuses(character).defense)}</strong></div><div><small>YANG</small><strong>{fmt(character.yang)}</strong></div></div>{currentSkill && <div className="notice"><b>Umiejętność automatyczna: {currentSkill.name}</b><br/>{currentSkill.effect} · ładowanie: {currentSkill.cooldownSeconds} s · koszt PE w Wiki: {currentSkill.manaCostWiki}.<br/><span className="muted tiny">Cooldown pochodzi z polskiej Wiki. Premia obrażeń jest autorskim balansem Idle; PE nie jest jeszcze zużywane przez silnik.</span><br/><a href={currentSkill.sourceUrl} target="_blank" rel="noreferrer">Dane umiejętności w Wiki ↗</a></div>}
           <div className="exp-line"><span>DOŚWIADCZENIE</span><b>{fmt(character.exp)} / {fmt(expNeededFor(character.level))} EXP</b></div><div className="progress-track"><span style={{width:`${progress}%`}}/></div>
           <div className="combat-controls"><button className={`primary-button ${character.autoCombat?'active-combat':''}`} onClick={toggleAuto}>{character.autoCombat?'Ⅱ Wstrzymaj auto walkę':'▶ Wznów auto walkę'}</button></div>
           <div className="combat-summary"><span>☠ Pokonani: <b>{fmt(character.kills)}</b></span><span>◷ Offline: <b>{formatDuration(character.totalOfflineSeconds)}</b></span></div>
