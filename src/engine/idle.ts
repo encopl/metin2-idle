@@ -1,12 +1,13 @@
 import type { BattleEvent, CharacterSave, ExpeditionSave, InventoryEntry, MobCombatTarget } from '../database/db';
 import { specializationBonuses } from '../game/specializationRules';
 import { skillForSpecialization } from '../game/classSkills';
+import { statusBonuses } from '../game/status';
 
 // To są jawnie oznaczone parametry autorskiego balansu Idle, a nie statystyki z Wiki Metin2.
 export const IDLE_BALANCE = { offlineCapSeconds: 8 * 60 * 60, playerAttackEvery: 2, enemyAttackEvery: 3, respawnSeconds: 5, skillEvery: 12, mpRegenEvery: 5, mpPerLevel: 5 } as const;
 const enemyFor = (level: number, target?: MobCombatTarget | null) => target ? ({ name: target.name, hp: target.hp, attack: Math.max(1, Math.floor((target.damageMin + target.damageMax) / 2)), defense: target.defense, exp: target.exp, yang: Math.floor((target.goldMin + target.goldMax) / 2) }) : ({ name: 'Konstrukt treningowy', hp: 34 + level * 13, attack: 3 + Math.floor(level * 1.7), defense: Math.floor(level * 0.6), exp: 18 + level * 7, yang: 2 + Math.floor(level * 1.4) });
 export function equipmentBonuses(c: CharacterSave) {
-  const result = { attack: 0, defense: 0, maxHp: 0 };
+  const result = { attack: 0, defense: 0, maxHp: 0, maxMp: 0 };
   for (const item of Object.values(c.equipment ?? {})) {
     if (!item) continue;
     for (const apply of item.applies ?? []) {
@@ -22,7 +23,8 @@ export function equipmentBonuses(c: CharacterSave) {
 export function characterBonuses(c: CharacterSave) {
   const gear = equipmentBonuses(c);
   const spec = specializationBonuses(c);
-  return { attack: gear.attack + spec.attack, defense: gear.defense + spec.defense, maxHp: gear.maxHp + spec.maxHp };
+  const status = statusBonuses(c);
+  return { attack: gear.attack + spec.attack + status.attack, defense: gear.defense + spec.defense + status.defense, maxHp: gear.maxHp + spec.maxHp + status.maxHp, maxMp: status.maxMp };
 }
 // Neutral-rate interpretation verified against the source server code:
  // Type=drop: chanceRaw is a percentage scaled by 10,000 and compared with a 4,000,000 range.
@@ -75,7 +77,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
       state.mpRegenClock = (state.mpRegenClock ?? 0) + 1;
       if (state.mpRegenClock >= IDLE_BALANCE.mpRegenEvery) {
         state.mpRegenClock = 0;
-        c.mp = Math.min(c.maxMp, c.mp + 1);
+        c.mp = Math.min(c.maxMp + characterBonuses(c).maxMp, c.mp + 1);
       }
     }
     if (c.expedition && t >= c.expedition.endsAt) {
@@ -145,7 +147,7 @@ function grantExp(c: CharacterSave, amount: number, at: number): CharacterSave {
   let next = { ...c, exp: c.exp + amount };
   while (next.exp >= expNeeded(next.level)) {
     next.exp -= expNeeded(next.level); next.level++;
-    next.maxHp += 12; next.hp = next.maxHp + characterBonuses(next).maxHp; next.maxMp += IDLE_BALANCE.mpPerLevel; next.mp = Math.min(next.maxMp, next.mp + IDLE_BALANCE.mpPerLevel); next.attack += 2; next.defense += 1;
+    next.maxHp += 12; next.hp = next.maxHp + characterBonuses(next).maxHp; next.maxMp += IDLE_BALANCE.mpPerLevel; next.mp = Math.min(next.maxMp + characterBonuses(next).maxMp, next.mp + IDLE_BALANCE.mpPerLevel); next.statusPoints = Math.min(270, next.statusPoints + (next.level < 90 ? 3 : 0)); next.attack += 2; next.defense += 1;
     next.battleLog = addLog(next.battleLog, `Awans na poziom ${next.level}! Statystyki wzrosły.`, 'level', at);
   }
   return next;
