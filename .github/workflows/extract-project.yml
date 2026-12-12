@@ -1,0 +1,34 @@
+name: Extract uploaded project archive
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Extract project archive
+        run: |
+          set -euo pipefail
+          ARCHIVE="metin2-idle-pwa-v0.10.0.zip"
+          test -f "$ARCHIVE"
+          mkdir -p /tmp/metin2-project
+          unzip -q "$ARCHIVE" -d /tmp/metin2-project
+          test -d /tmp/metin2-project/metin2-idle-pwa
+          cp -a /tmp/metin2-project/metin2-idle-pwa/. .
+          rm -f "$ARCHIVE"
+          rm -rf node_modules
+          find . -type d -name __pycache__ -prune -exec rm -rf {} +
+          find . -type d -name .pytest_cache -prune -exec rm -rf {} +
+      - name: Commit extracted project
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Import Metin2 Idle PWA project" || echo "No changes to commit"
+          git push
