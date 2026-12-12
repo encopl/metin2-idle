@@ -331,6 +331,43 @@ describe('umiejętności klasowe', () => {
   });
 });
 
+describe('efekty enchantów potworów', () => {
+  it('nakłada truciznę i ogłuszenie z prototypu potwora', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const target = mob({ hp: 100000, damageMin: 20, damageMax: 20, defense: 0, level: 1, enchant: { poison: 100, stun: 100 }, drops: [] });
+    const result = simulate(character({
+      hp: 100, maxHp: 1000, defense: 0, targetMob: target,
+      combatState: { enemyHp: 100000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
+    }), 4, 4000);
+    expect(result.battleLog.some(event => event.text.includes('zatruwa Cię'))).toBe(true);
+    expect(result.battleLog.some(event => event.text.includes('ogłusza Cię'))).toBe(true);
+    expect(result.hp).toBe(30);
+    expect(result.combatState.playerPoisonTicksRemaining).toBe(9);
+    expect(result.combatState.playerStunSeconds).toBe(1);
+  });
+
+  it('redukuje obrażenia trucizny przez APPLY_POISON_REDUCE', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const target = mob({ hp: 100000, damageMin: 20, damageMax: 20, defense: 0, level: 1, enchant: { poison: 100 }, drops: [] });
+    const result = simulate(character({
+      hp: 100, maxHp: 1000, defense: 0, targetMob: target,
+      equipment: { bracelet: { vnum: 70, name: 'Antidotum', slot: 'bracelet', applies: [{ type: 'APPLY_POISON_REDUCE', value: 50 }], values: [] } },
+      combatState: { enemyHp: 100000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
+    }), 4, 4000);
+    expect(result.hp).toBe(80);
+  });
+
+  it('stosuje korektę poziomu trucizny z serwera', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const target = mob({ hp: 100000, damageMin: 0, damageMax: 0, level: 1, enchant: { poison: 100 }, drops: [] });
+    const result = simulate(character({
+      level: 9, targetMob: target,
+      combatState: { enemyHp: 100000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
+    }), 3, 3000);
+    expect(result.battleLog.some(event => event.text.includes('zatruwa Cię'))).toBe(false);
+  });
+});
+
 describe('odporności wyposażenia na ataki potworów', () => {
   it('APPLY_RESIST_MAGIC redukuje obrażenia ataku magicznego', () => {
     const target = mob({ hp: 100000, damageMin: 20, damageMax: 20, battleType: 'MAGIC', drops: [] });
