@@ -170,9 +170,9 @@ export function soloBossDamage(playerAttack: number, bossDefense: number, bossHp
 }
 
 export function soloBossIncomingDamage(bossAttack: number, playerDefense: number, effectiveMaxHp: number, penetrationBonus = 0, criticalMultiplier = 1): number {
-  const netAttack = Math.max(0, bossAttack - playerDefense) + Math.max(0, penetrationBonus);
+  const netAttack = Math.max(0, bossAttack - playerDefense);
   const hpBasedCap = Math.max(1, Math.ceil(Math.max(1, effectiveMaxHp) * BOSS_MAX_HIT_HP_RATIO));
-  const rawDamage = Math.max(1, Math.ceil(netAttack * 0.25)) * Math.max(1, criticalMultiplier);
+  const rawDamage = (Math.max(1, Math.ceil(netAttack * 0.25)) + Math.max(0, penetrationBonus)) * Math.max(1, criticalMultiplier);
   return Math.min(hpBasedCap, rawDamage);
 }
 export function bossCooldownLeft(c: CharacterSave, bossId: string, now = Date.now()) {
