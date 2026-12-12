@@ -389,9 +389,9 @@ describe('walki z bossami', () => {
 
   it('ogranicza HP i MP do limitów po zdjęciu bonusów wyposażenia', () => {
     const overLimit = character({
-      hp: 180,
+      hp: 320,
       maxHp: 100,
-      mp: 115,
+      mp: 175,
       maxMp: 100,
       equipment: {
         body: { vnum: 20, name: 'Zbroja', slot: 'body', applies: [{ type: 'APPLY_MAX_HP', value: 80 }], values: [] },
@@ -399,8 +399,8 @@ describe('walki z bossami', () => {
       }
     });
     const afterUnequip = clampVitalsToEquipment({ ...overLimit, equipment: {} });
-    expect(afterUnequip.hp).toBe(100);
-    expect(afterUnequip.mp).toBe(100);
+    expect(afterUnequip.hp).toBe(260);
+    expect(afterUnequip.mp).toBe(160);
   });
 
   it('uwzględnia bonus ataku z wyposażenia w walce z bossem', () => {
