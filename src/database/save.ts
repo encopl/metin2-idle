@@ -159,7 +159,16 @@ function readTargetMob(value: unknown): MobCombatTarget {
     !Number.isFinite(value.goldMax) || typeof value.goldMax !== 'number') {
     throw new Error('Plik zawiera nieprawidłowy cel polowania.');
   }
-  return value as unknown as MobCombatTarget;
+  const rawResistances = isRecord(value.resistances) ? value.resistances : {};
+  const resistances = Object.fromEntries(Object.entries(rawResistances).map(([key, resistance]) => [
+    key,
+    typeof resistance === 'number' && Number.isFinite(resistance) ? Math.max(0, Math.min(100, resistance)) : null
+  ])) as Record<string, number | null>;
+  return {
+    ...(value as unknown as MobCombatTarget),
+    battleType: requiredText(value.battleType) ? value.battleType : 'MELEE',
+    resistances
+  };
 }
 
 export async function getCharacter() { return (await db.characters.toArray())[0] ?? null; }
