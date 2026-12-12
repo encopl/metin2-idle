@@ -183,7 +183,7 @@ export default function App() {
       if (existing) existing.quantity += 1;
       else inventory.push({ id: crypto.randomUUID(), name: current.name, quantity: 1, source: 'server-proto', vnum: current.vnum });
     }
-    const equipped: EquippedItem = { vnum, name: proto.name ?? 'Przedmiot ' + vnum, slot, applies: proto.applies.filter(a => a.type !== 'APPLY_NONE' && typeof a.value === 'number' && a.value !== 0).map(a => ({ type: a.type, value: a.value as number })), values: proto.values.map(value => typeof value === 'number' ? value : 0) };
+    const equipped: EquippedItem = { vnum, name: proto.name ?? 'Przedmiot ' + vnum, slot, ...(slot === 'weapon' ? { weaponType: proto.subtype } : {}), applies: proto.applies.filter(a => a.type !== 'APPLY_NONE' && typeof a.value === 'number' && a.value !== 0).map(a => ({ type: a.type, value: a.value as number })), values: proto.values.map(value => typeof value === 'number' ? value : 0) };
     const equipment = { ...(character.equipment ?? {}), [slot]: equipped };
     const nextBase = { ...character, inventory, equipment, lastSimulatedAt: Date.now() };
     const next = { ...nextBase, ...clampVitalsToEquipment(nextBase) };
