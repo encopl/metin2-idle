@@ -50,21 +50,17 @@ export function enrichBossesFromWiki<T extends BossRecord>(bosses: T[], wikiRows
 }
 
 
-const ELEMENT_RESIST_APPLY: Record<NonNullable<BossRecord['element']>, string> = {
+const ELEMENT_RESIST_APPLY: Partial<Record<NonNullable<BossRecord['element']>, string>> = {
   fire: 'APPLY_RESIST_FIRE',
   wind: 'APPLY_RESIST_WIND',
-  lightning: 'APPLY_RESIST_ELEC',
-  ice: 'APPLY_RESIST_ICE',
-  earth: 'APPLY_RESIST_EARTH',
-  dark: 'APPLY_RESIST_DARK',
-  neutral: ''
+  lightning: 'APPLY_RESIST_ELEC'
 };
 
 export function bossRaceDamageBonus(c: CharacterSave, boss: BossRecord): number {
   if (!boss.raceBonus) return 0;
   const total = Object.values(c.equipment ?? {}).reduce((sum, item) =>
     sum + (item?.applies ?? []).reduce((value, apply) =>
-      value + (apply.type === boss.raceBonus ? apply.value : 0), 0), 0);
+      value + (apply.type === boss.raceBonus && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
   return Math.max(0, Math.min(BOSS_MAX_RACE_DAMAGE_BONUS, total));
 }
 
@@ -74,7 +70,7 @@ export function bossElementResistance(c: CharacterSave, boss: BossRecord): numbe
   if (!applyType) return 0;
   const total = Object.values(c.equipment ?? {}).reduce((sum, item) =>
     sum + (item?.applies ?? []).reduce((value, apply) =>
-      value + (apply.type === applyType ? apply.value : 0), 0), 0);
+      value + (apply.type === applyType && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
   return Math.max(0, Math.min(BOSS_MAX_ELEMENTAL_RESISTANCE, total));
 }
 
