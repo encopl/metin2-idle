@@ -23,6 +23,8 @@ function character(overrides: Partial<CharacterSave> = {}): CharacterSave {
     statusPoints: 0,
     attack: 20,
     defense: 5,
+    magicAttack: 2,
+    magicDefense: 1,
     yang: 0,
     kills: 0,
     lastSimulatedAt: 0,
