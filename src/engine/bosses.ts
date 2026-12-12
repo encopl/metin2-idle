@@ -14,7 +14,7 @@ export interface BossDropTableRow {
 
 export function enrichBossesWithProto<T extends BossRecord>(
   bosses: T[],
-  mobs: Pick<MobCombatTarget, 'id' | 'battleType' | 'resistances'>[]
+  mobs: Pick<MobCombatTarget, 'id' | 'battleType' | 'resistances' | 'enchant'>[]
 ): T[] {
   const byId = new Map(mobs.map(mob => [mob.id, mob]));
   return bosses.map(boss => {
@@ -24,8 +24,10 @@ export function enrichBossesWithProto<T extends BossRecord>(
     const current = boss.resistances ?? {};
     const sameResistances = Object.keys(resistances).length === Object.keys(current).length &&
       Object.entries(resistances).every(([key, value]) => current[key] === value);
-    if (boss.battleType === mob.battleType && sameResistances) return boss;
-    return { ...boss, battleType: mob.battleType, resistances };
+    const enchant = mob.enchant ?? null;
+    const sameEnchant = JSON.stringify(boss.enchant ?? null) === JSON.stringify(enchant);
+    if (boss.battleType === mob.battleType && sameResistances && sameEnchant) return boss;
+    return { ...boss, battleType: mob.battleType, resistances, enchant };
   });
 }
 
