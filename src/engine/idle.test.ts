@@ -161,6 +161,15 @@ describe('walki z bossami', () => {
     expect(canFightBoss(result, boss, 3000)).toBe(false);
   });
 
+  it('używa umiejętności specjalizacji również podczas walki z bossem', () => {
+    const dragon = character({ classId: 'shaman', specializationId: 'dragon' });
+    const targetBoss = { ...boss, hp: 1000 };
+    const started = startBossFight(dragon, targetBoss, 1000);
+    const result = simulateBossFight(started, targetBoss, 8, 9000);
+    expect(result.battleLog.some(event => event.text.includes('Strzelający Smok'))).toBe(true);
+    expect(result.activeBossFight?.bossHp).toBeLessThan(1000 - 4 * dragon.attack);
+  });
+
   it('uwzględnia bonus ataku z wyposażenia w walce z bossem', () => {
     const geared = character({
       equipment: {
