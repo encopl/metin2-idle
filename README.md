@@ -189,3 +189,15 @@ Dodano bezpieczny podgląd kolejnego poziomu ulepszania na podstawie pól `refin
 - Uwaga dotycząca tempa: Wiki opisuje przyznawanie trzech punktów na pierwszych trzech kulkach EXP przed awansem. Idle przyznaje je zbiorczo przy awansie poziomu, zachowując łączną pulę w uproszczonej pętli EXP.
 
 Źródło: [Statystyki i Punkty Statusu – Metin2 Wiki PL](https://pl-wiki.metin2.gameforge.com/index.php/Statystyki_i_Punkty_Statusu), [Okno Statusu – Metin2 Wiki PL](https://pl-wiki.metin2.gameforge.com/index.php/Okno_Statusu).
+
+## Atak magiczny, obrona magiczna i uniki
+
+- INT daje +2 magicznego ataku oraz +1 magicznej obrony za punkt statusu.
+- WIT daje +1 magicznej obrony za każde 3 punkty.
+- ZRĘ zwiększa wartość uników według progów Wiki: 1 unik na 2 punkty do wartości 10, następnie 1 na 3 punkty do 20 i 1 na 4 punkty do 30.
+- Każdy awans poziomu zwiększa bazowy atak magiczny o 2 i bazową obronę magiczną o 1; wartości bazowe są zapisywane i migrowane dla starszych postaci.
+- Dla Szamana uwzględniono cykliczny przyrost ataku od INT (1→1→1→2→0→2→1→1→2), a także 1 ataku za każde 3 punkty ZRĘ.
+- Karta postaci pokazuje teraz osobno atak magiczny, obronę magiczną i uniki. Są to wartości wyliczane z bazy poziomu i statusu.
+- Nie stosujemy jeszcze uników jako procentowej szansy ani nie odejmujemy obrony magicznej od ataków potworów: źródłowe dane celów nie określają typu obrażeń każdego ataku. Te efekty zostaną podłączone, gdy model ataków rozróżni obrażenia fizyczne i magiczne.
+
+Źródło: [Statystyki i Punkty Statusu – Metin2 Wiki PL](https://pl-wiki.metin2.gameforge.com/index.php/Statystyki_i_Punkty_Statusu), [Okno Statusu – Metin2 Wiki PL](https://pl-wiki.metin2.gameforge.com/index.php/Okno_Statusu).
