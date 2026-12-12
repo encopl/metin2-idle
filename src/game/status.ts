@@ -21,6 +21,20 @@ export function statusPointsForLevel(level: number): number {
   return Math.min(270, Math.max(0, Math.floor(level - 1) * STATUS_POINTS_PER_LEVEL));
 }
 
+function shamanIntAttack(intelligence: number): number {
+  const cycle = [1, 1, 1, 2, 0, 2, 1, 1, 2];
+  let total = 0;
+  for (let point = 0; point < intelligence; point++) total += cycle[point % cycle.length];
+  return total;
+}
+
+export function dodgeFromDexterity(dexterity: number): number {
+  const dex = Math.max(0, Math.floor(dexterity));
+  if (dex <= 20) return Math.floor(dex / 2);
+  if (dex <= 50) return 10 + Math.floor((dex - 20) / 3);
+  return 20 + Math.floor((dex - 50) / 4);
+}
+
 export function statusBonuses(character: Pick<CharacterSave, 'classId' | 'status'>) {
   const { vit, int, str, dex } = character.status;
   let attack = 0;
@@ -31,12 +45,16 @@ export function statusBonuses(character: Pick<CharacterSave, 'classId' | 'status
     attack += Math.floor(str / 4);
     attack += Math.floor(dex * 1.5);
   } else if (character.classId === 'shaman') {
+    attack += shamanIntAttack(int);
     attack += Math.floor(dex / 3);
   }
   return {
     attack,
     defense: Math.floor(vit * 3 / 4),
     maxHp: vit * 40,
-    maxMp: int * 20
+    maxMp: int * 20,
+    magicAttack: int * 2,
+    magicDefense: Math.floor(vit / 3) + int,
+    dodge: dodgeFromDexterity(dex)
   };
 }
