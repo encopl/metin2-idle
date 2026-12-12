@@ -5,6 +5,45 @@ import { skillDamageRatio, skillForSpecialization, skillsForSpecialization, skil
 export const BOSS_MAX_ELEMENTAL_RESISTANCE = 75;
 export const BOSS_MAX_RACE_DAMAGE_BONUS = 100;
 
+export interface WikiBossMetadata {
+  id?: string;
+  name: string;
+  normalized?: { grade?: number | null; race?: string | null; element?: string | null };
+}
+
+const WIKI_RACE_BONUS: Record<string, NonNullable<BossRecord['raceBonus']>> = {
+  'Nieumarli': 'APPLY_ATTBONUS_UNDEAD',
+  'Diabły': 'APPLY_ATTBONUS_DEVIL',
+  'Zwierzęta': 'APPLY_ATTBONUS_ANIMAL',
+  'Orki': 'APPLY_ATTBONUS_ORC',
+  'Mistycy': 'APPLY_ATTBONUS_MILGYO',
+  'Insekty': 'APPLY_ATTBONUS_INSECT',
+  'Potwory Pustyni': 'APPLY_ATTBONUS_DESERT'
+};
+
+const WIKI_ELEMENT: Record<string, NonNullable<BossRecord['element']>> = {
+  'Element Ognia': 'fire',
+  'Element Wiatru': 'wind',
+  'Element Błyskawicy': 'lightning',
+  'Element Błyskawice': 'lightning'
+};
+
+export function enrichBossesFromWiki<T extends BossRecord>(bosses: T[], wikiRows: WikiBossMetadata[]): T[] {
+  const byName = new Map(wikiRows.filter(row => row.normalized?.grade === 5).map(row => [row.name.trim().toLocaleLowerCase('pl'), row]));
+  return bosses.map(boss => {
+    const wiki = byName.get(boss.name.trim().toLocaleLowerCase('pl'));
+    if (!wiki) return boss;
+    const raceBonus = wiki.normalized?.race ? WIKI_RACE_BONUS[wiki.normalized.race] ?? null : null;
+    const element = wiki.normalized?.element ? WIKI_ELEMENT[wiki.normalized.element] ?? null : null;
+    return {
+      ...boss,
+      raceBonus: boss.raceBonus ?? raceBonus,
+      element: boss.element ?? element
+    };
+  });
+}
+
+
 const ELEMENT_RESIST_APPLY: Record<NonNullable<BossRecord['element']>, string> = {
   fire: 'APPLY_RESIST_FIRE',
   wind: 'APPLY_RESIST_WIND',
