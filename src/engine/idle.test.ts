@@ -768,7 +768,7 @@ describe('walki z bossami', () => {
     const magicBoss = { ...rangedBoss, battleType: 'MAGIC' };
     const magicDefender = startBossFight(character({
       hp: 1000, maxHp: 1000,
-      equipment: { bracelet: { vnum: 65, name: 'Odporność magia', slot: 'bracelet', applies: [{ type: 'APPLY_RESIST_MAGIC', value: 100 }], values: [] }
+      equipment: { bracelet: { vnum: 65, name: 'Odporność magia', slot: 'bracelet', applies: [{ type: 'APPLY_RESIST_MAGIC', value: 100 }], values: [] } }
     }), magicBoss, 1000);
     expect(simulateBossFight(magicDefender, magicBoss, 4, 5000).hp).toBe(1000);
   });
