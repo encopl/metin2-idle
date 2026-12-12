@@ -3,7 +3,7 @@ import { classes } from './game/classes';
 import { canClassUseItem, canEquipItemData, compareItemBonuses, formatBlockedClasses } from './game/itemRules';
 import { exportSave, getCharacter, importSave, saveCharacter } from './database/save';
 import type { BossRecord, CharacterSave, MobCombatTarget, EquipmentSlot, EquippedItem } from './database/db';
-import { bossCooldownLeft, bossElementResistance, bossRaceDamageBonus, canFightBoss, enrichBossesFromWiki, enrichBossesWithDropTables, equipmentBossBonusSummary, formatCooldown, simulateBossFight, startBossFight } from './engine/bosses';
+import { bossCooldownLeft, bossElementResistance, bossRaceDamageBonus, canFightBoss, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, formatCooldown, simulateBossFight, startBossFight } from './engine/bosses';
 import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobElementResistance, mobRaceDamageBonus, mobWeaponResistance, expNeededFor, formatDuration, simulate } from './engine/idle';
 import { specializationBonuses } from './game/specializationRules';
 import { skillForSpecialization, skillsForSpecialization, skillProgressFor } from './game/classSkills';
@@ -71,6 +71,11 @@ export default function App() {
   const [equipableOnly, setEquipableOnly] = useState(false);
   const [now, setNow] = useState(Date.now());
   const selectedClass = classes.find(c => c.id === classId)!;
+  useEffect(() => {
+    if (!protoMobs.length || !bosses.length) return;
+    const enriched = enrichBossesWithProto(bosses, protoMobs);
+    if (enriched.some((boss, index) => boss !== bosses[index])) setBosses(enriched);
+  }, [protoMobs, bosses]);
   useEffect(() => {
     const weapon = character?.equipment?.weapon;
     if (!character || !weapon || weapon.weaponType || !protoItems.length) return;
