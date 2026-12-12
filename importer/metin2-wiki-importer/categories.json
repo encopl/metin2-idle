@@ -22,5 +22,36 @@
   ],
   "npcs": [
     "Kategoria:NPC"
-  ]
+  ],
+  "sample_pages": {
+    "items": [
+      "Miecz",
+      "Długi Miecz",
+      "Miecz Pełni Księżyca"
+    ],
+    "weapons": [
+      "Miecz",
+      "Długi Miecz",
+      "Miecz Pełni Księżyca"
+    ],
+    "monsters": [
+      "Dziki Pies",
+      "Wilk",
+      "Bera"
+    ],
+    "maps": [
+      "Yongan",
+      "Joan",
+      "Pyungmoo"
+    ],
+    "quests": [
+      "List od Strażnika Miejskiego"
+    ],
+    "skills": [
+      "Trzystronne Cięcie"
+    ],
+    "npcs": [
+      "Baek-Go"
+    ]
+  }
 }
