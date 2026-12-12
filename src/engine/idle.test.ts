@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
 import { bossCooldownLeft, canFightBoss, simulateBossFight, startBossFight } from './bosses';
-import { equipmentBonuses, rollMobDrops, simulate } from './idle';
+import { characterBonuses, equipmentBonuses, rollMobDrops, simulate } from './idle';
 
 function character(overrides: Partial<CharacterSave> = {}): CharacterSave {
   return {
@@ -49,6 +49,23 @@ function mob(overrides: Partial<MobCombatTarget> = {}): MobCombatTarget {
 }
 
 afterEach(() => vi.restoreAllMocks());
+
+describe('premie specjalizacji w walce', () => {
+  it('dodaje premie specjalizacji do statystyk bazowych i ekwipunku', () => {
+    const body = character({ specializationId: 'body' });
+    const healer = character({ classId: 'shaman', specializationId: 'healer' });
+    expect(characterBonuses(body)).toEqual({ attack: 3, defense: 0, maxHp: 0 });
+    expect(characterBonuses(healer)).toEqual({ attack: 0, defense: 2, maxHp: 25 });
+  });
+
+  it('premia ofensywna specjalizacji zwiększa obrażenia zadawane potworowi', () => {
+    const target = mob({ hp: 22, damageMin: 0, damageMax: 0, drops: [] });
+    const body = simulate(character({ specializationId: 'body', targetMob: target }), 2, 2000);
+    const mental = simulate(character({ specializationId: 'mental', targetMob: target }), 2, 2000);
+    expect(body.kills).toBe(1);
+    expect(mental.kills).toBe(0);
+  });
+});
 
 describe('silnik walki i nagród', () => {
   it('sumuje bonusy ekwipunku i wartości broni', () => {
