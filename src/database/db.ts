@@ -16,7 +16,7 @@ export interface CombatState { enemyHp: number; playerClock: number; enemyClock:
 export interface CharacterSave {
   id: string; name: string; classId: 'warrior' | 'sura' | 'shaman' | 'ninja'; specializationId: string;
   level: number; exp: number; createdAt: string; updatedAt: string;
-  hp: number; maxHp: number; mp: number; maxMp: number; status: CharacterStatus; statusPoints: number; attack: number; defense: number; yang: number; kills: number;
+  hp: number; maxHp: number; mp: number; maxMp: number; status: CharacterStatus; statusPoints: number; attack: number; defense: number; magicAttack: number; magicDefense: number; yang: number; kills: number;
   lastSimulatedAt: number; totalOfflineSeconds: number; battleLog: BattleEvent[];
   inventory: InventoryEntry[]; equipment?: EquipmentSave; expedition: ExpeditionSave | null; autoCombat: boolean; combatState: CombatState;
   bossCooldowns?: Record<string, number>; activeBossFight?: BossFightSave | null; targetMob?: MobCombatTarget | null;
@@ -53,6 +53,12 @@ class GameDatabase extends Dexie {
         const classId = c.classId ?? 'warrior';
         c.status ??= initialStatus(classId);
         c.statusPoints ??= statusPointsForLevel(c.level ?? 1);
+      });
+    });
+    this.version(7).stores({ characters: 'id, name, updatedAt' }).upgrade(async tx => {
+      await tx.table('characters').toCollection().modify((c: Partial<CharacterSave>) => {
+        c.magicAttack ??= Math.max(1, c.level ?? 1) * 2;
+        c.magicDefense ??= Math.max(1, c.level ?? 1);
       });
     });
   }
