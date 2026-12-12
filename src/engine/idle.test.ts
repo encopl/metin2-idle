@@ -86,11 +86,61 @@ describe('punkty statusu', () => {
   });
 });
 
+describe('bony przebicia, bloku i uniku', () => {
+  it('odczytuje szanse przebicia i bloku oraz uniki z wyposażenia', () => {
+    const equipped = character({ equipment: {
+      weapon: { vnum: 1, name: 'Broń', slot: 'weapon', values: [], applies: [
+        { type: 'APPLY_PENETRATE_PCT', value: 15 },
+        { type: 'APPLY_CRITICAL_PCT', value: 10 }
+      ] },
+      shield: { vnum: 2, name: 'Tarcza', slot: 'shield', values: [], applies: [
+        { type: 'APPLY_BLOCK', value: 20 },
+        { type: 'APPLY_DODGE', value: 5 }
+      ] }
+    } });
+    expect(equipmentBonuses(equipped)).toMatchObject({ penetrateChance: 15, blockChance: 20, dodge: 5, criticalChance: 10 });
+  });
+
+  it('przebicie ignoruje obronę potwora przy zwykłym ataku fizycznym', () => {
+    const target = mob({ hp: 1000, defense: 50, damageMin: 0, damageMax: 0, drops: [] });
+    const equipped = character({
+      attack: 20,
+      equipment: { weapon: { vnum: 1, name: 'Broń', slot: 'weapon', values: [], applies: [{ type: 'APPLY_PENETRATE_PCT', value: 100 }] } },
+      targetMob: target,
+      combatState: { enemyHp: 1000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
+    });
+    const result = simulate(equipped, 2, 2000);
+    expect(result.combatState.enemyHp).toBe(980);
+    expect(result.battleLog.some(event => event.text.includes('Przebicie obrony'))).toBe(true);
+  });
+
+  it('blokuje atak wręcz, ale nie blokuje ataku magicznego', () => {
+    const shield = { vnum: 2, name: 'Tarcza', slot: 'shield' as const, values: [], applies: [{ type: 'APPLY_BLOCK', value: 100 }] };
+    const melee = mob({ hp: 10000, damageMin: 20, damageMax: 20, battleType: 'MELEE', drops: [] });
+    const magic = mob({ hp: 10000, damageMin: 20, damageMax: 20, battleType: 'MAGIC', drops: [] });
+    const base = { equipment: { shield }, hp: 100, maxHp: 100, attack: 0, targetMob: melee, combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } };
+    const blocked = simulate(character(base), 3, 3000);
+    const magical = simulate(character({ ...base, targetMob: magic }), 3, 3000);
+    expect(blocked.hp).toBe(100);
+    expect(magical.hp).toBeLessThan(100);
+  });
+
+  it('APPLY_DODGE unika ataków dystansowych', () => {
+    const target = mob({ hp: 10000, damageMin: 20, damageMax: 20, battleType: 'RANGE', drops: [] });
+    const equipped = character({
+      equipment: { shield: { vnum: 2, name: 'Tarcza', slot: 'shield', values: [], applies: [{ type: 'APPLY_DODGE', value: 100 }] } },
+      targetMob: target,
+      combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
+    });
+    expect(simulate(equipped, 3, 3000).hp).toBe(100);
+  });
+});
+
 describe('premie specjalizacji w walce', () => {
   it('dodaje premie specjalizacji do statystyk bazowych i ekwipunku', () => {
     const body = character({ specializationId: 'body' });
     const healer = character({ classId: 'shaman', specializationId: 'healer' });
-    expect(characterBonuses(body)).toEqual({ attack: 12, defense: 3, maxHp: 160, maxMp: 60, magicAttack: 6, magicDefense: 4, dodge: 1, criticalChance: 0 });
+    expect(characterBonuses(body)).toEqual({ attack: 12, defense: 3, maxHp: 160, maxMp: 60, magicAttack: 6, magicDefense: 4, dodge: 1, blockChance: 0, penetrateChance: 0, criticalChance: 0 });
     expect(characterBonuses(healer)).toEqual({ attack: 8, defense: 5, maxHp: 185, maxMp: 120, magicAttack: 12, magicDefense: 7, dodge: 1, criticalChance: 0 });
   });
 
@@ -332,7 +382,7 @@ describe('silnik walki i nagród', () => {
         body: { vnum: 20, name: 'Zbroja', slot: 'body', applies: [{ type: 'APPLY_MAX_HP', value: 50 }, { type: 'APPLY_DEF_GRADE', value: 2 }], values: [0, 4] }
       }
     });
-    expect(equipmentBonuses(c)).toEqual({ attack: 13, defense: 6, maxHp: 50, maxMp: 0, magicAttack: 0, magicDefense: 0, dodge: 0, criticalChance: 0 });
+    expect(equipmentBonuses(c)).toEqual({ attack: 13, defense: 6, maxHp: 50, maxMp: 0, magicAttack: 0, magicDefense: 0, dodge: 0, blockChance: 0, penetrateChance: 0, criticalChance: 0 });
   });
 
   it('przelicza bonusy statusu z ekwipunku, w tym INT, WIT, ZRĘ i uniki', () => {
