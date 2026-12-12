@@ -1,4 +1,5 @@
 import { db, type CharacterSave, type EquipmentSlot, type EquippedItem, type InventoryEntry, type BattleEvent, type MobCombatTarget } from './db';
+import { initialStatus, statusPointsForLevel, type CharacterStatus } from '../game/status';
 
 const equipmentSlots: EquipmentSlot[] = ['weapon', 'body', 'head', 'shield', 'bracelet', 'boots', 'necklace', 'earrings', 'belt'];
 const classSpecs: Record<CharacterSave['classId'], string[]> = {
@@ -10,6 +11,14 @@ const classSpecs: Record<CharacterSave['classId'], string[]> = {
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const finite = (value: unknown, fallback: number, min = 0) => typeof value === 'number' && Number.isFinite(value) && value >= min ? value : fallback;
 const requiredText = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
+
+function readStatus(value: unknown, classId: CharacterSave['classId']): CharacterStatus {
+  if (value === undefined) return initialStatus(classId);
+  if (!isRecord(value) || !['vit', 'int', 'str', 'dex'].every(key => typeof value[key] === 'number' && Number.isInteger(value[key]) && (value[key] as number) >= 1 && (value[key] as number) <= 90)) {
+    throw new Error('Plik zawiera nieprawidłowe statystyki postaci.');
+  }
+  return { vit: value.vit as number, int: value.int as number, str: value.str as number, dex: value.dex as number };
+}
 
 function readInventory(value: unknown): InventoryEntry[] {
   if (value === undefined) return [];
@@ -70,6 +79,9 @@ function normalizeCharacter(raw: unknown): CharacterSave {
   }
   const now = Date.now();
   const classId = raw.classId as CharacterSave['classId'];
+  const level = Math.max(1, Math.floor(finite(raw.level, 1, 1)));
+  const status = readStatus(raw.status, classId);
+  const statusHpBonus = status.vit * 40;
   const combat = isRecord(raw.combatState) ? raw.combatState : {};
   const combatState = {
     enemyHp: finite(combat.enemyHp, 47, 1),
@@ -80,7 +92,7 @@ function normalizeCharacter(raw: unknown): CharacterSave {
     mpRegenClock: finite(combat.mpRegenClock, 0)
   };
   const maxHp = finite(raw.maxHp, 100, 1);
-  const maxMp = finite(raw.maxMp, 100 + Math.max(1, finite(raw.level, 1, 1)) * 5, 1);
+  const maxMp = finite(raw.maxMp, 100 + level * 5 + status.int * 20, 1);
   const equipment = readEquipment(raw.equipment);
   const gearHpBonus = equipmentSlots.reduce((sum, slot) => {
     const equipped = equipment?.[slot];
@@ -91,14 +103,16 @@ function normalizeCharacter(raw: unknown): CharacterSave {
     name: raw.name.trim().slice(0, 18),
     classId,
     specializationId: raw.specializationId,
-    level: Math.max(1, Math.floor(finite(raw.level, 1, 1))),
+    level,
     exp: finite(raw.exp, 0),
     createdAt: requiredText(raw.createdAt) ? raw.createdAt : new Date(now).toISOString(),
     updatedAt: new Date(now).toISOString(),
-    hp: Math.min(finite(raw.hp, 100), maxHp + gearHpBonus),
+    hp: Math.min(finite(raw.hp, 100), maxHp + gearHpBonus + statusHpBonus),
     maxHp,
     mp: Math.min(finite(raw.mp, maxMp), maxMp),
     maxMp,
+    status,
+    statusPoints: finite(raw.statusPoints, statusPointsForLevel(level)),
     attack: finite(raw.attack, 10),
     defense: finite(raw.defense, 2),
     yang: finite(raw.yang, 0),
