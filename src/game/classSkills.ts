@@ -7,6 +7,7 @@ export interface ClassSkill {
   sourceUrl: string;
   // Autorski mnożnik dodatkowych obrażeń w Idle; nie jest wzorem obrażeń z serwera Metin2.
   bonusDamageRatio: number;
+  damageType: 'physical' | 'magical';
   effect: string;
 }
 
