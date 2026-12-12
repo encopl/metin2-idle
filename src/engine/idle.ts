@@ -7,17 +7,37 @@ import { statusBonuses } from '../game/status';
 export const IDLE_BALANCE = { offlineCapSeconds: 8 * 60 * 60, playerAttackEvery: 2, enemyAttackEvery: 3, respawnSeconds: 5, skillEvery: 12, mpRegenEvery: 5, mpPerLevel: 5 } as const;
 const enemyFor = (level: number, target?: MobCombatTarget | null) => target ? ({ name: target.name, hp: target.hp, attack: Math.max(1, Math.floor((target.damageMin + target.damageMax) / 2)), defense: target.defense, exp: target.exp, yang: Math.floor((target.goldMin + target.goldMax) / 2), battleType: target.battleType ?? 'MELEE', magicResistance: target.resistances?.magic ?? 0 }) : ({ name: 'Konstrukt treningowy', hp: 34 + level * 13, attack: 3 + Math.floor(level * 1.7), defense: Math.floor(level * 0.6), exp: 18 + level * 7, yang: 2 + Math.floor(level * 1.4), battleType: 'MELEE', magicResistance: 0 });
 export function equipmentBonuses(c: CharacterSave) {
-  const result = { attack: 0, defense: 0, maxHp: 0, maxMp: 0, magicAttack: 0, magicDefense: 0 };
+  const result = { attack: 0, defense: 0, maxHp: 0, maxMp: 0, magicAttack: 0, magicDefense: 0, dodge: 0 };
+  const statAdds = { vit: 0, int: 0, str: 0, dex: 0 };
   for (const item of Object.values(c.equipment ?? {})) {
     if (!item) continue;
     for (const apply of item.applies ?? []) {
       if (apply.type === 'APPLY_MAX_HP') result.maxHp += apply.value;
       if (apply.type === 'APPLY_ATT_GRADE_BONUS' || apply.type === 'APPLY_ATT_GRADE') result.attack += apply.value;
       if (apply.type === 'APPLY_DEF_GRADE_BONUS' || apply.type === 'APPLY_DEF_GRADE') result.defense += apply.value;
+      if (apply.type === 'APPLY_CON') statAdds.vit += apply.value;
+      if (apply.type === 'APPLY_INT') statAdds.int += apply.value;
+      if (apply.type === 'APPLY_STR') statAdds.str += apply.value;
+      if (apply.type === 'APPLY_DEX') statAdds.dex += apply.value;
+      if (apply.type === 'APPLY_DODGE') result.dodge += apply.value;
     }
     if (item.slot === 'weapon') result.attack += Math.max(0, Math.floor(((item.values?.[3] ?? 0) + (item.values?.[4] ?? 0)) / 2));
     if (['body', 'head', 'shield', 'boots'].includes(item.slot)) result.defense += Math.max(0, item.values?.[1] ?? 0);
   }
+  const baseStatus = statusBonuses(c);
+  const equippedStatus = statusBonuses({ ...c, status: {
+    vit: c.status.vit + statAdds.vit,
+    int: c.status.int + statAdds.int,
+    str: c.status.str + statAdds.str,
+    dex: c.status.dex + statAdds.dex
+  } });
+  result.attack += equippedStatus.attack - baseStatus.attack;
+  result.defense += equippedStatus.defense - baseStatus.defense;
+  result.maxHp += equippedStatus.maxHp - baseStatus.maxHp;
+  result.maxMp += equippedStatus.maxMp - baseStatus.maxMp;
+  result.magicAttack += equippedStatus.magicAttack - baseStatus.magicAttack;
+  result.magicDefense += equippedStatus.magicDefense - baseStatus.magicDefense;
+  result.dodge += equippedStatus.dodge - baseStatus.dodge;
   return result;
 }
 export function characterBonuses(c: CharacterSave) {
