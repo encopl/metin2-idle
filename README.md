@@ -149,3 +149,8 @@ The current checked-in Metin2DB data is a four-record verified sample only. See 
 - Bossowie/King nie są dostępni jako zwykłe cele polowania; pozostają w oddzielnym module bossów.
 - Źródło: `giosoares101/metin2-server`, pliki TMP4 z 2023-08-05. To nie jest oficjalny dump Gameforge PL. Przed publiczną dystrybucją należy zweryfikować licencje i prawa do danych.
 
+
+
+## Audyt mechaniki dropu TMP4
+
+W `docs/drop-mechanics-tmp4.md` opisano semantykę `Type=drop` i `Type=kill` potwierdzoną w kodzie serwera TMP4. Wartości `chanceRaw` nie są uniwersalnymi procentami. Drop pozostaje wyłączony w silniku do czasu pozyskania wszystkich modyfikatorów i tabel potrzebnych do odtworzenia testu serwera. Dane TMP4 nie są oficjalną bazą Gameforge PL.
