@@ -196,7 +196,7 @@ export default function App() {
     if (current) {
       const existing = inventory.find(item => item.vnum === current.vnum);
       if (existing) existing.quantity += 1;
-      else inventory.push({ id: crypto.randomUUID(), name: current.name, quantity: 1, source: 'server-proto', vnum: current.vnum });
+      else inventory.push({ id: crypto.randomUUID(), name: current.name, quantity: 1, source: 'server-proto', vnum: current.vnum, refineLevel: current.refineLevel ?? 0 });
     }
     const equipped: EquippedItem = { vnum, name: proto.name ?? 'Przedmiot ' + vnum, slot, refineLevel: owned.refineLevel ?? 0, ...(slot === 'weapon' ? { weaponType: proto.subtype } : {}), applies: proto.applies.filter(a => a.type !== 'APPLY_NONE' && typeof a.value === 'number' && a.value !== 0).map(a => ({ type: a.type, value: a.value as number })), values: proto.values.map(value => typeof value === 'number' ? value : 0) };
     const equipment = { ...(character.equipment ?? {}), [slot]: equipped };
