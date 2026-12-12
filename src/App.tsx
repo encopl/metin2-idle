@@ -72,6 +72,15 @@ export default function App() {
   const [now, setNow] = useState(Date.now());
   const selectedClass = classes.find(c => c.id === classId)!;
   useEffect(() => {
+    const weapon = character?.equipment?.weapon;
+    if (!character || !weapon || weapon.weaponType || !protoItems.length) return;
+    const sourceWeapon = protoItems.find(item => item.id === weapon.vnum);
+    if (!sourceWeapon?.subtype) return;
+    const next = { ...character, equipment: { ...(character.equipment ?? {}), weapon: { ...weapon, weaponType: sourceWeapon.subtype } } };
+    setCharacter(next);
+    void saveCharacter(next);
+  }, [character, protoItems]);
+  useEffect(() => {
     Promise.all([getCharacter(), fetch('./data/bosses.json').then(r => r.ok ? r.json() : []).catch(() => []), fetch('./data/wiki/monsters.json').then(r => r.ok ? r.json() : []).catch(() => []), fetch('./data/drop_tables.json').then(r => r.ok ? r.json() : null).catch(() => null)]).then(([saved, bossRows, wikiMonsterRows, dropData]) => {
       const enrichedBosses = enrichBossesFromWiki(Array.isArray(bossRows) ? bossRows : [], Array.isArray(wikiMonsterRows) ? wikiMonsterRows : []);
       const bossesWithDrops = enrichBossesWithDropTables(enrichedBosses, Array.isArray(dropData?.records) ? dropData.records : []);
