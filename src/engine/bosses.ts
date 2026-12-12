@@ -43,8 +43,8 @@ export function enrichBossesFromWiki<T extends BossRecord>(bosses: T[], wikiRows
     const element = wiki.normalized?.element ? WIKI_ELEMENT[wiki.normalized.element] ?? 'neutral' : 'neutral';
     return {
       ...boss,
-      raceBonus: boss.raceBonus ?? raceBonus,
-      element: boss.element ?? element
+      raceBonus: raceBonus ?? boss.raceBonus ?? 'APPLY_ATTBONUS_MONSTER',
+      element: element ?? boss.element ?? 'neutral'
     };
   });
 }
