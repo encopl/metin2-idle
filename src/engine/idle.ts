@@ -1,4 +1,4 @@
-import type { BattleEvent, CharacterSave, ExpeditionSave, InventoryEntry, MobCombatTarget } from '../database/db';
+import type { BattleEvent, CharacterSave, ExpeditionSave, InventoryEntry, MobCombatTarget, MobDropEntry, MobDropGroup } from '../database/db';
 import { specializationBonuses } from '../game/specializationRules';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { statusBonuses } from '../game/status';
