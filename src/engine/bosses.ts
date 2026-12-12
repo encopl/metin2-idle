@@ -1,9 +1,32 @@
-import type { BossFightSave, BossRecord, CharacterSave } from '../database/db';
-import { characterBonuses, IDLE_BALANCE } from './idle';
+import type { BossFightSave, BossRecord, CharacterSave, MobDropEntry, MobDropGroup } from '../database/db';
+import { characterBonuses, IDLE_BALANCE, rollDropGroups } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 
 export const BOSS_MAX_ELEMENTAL_RESISTANCE = 75;
 export const BOSS_MAX_RACE_DAMAGE_BONUS = 100;
+
+export interface BossDropTableRow {
+  mobId: number | null;
+  type: string | null;
+  killDrop: number | null;
+  entries: MobDropEntry[];
+}
+
+/** Joins server drop groups to bosses by exact mob_proto VNUM; unsupported group types are intentionally ignored. */
+export function enrichBossesWithDropTables(bosses: BossRecord[], rows: BossDropTableRow[]): BossRecord[] {
+  const groupsByMob = new Map<number, MobDropGroup[]>();
+  for (const row of rows) {
+    if (!Number.isSafeInteger(row.mobId) || row.mobId === null || (row.type !== 'drop' && row.type !== 'kill')) continue;
+    const groups = groupsByMob.get(row.mobId) ?? [];
+    groups.push({ type: row.type, killDrop: row.killDrop, entries: Array.isArray(row.entries) ? row.entries : [] });
+    groupsByMob.set(row.mobId, groups);
+  }
+  return bosses.map(boss => {
+    const id = Number(boss.id);
+    const drops = Number.isSafeInteger(id) ? groupsByMob.get(id) : undefined;
+    return { ...boss, drops: drops?.length ? drops : [] };
+  });
+}
 
 export interface WikiBossMetadata {
   id?: string;
@@ -230,7 +253,11 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
     if (fight.bossHp <= 0) {
       n.kills++; n.yang = Math.max(0, n.yang + boss.yang!); n = grantBossExp(n, boss.exp!, at);
       n.bossCooldowns![boss.id] = at + BOSS_RESPAWN_MS; n.activeBossFight = null;
-      n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Pokonano bossa ${boss.name}: +${boss.exp} EXP, +${boss.yang} Yang. Respawn za 30 minut.`, kind: 'reward' as const }].slice(-30); break;
+      const loot = rollDropGroups(n.inventory, boss.drops ?? []);
+      n.inventory = loot.inventory;
+      n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Pokonano bossa ${boss.name}: +${boss.exp} EXP, +${boss.yang} Yang. Respawn za 30 minut.`, kind: 'reward' as const }].slice(-30);
+      if (loot.dropped.length) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🎁 Zdobyto: ${loot.dropped.map(item => `${item.name} ×${item.quantity}`).join(', ')}.`, kind: 'loot' as const }].slice(-30);
+      break;
     }
     if ((fight.stunSeconds ?? 0) <= 0 && fight.bossClock >= (fight.slowSeconds && fight.slowSeconds > 0 ? BOSS_SLOW_ATTACK_EVERY : BOSS_ATTACK_EVERY)) {
       fight.bossClock = 0;
