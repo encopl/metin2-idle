@@ -273,7 +273,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
         if (healed > 0) c.battleLog = addLog(c.battleLog, `✚ Leczenie: odzyskano ${healed} PŻ.`, 'heal', t);
       }
       const penetrateChance = metin2CombatChance(gear.penetrateChance);
-      const penetrates = !skill && penetrateChance > 0 && Math.random() * 100 < penetrateChance;
+      const penetrates = penetrateChance > 0 && Math.random() * 100 < penetrateChance;
       let damage = skill && skill.role === 'attack' && skill.damageType === 'magical'
         ? (() => { const resistance = Math.max(0, Math.min(100, enemy.magicResistance)); const resisted = Math.max(1, effectiveMagicAttack - Math.floor(effectiveMagicAttack * resistance / 100)); return resisted + Math.floor(resisted * skillDamageRatio(skill, (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0))); })()
         : Math.max(1, effectiveAttack - (penetrates ? 0 : enemy.defense) + (skill?.role === 'attack' && skill.damageType === 'physical' ? Math.floor(effectiveAttack * skillDamageRatio(skill, (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0))) : 0));
