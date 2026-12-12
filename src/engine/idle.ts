@@ -397,7 +397,21 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
         c.battleLog = addLog(c.battleLog, blocked ? '🛡️ Zablokowano atak przeciwnika!' : '💨 Uniknięto ataku dystansowego!', 'info', t);
       } else if (!specialEnemy) {
         const incomingDefense = magicEnemy ? c.magicDefense + gear.magicDefense : c.defense + gear.defense;
-        const rawDamage = Math.max(1, enemy.attack - incomingDefense);
+        let rawDamage = Math.max(1, enemy.attack - incomingDefense);
+        if (magicEnemy && enchant) {
+          const penetrateChance = metin2CombatChance(enchant.penetrate ?? 0);
+          const criticalChance = metin2CombatChance(enchant.critical ?? 0);
+          const penetrates = penetrateChance > 0 && Math.random() * 100 < penetrateChance;
+          const critical = criticalChance > 0 && Math.random() * 100 < criticalChance;
+          if (penetrates) {
+            rawDamage += c.defense + gear.defense;
+            c.battleLog = addLog(c.battleLog, `🛡️ ${enemy.name} przebija Twoją obronę!`, 'info', t);
+          }
+          if (critical) {
+            rawDamage = Math.floor(rawDamage * 2);
+            c.battleLog = addLog(c.battleLog, `💥 ${enemy.name} zadaje cios krytyczny!`, 'critical', t);
+          }
+        }
         const attackResistance = magicEnemy
           ? equipmentApplyResistance(c, 'APPLY_RESIST_MAGIC')
           : rangedEnemy ? equipmentApplyResistance(c, 'APPLY_RESIST_BOW') : 0;
