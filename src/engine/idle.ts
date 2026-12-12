@@ -40,7 +40,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
     if (c.expedition) continue;
     if (c.activeBossFight) continue; // boss hunt replaces normal training combat
     if (!c.autoCombat) continue;
-    if (state.respawn > 0) { state.respawn--; if (state.respawn === 0) c.hp = c.maxHp; continue; }
+    if (state.respawn > 0) { state.respawn--; if (state.respawn === 0) c.hp = c.maxHp + equipmentBonuses(c).maxHp; continue; }
     const enemy = enemyFor(c.level, c.targetMob); const gear = equipmentBonuses(c); state.enemyHp = Math.min(state.enemyHp, enemy.hp);
     state.playerClock++; state.enemyClock++; state.skillClock++;
     let enemyDefeated = false;
@@ -77,7 +77,7 @@ function grantExp(c: CharacterSave, amount: number, at: number): CharacterSave {
   let next = { ...c, exp: c.exp + amount };
   while (next.exp >= expNeeded(next.level)) {
     next.exp -= expNeeded(next.level); next.level++;
-    next.maxHp += 12; next.hp = next.maxHp; next.attack += 2; next.defense += 1;
+    next.maxHp += 12; next.hp = next.maxHp + equipmentBonuses(next).maxHp; next.attack += 2; next.defense += 1;
     next.battleLog = addLog(next.battleLog, `Awans na poziom ${next.level}! Statystyki wzrosły.`, 'level', at);
   }
   return next;
