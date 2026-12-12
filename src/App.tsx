@@ -177,7 +177,7 @@ export default function App() {
       : [...character.inventory, { id: crypto.randomUUID(), name: current.name, quantity: 1, source: 'server-proto' as const, vnum: current.vnum }];
     const equipment = { ...(character.equipment ?? {}), [slot]: null };
     const nextBase = { ...character, inventory, equipment, lastSimulatedAt: Date.now() };
-    const next = { ...nextBase, hp: Math.min(character.hp, Math.max(1, character.maxHp + equipmentBonuses(nextBase).maxHp)) };
+    const next = { ...nextBase, hp: Math.min(character.hp, Math.max(1, character.maxHp + characterBonuses(nextBase).maxHp)) };
     setCharacter(next); await saveCharacter(next); setMessage('Zdjęto: ' + current.name + '.');
   }
   async function beginBossFight(boss: BossRecord) {
