@@ -7,13 +7,13 @@ export type EquipmentSlot = 'weapon' | 'body' | 'head' | 'shield' | 'bracelet' |
 export interface EquippedItem { vnum: number; name: string; slot: EquipmentSlot; applies: { type: string; value: number }[]; values: number[] }
 export type EquipmentSave = Partial<Record<EquipmentSlot, EquippedItem | null>>;
 export interface ExpeditionSave { id: string; name: string; startedAt: number; endsAt: number; durationSeconds: number }
-export interface BossFightSave { bossId: string; bossHp: number; playerClock: number; bossClock: number; skillClock?: number; skillClocks?: Record<string, number>; poisonSeconds?: number; burnSeconds?: number; stunSeconds?: number; effectClock?: number }
+export interface BossFightSave { bossId: string; bossHp: number; playerClock: number; bossClock: number; skillClock?: number; skillClocks?: Record<string, number>; poisonSeconds?: number; burnSeconds?: number; stunSeconds?: number; slowSeconds?: number; effectClock?: number }
 export interface SkillProgressSave { basicPoints: number; mastery: 'basic' | 'master' | 'grand-master' | 'perfect'; bookSuccesses: number; stoneSuccesses: number; nextAttemptAt: number }
 export interface BossRecord { id: string; name: string; level: number | null; hp: number | null; attack_min: number | null; attack_max: number | null; defense: number | null; exp: number | null; yang: number | null; source: { url: string; page_id: number | null }; }
 export interface MobDropEntry { itemVnum: number; itemName: string | null; quantity: number; chanceRaw: number; extraRaw: number[]; }
 export interface MobDropGroup { type: 'drop' | 'kill'; killDrop: number | null; entries: MobDropEntry[]; }
 export interface MobCombatTarget { id: number; name: string; level: number | null; hp: number; damageMin: number; damageMax: number; defense: number; exp: number; goldMin: number; goldMax: number; battleType?: string; resistances?: Record<string, number | null>; drops?: MobDropGroup[]; }
-export interface CombatState { enemyHp: number; playerClock: number; enemyClock: number; skillClock: number; respawn: number; mpRegenClock?: number; skillClocks?: Record<string, number>; poisonSeconds?: number; burnSeconds?: number; stunSeconds?: number; effectClock?: number }
+export interface CombatState { enemyHp: number; playerClock: number; enemyClock: number; skillClock: number; respawn: number; mpRegenClock?: number; skillClocks?: Record<string, number>; poisonSeconds?: number; burnSeconds?: number; stunSeconds?: number; slowSeconds?: number; effectClock?: number }
 export interface CharacterSave {
   id: string; name: string; classId: 'warrior' | 'sura' | 'shaman' | 'ninja'; specializationId: string;
   level: number; exp: number; skillPoints: number; skillLevel: number; skillMastery: 'basic' | 'master' | 'grand-master' | 'perfect'; skillBookSuccesses: number; skillStoneSuccesses: number; skillNextBookAt: number; skillProgress?: Record<string, SkillProgressSave>; createdAt: string; updatedAt: string;
