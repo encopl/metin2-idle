@@ -3,7 +3,7 @@ import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db'
 import { bossCooldownLeft, canFightBoss, simulateBossFight, startBossFight } from './bosses';
 import { characterBonuses, equipmentBonuses, rollMobDrops, simulate } from './idle';
 import { skillForSpecialization } from '../game/classSkills';
-import { initialStatus, statusBonuses } from '../game/status';
+import { dodgeFromDexterity, initialStatus, statusBonuses } from '../game/status';
 
 function character(overrides: Partial<CharacterSave> = {}): CharacterSave {
   return {
@@ -64,10 +64,16 @@ describe('punkty statusu', () => {
     expect(initialStatus('ninja')).toEqual({ vit: 3, int: 3, str: 4, dex: 6 });
   });
 
+  it('oblicza uniki według trzech progów zręczności', () => {
+    expect(dodgeFromDexterity(20)).toBe(10);
+    expect(dodgeFromDexterity(50)).toBe(20);
+    expect(dodgeFromDexterity(90)).toBe(30);
+  });
+
   it('przelicza bonusy WIT, INT, SIŁ i ZRĘ według klasy', () => {
-    expect(statusBonuses({ classId: 'warrior', status: initialStatus('warrior') })).toEqual({ attack: 9, defense: 3, maxHp: 160, maxMp: 60 });
-    expect(statusBonuses({ classId: 'ninja', status: initialStatus('ninja') })).toEqual({ attack: 10, defense: 2, maxHp: 120, maxMp: 60 });
-    expect(statusBonuses({ classId: 'shaman', status: initialStatus('shaman') })).toEqual({ attack: 1, defense: 3, maxHp: 160, maxMp: 120 });
+    expect(statusBonuses({ classId: 'warrior', status: initialStatus('warrior') })).toEqual({ attack: 9, defense: 3, maxHp: 160, maxMp: 60, magicAttack: 6, magicDefense: 4, dodge: 1 });
+    expect(statusBonuses({ classId: 'ninja', status: initialStatus('ninja') })).toEqual({ attack: 10, defense: 2, maxHp: 120, maxMp: 60, magicAttack: 6, magicDefense: 4, dodge: 3 });
+    expect(statusBonuses({ classId: 'shaman', status: initialStatus('shaman') })).toEqual({ attack: 8, defense: 3, maxHp: 160, maxMp: 120, magicAttack: 12, magicDefense: 7, dodge: 1 });
   });
 });
 
@@ -75,8 +81,8 @@ describe('premie specjalizacji w walce', () => {
   it('dodaje premie specjalizacji do statystyk bazowych i ekwipunku', () => {
     const body = character({ specializationId: 'body' });
     const healer = character({ classId: 'shaman', specializationId: 'healer' });
-    expect(characterBonuses(body)).toEqual({ attack: 12, defense: 3, maxHp: 160, maxMp: 60 });
-    expect(characterBonuses(healer)).toEqual({ attack: 1, defense: 5, maxHp: 185, maxMp: 120 });
+    expect(characterBonuses(body)).toEqual({ attack: 12, defense: 3, maxHp: 160, maxMp: 60, magicAttack: 6, magicDefense: 4, dodge: 1 });
+    expect(characterBonuses(healer)).toEqual({ attack: 8, defense: 5, maxHp: 185, maxMp: 120, magicAttack: 12, magicDefense: 7, dodge: 1 });
   });
 
   it('premia ofensywna specjalizacji zwiększa obrażenia zadawane potworowi', () => {
