@@ -816,6 +816,22 @@ describe('walki z bossami', () => {
     expect(bossElementResistance(character(), windBoss)).toBe(0);
   });
 
+  it('pokazuje wszystkie sześć rodzajów odporności żywiołowej w podsumowaniu wyposażenia', () => {
+    const applies = [
+      ['APPLY_RESIST_FIRE', 'Odporność na Ogień 10%'],
+      ['APPLY_RESIST_WIND', 'Odporność na Wiatr 10%'],
+      ['APPLY_RESIST_ELEC', 'Odporność na Błyskawice 10%'],
+      ['APPLY_RESIST_ICE', 'Odporność na Lód 10%'],
+      ['APPLY_RESIST_EARTH', 'Odporność na Ziemia 10%'],
+      ['APPLY_RESIST_DARK', 'Odporność na Mrok 10%']
+    ] as const;
+    const equipped = character({
+      equipment: { bracelet: { vnum: 42, name: 'Talizman żywiołów', slot: 'bracelet', values: [], applies: applies.map(([type]) => ({ type, value: 10 })) } }
+    });
+    const summary = equipmentBossBonusSummary(equipped);
+    for (const [, label] of applies) expect(summary).toContain(label);
+  });
+
   it('pokazuje czytelne sumy bonusów rasowych i odporności z wyposażenia', () => {
     const geared = character({ equipment: {
       weapon: { vnum: 40, name: 'Miecz', slot: 'weapon', applies: [
