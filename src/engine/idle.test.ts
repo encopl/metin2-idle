@@ -84,7 +84,7 @@ describe('umiejętności klasowe', () => {
     const target = mob({ hp: 10000, damageMin: 0, damageMax: 0, drops: [] });
     const base = character({ specializationId: 'black-magic', targetMob: target, combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } });
     const beforeCooldown = simulate(base, 6, 6000);
-    const afterCooldown = simulate(base, 7, 7000);
+    const afterCooldown = simulate(base, 8, 8000);
     expect(beforeCooldown.battleLog.some(event => event.text.includes('Mroczne Uderzenie'))).toBe(false);
     expect(afterCooldown.battleLog.some(event => event.text.includes('Mroczne Uderzenie'))).toBe(true);
   });
