@@ -3,6 +3,7 @@ import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db'
 import { bossCooldownLeft, canFightBoss, simulateBossFight, startBossFight } from './bosses';
 import { characterBonuses, equipmentBonuses, rollMobDrops, simulate } from './idle';
 import { skillForSpecialization } from '../game/classSkills';
+import { initialStatus } from '../game/status';
 
 function character(overrides: Partial<CharacterSave> = {}): CharacterSave {
   return {
@@ -18,6 +19,8 @@ function character(overrides: Partial<CharacterSave> = {}): CharacterSave {
     maxHp: 100,
     mp: 100,
     maxMp: 100,
+    status: initialStatus(overrides.classId ?? 'warrior'),
+    statusPoints: 0,
     attack: 20,
     defense: 5,
     yang: 0,
@@ -57,13 +60,13 @@ describe('premie specjalizacji w walce', () => {
   it('dodaje premie specjalizacji do statystyk bazowych i ekwipunku', () => {
     const body = character({ specializationId: 'body' });
     const healer = character({ classId: 'shaman', specializationId: 'healer' });
-    expect(characterBonuses(body)).toEqual({ attack: 3, defense: 0, maxHp: 0 });
-    expect(characterBonuses(healer)).toEqual({ attack: 0, defense: 2, maxHp: 25 });
+    expect(characterBonuses(body)).toEqual({ attack: 12, defense: 3, maxHp: 160, maxMp: 60 });
+    expect(characterBonuses(healer)).toEqual({ attack: 1, defense: 5, maxHp: 185, maxMp: 120 });
   });
 
   it('premia ofensywna specjalizacji zwiększa obrażenia zadawane potworowi', () => {
-    const target = mob({ hp: 22, damageMin: 0, damageMax: 0, drops: [] });
-    const body = simulate(character({ specializationId: 'body', targetMob: target, combatState: { enemyHp: 22, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } }), 2, 2000);
+    const target = mob({ hp: 31, damageMin: 0, damageMax: 0, drops: [] });
+    const body = simulate(character({ specializationId: 'body', targetMob: target, combatState: { enemyHp: 31, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } }), 2, 2000);
     const mental = simulate(character({ specializationId: 'mental', targetMob: target, combatState: { enemyHp: 22, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } }), 2, 2000);
     expect(body.kills).toBe(1);
     expect(mental.kills).toBe(0);
@@ -94,7 +97,7 @@ describe('umiejętności klasowe', () => {
     const target = mob({ hp: 1, exp: 125, damageMin: 0, damageMax: 0, drops: [] });
     const result = simulate(character({ mp: 0, targetMob: target }), 2, 2000);
     expect(result.level).toBe(2);
-    expect(result.maxMp).toBe(105);
+    expect(result.maxMp + characterBonuses(result).maxMp).toBe(165);
     expect(result.mp).toBe(5);
   });
 
@@ -105,7 +108,7 @@ describe('umiejętności klasowe', () => {
     const afterCooldown = simulate(base, 8, 8000);
     expect(beforeCooldown.battleLog.some(event => event.text.includes('Mroczne Uderzenie'))).toBe(false);
     expect(afterCooldown.battleLog.some(event => event.text.includes('Mroczne Uderzenie'))).toBe(true);
-    expect(afterCooldown.mp).toBe(63);
+    expect(afterCooldown.mp).toBe(64);
   });
 });
 
@@ -117,7 +120,7 @@ describe('silnik walki i nagród', () => {
         body: { vnum: 20, name: 'Zbroja', slot: 'body', applies: [{ type: 'APPLY_MAX_HP', value: 50 }, { type: 'APPLY_DEF_GRADE', value: 2 }], values: [0, 4] }
       }
     });
-    expect(equipmentBonuses(c)).toEqual({ attack: 13, defense: 6, maxHp: 50 });
+    expect(equipmentBonuses(c)).toEqual({ attack: 13, defense: 6, maxHp: 50, maxMp: 0 });
   });
 
   it('nie przyznaje EXP ani dropu przy różnicy co najmniej 16 poziomów, ale przyznaje Yang', () => {
@@ -186,7 +189,7 @@ describe('walki z bossami', () => {
     const started = startBossFight(dragon, targetBoss, 1000);
     const result = simulateBossFight(started, targetBoss, 8, 9000);
     expect(result.battleLog.some(event => event.text.includes('Strzelający Smok'))).toBe(true);
-    expect(result.mp).toBe(42);
+    expect(result.mp).toBe(43);
     expect(result.activeBossFight?.bossHp).toBeLessThan(1000 - 4 * dragon.attack);
   });
 
