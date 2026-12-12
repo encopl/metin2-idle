@@ -14,7 +14,7 @@ type Tab = 'postac' | 'wyprawy' | 'ekwipunek' | 'bestiariusz' | 'questy' | 'swia
 type ProtoItem = { id:number; name:string|null; type:string; subtype:string; antiFlag?:string; wear?:string; size:number|null; refine:number|null; refineSet:number|null; values:(number|string|null)[]; applies:{type:string;value:number|string|null}[]; limits:{type:string;value:number|string|null}[] };
 type ProtoDropEntry = { itemVnum:number; itemName:string|null; quantity:number; chanceRaw:number; extraRaw:number[] };
 type ProtoDropGroup = { type:'drop'|'kill'; killDrop:number|null; entries:ProtoDropEntry[] };
-type ProtoMob = { id:number; name:string|null; rank:string; type:string; battleType:string; level:number|null; hp:number|null; damageMin:number|null; damageMax:number|null; defense:number|null; exp:number|null; goldMin:number|null; goldMax:number|null; dropItem:number|null; resistances:Record<string,number|null>; raceFlags?:string|null; drops?:ProtoDropGroup[] };
+type ProtoMob = { id:number; name:string|null; rank:string; type:string; battleType:string; level:number|null; hp:number|null; damageMin:number|null; damageMax:number|null; defense:number|null; exp:number|null; goldMin:number|null; goldMax:number|null; dropItem:number|null; resistances:Record<string,number|null>; enchant?:{curse:number;slow:number;poison:number;stun:number;critical:number;penetrate:number}; raceFlags?:string|null; drops?:ProtoDropGroup[] };
 type WikiRecord = { id:string; name:string; source_url?:string; normalized?:Record<string, unknown> };
 const equipmentSlots: { id: EquipmentSlot; label: string; wear: string }[] = [
   { id: 'weapon', label: 'Broń', wear: 'WEAR_WEAPON' }, { id: 'body', label: 'Zbroja', wear: 'WEAR_BODY' },
@@ -164,7 +164,7 @@ export default function App() {
       setMessage('Ten potwór nie ma kompletnych statystyk walki w źródłowym prototypie.');
       return;
     }
-    const target: MobCombatTarget = { id: mob.id, name: mob.name ?? `Potwór ${mob.id}`, level: mob.level, hp: mob.hp, damageMin: mob.damageMin, damageMax: mob.damageMax, defense: mob.defense, exp: mob.exp, goldMin: mob.goldMin, goldMax: mob.goldMax, battleType: mob.battleType, ...classifyMobRaceFlags(mob.raceFlags, mob.type), resistances: mob.resistances, drops: mob.drops ?? [] };
+    const target: MobCombatTarget = { id: mob.id, name: mob.name ?? `Potwór ${mob.id}`, level: mob.level, hp: mob.hp, damageMin: mob.damageMin, damageMax: mob.damageMax, defense: mob.defense, exp: mob.exp, goldMin: mob.goldMin, goldMax: mob.goldMax, battleType: mob.battleType, ...classifyMobRaceFlags(mob.raceFlags, mob.type), resistances: mob.resistances, enchant: mob.enchant, drops: mob.drops ?? [] };
     const next: CharacterSave = { ...character, targetMob: target, combatState: { ...character.combatState, enemyHp: target.hp, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }, lastSimulatedAt: Date.now() };
     setCharacter(next); await saveCharacter(next); setMessage(`Wybrano cel polowania: ${target.name}. Auto walka wykorzystuje teraz jego statystyki.`);
   }
