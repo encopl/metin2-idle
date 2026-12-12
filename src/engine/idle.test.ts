@@ -13,6 +13,8 @@ function character(overrides: Partial<CharacterSave> = {}): CharacterSave {
     specializationId: 'body',
     level: 1,
     exp: 0,
+    skillPoints: 0,
+    skillLevel: 0,
     createdAt: new Date(0).toISOString(),
     updatedAt: new Date(0).toISOString(),
     hp: 100,
@@ -116,9 +118,16 @@ describe('umiejętności klasowe', () => {
     expect(result.battleLog.some(event => event.text.includes('Mroczne Uderzenie'))).toBe(false);
   });
 
+  it('nie używa umiejętności, dopóki gracz nie zainwestuje punktu', () => {
+    const target = mob({ hp: 10000, damageMin: 0, damageMax: 0, drops: [] });
+    const unlearned = character({ specializationId: 'black-magic', skillLevel: 0, targetMob: target, combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 8, respawn: 0 } });
+    const result = simulate(unlearned, 8, 8000);
+    expect(result.battleLog.some(event => event.text.includes('Mroczne Uderzenie'))).toBe(false);
+  });
+
   it('zadaje obrażenia magiczne według magicznego ataku i odporności potwora', () => {
     const target = mob({ hp: 1000, defense: 100, damageMin: 0, damageMax: 0, battleType: 'MELEE', resistances: { magic: 50 }, drops: [] });
-    const base = character({ specializationId: 'black-magic', attack: 0, magicAttack: 10, targetMob: target, combatState: { enemyHp: 1000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } });
+    const base = character({ specializationId: 'black-magic', skillLevel: 1, attack: 0, magicAttack: 10, targetMob: target, combatState: { enemyHp: 1000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } });
     const result = simulate(base, 8, 8000);
     expect(result.battleLog.some(event => event.text.includes('Mroczne Uderzenie'))).toBe(true);
     expect(result.combatState.enemyHp).toBe(983);
@@ -131,11 +140,12 @@ describe('umiejętności klasowe', () => {
     expect(result.maxMp + characterBonuses(result).maxMp).toBe(165);
     expect(result.mp).toBe(5);
     expect(result.statusPoints).toBe(3);
+    expect(result.skillPoints).toBe(1);
   });
 
   it('automatycznie używa umiejętności po upływie jej czasu ładowania', () => {
     const target = mob({ hp: 10000, damageMin: 0, damageMax: 0, drops: [] });
-    const base = character({ specializationId: 'black-magic', targetMob: target, combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } });
+    const base = character({ specializationId: 'black-magic', skillLevel: 1, targetMob: target, combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } });
     const beforeCooldown = simulate(base, 6, 6000);
     const afterCooldown = simulate(base, 8, 8000);
     expect(beforeCooldown.battleLog.some(event => event.text.includes('Mroczne Uderzenie'))).toBe(false);
@@ -247,7 +257,7 @@ describe('walki z bossami', () => {
   });
 
   it('używa umiejętności specjalizacji również podczas walki z bossem', () => {
-    const dragon = character({ classId: 'shaman', specializationId: 'dragon' });
+    const dragon = character({ classId: 'shaman', specializationId: 'dragon', skillLevel: 1 });
     const targetBoss = { ...boss, hp: 1000 };
     const started = startBossFight(dragon, targetBoss, 1000);
     const result = simulateBossFight(started, targetBoss, 8, 9000);
