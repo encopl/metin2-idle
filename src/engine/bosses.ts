@@ -1,5 +1,5 @@
 import type { BossFightSave, BossRecord, CharacterSave } from '../database/db';
-import { equipmentBonuses } from './idle';
+import { characterBonuses } from './idle';
 
 export const BOSS_RESPAWN_MS = 30 * 60 * 1000;
 export function bossCooldownLeft(c: CharacterSave, bossId: string, now = Date.now()) {
@@ -17,7 +17,7 @@ export function startBossFight(c: CharacterSave, boss: BossRecord, now = Date.no
 }
 function grantBossExp(c: CharacterSave, amount: number, at: number): CharacterSave {
   let n = { ...c, exp: c.exp + amount };
-  while (n.exp >= 80 + n.level * 45) { n.exp -= 80 + n.level * 45; n.level++; n.maxHp += 12; n.hp = n.maxHp + equipmentBonuses(n).maxHp; n.attack += 2; n.defense += 1; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Awans na poziom ${n.level}!`, kind: 'level' as const }].slice(-30); }
+  while (n.exp >= 80 + n.level * 45) { n.exp -= 80 + n.level * 45; n.level++; n.maxHp += 12; n.hp = n.maxHp + characterBonuses(n).maxHp; n.attack += 2; n.defense += 1; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Awans na poziom ${n.level}!`, kind: 'level' as const }].slice(-30); }
   return n;
 }
 export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined, elapsedSeconds: number, now = Date.now()): CharacterSave {
@@ -29,7 +29,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
     if (!n.activeBossFight) break;
     if (n.hp <= 0) { n.hp = n.maxHp + equipmentBonuses(n).maxHp; n.activeBossFight = null; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Nie udało się pokonać bossa ${boss.name}. Walka zakończona porażką.`, kind: 'death' as const }].slice(-30); break; }
     fight.playerClock++; fight.bossClock++;
-    const gear = equipmentBonuses(n);
+    const gear = characterBonuses(n);
     if (fight.playerClock >= 2) { fight.playerClock = 0; fight.bossHp -= Math.max(1, n.attack + gear.attack); }
     if (fight.bossHp <= 0) {
       n.kills++; n.yang += boss.yang; n = grantBossExp(n, boss.exp, at);
