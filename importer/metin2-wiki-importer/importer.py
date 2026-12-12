@@ -6,6 +6,7 @@ from prose; unknown structured fields remain null until a verified parser exists
 """
 from __future__ import annotations
 import argparse, hashlib, json, re, sys, time
+from urllib.error import HTTPError, URLError
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -25,13 +26,28 @@ class WikiClient:
     def get(self, params: dict[str, Any]) -> dict[str, Any]:
         from urllib.parse import urlencode
         query = urlencode({**params, "format": "json", "formatversion": 2})
-        req = Request(f"{self.api}?{query}", headers={"User-Agent": "IdleMMORPGDataImporter/0.1 (respectful research client)"})
-        with urlopen(req, timeout=self.timeout) as response:
-            data = json.loads(response.read().decode("utf-8"))
-        if "error" in data:
-            raise RuntimeError(f"MediaWiki API error: {data['error']}")
-        time.sleep(self.delay)
-        return data
+        req = Request(f"{self.api}?{query}", headers={"User-Agent": "IdleMMORPGDataImporter/0.2 (respectful research client)"})
+        last_error = None
+        for attempt in range(6):
+            try:
+                with urlopen(req, timeout=self.timeout) as response:
+                    data = json.loads(response.read().decode("utf-8"))
+                if "error" in data:
+                    raise RuntimeError(f"MediaWiki API error: {data['error']}")
+                time.sleep(self.delay)
+                return data
+            except HTTPError as exc:
+                last_error = exc
+                if exc.code not in (408, 425, 429, 500, 502, 503, 504):
+                    raise
+                retry_after = exc.headers.get("Retry-After")
+                wait = float(retry_after) if retry_after and retry_after.isdigit() else min(30.0, 1.5 * (2 ** attempt))
+            except (URLError, TimeoutError, json.JSONDecodeError) as exc:
+                last_error = exc
+                wait = min(30.0, 1.5 * (2 ** attempt))
+            if attempt < 5:
+                time.sleep(wait)
+        raise RuntimeError(f"MediaWiki request failed after retries: {last_error}") from last_error
 
     def pages_in_category(self, category: str, visited: set[str] | None = None,
                           limit: int | None = None):
@@ -84,8 +100,8 @@ class WikiClient:
 
     def fetch_pages(self, titles: list[str]):
         # MediaWiki limits titles per request; 20 is conservative.
-        for start in range(0, len(titles), 20):
-            batch = titles[start:start+20]
+        for start in range(0, len(titles), 5):
+            batch = titles[start:start+5]
             data = self.get({"action": "query", "prop": "revisions|categories", "rvprop": "ids|timestamp|content",
                              "rvslots": "main", "cllimit": "max", "titles": "|".join(batch)})
             for page in data.get("query", {}).get("pages", []):
