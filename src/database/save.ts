@@ -1,4 +1,4 @@
-import { db, type CharacterSave, type EquipmentSlot, type EquippedItem, type InventoryEntry, type BattleEvent, type MobCombatTarget } from './db';
+import { db, type CharacterSave, type EquipmentSlot, type EquippedItem, type InventoryEntry, type BattleEvent, type MobCombatTarget, type SkillProgressSave } from './db';
 import { initialStatus, statusPointsForLevel, type CharacterStatus } from '../game/status';
 
 const equipmentSlots: EquipmentSlot[] = ['weapon', 'body', 'head', 'shield', 'bracelet', 'boots', 'necklace', 'earrings', 'belt'];
@@ -91,8 +91,15 @@ function normalizeCharacter(raw: unknown): CharacterSave {
     enemyClock: finite(combat.enemyClock, 0),
     skillClock: finite(combat.skillClock, 0),
     respawn: finite(combat.respawn, 0),
-    mpRegenClock: finite(combat.mpRegenClock, 0)
+    mpRegenClock: finite(combat.mpRegenClock, 0),
+    skillClocks: isRecord(combat.skillClocks) ? Object.fromEntries(Object.entries(combat.skillClocks).filter(([,v]) => typeof v === 'number' && Number.isFinite(v) && v >= 0).map(([k,v]) => [k, v as number])) : {}
   };
+  const skillProgress: Record<string, SkillProgressSave> = {};
+  if (isRecord(raw.skillProgress)) for (const [id, value] of Object.entries(raw.skillProgress)) {
+    if (!isRecord(value)) continue;
+    const mastery = ['basic','master','grand-master','perfect'].includes(String(value.mastery)) ? value.mastery as SkillProgressSave['mastery'] : 'basic';
+    skillProgress[id] = { basicPoints: Math.min(17, Math.floor(finite(value.basicPoints, 0))), mastery, bookSuccesses: Math.min(55, Math.floor(finite(value.bookSuccesses, 0))), stoneSuccesses: Math.min(10, Math.floor(finite(value.stoneSuccesses, 0))), nextAttemptAt: finite(value.nextAttemptAt, 0) };
+  }
   const maxHp = finite(raw.maxHp, 100, 1);
   const maxMp = finite(raw.maxMp, 100 + level * 5 + status.int * 20, 1);
   const equipment = readEquipment(raw.equipment);
@@ -113,6 +120,7 @@ function normalizeCharacter(raw: unknown): CharacterSave {
     skillBookSuccesses: Math.min(55, Math.floor(finite(raw.skillBookSuccesses, 0))),
     skillStoneSuccesses: Math.min(10, Math.floor(finite(raw.skillStoneSuccesses, 0))),
     skillNextBookAt: finite(raw.skillNextBookAt, 0),
+    skillProgress,
     createdAt: requiredText(raw.createdAt) ? raw.createdAt : new Date(now).toISOString(),
     updatedAt: new Date(now).toISOString(),
     hp: Math.min(finite(raw.hp, 100), maxHp + gearHpBonus + statusHpBonus),
