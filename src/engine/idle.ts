@@ -7,6 +7,7 @@ import { statusBonuses } from '../game/status';
 export const IDLE_BALANCE = { offlineCapSeconds: 8 * 60 * 60, playerAttackEvery: 2, enemyAttackEvery: 3, respawnSeconds: 5, skillEvery: 12, mpRegenEvery: 5, mpPerLevel: 5 } as const;
 export const MOB_MAX_ELEMENTAL_RESISTANCE = 75;
 export const MOB_MAX_RACE_DAMAGE_BONUS = 100;
+const POISON_LEVEL_ADJUST = [100, 90, 80, 70, 50, 30, 10, 5, 0] as const;
 
 // Metin2 source converts the raw APPLY_CRITICAL_PCT / APPLY_PENETRATE_PCT
 // point value into an effective chance before rolling.
@@ -263,6 +264,25 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
     if (c.activeBossFight) continue; // boss hunt replaces normal training combat
     if (!c.autoCombat) continue;
     if (state.respawn > 0) { state.respawn--; if (state.respawn === 0) c.hp = c.maxHp + characterBonuses(c).maxHp; continue; }
+    if ((state.playerStunSeconds ?? 0) > 0) state.playerStunSeconds = Math.max(0, state.playerStunSeconds! - 1);
+    if ((state.playerPoisonTicksRemaining ?? 0) > 0) {
+      state.playerPoisonClock = (state.playerPoisonClock ?? 0) + 1;
+      if (state.playerPoisonClock >= 3) {
+        state.playerPoisonClock = 0;
+        state.playerPoisonTicksRemaining = Math.max(0, state.playerPoisonTicksRemaining! - 1);
+        const poisonRate = Math.max(0, 50 - equipmentApplyResistance(c, 'APPLY_POISON_REDUCE'));
+        const poisonDamage = Math.floor((c.maxHp + characterBonuses(c).maxHp) * poisonRate / 1000);
+        if (poisonDamage > 0) {
+          c.hp = Math.max(0, c.hp - poisonDamage);
+          c.battleLog = addLog(c.battleLog, `☠️ Trucizna odbiera Ci ${poisonDamage} PŻ.`, 'hit', t);
+        }
+        if (c.hp <= 0) {
+          c.hp = 0; state.playerPoisonTicksRemaining = 0; state.respawn = IDLE_BALANCE.respawnSeconds;
+          c.battleLog = addLog(c.battleLog, 'Postać została pokonana przez truciznę. Odzyskuje siły i wraca do treningu.', 'death', t);
+          continue;
+        }
+      }
+    }
     const enemy = enemyFor(c.level, c.targetMob); const gear = characterBonuses(c); state.enemyHp = Math.min(state.enemyHp, enemy.hp);
     state.playerClock++; state.enemyClock++; state.skillClock++;
     state.effectClock = (state.effectClock ?? 0) + 1;
@@ -277,7 +297,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
     }
     for (const candidate of activeSkills) if (candidate.role !== 'passive' && candidate.cooldownSeconds !== null && skillProgressFor(c, candidate).basicPoints > 0) state.skillClocks![candidate.id] = (state.skillClocks![candidate.id] ?? 0) + 1;
     let enemyDefeated = false;
-    if (state.playerClock >= IDLE_BALANCE.playerAttackEvery) {
+    if (state.playerClock >= IDLE_BALANCE.playerAttackEvery && (state.playerStunSeconds ?? 0) <= 0) {
       state.playerClock = 0;
       const skill = activeSkills.find(candidate => {
         if (candidate.role === 'passive' || candidate.cooldownSeconds === null) return false;
@@ -353,6 +373,24 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
       const defensiveBonuses = characterBonuses(c);
       const blockChance = Math.max(0, Math.min(100, gear.blockChance));
       const dodgeChance = Math.max(0, Math.min(100, defensiveBonuses.dodge));
+      const enchant = c.targetMob?.enchant;
+      if (!specialEnemy && enchant) {
+        const poisonChance = Math.max(0, Math.min(100, enchant.poison ?? 0));
+        if (poisonChance > 0 && (state.playerPoisonTicksRemaining ?? 0) <= 0 && Math.random() * 100 < poisonChance) {
+          const levelGap = c.targetMob?.level == null ? 0 : c.level - c.targetMob.level;
+          const levelAdjust = levelGap > 0 ? POISON_LEVEL_ADJUST[Math.min(8, levelGap)] : 100;
+          if (levelGap <= 0 || Math.random() * 100 < levelAdjust) {
+            state.playerPoisonTicksRemaining = 10;
+            state.playerPoisonClock = 2;
+            c.battleLog = addLog(c.battleLog, `☠️ ${enemy.name} zatruwa Cię!`, 'hit', t);
+          }
+        }
+        const stunChance = Math.max(0, Math.min(100, enchant.stun ?? 0));
+        if (stunChance > 0 && (state.playerStunSeconds ?? 0) <= 0 && Math.random() * 100 < stunChance) {
+          state.playerStunSeconds = 2;
+          c.battleLog = addLog(c.battleLog, `💫 ${enemy.name} ogłusza Cię!`, 'hit', t);
+        }
+      }
       const blocked = !magicEnemy && !rangedEnemy && !specialEnemy && blockChance > 0 && Math.random() * 100 < blockChance;
       const dodged = rangedEnemy && dodgeChance > 0 && Math.random() * 100 < dodgeChance;
       if (blocked || dodged) {
