@@ -114,6 +114,29 @@ jobs:
           (target / "manifest.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           print(json.dumps({"files": sorted(p.name for p in target.glob("*.json")), "bytes": sum(p.stat().st_size for p in target.glob("*.json")), "counts": summary["counts"]}, ensure_ascii=False, indent=2))
           PY
+      - name: Validate compact app catalogue JSON
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("public/data/wiki")
+          manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+          required = ("items", "weapons", "armors", "monsters", "maps", "quests", "skills", "npcs")
+          results = {}
+          for kind in required:
+              path = root / f"{kind}.json"
+              rows = json.loads(path.read_text(encoding="utf-8"))
+              expected = manifest.get("counts", {}).get(kind)
+              if not isinstance(rows, list):
+                  raise SystemExit(f"{kind}.json is not a JSON array")
+              if expected is None or len(rows) != expected:
+                  raise SystemExit(f"{kind}: expected {expected} records, got {len(rows)}")
+              invalid = [row.get("id") for row in rows if not row.get("id") or not row.get("name") or not str(row.get("source_url", "")).startswith("https://pl-wiki.metin2.gameforge.com/")]
+              if invalid:
+                  raise SystemExit(f"{kind}: records missing id/name/valid Wiki source URL: {invalid[:5]}")
+              results[kind] = len(rows)
+          print(json.dumps({"validated_files": results, "total_records": sum(results.values())}, ensure_ascii=False, indent=2))
+          PY
       - name: Publish compact Wiki catalogue without racing concurrent pushes
         run: |
           git config user.name "github-actions[bot]"
