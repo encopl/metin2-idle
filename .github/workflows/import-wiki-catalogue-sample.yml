@@ -11,7 +11,7 @@ on:
       - ".github/workflows/import-wiki-catalogue-sample.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: wiki-catalogue-sample-v2
@@ -80,6 +80,36 @@ jobs:
               raise SystemExit("Full import contains no usable Wiki source text.")
           print(json.dumps({"counts": report["counts"], "total_records": total, "wikitext_total_chars": report["wikitext_total_chars"], "records_with_no_template_fields": report["records_with_no_template_fields"], "duplicates_skipped": report["duplicates_skipped"], "errors": report["errors"]}, ensure_ascii=False, indent=2))
           PY
+      - name: Commit compact import summary for next-stage review
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("wiki-catalogue-full")
+          report = json.loads((root / "import_report.json").read_text(encoding="utf-8"))
+          preview = {}
+          for kind in ("items", "weapons", "armors", "monsters", "maps", "quests", "skills", "npcs"):
+              path = root / f"{kind}.json"
+              records = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+              preview[kind] = [{
+                  "id": record.get("id"),
+                  "name": record.get("name"),
+                  "source": record.get("source"),
+                  "normalized": record.get("normalized"),
+                  "source_fields_preview": {k: str(v)[:240] for k, v in list(record.get("source_fields", {}).items())[:18]}
+              } for record in records[:2]]
+          summary = {"report": report, "preview": preview}
+          Path("docs/wiki-import-preview.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/wiki-import-preview.json
+          if git diff --cached --quiet; then
+            echo "Import preview unchanged."
+          else
+            git commit -m "data: publish compact validated Wiki import preview"
+            git push
+          fi
       - name: Validate source content and category coverage
         run: |
           python - <<'PY'
