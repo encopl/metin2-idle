@@ -156,7 +156,10 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
       const effectiveAttack = c.attack + characterBonuses(c).attack;
       const effectiveMagicAttack = c.magicAttack + gear.magicAttack;
       if (skill?.role === 'heal') {
+        const beforeHeal = c.hp;
         c.hp = Math.min(c.maxHp + characterBonuses(c).maxHp, c.hp + Math.max(20, effectiveMagicAttack * 3 + (skillProgress?.basicPoints ?? 0) * 5));
+        const healed = c.hp - beforeHeal;
+        if (healed > 0) c.battleLog = addLog(c.battleLog, `✚ Leczenie: odzyskano ${healed} PŻ.`, 'heal', t);
       }
       let damage = skill && skill.role === 'attack' && skill.damageType === 'magical'
         ? (() => { const resistance = Math.max(0, Math.min(100, enemy.magicResistance)); const resisted = Math.max(1, effectiveMagicAttack - Math.floor(effectiveMagicAttack * resistance / 100)); return resisted + Math.floor(resisted * skillDamageRatio(skill, (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0))); })()
@@ -168,7 +171,9 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
         if (/omdlen|ogłus|stun/.test(signature) && Math.random() < 0.18) { state.stunSeconds = Math.max(state.stunSeconds ?? 0, 2); c.battleLog = addLog(c.battleLog, `💫 ${enemy.name} został ogłuszony!`, 'hit', t); }
       }
       const criticalChance = Math.min(0.3, 0.1 + (skillProgress?.basicPoints ?? 0) * 0.002);
-      if (Math.random() < criticalChance) { damage = Math.floor(damage * 1.75); c.battleLog = addLog(c.battleLog, `💥 CIOS KRYTYCZNY! ${damage} obrażeń.`, 'hit', t); }
+      const critical = Math.random() < criticalChance;
+      if (critical) { damage = Math.floor(damage * 1.75); c.battleLog = addLog(c.battleLog, `💥 CIOS KRYTYCZNY: ${damage} obrażeń przeciwnikowi.`, 'critical', t); }
+      else c.battleLog = addLog(c.battleLog, `⚔️ Zadajesz ${damage} obrażeń przeciwnikowi.`, 'damage', t);
       state.enemyHp -= damage;
       if (state.enemyHp <= 0) {
         enemyDefeated = true; c.kills++; c.yang += enemy.yang;
@@ -185,7 +190,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
           c.inventory = result.inventory;
           if (result.dropped.length) {
             const summary = result.dropped.map(item => `${item.name} ×${item.quantity}`).join(', ');
-            c.battleLog = addLog(c.battleLog, `Łup: ${summary}.`, 'reward', t);
+            c.battleLog = addLog(c.battleLog, `🎁 Zdobyto: ${summary}.`, 'loot', t);
           }
         }
         state.enemyHp = enemyFor(c.level, c.targetMob).hp; state.enemyClock = 0;
@@ -197,6 +202,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
       const incomingDefense = magicEnemy ? c.magicDefense + gear.magicDefense : c.defense + gear.defense + gear.dodge;
       const damage = Math.max(1, enemy.attack - incomingDefense);
       c.hp -= damage;
+      c.battleLog = addLog(c.battleLog, `🩸 ${enemy.name} zadaje Ci ${damage} obrażeń.`, 'hit', t);
       if (c.hp <= 0) { c.hp = 0; state.respawn = IDLE_BALANCE.respawnSeconds; c.battleLog = addLog(c.battleLog, 'Postać została pokonana. Odzyskuje siły i wraca do treningu.', 'death', t); }
     }
   }
