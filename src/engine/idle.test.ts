@@ -487,6 +487,23 @@ describe('walki z bossami', () => {
     expect(damageText(gearedResult)).toContain('150 obrażeń');
   });
 
+  it('rzeczywiście redukuje cios bossa dzięki odporności żywiołowej w symulacji', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    const target = { ...boss, hp: 18000, attack_min: 200, attack_max: 200, element: 'wind' as const };
+    const plain = startBossFight(character({ hp: 1000, maxHp: 1000, attack: 1 }), target, 1000);
+    const geared = startBossFight(character({
+      hp: 1000, maxHp: 1000, attack: 1,
+      equipment: {
+        body: { vnum: 51, name: 'Pancerz odporności na wiatr', slot: 'body', applies: [{ type: 'APPLY_RESIST_WIND', value: 50 }], values: [] }
+      }
+    }), target, 1000);
+    const plainResult = simulateBossFight(plain, target, 4, 5000);
+    const gearedResult = simulateBossFight(geared, target, 4, 5000);
+    const incomingText = (result: CharacterSave) => result.battleLog.map(event => event.text).find(text => text.includes('zadaje Ci'));
+    expect(incomingText(plainResult)).toContain('12 obrażeń');
+    expect(incomingText(gearedResult)).toContain('6 obrażeń');
+  });
+
   it('zapewnia postęp obrażeń przeciw bossom o dużym HP, a lepszy atak skraca walkę', () => {
     expect(soloBossDamage(1, 999, 18000)).toBe(100);
     expect(soloBossDamage(120, 20, 18000)).toBe(100);
