@@ -71,10 +71,12 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
   const offline = seconds > 8;
   for (let s = 0; s < seconds; s++) {
     const t = now - (seconds - s) * 1000;
-    state.mpRegenClock = (state.mpRegenClock ?? 0) + 1;
-    if (state.mpRegenClock >= IDLE_BALANCE.mpRegenEvery) {
-      state.mpRegenClock = 0;
-      c.mp = Math.min(c.maxMp, c.mp + 1);
+    if (!c.activeBossFight) {
+      state.mpRegenClock = (state.mpRegenClock ?? 0) + 1;
+      if (state.mpRegenClock >= IDLE_BALANCE.mpRegenEvery) {
+        state.mpRegenClock = 0;
+        c.mp = Math.min(c.maxMp, c.mp + 1);
+      }
     }
     if (c.expedition && t >= c.expedition.endsAt) {
       const expedition = c.expedition;
