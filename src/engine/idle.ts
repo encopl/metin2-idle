@@ -97,6 +97,7 @@ export function equipmentApplyResistance(c: CharacterSave, applyType: string): n
 
 export function applyMobElementResistance(incomingDamage: number, resistancePercent: number): number {
   const resistance = Math.max(0, Math.min(MOB_MAX_ELEMENTAL_RESISTANCE, resistancePercent));
+  if (incomingDamage <= 0) return 0;
   return Math.max(1, Math.floor(incomingDamage * (1 - resistance / 100)));
 }
 
