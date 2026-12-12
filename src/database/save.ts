@@ -92,7 +92,8 @@ function normalizeCharacter(raw: unknown): CharacterSave {
     skillClock: finite(combat.skillClock, 0),
     respawn: finite(combat.respawn, 0),
     mpRegenClock: finite(combat.mpRegenClock, 0),
-    skillClocks: isRecord(combat.skillClocks) ? Object.fromEntries(Object.entries(combat.skillClocks).filter(([,v]) => typeof v === 'number' && Number.isFinite(v) && v >= 0).map(([k,v]) => [k, v as number])) : {}
+    skillClocks: isRecord(combat.skillClocks) ? Object.fromEntries(Object.entries(combat.skillClocks).filter(([,v]) => typeof v === 'number' && Number.isFinite(v) && v >= 0).map(([k,v]) => [k, v as number])) : {},
+    poisonSeconds: finite(combat.poisonSeconds, 0), burnSeconds: finite(combat.burnSeconds, 0), stunSeconds: finite(combat.stunSeconds, 0), effectClock: finite(combat.effectClock, 0)
   };
   const skillProgress: Record<string, SkillProgressSave> = {};
   if (isRecord(raw.skillProgress)) for (const [id, value] of Object.entries(raw.skillProgress)) {
@@ -161,7 +162,7 @@ function normalizeCharacter(raw: unknown): CharacterSave {
       typeof raw.activeBossFight.playerClock === 'number' && Number.isFinite(raw.activeBossFight.playerClock) &&
       typeof raw.activeBossFight.bossClock === 'number' && Number.isFinite(raw.activeBossFight.bossClock) &&
       (raw.activeBossFight.skillClock === undefined || (typeof raw.activeBossFight.skillClock === 'number' && Number.isFinite(raw.activeBossFight.skillClock) && raw.activeBossFight.skillClock >= 0))
-        ? { bossId: raw.activeBossFight.bossId, bossHp: raw.activeBossFight.bossHp, playerClock: raw.activeBossFight.playerClock, bossClock: raw.activeBossFight.bossClock, skillClock: typeof raw.activeBossFight.skillClock === 'number' ? raw.activeBossFight.skillClock : 0, skillClocks: isRecord(raw.activeBossFight.skillClocks) ? Object.fromEntries(Object.entries(raw.activeBossFight.skillClocks).filter(([,v]) => typeof v === 'number' && Number.isFinite(v) && v >= 0).map(([k,v]) => [k, v as number])) : {} }
+        ? { bossId: raw.activeBossFight.bossId, bossHp: raw.activeBossFight.bossHp, playerClock: raw.activeBossFight.playerClock, bossClock: raw.activeBossFight.bossClock, skillClock: typeof raw.activeBossFight.skillClock === 'number' ? raw.activeBossFight.skillClock : 0, skillClocks: isRecord(raw.activeBossFight.skillClocks) ? Object.fromEntries(Object.entries(raw.activeBossFight.skillClocks).filter(([,v]) => typeof v === 'number' && Number.isFinite(v) && v >= 0).map(([k,v]) => [k, v as number])) : {}, poisonSeconds: finite(raw.activeBossFight.poisonSeconds, 0), burnSeconds: finite(raw.activeBossFight.burnSeconds, 0), stunSeconds: finite(raw.activeBossFight.stunSeconds, 0), effectClock: finite(raw.activeBossFight.effectClock, 0) }
         : (() => { throw new Error('Plik zawiera nieprawidłową walkę z bossem.'); })(),
     targetMob: raw.targetMob === null || raw.targetMob === undefined ? null : readTargetMob(raw.targetMob)
   };
