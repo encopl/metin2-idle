@@ -1,29 +1,35 @@
 # Status importera
 
-## Potwierdzona próbka polskiej Wiki — 2026-12-12
+## Zweryfikowane próbki polskiej Wiki — 2026-12-12
 
-- Osobny importer próbki pobrał 10 stron: 3 potwory, 3 przedmioty, 1 umiejętność i 3 mapy.
-- Wszystkie 10 stron rozpoznano po właściwych szablonach: `Monster/Layout`, `Bronie/Layout`, `Umiejętność/Layout` i `Area/LayoutV2`.
-- Próbka zwróciła rzeczywiste pola, m.in. poziom, stopień, EXP bazowe, typ przedmiotu, poziom wymagany, wartości ataku, koszty ulepszeń, parametry umiejętności, imperium i zawartość map.
-- Parser szablonów obsługuje szablony zagnieżdżone, np. listy dropu z `{{ti|...}}`.
-- Główny importer przechowuje surowe pola, pochodzenie strony, identyfikator i rewizję oraz dodatkowo tworzy ostrożnie znormalizowane pola typowane.
-- Nieznane parametry walki (HP, atak, obrona, Yang) pozostają `null`; tekst listy dropu nie jest interpretowany jako procentowa szansa dropu.
-- Rekurencyjne przechodzenie po podkategoriach, deduplikacja oraz normalizacja tytułów przy przypisywaniu rekordów są zaimplementowane.
+### Próbka kontrolna znanych stron
+
+- Pobrano strony potworów, przedmiotów, map, umiejętności, misji i NPC.
+- Łącznie pobrano 35 951 znaków wikitextu.
+- Jedna strona była przekierowaniem do innej strony Wiki; pozostałe miały rozpoznawalne pola szablonów.
+- Testy normalizacji przeszły dla: poziomu potwora, bazowego EXP, zakresów ataku broni, czasu odnowienia umiejętności i imperium mapy.
+
+### Próbka z rzeczywistych kategorii Wiki
+
+- Próbka kategorii pobrała po 3 rekordy z każdej z 8 kategorii: przedmioty, bronie, zbroje, potwory, mapy, misje, umiejętności i NPC.
+- Łącznie: 24 rekordy kategorii i 54 707 znaków wikitextu.
+- Wszystkie 24 strony miały rozpoznawalne pola szablonów.
+- Zweryfikowano, że prawidłowe kategorie map i questów to odpowiednio `Kategoria:Mapa` i `Kategoria:Misje` (nie `Mapy` i `Questy`).
+
+## Implementacja
+
+- Parser szablonów obsługuje szablony zagnieżdżone, w tym listy przedmiotów z `{{ti|...}}`.
+- Importer zachowuje identyfikator strony, URL, rewizję, surowe pola źródłowe i datę importu.
+- Normalizuje poziomy, stopnie, EXP, zakresy ataku, wartości ulepszeń, koszty, parametry umiejętności, mapy, odporności i efekty.
+- Brakujące HP, atak, obrona i Yang pozostają `null`; tekst listy dropu nie jest interpretowany jako procentowa szansa dropu.
+- Obsługiwane są kategorie zagnieżdżone, deduplikacja, normalizacja tytułów, ponawianie błędów HTTP 502 i zapasowe pobieranie treści z revision slot.
 - Testy jednostkowe parsera i normalizacji przechodzą; build PWA przechodzi.
 
-## Ostatnie poprawki odporności
+## Aktualny etap
 
-- Jeden test głównego importera zakończył się HTTP 502 z Wiki.
-- Dodano ponawianie żądań dla błędów przejściowych, backoff i mniejsze porcje.
-- Pobieranie treści stron przeniesiono na `action=parse&prop=wikitext`, który był wcześniej potwierdzony działającą próbką.
-- Ograniczono próbkę CI do 24 stron i dodano limit czasu oraz blokadę równoległych importów.
-- Najnowszy test głównego importera ma zweryfikować długość pobranego wikitextu, rozkład kategorii i mapowanie znormalizowanych pól.
-
-## Ograniczenia i następne etapy
-
-- Pełny import katalogu nie został jeszcze ukończony ani zweryfikowany.
-- Kategorie map, questów i NPC wymagają sprawdzenia pokrycia; nazwa kategorii może nie odpowiadać rzeczywistej strukturze Wiki.
-- Normalizacja pól jest pierwszą warstwą. Każdy typ strony musi zostać sprawdzony na reprezentatywnych rekordach przed podłączeniem do mechaniki.
+- Automatyczny pełny import katalogu został dodany jako kolejny krok po pomyślnej walidacji kategorii.
+- Wynik pełnego importu będzie osobnym artefaktem CI; nie zostanie automatycznie włączony do gry, dopóki rekordy i kompletność nie przejdą przeglądu.
+- Semantyczne mapowanie questów i NPC wymaga osobnej walidacji szablonów.
 - Tabele dropu wymagają osobnego parsowania i walidacji. Sam tekst listy przedmiotów nie dowodzi procentowej szansy dropu.
-- Dane TMP4 2023 są odrębnym, nieoficjalnym źródłem pomocniczym i nie mogą być przedstawiane jako aktualna baza Gameforge PL.
+- Dane TMP4 2023 pozostają odrębnym, nieoficjalnym źródłem pomocniczym, nie są przedstawiane jako aktualna baza Gameforge PL.
 - Przed publiczną dystrybucją trzeba zweryfikować warunki korzystania z Wiki, prawa do baz danych i licencje grafik.
