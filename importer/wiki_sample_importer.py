@@ -29,50 +29,70 @@ def fetch_wikitext(title):
         wt = wt.get("*", "")
     return parsed, str(wt)
 
-def extract_outer_template(wikitext):
+def extract_named_template(wikitext, allowed_names):
     text = re.sub(r"<!--.*?-->", "", wikitext, flags=re.S)
-    start = text.find("{{")
-    if start < 0:
-        return "", {}
-    depth = 0
-    end = None
-    for i in range(start, len(text) - 1):
-        pair = text[i:i+2]
+    stack, matches = [], []
+    i = 0
+    while i < len(text) - 1:
+        pair = text[i:i + 2]
         if pair == "{{":
-            depth += 1
-        elif pair == "}}":
-            depth -= 1
-            if depth == 0:
-                end = i
-                break
-    if end is None:
+            stack.append(i)
+            i += 2
+            continue
+        if pair == "}}" and stack:
+            template_start = stack.pop()
+            template_text = text[template_start + 2:i]
+            name = re.split(r"[|\n]", template_text, maxsplit=1)[0].strip()
+            if name in allowed_names:
+                matches.append((template_start, template_text))
+            i += 2
+            continue
+        i += 1
+    if not matches:
         return "", {}
-    body = text[start+2:end]
-    parts = []
-    current = []
-    depth = 0
-    for line in body.splitlines():
-        stripped = line.lstrip()
-        if stripped.startswith("|") and depth == 0:
-            if current:
-                parts.append("\n".join(current).strip())
-            current = [stripped[1:]]
-        elif current:
-            current.append(line)
-        depth += line.count("{{") - line.count("}}")
-        depth = max(0, depth)
+    _, body = min(matches, key=lambda item: item[0])
+    parts, current = [], []
+    brace_depth = link_depth = 0
+    i = 0
+    while i < len(body):
+        pair = body[i:i + 2]
+        if pair == "{{":
+            brace_depth += 1
+            current.append(pair)
+            i += 2
+            continue
+        if pair == "}}" and brace_depth:
+            brace_depth -= 1
+            current.append(pair)
+            i += 2
+            continue
+        if pair == "[[":
+            link_depth += 1
+            current.append(pair)
+            i += 2
+            continue
+        if pair == "]]" and link_depth:
+            link_depth -= 1
+            current.append(pair)
+            i += 2
+            continue
+        if body[i] == "|" and brace_depth == 0 and link_depth == 0:
+            parts.append("".join(current).strip())
+            current = []
+            i += 1
+            continue
+        current.append(body[i])
+        i += 1
     if current:
-        parts.append("\n".join(current).strip())
-    if not parts:
-        return "", {}
-    template = parts[0].strip()
+        parts.append("".join(current).strip())
+    template = parts[0].strip() if parts else ""
     fields = {}
     for part in parts[1:]:
-        if "=" not in part:
-            continue
-        key, value = part.split("=", 1)
-        fields[key.strip()] = value.strip()
+        if "=" in part:
+            key, value = part.split("=", 1)
+            fields[key.strip()] = value.strip()
     return template, fields
+
 
 def clean(value):
     value = re.sub(r"<!--.*?-->", "", value, flags=re.S)
@@ -83,7 +103,13 @@ def clean(value):
 
 def parse_page(kind, title):
     parsed, wt = fetch_wikitext(title)
-    template, raw = extract_outer_template(wt)
+    layouts = {
+        "mobs": {"Monster/Layout"},
+        "items": {"Bronie/Layout", "Zbroje/Layout", "Przedmioty/Layout"},
+        "skills": {"Umiejętność/Layout"},
+        "maps": {"Area/Layout", "Area/LayoutV2"},
+    }
+    template, raw = extract_named_template(wt, layouts[kind])
     fields = {k: clean(v) for k, v in raw.items() if clean(v)}
     result = {
         "title": title,
@@ -132,7 +158,9 @@ def parse_page(kind, title):
             "monsters": fields.get("Potwory"),
             "veins": fields.get("Żyły"),
         })
-    result["recognized"] = bool(result.get("level") or result.get("required_level") or result.get("class") or result.get("empire"))
+    result["recognized"] = template in layouts[kind]
+    result["imported_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    result["wiki_revision_id"] = parsed.get("revid")
     return result
 
 def main():
