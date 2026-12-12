@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
 import { bossCooldownLeft, canFightBoss, simulateBossFight, startBossFight } from './bosses';
-import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, rollMobDrops, simulate } from './idle';
+import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, rollMobDrops, rollYangReward, simulate } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { dodgeFromDexterity, initialStatus, statusBonuses } from '../game/status';
 
@@ -280,13 +280,25 @@ describe('silnik walki i nagród', () => {
     });
   });
 
+  it('losuje Yang z pełnego zakresu min–max włącznie', () => {
+    expect(rollYangReward(4, 6, () => 0)).toBe(4);
+    expect(rollYangReward(4, 6, () => 0.5)).toBe(5);
+    expect(rollYangReward(4, 6, () => 0.999)).toBe(6);
+  });
+
+  it('nie przyznaje ujemnego Yang przy niepoprawnych danych wejściowych', () => {
+    expect(rollYangReward(-8, -2, () => 0.5)).toBe(0);
+    expect(rollYangReward(8, 2, () => 0.5)).toBe(8);
+    expect(rollYangReward(Number.NaN, Number.NaN, () => 0.5)).toBe(0);
+  });
+
   it('nie przyznaje EXP ani dropu przy różnicy co najmniej 16 poziomów, ale przyznaje Yang', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const c = character({ level: 17, targetMob: mob({ level: 1 }) });
     const result = simulate(c, 2, 2000);
     expect(result.kills).toBe(1);
     expect(result.exp).toBe(0);
-    expect(result.yang).toBe(5);
+    expect(result.yang).toBe(4);
     expect(result.inventory).toHaveLength(0);
   });
 
