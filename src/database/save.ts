@@ -97,8 +97,14 @@ function normalizeCharacter(raw: unknown): CharacterSave {
   const skillProgress: Record<string, SkillProgressSave> = {};
   if (isRecord(raw.skillProgress)) for (const [id, value] of Object.entries(raw.skillProgress)) {
     if (!isRecord(value)) continue;
-    const mastery = ['basic','master','grand-master','perfect'].includes(String(value.mastery)) ? value.mastery as SkillProgressSave['mastery'] : 'basic';
-    skillProgress[id] = { basicPoints: Math.min(17, Math.floor(finite(value.basicPoints, 0))), mastery, bookSuccesses: Math.min(55, Math.floor(finite(value.bookSuccesses, 0))), stoneSuccesses: Math.min(10, Math.floor(finite(value.stoneSuccesses, 0))), nextAttemptAt: finite(value.nextAttemptAt, 0) };
+    const basicPoints = Math.min(17, Math.floor(finite(value.basicPoints, 0)));
+    const bookSuccesses = Math.min(55, Math.floor(finite(value.bookSuccesses, 0)));
+    const stoneSuccesses = Math.min(10, Math.floor(finite(value.stoneSuccesses, 0)));
+    let mastery = ['basic','master','grand-master','perfect'].includes(String(value.mastery)) ? value.mastery as SkillProgressSave['mastery'] : 'basic';
+    if (mastery === 'basic' && basicPoints >= 17) mastery = 'master';
+    if (mastery === 'master' && bookSuccesses >= 55) mastery = 'grand-master';
+    if (mastery === 'grand-master' && stoneSuccesses >= 10) mastery = 'perfect';
+    skillProgress[id] = { basicPoints, mastery, bookSuccesses, stoneSuccesses, nextAttemptAt: finite(value.nextAttemptAt, 0) };
   }
   const maxHp = finite(raw.maxHp, 100, 1);
   const maxMp = finite(raw.maxMp, 100 + level * 5 + status.int * 20, 1);
