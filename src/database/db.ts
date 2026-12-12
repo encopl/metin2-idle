@@ -11,11 +11,11 @@ export interface BossRecord { id: string; name: string; level: number | null; hp
 export interface MobDropEntry { itemVnum: number; itemName: string | null; quantity: number; chanceRaw: number; extraRaw: number[]; }
 export interface MobDropGroup { type: 'drop' | 'kill'; killDrop: number | null; entries: MobDropEntry[]; }
 export interface MobCombatTarget { id: number; name: string; level: number | null; hp: number; damageMin: number; damageMax: number; defense: number; exp: number; goldMin: number; goldMax: number; drops?: MobDropGroup[]; }
-export interface CombatState { enemyHp: number; playerClock: number; enemyClock: number; skillClock: number; respawn: number }
+export interface CombatState { enemyHp: number; playerClock: number; enemyClock: number; skillClock: number; respawn: number; mpRegenClock?: number }
 export interface CharacterSave {
   id: string; name: string; classId: 'warrior' | 'sura' | 'shaman' | 'ninja'; specializationId: string;
   level: number; exp: number; createdAt: string; updatedAt: string;
-  hp: number; maxHp: number; attack: number; defense: number; yang: number; kills: number;
+  hp: number; maxHp: number; mp: number; maxMp: number; attack: number; defense: number; yang: number; kills: number;
   lastSimulatedAt: number; totalOfflineSeconds: number; battleLog: BattleEvent[];
   inventory: InventoryEntry[]; equipment?: EquipmentSave; expedition: ExpeditionSave | null; autoCombat: boolean; combatState: CombatState;
   bossCooldowns?: Record<string, number>; activeBossFight?: BossFightSave | null; targetMob?: MobCombatTarget | null;
@@ -39,6 +39,13 @@ class GameDatabase extends Dexie {
     });
     this.version(4).stores({ characters: 'id, name, updatedAt' }).upgrade(async tx => {
       await tx.table('characters').toCollection().modify((c: Partial<CharacterSave>) => { c.equipment ??= {}; });
+    });
+    this.version(5).stores({ characters: 'id, name, updatedAt' }).upgrade(async tx => {
+      await tx.table('characters').toCollection().modify((c: Partial<CharacterSave>) => {
+        c.maxMp ??= 100 + Math.max(1, c.level ?? 1) * 5;
+        c.mp ??= c.maxMp;
+        if (c.combatState) c.combatState.mpRegenClock ??= 0;
+      });
     });
   }
 }
