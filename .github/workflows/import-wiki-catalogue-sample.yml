@@ -1,0 +1,38 @@
+name: Import Polish Metin2 Wiki catalogue sample
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "importer/metin2-wiki-importer/importer.py"
+      - "importer/metin2-wiki-importer/categories.json"
+      - ".github/workflows/import-wiki-catalogue-sample.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  catalogue-sample:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile importer
+        run: python -m py_compile importer/metin2-wiki-importer/importer.py
+      - name: Import up to 40 representative catalogue pages
+        run: |
+          python importer/metin2-wiki-importer/importer.py \
+            --config importer/metin2-wiki-importer/categories.json \
+            --sample 40 \
+            --output wiki-catalogue-sample
+      - name: Upload sample JSON and report
+        uses: actions/upload-artifact@v4
+        with:
+          name: metin2-wiki-catalogue-sample
+          path: wiki-catalogue-sample/
+          if-no-files-found: error
