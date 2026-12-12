@@ -15,7 +15,7 @@ export interface MobCombatTarget { id: number; name: string; level: number | nul
 export interface CombatState { enemyHp: number; playerClock: number; enemyClock: number; skillClock: number; respawn: number; mpRegenClock?: number }
 export interface CharacterSave {
   id: string; name: string; classId: 'warrior' | 'sura' | 'shaman' | 'ninja'; specializationId: string;
-  level: number; exp: number; skillPoints: number; skillLevel: number; createdAt: string; updatedAt: string;
+  level: number; exp: number; skillPoints: number; skillLevel: number; skillMastery: 'basic' | 'master' | 'grand-master' | 'perfect'; skillBookSuccesses: number; skillNextBookAt: number; createdAt: string; updatedAt: string;
   hp: number; maxHp: number; mp: number; maxMp: number; status: CharacterStatus; statusPoints: number; attack: number; defense: number; magicAttack: number; magicDefense: number; yang: number; kills: number;
   lastSimulatedAt: number; totalOfflineSeconds: number; battleLog: BattleEvent[];
   inventory: InventoryEntry[]; equipment?: EquipmentSave; expedition: ExpeditionSave | null; autoCombat: boolean; combatState: CombatState;
@@ -65,6 +65,13 @@ class GameDatabase extends Dexie {
       await tx.table('characters').toCollection().modify((c: Partial<CharacterSave>) => {
         c.skillPoints ??= Math.max(0, (c.level ?? 1) - 1);
         c.skillLevel ??= 0;
+      });
+    });
+    this.version(9).stores({ characters: 'id, name, updatedAt' }).upgrade(async tx => {
+      await tx.table('characters').toCollection().modify((c: Partial<CharacterSave>) => {
+        c.skillMastery ??= (c.skillLevel ?? 0) >= 20 ? 'master' : 'basic';
+        c.skillBookSuccesses ??= 0;
+        c.skillNextBookAt ??= 0;
       });
     });
   }
