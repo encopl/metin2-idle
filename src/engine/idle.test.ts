@@ -348,6 +348,21 @@ describe('walki z bossami', () => {
     expect(noDefenseDamage - armoredDamage).toBe(10);
   });
 
+  it('spowalnia ataki bossa po użyciu umiejętności z efektem spowolnienia', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.1);
+    const slowBoss = { ...boss, hp: 1000, attack_min: 20, attack_max: 20 };
+    const trained = character({
+      specializationId: 'black-magic',
+      skillProgress: { 'mw:67': { basicPoints: 1, mastery: 'basic', bookSuccesses: 0, stoneSuccesses: 0, nextAttemptAt: 0 } }
+    });
+    const started = startBossFight(trained, slowBoss, 1000);
+    started.activeBossFight!.skillClocks = { 'mw:67': 12 };
+    const result = simulateBossFight(started, slowBoss, 3, 4000);
+    expect(result.activeBossFight?.slowSeconds).toBeGreaterThan(0);
+    expect(result.hp).toBe(100);
+    expect(result.battleLog.some(event => event.text.includes('został spowolniony'))).toBe(true);
+  });
+
   it('używa umiejętności specjalizacji również podczas walki z bossem', () => {
     const dragon = character({ classId: 'shaman', specializationId: 'dragon', skillLevel: 1 });
     const targetBoss = { ...boss, hp: 1000 };
