@@ -281,6 +281,22 @@ describe('kategorie rasowe i żywioły zwykłych potworów', () => {
     expect(mobElementResistance(character(), target)).toBe(0);
   });
 
+  it('uwzględnia bonus APPLY_CRITICAL_PCT z ekwipunku w szansie na cios krytyczny', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.2);
+    const target = mob({ hp: 10000, damageMin: 0, damageMax: 0, drops: [] });
+    const base = character({ attack: 100, targetMob: target, combatState: { enemyHp: 10000, playerClock: 1, enemyClock: 0, skillClock: 0, respawn: 0 } });
+    const geared = character({
+      attack: 100, targetMob: target,
+      equipment: { bracelet: { vnum: 65, name: 'Bransoleta krytyka', slot: 'bracelet', applies: [{ type: 'APPLY_CRITICAL_PCT', value: 20 }], values: [] } },
+      combatState: { enemyHp: 10000, playerClock: 1, enemyClock: 0, skillClock: 0, respawn: 0 }
+    });
+    const plainResult = simulate(base, 2, 2000);
+    const gearedResult = simulate(geared, 2, 2000);
+    expect(plainResult.battleLog.some(event => event.kind === 'critical')).toBe(false);
+    expect(gearedResult.battleLog.some(event => event.kind === 'critical')).toBe(true);
+    expect(equipmentBonuses(geared).criticalChance).toBe(20);
+  });
+
   it('rzeczywiście zwiększa obrażenia zadawane zwykłemu potworowi dzięki bonusowi rasowemu', () => {
     const target = mob({ hp: 18000, damageMin: 0, damageMax: 0, raceBonus: 'APPLY_ATTBONUS_UNDEAD' });
     const plain = simulate(character({ attack: 100, targetMob: target, combatState: { enemyHp: 18000, playerClock: 1, enemyClock: 0, skillClock: 0, respawn: 0 } }), 2, 2000);
@@ -316,7 +332,7 @@ describe('silnik walki i nagród', () => {
         body: { vnum: 20, name: 'Zbroja', slot: 'body', applies: [{ type: 'APPLY_MAX_HP', value: 50 }, { type: 'APPLY_DEF_GRADE', value: 2 }], values: [0, 4] }
       }
     });
-    expect(equipmentBonuses(c)).toEqual({ attack: 13, defense: 6, maxHp: 50, maxMp: 0, magicAttack: 0, magicDefense: 0, dodge: 0 });
+    expect(equipmentBonuses(c)).toEqual({ attack: 13, defense: 6, maxHp: 50, maxMp: 0, magicAttack: 0, magicDefense: 0, dodge: 0, criticalChance: 0 });
   });
 
   it('przelicza bonusy statusu z ekwipunku, w tym INT, WIT, ZRĘ i uniki', () => {
