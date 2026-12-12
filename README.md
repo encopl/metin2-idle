@@ -154,3 +154,8 @@ The current checked-in Metin2DB data is a four-record verified sample only. See 
 ## Audyt mechaniki dropu TMP4
 
 W `docs/drop-mechanics-tmp4.md` opisano semantykę `Type=drop` i `Type=kill` potwierdzoną w kodzie serwera TMP4. Wartości `chanceRaw` nie są uniwersalnymi procentami. Drop pozostaje wyłączony w silniku do czasu pozyskania wszystkich modyfikatorów i tabel potrzebnych do odtworzenia testu serwera. Dane TMP4 nie są oficjalną bazą Gameforge PL.
+
+
+## Audyt ulepszania przedmiotów TMP4
+
+Dodano bezpieczny podgląd kolejnego poziomu ulepszania na podstawie pól `refine` i `refineSet` w item_proto. W zaimportowanym katalogu 2 724 przedmioty wskazują istniejący kolejny VNUM. Nie aktywowano ulepszania: snapshot nie zawiera tabeli SQL `refine_proto`, która definiuje materiały, koszt Yang i prawdopodobieństwo. Szczegóły audytu: `docs/refinement-audit-tmp4.md`. Nie zgadujemy skutków niepowodzenia ani szans powodzenia.
