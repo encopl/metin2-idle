@@ -3,7 +3,7 @@ import { specializationBonuses } from '../game/specializationRules';
 import { skillForSpecialization } from '../game/classSkills';
 
 // To są jawnie oznaczone parametry autorskiego balansu Idle, a nie statystyki z Wiki Metin2.
-export const IDLE_BALANCE = { offlineCapSeconds: 8 * 60 * 60, playerAttackEvery: 2, enemyAttackEvery: 3, respawnSeconds: 5, skillEvery: 12 } as const;
+export const IDLE_BALANCE = { offlineCapSeconds: 8 * 60 * 60, playerAttackEvery: 2, enemyAttackEvery: 3, respawnSeconds: 5, skillEvery: 12, mpRegenEvery: 5, mpPerLevel: 5 } as const;
 const enemyFor = (level: number, target?: MobCombatTarget | null) => target ? ({ name: target.name, hp: target.hp, attack: Math.max(1, Math.floor((target.damageMin + target.damageMax) / 2)), defense: target.defense, exp: target.exp, yang: Math.floor((target.goldMin + target.goldMax) / 2) }) : ({ name: 'Konstrukt treningowy', hp: 34 + level * 13, attack: 3 + Math.floor(level * 1.7), defense: Math.floor(level * 0.6), exp: 18 + level * 7, yang: 2 + Math.floor(level * 1.4) });
 export function equipmentBonuses(c: CharacterSave) {
   const result = { attack: 0, defense: 0, maxHp: 0 };
@@ -71,6 +71,11 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
   const offline = seconds > 8;
   for (let s = 0; s < seconds; s++) {
     const t = now - (seconds - s) * 1000;
+    state.mpRegenClock = (state.mpRegenClock ?? 0) + 1;
+    if (state.mpRegenClock >= IDLE_BALANCE.mpRegenEvery) {
+      state.mpRegenClock = 0;
+      c.mp = Math.min(c.maxMp, c.mp + 1);
+    }
     if (c.expedition && t >= c.expedition.endsAt) {
       const expedition = c.expedition;
       const completed = Math.max(1, Math.floor(expedition.durationSeconds / 60));
@@ -89,13 +94,14 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
     let enemyDefeated = false;
     if (state.playerClock >= IDLE_BALANCE.playerAttackEvery) {
       state.playerClock = 0;
-      const skill = state.skillClock >= (activeSkill?.cooldownSeconds ?? IDLE_BALANCE.skillEvery);
-      if (skill) {
+      const skill = !!activeSkill && state.skillClock >= activeSkill.cooldownSeconds && c.mp >= activeSkill.manaCostWiki;
+      if (skill && activeSkill) {
         state.skillClock = 0;
-        if (activeSkill) c.battleLog = addLog(c.battleLog, `Użyto umiejętności: ${activeSkill.name}.`, 'hit', t);
+        c.mp -= activeSkill.manaCostWiki;
+        c.battleLog = addLog(c.battleLog, `Użyto umiejętności: ${activeSkill.name} (-${activeSkill.manaCostWiki} PE).`, 'hit', t);
       }
       const effectiveAttack = c.attack + gear.attack;
-      const damage = Math.max(1, effectiveAttack - enemy.defense + (skill ? Math.floor(effectiveAttack * (activeSkill?.bonusDamageRatio ?? 0.8)) : 0));
+      const damage = Math.max(1, effectiveAttack - enemy.defense + (skill && activeSkill ? Math.floor(effectiveAttack * activeSkill.bonusDamageRatio) : 0));
       state.enemyHp -= damage;
       if (state.enemyHp <= 0) {
         enemyDefeated = true; c.kills++; c.yang += enemy.yang;
@@ -137,7 +143,7 @@ function grantExp(c: CharacterSave, amount: number, at: number): CharacterSave {
   let next = { ...c, exp: c.exp + amount };
   while (next.exp >= expNeeded(next.level)) {
     next.exp -= expNeeded(next.level); next.level++;
-    next.maxHp += 12; next.hp = next.maxHp + characterBonuses(next).maxHp; next.attack += 2; next.defense += 1;
+    next.maxHp += 12; next.hp = next.maxHp + characterBonuses(next).maxHp; next.maxMp += IDLE_BALANCE.mpPerLevel; next.mp = Math.min(next.maxMp, next.mp + IDLE_BALANCE.mpPerLevel); next.attack += 2; next.defense += 1;
     next.battleLog = addLog(next.battleLog, `Awans na poziom ${next.level}! Statystyki wzrosły.`, 'level', at);
   }
   return next;
