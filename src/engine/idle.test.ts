@@ -393,8 +393,8 @@ describe('walki z bossami', () => {
     expect(enriched.raceBonus).toBe('APPLY_ATTBONUS_MONSTER');
     expect(enriched.element).toBe('neutral');
     expect(bossElementResistance(character({ equipment: {
-      bracelet: { vnum: 20, name: 'Odporność na lód', slot: 'bracelet', applies: [{ type: 'APPLY_RESIST_ICE', value: 30 }], values: [] }
-    } }), { ...boss, element: 'ice' })).toBe(30);
+      bracelet: { vnum: 20, name: 'Nieobsługiwana odporność', slot: 'bracelet', applies: [{ type: 'APPLY_RESIST_ICE', value: 30 }], values: [] }
+    } }), { ...boss, element: 'ice' })).toBe(0);
   });
 
   it('nie przypisuje bonusów na podstawie zwykłych potworów ani nie nadpisuje ręcznych danych', () => {
@@ -432,6 +432,26 @@ describe('walki z bossami', () => {
     expect(applyBossElementResistance(100, 35)).toBe(65);
     expect(applyBossElementResistance(100, 100)).toBe(25);
     expect(bossElementResistance(character(), windBoss)).toBe(0);
+  });
+
+  it('ogranicza odporność i bonus rasowy oraz ignoruje ujemne lub niefinitywne wartości', () => {
+    const undead = { ...boss, raceBonus: 'APPLY_ATTBONUS_UNDEAD' as const };
+    const geared = character({ equipment: {
+      weapon: { vnum: 30, name: 'Broń', slot: 'weapon', applies: [
+        { type: 'APPLY_ATTBONUS_UNDEAD', value: 80 },
+        { type: 'APPLY_ATTBONUS_UNDEAD', value: 80 },
+        { type: 'APPLY_ATTBONUS_UNDEAD', value: -50 },
+        { type: 'APPLY_ATTBONUS_UNDEAD', value: Number.NaN }
+      ], values: [] },
+      body: { vnum: 31, name: 'Pancerz', slot: 'body', applies: [
+        { type: 'APPLY_RESIST_WIND', value: 60 },
+        { type: 'APPLY_RESIST_WIND', value: 60 },
+        { type: 'APPLY_RESIST_WIND', value: -20 },
+        { type: 'APPLY_RESIST_WIND', value: Number.POSITIVE_INFINITY }
+      ], values: [] }
+    } });
+    expect(bossRaceDamageBonus(geared, undead)).toBe(100);
+    expect(bossElementResistance(geared, { ...boss, element: 'wind' })).toBe(75);
   });
 
   it('zapewnia postęp obrażeń przeciw bossom o dużym HP, a lepszy atak skraca walkę', () => {
