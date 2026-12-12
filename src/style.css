@@ -21,3 +21,10 @@
 .log-entry.reward>span{color:#a7d69c}
 .log-entry.death p{color:#dc9990}
 @media(max-width:370px){.skill-icon{width:32px;height:32px;flex-basis:32px;font-size:17px}.skill-row{gap:7px}.skill-actions .secondary-button{min-width:54px;padding:8px 7px}}
+
+.combat-effects{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.combat-effects:empty{display:none}
+.effect{display:inline-flex;align-items:center;padding:5px 8px;border-radius:20px;font-size:9px;font-weight:700;letter-spacing:.2px;border:1px solid}
+.effect.poison{color:#a7d69c;background:#203528;border-color:#527e5a}
+.effect.burn{color:#f1a36f;background:#3c261d;border-color:#8f5636}
+.effect.stun{color:#d9c3f0;background:#30243c;border-color:#765b91}
