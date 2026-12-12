@@ -18,14 +18,20 @@ const WIKI_RACE_BONUS: Record<string, NonNullable<BossRecord['raceBonus']>> = {
   'Orki': 'APPLY_ATTBONUS_ORC',
   'Mistycy': 'APPLY_ATTBONUS_MILGYO',
   'Insekty': 'APPLY_ATTBONUS_INSECT',
-  'Potwory Pustyni': 'APPLY_ATTBONUS_DESERT'
+  'Potwory Pustyni': 'APPLY_ATTBONUS_DESERT',
+  'Ludzie': 'APPLY_ATTBONUS_HUMAN',
+  'Nieunarli': 'APPLY_ATTBONUS_UNDEAD'
 };
 
 const WIKI_ELEMENT: Record<string, NonNullable<BossRecord['element']>> = {
   'Element Ognia': 'fire',
   'Element Wiatru': 'wind',
   'Element Błyskawicy': 'lightning',
-  'Element Błyskawice': 'lightning'
+  'Element Błyskawice': 'lightning',
+  'Element Lodu': 'ice',
+  'Element Ziemi': 'earth',
+  'Element Mroku': 'dark',
+  'Brak': 'neutral'
 };
 
 export function enrichBossesFromWiki<T extends BossRecord>(bosses: T[], wikiRows: WikiBossMetadata[]): T[] {
@@ -33,8 +39,8 @@ export function enrichBossesFromWiki<T extends BossRecord>(bosses: T[], wikiRows
   return bosses.map(boss => {
     const wiki = byName.get(boss.name.trim().toLocaleLowerCase('pl'));
     if (!wiki) return boss;
-    const raceBonus = wiki.normalized?.race ? WIKI_RACE_BONUS[wiki.normalized.race] ?? null : null;
-    const element = wiki.normalized?.element ? WIKI_ELEMENT[wiki.normalized.element] ?? null : null;
+    const raceBonus = wiki.normalized?.race ? WIKI_RACE_BONUS[wiki.normalized.race] ?? 'APPLY_ATTBONUS_MONSTER' : 'APPLY_ATTBONUS_MONSTER';
+    const element = wiki.normalized?.element ? WIKI_ELEMENT[wiki.normalized.element] ?? 'neutral' : 'neutral';
     return {
       ...boss,
       raceBonus: boss.raceBonus ?? raceBonus,
@@ -47,7 +53,11 @@ export function enrichBossesFromWiki<T extends BossRecord>(bosses: T[], wikiRows
 const ELEMENT_RESIST_APPLY: Record<NonNullable<BossRecord['element']>, string> = {
   fire: 'APPLY_RESIST_FIRE',
   wind: 'APPLY_RESIST_WIND',
-  lightning: 'APPLY_RESIST_ELEC'
+  lightning: 'APPLY_RESIST_ELEC',
+  ice: 'APPLY_RESIST_ICE',
+  earth: 'APPLY_RESIST_EARTH',
+  dark: 'APPLY_RESIST_DARK',
+  neutral: ''
 };
 
 export function bossRaceDamageBonus(c: CharacterSave, boss: BossRecord): number {
@@ -61,6 +71,7 @@ export function bossRaceDamageBonus(c: CharacterSave, boss: BossRecord): number 
 export function bossElementResistance(c: CharacterSave, boss: BossRecord): number {
   if (!boss.element) return 0;
   const applyType = ELEMENT_RESIST_APPLY[boss.element];
+  if (!applyType) return 0;
   const total = Object.values(c.equipment ?? {}).reduce((sum, item) =>
     sum + (item?.applies ?? []).reduce((value, apply) =>
       value + (apply.type === applyType ? apply.value : 0), 0), 0);
