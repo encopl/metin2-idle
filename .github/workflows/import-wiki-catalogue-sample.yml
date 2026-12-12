@@ -80,6 +80,40 @@ jobs:
               raise SystemExit("Full import contains no usable Wiki source text.")
           print(json.dumps({"counts": report["counts"], "total_records": total, "wikitext_total_chars": report["wikitext_total_chars"], "records_with_no_template_fields": report["records_with_no_template_fields"], "duplicates_skipped": report["duplicates_skipped"], "errors": report["errors"]}, ensure_ascii=False, indent=2))
           PY
+      - name: Generate compact app catalogue
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          source = Path("wiki-catalogue-full")
+          target = Path("public/data/wiki")
+          target.mkdir(parents=True, exist_ok=True)
+          fields = {
+            "items": ["description_raw", "function_raw", "category_labels", "trade_flags_raw", "origin_raw", "quest_links_raw", "bonus_raw", "additional_info_raw"],
+            "weapons": ["required_level", "required_level_range", "class", "item_type", "attack_values_by_upgrade", "magic_attack_values_by_upgrade", "attack_speed_by_upgrade", "upgrade_costs", "price_raw", "source_obtain_raw", "upgrade_materials_raw"],
+            "armors": ["required_level", "required_level_range", "class", "defense_by_upgrade", "movement_speed_by_upgrade", "upgrade_costs", "upgrade_materials_raw", "price_raw", "soulstone_slots", "source_metin_raw", "source_monsters_raw", "source_chests_raw", "source_other_raw"],
+            "monsters": ["level", "grade", "base_exp", "champion_exp", "race", "element", "spawn_locations_raw", "groups_raw", "weapon_drops_raw", "armor_drops_raw", "other_drops_raw"],
+            "maps": ["empire", "information_raw", "map_image_raw", "teleports_raw", "elder_teleports_raw", "metins_raw", "npcs_raw", "monsters_raw", "veins_raw"],
+            "quests": ["level", "giver_raw", "mission_type", "short_description_raw", "required_items_raw", "rewards_raw", "quest_text_raw", "other_info_raw", "steps"],
+            "skills": ["class", "type", "effect", "enhancement", "description_raw", "cooldown_seconds", "cooldown_by_level", "mana_cost", "mana_cost_by_level", "attack_values_raw"],
+            "npcs": ["type", "function_raw", "quests_raw", "additional_info_raw", "locations_raw"]
+          }
+          for kind, keep in fields.items():
+            rows = json.loads((source / f"{kind}.json").read_text(encoding="utf-8"))
+            compact = []
+            for row in rows:
+              normalized = row.get("normalized") or {}
+              compact.append({
+                "id": row.get("id"), "name": row.get("name"),
+                "source_url": (row.get("source") or {}).get("url"),
+                "normalized": {key: normalized.get(key) for key in keep if key in normalized}
+              })
+            (target / f"{kind}.json").write_text(json.dumps(compact, ensure_ascii=False, separators=(",", ":")) + "\\n", encoding="utf-8")
+          report = json.loads((source / "import_report.json").read_text(encoding="utf-8"))
+          summary = {"imported_at": report.get("imported_at"), "counts": report.get("counts", {}), "records_with_no_template_fields": report.get("records_with_no_template_fields"), "source": "Metin2 Wiki PL"}
+          (target / "manifest.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          print(json.dumps({"files": sorted(p.name for p in target.glob("*.json")), "bytes": sum(p.stat().st_size for p in target.glob("*.json")), "counts": summary["counts"]}, ensure_ascii=False, indent=2))
+          PY
       - name: Commit compact import summary for next-stage review
         run: |
           python - <<'PY'
@@ -103,7 +137,7 @@ jobs:
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/wiki-import-preview.json
+          git add docs/wiki-import-preview.json public/data/wiki/
           if git diff --cached --quiet; then
             echo "Import preview unchanged."
           else
