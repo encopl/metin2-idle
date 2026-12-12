@@ -1,4 +1,5 @@
 import type { BossFightSave, BossRecord, CharacterSave } from '../database/db';
+import { equipmentBonuses } from './idle';
 
 export const BOSS_RESPAWN_MS = 30 * 60 * 1000;
 export function bossCooldownLeft(c: CharacterSave, bossId: string, now = Date.now()) {
@@ -26,15 +27,16 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
   for (let sec = 0; sec < Math.max(0, Math.min(28800, Math.floor(elapsedSeconds))); sec++) {
     const at = now - (Math.max(0, Math.floor(elapsedSeconds)) - sec - 1) * 1000;
     if (!n.activeBossFight) break;
-    if (n.hp <= 0) { n.hp = n.maxHp; n.activeBossFight = null; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Nie udało się pokonać bossa ${boss.name}. Walka zakończona porażką.`, kind: 'death' as const }].slice(-30); break; }
+    if (n.hp <= 0) { n.hp = n.maxHp + equipmentBonuses(n).maxHp; n.activeBossFight = null; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Nie udało się pokonać bossa ${boss.name}. Walka zakończona porażką.`, kind: 'death' as const }].slice(-30); break; }
     fight.playerClock++; fight.bossClock++;
-    if (fight.playerClock >= 2) { fight.playerClock = 0; fight.bossHp -= Math.max(1, n.attack); }
+    const gear = equipmentBonuses(n);
+    if (fight.playerClock >= 2) { fight.playerClock = 0; fight.bossHp -= Math.max(1, n.attack + gear.attack); }
     if (fight.bossHp <= 0) {
       n.kills++; n.yang += boss.yang; n = grantBossExp(n, boss.exp, at);
       n.bossCooldowns![boss.id] = at + BOSS_RESPAWN_MS; n.activeBossFight = null;
       n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Pokonano bossa ${boss.name}: +${boss.exp} EXP, +${boss.yang} Yang. Respawn za 30 minut.`, kind: 'reward' as const }].slice(-30); break;
     }
-    if (fight.bossClock >= 3) { fight.bossClock = 0; const incoming = Math.max(0, Math.floor((boss.attack_min + boss.attack_max) / 2) - n.defense); n.hp = Math.max(0, n.hp - incoming); }
+    if (fight.bossClock >= 3) { fight.bossClock = 0; const incoming = Math.max(0, Math.floor((boss.attack_min + boss.attack_max) / 2) - n.defense - gear.defense); n.hp = Math.max(0, n.hp - incoming); }
   }
   n.activeBossFight = n.activeBossFight ? fight : null; n.lastSimulatedAt = now; return n;
 }
