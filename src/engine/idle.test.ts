@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
 import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, enrichBossesWithDropTables, equipmentBossBonusSummary, startBossFight } from './bosses';
-import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, applyMobElementResistance, metin2CombatChance, rollDropGroups, rollMobDrops, rollYangReward, simulate } from './idle';
+import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, applyMobElementResistance, metin2CombatChance, rollDropGroups, rollMobDrops, rollYangReward, simulate } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { dodgeFromDexterity, initialStatus, statusBonuses } from '../game/status';
 
@@ -328,6 +328,37 @@ describe('umiejętności klasowe', () => {
     expect(beforeCooldown.battleLog.some(event => event.text.includes('Mroczne Uderzenie'))).toBe(false);
     expect(afterCooldown.battleLog.some(event => event.text.includes('Mroczne Uderzenie'))).toBe(true);
     expect(afterCooldown.mp).toBe(64);
+  });
+});
+
+describe('odporności potworów na typ broni', () => {
+  it('odczytuje odporność odpowiadającą subtype założonej broni', () => {
+    const target = mob({ resistances: { sword: 30, twoHand: 15, dagger: 20, bell: 10, fan: 25, bow: 40 } });
+    const equipped = character({
+      equipment: { weapon: { vnum: 10, name: 'Miecz', slot: 'weapon', weaponType: 'WEAPON_SWORD', applies: [], values: [] } }
+    });
+    expect(mobWeaponResistance(equipped, target)).toBe(30);
+    expect(applyMobWeaponResistance(100, 30)).toBe(70);
+    expect(applyMobWeaponResistance(100, -10)).toBe(110);
+  });
+
+  it('nie zakłada odporności broni, gdy subtype nie jest dostępny', () => {
+    const target = mob({ resistances: { sword: 50 } });
+    expect(mobWeaponResistance(character(), target)).toBe(0);
+    expect(applyMobWeaponResistance(100, 0)).toBe(100);
+  });
+
+  it('redukuje obrażenia zadawane potworowi zgodnie z jego odpornością na miecze', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    const target = mob({ hp: 10000, damageMin: 0, damageMax: 0, defense: 0, resistances: { sword: 50 } });
+    const equipped = character({
+      attack: 100, targetMob: target,
+      equipment: { weapon: { vnum: 10, name: 'Miecz', slot: 'weapon', weaponType: 'WEAPON_SWORD', applies: [], values: [] } },
+      combatState: { enemyHp: 10000, playerClock: 1, enemyClock: 0, skillClock: 0, respawn: 0 }
+    });
+    const result = simulate(equipped, 2, 2000);
+    const damageText = result.battleLog.map(event => event.text).find(text => text.includes('Zadajesz'));
+    expect(damageText).toContain('56 obrażeń');
   });
 });
 
