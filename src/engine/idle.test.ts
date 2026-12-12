@@ -483,6 +483,22 @@ describe('kategorie rasowe i żywioły zwykłych potworów', () => {
     expect(classifyMobRaceFlags(null, 'NPC')).toEqual({ raceBonus: null, element: 'neutral' });
   });
 
+  it('rozpoznaje wszystkie osiem kategorii rasowych z flag prototypu', () => {
+    const categories = [
+      ['ANIMAL', 'APPLY_ATTBONUS_ANIMAL'],
+      ['HUMAN', 'APPLY_ATTBONUS_HUMAN'],
+      ['UNDEAD', 'APPLY_ATTBONUS_UNDEAD'],
+      ['DESERT', 'APPLY_ATTBONUS_DESERT'],
+      ['MILGYO', 'APPLY_ATTBONUS_MILGYO'],
+      ['INSECT', 'APPLY_ATTBONUS_INSECT'],
+      ['ORC', 'APPLY_ATTBONUS_ORC'],
+      ['DEVIL', 'APPLY_ATTBONUS_DEVIL']
+    ] as const;
+    for (const [flag, expected] of categories) {
+      expect(classifyMobRaceFlags(flag).raceBonus).toBe(expected);
+    }
+  });
+
   it('sumuje bonus rasowy z ogólnym bonusem na potwory i ogranicza jego wartość', () => {
     const target = mob({ raceBonus: 'APPLY_ATTBONUS_UNDEAD' });
     const geared = character({ equipment: {
@@ -505,6 +521,32 @@ describe('kategorie rasowe i żywioły zwykłych potworów', () => {
     expect(applyMobElementResistance(100, 50)).toBe(50);
     expect(applyMobElementResistance(100, 100)).toBe(25);
     expect(mobElementResistance(character(), target)).toBe(0);
+  });
+
+  it('redukuje rzeczywiste obrażenia od zwykłych potworów dla każdego z sześciu żywiołów', () => {
+    const elements = [
+      ['fire', 'APPLY_RESIST_FIRE'],
+      ['wind', 'APPLY_RESIST_WIND'],
+      ['lightning', 'APPLY_RESIST_ELEC'],
+      ['ice', 'APPLY_RESIST_ICE'],
+      ['earth', 'APPLY_RESIST_EARTH'],
+      ['dark', 'APPLY_RESIST_DARK']
+    ] as const;
+    for (const [element, applyType] of elements) {
+      const target = mob({ hp: 10000, damageMin: 20, damageMax: 20, element, drops: [] });
+      const base = character({
+        hp: 100, maxHp: 100, targetMob: target,
+        combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
+      });
+      const geared = character({
+        hp: 100, maxHp: 100, targetMob: target,
+        equipment: { bracelet: { vnum: 70, name: 'Talizman żywiołów', slot: 'bracelet', applies: [{ type: applyType, value: 50 }], values: [] } },
+        combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
+      });
+      const plainResult = simulate(base, 3, 3000);
+      const gearedResult = simulate(geared, 3, 3000);
+      expect(gearedResult.hp).toBeGreaterThan(plainResult.hp);
+    }
   });
 
   it('uwzględnia bonus APPLY_CRITICAL_PCT z ekwipunku w szansie na cios krytyczny', () => {
