@@ -35,8 +35,8 @@ export function rollMobDrops(inventory: InventoryEntry[], target: MobCombatTarge
   for (const group of target.drops ?? []) {
     if (group.type === 'drop') {
       for (const entry of group.entries) {
-        const chance = Math.max(0, Math.min(100, entry.chanceRaw)) / 400;
-        if (Math.random() < chance / 100) add(entry);
+        const chance = Math.max(0, entry.chanceRaw) / 400;
+        if (Math.random() < Math.min(1, chance)) add(entry);
       }
     } else if (group.type === 'kill' && (group.killDrop ?? 0) > 0 && group.entries.length) {
       if (Math.random() < 1 / (group.killDrop as number)) {
