@@ -277,7 +277,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
           c.battleLog = addLog(c.battleLog, `☠️ Trucizna odbiera Ci ${poisonDamage} PŻ.`, 'hit', t);
         }
         if (c.hp <= 0) {
-          c.hp = 0; state.playerPoisonTicksRemaining = 0; state.respawn = IDLE_BALANCE.respawnSeconds;
+          c.hp = 0; state.playerPoisonTicksRemaining = 0; state.playerStunSeconds = 0; state.respawn = IDLE_BALANCE.respawnSeconds;
           c.battleLog = addLog(c.battleLog, 'Postać została pokonana przez truciznę. Odzyskuje siły i wraca do treningu.', 'death', t);
           continue;
         }
@@ -406,7 +406,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
         c.hp -= damage;
         c.battleLog = addLog(c.battleLog, `🩸 ${enemy.name} zadaje Ci ${damage} obrażeń.`, 'hit', t);
       }
-      if (c.hp <= 0) { c.hp = 0; state.respawn = IDLE_BALANCE.respawnSeconds; c.battleLog = addLog(c.battleLog, 'Postać została pokonana. Odzyskuje siły i wraca do treningu.', 'death', t); }
+      if (c.hp <= 0) { c.hp = 0; state.playerPoisonTicksRemaining = 0; state.playerStunSeconds = 0; state.respawn = IDLE_BALANCE.respawnSeconds; c.battleLog = addLog(c.battleLog, 'Postać została pokonana. Odzyskuje siły i wraca do treningu.', 'death', t); }
     }
   }
   c.combatState = state;
