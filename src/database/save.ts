@@ -52,7 +52,7 @@ function readEquipment(value: unknown): CharacterSave['equipment'] {
       return { type: apply.type, value: apply.value };
     });
     if (!raw.values.every(v => typeof v === 'number' && Number.isFinite(v))) throw new Error('Plik zawiera nieprawidłowe wartości przedmiotu.');
-    const item: EquippedItem = { vnum: raw.vnum as number, name: raw.name, slot, applies, values: raw.values as number[] };
+    const item: EquippedItem = { vnum: raw.vnum as number, name: raw.name, slot, ...(requiredText(raw.weaponType) ? { weaponType: raw.weaponType } : {}), applies, values: raw.values as number[] };
     result[slot] = item;
   }
   return result;
@@ -183,7 +183,7 @@ function readTargetMob(value: unknown): MobCombatTarget {
   const rawResistances = isRecord(value.resistances) ? value.resistances : {};
   const resistances = Object.fromEntries(Object.entries(rawResistances).map(([key, resistance]) => [
     key,
-    typeof resistance === 'number' && Number.isFinite(resistance) ? Math.max(0, Math.min(100, resistance)) : null
+    typeof resistance === 'number' && Number.isFinite(resistance) ? Math.max(-100, Math.min(100, resistance)) : null
   ])) as Record<string, number | null>;
   return {
     ...(value as unknown as MobCombatTarget),
