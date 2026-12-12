@@ -252,3 +252,8 @@ Dodano bezpieczny podgląd kolejnego poziomu ulepszania na podstawie pól `refin
 - Ogłuszenie blokuje kolejny atak przeciwnika. Efekty są zapisywane w stanie walki i pokazywane jako znaczniki podczas walki.
 - Wszystkie wartości szans, obrażeń okresowych i czasu efektów to balans autorski, a nie deklaracja dokładnych parametrów oficjalnego serwera.
 
+
+
+## Audyt mechaniki walki TMP4
+
+W `docs/combat-mechanics-tmp4.md` zapisano reguły potwierdzone w kodzie serwera: przeliczanie krytyka i przebicia, blok i unik, typy ataków potworów oraz odporności na subtype broni, łuk i magię. Dokument osobno opisuje uproszczenia autorskiego balansu Idle, aby nie mieszać ich z mechaniką źródłową.
