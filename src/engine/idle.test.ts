@@ -1175,6 +1175,19 @@ describe('walki z bossami', () => {
 describe('łączenie dropów w ekwipunku', () => {
   afterEach(() => vi.restoreAllMocks());
 
+  it('nie scala dropu +0 z tym samym VNUM ulepszonym przedmiotem', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const inventory = [
+      { id: 'refined', name: 'Miecz', quantity: 1, source: 'server-proto' as const, vnum: 10, refineLevel: 3 },
+      { id: 'base', name: 'Miecz', quantity: 2, source: 'server-proto' as const, vnum: 10, refineLevel: 0 }
+    ];
+    const target = mob({ drops: [{ type: 'drop', killDrop: null, entries: [{ itemVnum: 10, itemName: 'Miecz', quantity: 1, chanceRaw: 400, extraRaw: [] }] }] });
+    const result = rollMobDrops(inventory, target);
+    expect(result.inventory).toHaveLength(2);
+    expect(result.inventory.find(item => item.id === 'refined')).toMatchObject({ quantity: 1, refineLevel: 3 });
+    expect(result.inventory.find(item => item.id === 'base')).toMatchObject({ quantity: 3, refineLevel: 0 });
+  });
+
   it('scala istniejące stosy tego samego VNUM i łączy powtarzające się dropy', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const inventory = [
