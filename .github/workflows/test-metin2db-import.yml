@@ -1,0 +1,67 @@
+name: Test Metin2DB import
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Maximum detail records per catalogue (20 = up to 80 total)"
+        required: true
+        default: "20"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  import-sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install importer dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install playwright beautifulsoup4
+          playwright install --with-deps chromium
+      - name: Run sample import
+        run: |
+          python importer/metin2db-importer/import_metin2db.py \
+            --output public/data/metin2db \
+            --only mobs items skills maps \
+            --limit "${{ inputs.limit }}" \
+            --max-scrolls 120 \
+            --initial-wait-ms 2500 \
+            --detail-wait-ms 700 \
+            --delay-ms 500
+      - name: Validate sample report
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("public/data/metin2db/import_report.json")
+          report = json.loads(p.read_text(encoding="utf-8"))
+          print(json.dumps(report, ensure_ascii=False, indent=2))
+          if not report.get("catalogues"):
+              raise SystemExit("Importer did not produce any catalogue results.")
+          for kind, data in report["catalogues"].items():
+              print(f"{kind}: {data.get('records_saved', 0)} records")
+          PY
+      - name: Upload sample data and report
+        uses: actions/upload-artifact@v4
+        with:
+          name: metin2db-test-import
+          path: |
+            public/data/metin2db/*.json
+          retention-days: 30
+      - name: Commit sample JSON data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/metin2db/*.json
+          git commit -m "Import Metin2DB sample catalogue data" || echo "No data changes to commit"
+          git push
