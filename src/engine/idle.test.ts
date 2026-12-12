@@ -385,6 +385,18 @@ describe('walki z bossami', () => {
     expect(enriched.element).toBe('wind');
   });
 
+  it('przypisuje bezpieczne wartości domyślne bossom z brakującymi danymi Wiki', () => {
+    const [enriched] = enrichBossesFromWiki([boss], [{
+      name: boss.name,
+      normalized: { grade: 5, race: null, element: null }
+    }]);
+    expect(enriched.raceBonus).toBe('APPLY_ATTBONUS_MONSTER');
+    expect(enriched.element).toBe('neutral');
+    expect(bossElementResistance(character({ equipment: {
+      bracelet: { vnum: 20, name: 'Odporność na lód', slot: 'bracelet', applies: [{ type: 'APPLY_RESIST_ICE', value: 30 }], values: [] }
+    } }), { ...boss, element: 'ice' })).toBe(30);
+  });
+
   it('nie przypisuje bonusów na podstawie zwykłych potworów ani nie nadpisuje ręcznych danych', () => {
     const [ordinary] = enrichBossesFromWiki([boss], [{
       name: boss.name,
