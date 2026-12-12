@@ -1,5 +1,6 @@
 import unittest
-from importer import base_record, clean_title, extract_templates, normalize_source_fields, parse_wiki_number, parse_wiki_range
+from unittest.mock import patch
+from importer import WikiClient, base_record, clean_title, extract_templates, normalize_source_fields, parse_wiki_number, parse_wiki_range
 
 class ImporterTests(unittest.TestCase):
     def test_title_normalization(self):
@@ -51,6 +52,20 @@ class ImporterTests(unittest.TestCase):
         self.assertEqual(got["required_level"], 30)
         self.assertEqual(got["attack_values_by_upgrade"]["0"], [57, 73])
         self.assertEqual(got["upgrade_costs"]["1"], 3000)
+
+    def test_revision_fallback_when_parse_has_no_wikitext(self):
+        client = WikiClient()
+        parse_response = {"parse": {"title": "Test Mob", "pageid": 12, "revid": 99, "wikitext": ""}}
+        revision_response = {"query": {"pages": [{
+            "pageid": 12, "title": "Test Mob",
+            "revisions": [{"revid": 98, "timestamp": "2026-01-01T00:00:00Z",
+                           "slots": {"main": {"content": "{{Monster/Layout|Level=3}}"}}}]
+        }]}}
+        with patch.object(client, "get", side_effect=[parse_response, revision_response]):
+            page = next(client.fetch_pages(["Test Mob"]))
+        self.assertIn("Monster/Layout", page["wikitext"])
+        self.assertEqual(page["revision_id"], 98)
+        self.assertEqual(page["pageid"], 12)
 
     def test_no_invented_values(self):
         rec = base_record({"pageid": 1, "title": "Mob", "categories": []}, "now")
