@@ -29,6 +29,7 @@ export default function App() {
   const [message, setMessage] = useState('');
   const [dataCounts, setDataCounts] = useState<Record<string, number>>({});
   const [wikiCatalog, setWikiCatalog] = useState<Record<string, WikiRecord[]>>({});
+  const [wikiManifest, setWikiManifest] = useState<{ imported_at?: string; counts?: Record<string, number> }>({});
   const [bosses, setBosses] = useState<BossRecord[]>([]);
   const [protoItems, setProtoItems] = useState<ProtoItem[]>([]);
   const [protoMobs, setProtoMobs] = useState<ProtoMob[]>([]);
@@ -48,10 +49,12 @@ export default function App() {
     }).catch(() => setMessage('Nie udało się odczytać lokalnego zapisu lub danych bossów.'));
     const on = () => setOnline(true), off = () => setOnline(false);
     window.addEventListener('online', on); window.addEventListener('offline', off);
-    const files = ['items','weapons','armors','monsters','maps','quests','skills','npcs','drop_tables','bosses','proto_items','proto_mobs','wiki_items','wiki_weapons','wiki_armors','wiki_monsters','wiki_maps','wiki_quests','wiki_skills','wiki_npcs'];
-    Promise.all(files.map(async file => { try { const path = file.startsWith('wiki_') ? `./data/wiki/${file.slice(5)}.json` : `./data/${file}.json`; const r = await fetch(path); const j = await r.json(); return [file, Array.isArray(j) ? j.length : Array.isArray(j.records) ? j.records.length : 0] as const; } catch { return [file, 0] as const; } })).then(rows => setDataCounts(Object.fromEntries(rows)));
-    const wikiKinds = ['items','weapons','armors','monsters','maps','quests','skills','npcs'];
-    Promise.all(wikiKinds.map(async kind => { try { const r = await fetch(`./data/wiki/${kind}.json`); return [kind, r.ok ? await r.json() : []] as const; } catch { return [kind, []] as const; } })).then(rows => setWikiCatalog(Object.fromEntries(rows)));
+    const files = ['items','weapons','armors','monsters','maps','quests','skills','npcs','drop_tables','bosses','proto_items','proto_mobs'];
+    Promise.all(files.map(async file => { try { const r = await fetch(`./data/${file}.json`); const j = await r.json(); return [file, Array.isArray(j) ? j.length : Array.isArray(j.records) ? j.records.length : 0] as const; } catch { return [file, 0] as const; } })).then(rows => setDataCounts(Object.fromEntries(rows)));
+    fetch('./data/wiki/manifest.json').then(r => r.ok ? r.json() : {}).then((manifest: { imported_at?: string; counts?: Record<string, number> }) => {
+      setWikiManifest(manifest);
+      if (manifest.counts) setDataCounts(prev => ({ ...prev, ...Object.fromEntries(Object.entries(manifest.counts ?? {}).map(([kind, count]) => ['wiki_' + kind, count])) }));
+    }).catch(() => setWikiManifest({}));
     Promise.all([
       fetch('./data/proto_items.json').then(r => r.ok ? r.json() : null).catch(() => null),
       fetch('./data/proto_mobs.json').then(r => r.ok ? r.json() : null).catch(() => null),
@@ -69,6 +72,15 @@ export default function App() {
     return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
   }, []);
   useEffect(() => { setSpecId(selectedClass.specs[0].id); }, [classId]);
+  useEffect(() => {
+    const kinds = tab === 'questy' ? ['quests'] : tab === 'swiat' ? ['maps'] : tab === 'ekwipunek' ? ['items','weapons','armors'] : tab === 'bestiariusz' ? ['monsters'] : [];
+    const missing = kinds.filter(kind => !wikiCatalog[kind]);
+    if (!missing.length) return;
+    Promise.all(missing.map(async kind => {
+      try { const response = await fetch('./data/wiki/' + kind + '.json'); return [kind, response.ok ? await response.json() : []] as const; }
+      catch { return [kind, []] as const; }
+    })).then(rows => setWikiCatalog(prev => ({ ...prev, ...Object.fromEntries(rows) })));
+  }, [tab, wikiCatalog]);
   useEffect(() => {
     if (!character) return;
     const timer = window.setInterval(() => {
@@ -226,7 +238,7 @@ export default function App() {
         <div className="section-kicker spaced">POTWORY Z POLSKIEJ WIKI · {(wikiCatalog.monsters ?? []).length.toLocaleString('pl-PL')}</div><p className="muted tiny">Poziom, EXP i opis dropu pochodzą z Wiki. HP, obrażenia i obrona nie są dostępne w rozpoznanym szablonie Wiki, więc nie są tu zgadywane. Statystyki walki powyżej pochodzą osobno z prototypu serwera.</p>{filteredWikiMonsters.length ? <div className="boss-list">{filteredWikiMonsters.map(m=>{const n=m.normalized ?? {}; return <div className="boss-row wiki-row" key={m.id}><div><strong>{m.name}</strong><small>{m.id} · Poziom {String(n.level ?? '—')} · EXP {String(n.base_exp ?? '—')} · {String(n.race ?? 'rasa niepodana')}</small><small>Występowanie: {String(n.spawn_locations_raw ?? '—')}</small><small>Drop broni: {String(n.weapon_drops_raw ?? '—')}</small><small>Drop zbroi: {String(n.armor_drops_raw ?? '—')}</small><small>Pozostały drop: {String(n.other_drops_raw ?? '—')}</small>{m.source_url && <a href={m.source_url} target="_blank" rel="noreferrer">Otwórz źródło Wiki ↗</a>}</div></div>})}</div> : <div className="empty-state"><strong>Nie znaleziono potworów Wiki.</strong></div>}</section>}
       {tab==='questy' && <section className="panel"><div className="section-kicker">ARCHIWUM MISJI · {(wikiCatalog.quests ?? []).length.toLocaleString('pl-PL')}</div><h2>Questy z Wiki</h2><p className="muted">To katalog zadań, nie lista aktywnych zadań postaci. Wymagania i nagrody pokazujemy jako dane źródłowe Wiki.</p><input aria-label="Szukaj questa" value={catalogQuery} onChange={e=>setCatalogQuery(e.target.value)} placeholder="Szukaj misji lub ID..." />{filteredWikiQuests.length ? <div className="boss-list">{filteredWikiQuests.map(q=>{const n=q.normalized ?? {}; return <div className="boss-row wiki-row" key={q.id}><div><strong>{q.name}</strong><small>{n.level ? 'Poziom '+n.level : 'Poziom niepodany'} · {q.id}</small><p>{String(n.short_description_raw ?? 'Brak krótkiego opisu w szablonie Wiki.')}</p><small>Wymagane: {String(n.required_items_raw ?? '—')}</small><small>Nagroda: {String(n.rewards_raw ?? '—')}</small>{q.source_url && <a href={q.source_url} target="_blank" rel="noreferrer">Otwórz źródło Wiki ↗</a>}</div></div>})}</div> : <div className="empty-state"><strong>Nie znaleziono misji.</strong></div>}</section>}
       {tab==='swiat' && <section className="panel"><div className="section-kicker">ATLAS ŚWIATA · {(wikiCatalog.maps ?? []).length.toLocaleString('pl-PL')} MAP</div><h2>Mapy i lokacje</h2><p className="muted">Informacje, teleporty, metiny, NPC i potwory pochodzą z polskiej Wiki. Dane map nie zmieniają mechaniki walki.</p><input aria-label="Szukaj mapy" value={catalogQuery} onChange={e=>setCatalogQuery(e.target.value)} placeholder="Szukaj mapy, imperium lub ID..." />{filteredWikiMaps.length ? <div className="boss-list">{filteredWikiMaps.map(m=>{const n=m.normalized ?? {}; return <div className="boss-row wiki-row" key={m.id}><div><strong>{m.name}</strong><small>{String(n.empire ?? 'Imperium niepodane')} · {m.id}</small><p>{String(n.information_raw ?? 'Brak opisu mapy.')}</p><small>Teleporty: {String(n.teleports_raw ?? '—')}</small><small>Metiny: {String(n.metins_raw ?? '—')}</small><small>NPC: {String(n.npcs_raw ?? '—')}</small><small>Potwory: {String(n.monsters_raw ?? '—')}</small>{m.source_url && <a href={m.source_url} target="_blank" rel="noreferrer">Otwórz źródło Wiki ↗</a>}</div></div>})}</div> : <div className="empty-state"><strong>Nie znaleziono map.</strong></div>}</section>}
-      {tab==='ustawienia' && <section className="panel"><div className="section-kicker">DANE I ZAPIS</div><h2>Ustawienia</h2><button className="secondary-button" onClick={()=>void exportSave()}>Eksportuj zapis postaci</button><label className="secondary-button file-button">Importuj zapis<input type="file" accept="application/json" onChange={e=>void handleImport(e.target.files?.[0])}/></label><div className="data-status"><strong>Lokalna baza gry</strong><span>Rekordy załadowane z paczek JSON</span>{Object.entries(dataCounts).map(([k,v])=><div key={k}><span>{k}.json</span><b>{v}</b></div>)}</div><p className="muted tiny">Zera oznaczają brak rekordów w danym pliku. Proto TMP4 2023 i dane polskiej Wiki są osobnymi źródłami; nie należy ich traktować jako tej samej wersji serwera.</p></section>}
+      {tab==='ustawienia' && <section className="panel"><div className="section-kicker">DANE I ZAPIS</div><h2>Ustawienia</h2><button className="secondary-button" onClick={()=>void exportSave()}>Eksportuj zapis postaci</button><label className="secondary-button file-button">Importuj zapis<input type="file" accept="application/json" onChange={e=>void handleImport(e.target.files?.[0])}/></label><div className="data-status"><strong>Lokalna baza gry</strong><span>Rekordy załadowane z paczek JSON</span>{Object.entries(dataCounts).map(([k,v])=><div key={k}><span>{k}.json</span><b>{v.toLocaleString('pl-PL')}</b></div>)}</div><p className="muted tiny">Katalog Wiki: {wikiManifest.imported_at ? new Date(wikiManifest.imported_at).toLocaleString('pl-PL') : 'oczekuje na dane'} · źródło: Metin2 Wiki PL.</p><p className="muted tiny">Zera oznaczają brak rekordów w danym pliku. Proto TMP4 2023 i dane polskiej Wiki są osobnymi źródłami; nie należy ich traktować jako tej samej wersji serwera.</p></section>}
     </>}
     {message && <div className="toast" role="status">{message}<button onClick={()=>setMessage('')}>×</button></div>}
     <footer>METIN2 IDLE <span>·</span> WERSJA ROZWOJOWA 0.4.0</footer>
