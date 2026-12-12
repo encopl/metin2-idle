@@ -2,6 +2,37 @@ import type { BossFightSave, BossRecord, CharacterSave } from '../database/db';
 import { characterBonuses, IDLE_BALANCE } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 
+export const BOSS_MAX_ELEMENTAL_RESISTANCE = 75;
+export const BOSS_MAX_RACE_DAMAGE_BONUS = 100;
+
+const ELEMENT_RESIST_APPLY: Record<NonNullable<BossRecord['element']>, string> = {
+  fire: 'APPLY_RESIST_FIRE',
+  wind: 'APPLY_RESIST_WIND',
+  lightning: 'APPLY_RESIST_ELEC'
+};
+
+export function bossRaceDamageBonus(c: CharacterSave, boss: BossRecord): number {
+  if (!boss.raceBonus) return 0;
+  const total = Object.values(c.equipment ?? {}).reduce((sum, item) =>
+    sum + (item?.applies ?? []).reduce((value, apply) =>
+      value + (apply.type === boss.raceBonus ? apply.value : 0), 0), 0);
+  return Math.max(0, Math.min(BOSS_MAX_RACE_DAMAGE_BONUS, total));
+}
+
+export function bossElementResistance(c: CharacterSave, boss: BossRecord): number {
+  if (!boss.element) return 0;
+  const applyType = ELEMENT_RESIST_APPLY[boss.element];
+  const total = Object.values(c.equipment ?? {}).reduce((sum, item) =>
+    sum + (item?.applies ?? []).reduce((value, apply) =>
+      value + (apply.type === applyType ? apply.value : 0), 0), 0);
+  return Math.max(0, Math.min(BOSS_MAX_ELEMENTAL_RESISTANCE, total));
+}
+
+export function applyBossElementResistance(incomingDamage: number, resistancePercent: number): number {
+  const resistance = Math.max(0, Math.min(BOSS_MAX_ELEMENTAL_RESISTANCE, resistancePercent));
+  return Math.max(1, Math.floor(incomingDamage * (1 - resistance / 100)));
+}
+
 export const BOSS_RESPAWN_MS = 30 * 60 * 1000;
 // Solo balance: a baseline character can finish a boss in at most about six minutes; stronger equipment shortens the fight and reduces incoming damage.
 export const BOSS_TARGET_HITS = 180;
@@ -103,6 +134,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
       // Obrona bossa redukuje ataki fizyczne tak samo jak obrona zwykłego potwora.
       // Ataki magiczne korzystają z magicznego ataku; BossRecord nie zawiera osobnej odporności magicznej.
       let damage = soloBossDamage(skillBase, isMagicalSkill ? 0 : boss.defense!, boss.hp!, skillBonus);
+      damage = Math.floor(damage * (1 + bossRaceDamageBonus(n, boss) / 100));
       if (skill?.role === 'attack') {
         const signature = (skill.name + ' ' + skill.effect).toLowerCase();
         if (/truj|otruc|trucizn/.test(signature) && Math.random() < 0.18) { fight.poisonSeconds = Math.max(fight.poisonSeconds ?? 0, 12); n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `☠️ Boss ${boss.name} został zatruty!`, kind: 'hit' as const }].slice(-30); }
@@ -122,7 +154,8 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
     }
     if ((fight.stunSeconds ?? 0) <= 0 && fight.bossClock >= (fight.slowSeconds && fight.slowSeconds > 0 ? BOSS_SLOW_ATTACK_EVERY : BOSS_ATTACK_EVERY)) {
       fight.bossClock = 0;
-      const incoming = soloBossIncomingDamage(Math.floor((boss.attack_min! + boss.attack_max!) / 2), n.defense + gear.defense, n.maxHp + gear.maxHp);
+      const rawIncoming = soloBossIncomingDamage(Math.floor((boss.attack_min! + boss.attack_max!) / 2), n.defense + gear.defense, n.maxHp + gear.maxHp);
+      const incoming = applyBossElementResistance(rawIncoming, bossElementResistance(n, boss));
       n.hp = Math.max(0, n.hp - incoming);
       if (incoming > 0) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🩸 ${boss.name} zadaje Ci ${incoming} obrażeń.`, kind: 'hit' as const }].slice(-30);
     }
