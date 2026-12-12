@@ -184,7 +184,7 @@ Dodano bezpieczny podgląd kolejnego poziomu ulepszania na podstawie pól `refin
 - Nowe postacie otrzymują startowe wartości WIT/INT/SIŁ/ZRĘ zgodne z polską Wiki: Wojownik 4/3/6/3, Sura 3/5/5/3, Szaman 4/6/3/3, Ninja 3/3/4/6.
 - Za awans postać otrzymuje 3 punkty statusu do rozdania, maksymalnie do poziomu 90; każdą statystykę można podnieść do 90.
 - WIT zwiększa maksymalne PŻ o 40 za punkt oraz obronę o 3 na każde 4 punkty. INT zwiększa maksymalne PE o 20 za punkt.
-- SIŁ i ZRĘ zwiększają wartość ataku zależnie od klasy według tabeli Wiki. Silnik stosuje je jako uproszczony bonus do wspólnej statystyki ataku; osobne wartości ataku magicznego, obrony magicznej i uniku nie są jeszcze modelowane.
+- SIŁ i ZRĘ zwiększają wartość ataku zależnie od klasy według tabeli Wiki; szczegółowe wartości ataku magicznego, obrony magicznej i uników opisano w osobnej sekcji poniżej.
 - Punkty statusu, wartości atrybutów i ich premie są przechowywane w zapisie. Migracja IndexedDB i import starszych plików nadają brakujące wartości początkowe.
 - Uwaga dotycząca tempa: Wiki opisuje przyznawanie trzech punktów na pierwszych trzech kulkach EXP przed awansem. Idle przyznaje je zbiorczo przy awansie poziomu, zachowując łączną pulę w uproszczonej pętli EXP.
 
