@@ -56,6 +56,40 @@ const ELEMENT_RESIST_APPLY: Partial<Record<NonNullable<BossRecord['element']>, s
   lightning: 'APPLY_RESIST_ELEC'
 };
 
+const RACE_BONUS_LABELS: Record<NonNullable<BossRecord['raceBonus']>, string> = {
+  APPLY_ATTBONUS_UNDEAD: 'Nieumarli',
+  APPLY_ATTBONUS_DEVIL: 'Diabły',
+  APPLY_ATTBONUS_ANIMAL: 'Zwierzęta',
+  APPLY_ATTBONUS_ORC: 'Orki',
+  APPLY_ATTBONUS_MILGYO: 'Mistycy',
+  APPLY_ATTBONUS_INSECT: 'Insekty',
+  APPLY_ATTBONUS_DESERT: 'Potwory pustyni',
+  APPLY_ATTBONUS_HUMAN: 'Ludzie',
+  APPLY_ATTBONUS_MONSTER: 'Potwory'
+};
+
+const RESISTANCE_LABELS: Record<string, string> = {
+  APPLY_RESIST_FIRE: 'Ogień',
+  APPLY_RESIST_WIND: 'Wiatr',
+  APPLY_RESIST_ELEC: 'Błyskawice'
+};
+
+export function equipmentBossBonusSummary(c: CharacterSave): string[] {
+  const totals = new Map<string, number>();
+  for (const item of Object.values(c.equipment ?? {})) {
+    for (const apply of item?.applies ?? []) {
+      if (!Number.isFinite(apply.value) || apply.value <= 0) continue;
+      if (apply.type in RACE_BONUS_LABELS || apply.type in RESISTANCE_LABELS) {
+        totals.set(apply.type, (totals.get(apply.type) ?? 0) + apply.value);
+      }
+    }
+  }
+  return [...totals.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([type, value]) => {
+    if (type in RACE_BONUS_LABELS) return `Silny przeciwko ${RACE_BONUS_LABELS[type as keyof typeof RACE_BONUS_LABELS]} +${Math.min(BOSS_MAX_RACE_DAMAGE_BONUS, value)}%`;
+    return `Odporność na ${RESISTANCE_LABELS[type]} ${Math.min(BOSS_MAX_ELEMENTAL_RESISTANCE, value)}%`;
+  });
+}
+
 export function bossRaceDamageBonus(c: CharacterSave, boss: BossRecord): number {
   if (!boss.raceBonus) return 0;
   const total = Object.values(c.equipment ?? {}).reduce((sum, item) =>
