@@ -28,3 +28,27 @@
 .effect.poison{color:#a7d69c;background:#203528;border-color:#527e5a}
 .effect.burn{color:#f1a36f;background:#3c261d;border-color:#8f5636}
 .effect.stun{color:#d9c3f0;background:#30243c;border-color:#765b91}
+
+/* Combat encounter panel: class-specific visual identity and responsive HP feedback */
+.enemy-card{--enemy-accent:#d4a15f;--enemy-glow:#d4a15f22;margin:17px 0 12px;padding:15px;border:1px solid color-mix(in srgb,var(--enemy-accent) 42%,transparent);border-radius:13px;background:linear-gradient(135deg,var(--enemy-glow),#15161d 72%);box-shadow:inset 0 1px #ffffff12,0 8px 24px #0002;animation:enemy-enter .35s ease-out both}
+.enemy-card.theme-warrior{--enemy-accent:#df795f;--enemy-glow:#a33d3029}
+.enemy-card.theme-sura{--enemy-accent:#b18be8;--enemy-glow:#7143a52b}
+.enemy-card.theme-shaman{--enemy-accent:#d8bc70;--enemy-glow:#8b7a3a2b}
+.enemy-card.theme-ninja{--enemy-accent:#72c6c0;--enemy-glow:#287c792b}
+.enemy-card.boss-enemy{border-width:2px;box-shadow:inset 0 1px #ffffff12,0 0 24px var(--enemy-glow)}
+.enemy-card-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.enemy-card-top>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.enemy-card-top .section-kicker{color:var(--enemy-accent)}
+.enemy-card-top strong{font:600 19px Cinzel,serif;color:#f2e8d8;overflow-wrap:anywhere}
+.enemy-card-top small{font-size:10px;color:#a9a5a1}
+.enemy-mark{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--enemy-accent) 60%,transparent);border-radius:12px;color:var(--enemy-accent);background:var(--enemy-glow);font-size:23px}
+.enemy-hp-label,.enemy-hp-foot{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.enemy-hp-label{margin-top:16px;color:#b9b2a7;font-size:9px;letter-spacing:1px}
+.enemy-hp-label b{color:#f0d7b6;font-size:12px;font-variant-numeric:tabular-nums;letter-spacing:0}
+.enemy-hp-track{height:12px;margin-top:8px;border-radius:20px;overflow:hidden;background:#0d0e13;border:1px solid #ffffff20;box-shadow:inset 0 2px 4px #0008}
+.enemy-hp-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,color-mix(in srgb,var(--enemy-accent) 72%,#7d2727),var(--enemy-accent));box-shadow:0 0 12px var(--enemy-glow);transition:width .75s cubic-bezier(.2,.7,.2,1);min-width:0}
+.enemy-hp-foot{margin-top:7px;color:#85838a;font-size:8px;letter-spacing:1px;font-weight:800}
+.log-entry{animation:log-arrive .22s ease-out both}
+@keyframes enemy-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes log-arrive{from{opacity:.55;transform:translateX(-4px)}to{opacity:1;transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.enemy-card,.log-entry{animation:none}.enemy-hp-track i{transition:none}}
