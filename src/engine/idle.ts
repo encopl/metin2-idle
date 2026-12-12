@@ -44,7 +44,7 @@ export function characterBonuses(c: CharacterSave) {
   const gear = equipmentBonuses(c);
   const spec = specializationBonuses(c);
   const status = statusBonuses(c);
-  return { attack: gear.attack + spec.attack + status.attack, defense: gear.defense + spec.defense + status.defense, maxHp: gear.maxHp + spec.maxHp + status.maxHp, maxMp: status.maxMp, magicAttack: gear.magicAttack + status.magicAttack, magicDefense: gear.magicDefense + status.magicDefense, dodge: gear.dodge + status.dodge };
+  return { attack: gear.attack + spec.attack + status.attack, defense: gear.defense + spec.defense + status.defense, maxHp: gear.maxHp + spec.maxHp + status.maxHp, maxMp: gear.maxMp + status.maxMp, magicAttack: gear.magicAttack + status.magicAttack, magicDefense: gear.magicDefense + status.magicDefense, dodge: gear.dodge + status.dodge };
 }
 // Neutral-rate interpretation verified against the source server code:
  // Type=drop: chanceRaw is a percentage scaled by 10,000 and compared with a 4,000,000 range.
