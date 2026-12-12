@@ -7,7 +7,7 @@ import { statusBonuses } from '../game/status';
 export const IDLE_BALANCE = { offlineCapSeconds: 8 * 60 * 60, playerAttackEvery: 2, enemyAttackEvery: 3, respawnSeconds: 5, skillEvery: 12, mpRegenEvery: 5, mpPerLevel: 5 } as const;
 export const MOB_MAX_ELEMENTAL_RESISTANCE = 75;
 export const MOB_MAX_RACE_DAMAGE_BONUS = 100;
-const POISON_LEVEL_ADJUST = [100, 90, 80, 70, 50, 30, 10, 5, 0] as const;
+export const POISON_LEVEL_ADJUST = [100, 90, 80, 70, 50, 30, 10, 5, 0] as const;
 
 // Metin2 source converts the raw APPLY_CRITICAL_PCT / APPLY_PENETRATE_PCT
 // point value into an effective chance before rolling.
