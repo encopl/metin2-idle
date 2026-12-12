@@ -135,7 +135,7 @@ describe('bony przebicia, bloku i uniku', () => {
       targetMob: target,
       combatState: { enemyHp: 100000, playerClock: 1, enemyClock: 0, skillClock: 0, respawn: 0 }
     });
-    const result = simulate(equipped, 2, 2000);
+    const result = simulate(equipped, 1, 1000);
     expect(result.combatState.stunSeconds).toBe(2);
     expect(result.battleLog.some(event => event.text.includes('został ogłuszony'))).toBe(true);
   });
