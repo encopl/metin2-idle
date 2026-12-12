@@ -73,3 +73,8 @@ Trucizna na postaci gracza zadaje 10 ticków co 3 sekundy; dla postaci bazowa st
 ### Magiczne ataki potworów
 
 Dla ataków typu `MAGIC` silnik wykorzystuje również enchanty `critical` i `penetrate` z prototypu. Surowe punkty są przeliczane tą samą formułą co bonusy postaci; krytyk podwaja obrażenia, a przebicie dodaje obronę fizyczną celu do obrażeń. Ataki zwykłe `MELEE` i `RANGE` pozostają osobnymi gałęziami, w których serwer obsługuje blok/unik, a nie ten test krytyka/przebicia.
+
+
+### Bonus ogłuszenia postaci
+
+`APPLY_STUN_PCT` z wyposażenia zwiększa szansę ogłuszenia przeciwnika przy zwykłym ataku oraz podczas walki z bossem. Dla umiejętności, których opis wskazuje ogłuszenie, bonus z ekwipunku sumuje się z autorską bazową szansą umiejętności Idle. Wartość bonusu z item_proto jest traktowana jako bezpośrednia szansa procentowa, zgodnie z punktami `POINT_STUN_PCT`.
