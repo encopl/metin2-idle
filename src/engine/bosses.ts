@@ -3,6 +3,23 @@ import { characterBonuses, IDLE_BALANCE } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 
 export const BOSS_RESPAWN_MS = 30 * 60 * 1000;
+// Solo balance: a baseline character can finish a boss in at most about six minutes; stronger equipment shortens the fight and reduces incoming damage.
+export const BOSS_TARGET_HITS = 180;
+export const BOSS_ATTACK_EVERY = 4;
+export const BOSS_SLOW_ATTACK_EVERY = 6;
+export const BOSS_MAX_HIT_HP_RATIO = 0.012;
+
+export function soloBossDamage(playerAttack: number, bossDefense: number, bossHp: number, skillBonus = 0): number {
+  const attackDamage = Math.max(1, playerAttack - Math.max(0, bossDefense)) + Math.max(0, skillBonus);
+  const soloProgressFloor = Math.max(1, Math.ceil(bossHp / BOSS_TARGET_HITS));
+  return Math.max(soloProgressFloor, Math.floor(attackDamage));
+}
+
+export function soloBossIncomingDamage(bossAttack: number, playerDefense: number, effectiveMaxHp: number): number {
+  const netAttack = Math.max(0, bossAttack - playerDefense);
+  const hpBasedCap = Math.max(1, Math.ceil(Math.max(1, effectiveMaxHp) * BOSS_MAX_HIT_HP_RATIO));
+  return Math.min(hpBasedCap, Math.max(1, Math.ceil(netAttack * 0.25)));
+}
 export function bossCooldownLeft(c: CharacterSave, bossId: string, now = Date.now()) {
   return Math.max(0, (c.bossCooldowns?.[bossId] ?? 0) - now);
 }
@@ -85,7 +102,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
         : 0;
       // Obrona bossa redukuje ataki fizyczne tak samo jak obrona zwykłego potwora.
       // Ataki magiczne korzystają z magicznego ataku; BossRecord nie zawiera osobnej odporności magicznej.
-      let damage = Math.max(1, (isMagicalSkill ? skillBase : skillBase - Math.max(0, boss.defense ?? 0)) + skillBonus);
+      let damage = soloBossDamage(skillBase, isMagicalSkill ? 0 : boss.defense!, boss.hp!, skillBonus);
       if (skill?.role === 'attack') {
         const signature = (skill.name + ' ' + skill.effect).toLowerCase();
         if (/truj|otruc|trucizn/.test(signature) && Math.random() < 0.18) { fight.poisonSeconds = Math.max(fight.poisonSeconds ?? 0, 12); n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `☠️ Boss ${boss.name} został zatruty!`, kind: 'hit' as const }].slice(-30); }
@@ -103,9 +120,9 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
       n.bossCooldowns![boss.id] = at + BOSS_RESPAWN_MS; n.activeBossFight = null;
       n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Pokonano bossa ${boss.name}: +${boss.exp} EXP, +${boss.yang} Yang. Respawn za 30 minut.`, kind: 'reward' as const }].slice(-30); break;
     }
-    if ((fight.stunSeconds ?? 0) <= 0 && fight.bossClock >= (fight.slowSeconds && fight.slowSeconds > 0 ? 5 : 3)) {
+    if ((fight.stunSeconds ?? 0) <= 0 && fight.bossClock >= (fight.slowSeconds && fight.slowSeconds > 0 ? BOSS_SLOW_ATTACK_EVERY : BOSS_ATTACK_EVERY)) {
       fight.bossClock = 0;
-      const incoming = Math.max(0, Math.floor((boss.attack_min + boss.attack_max) / 2) - n.defense - gear.defense);
+      const incoming = soloBossIncomingDamage(Math.floor((boss.attack_min! + boss.attack_max!) / 2), n.defense + gear.defense, n.maxHp + gear.maxHp);
       n.hp = Math.max(0, n.hp - incoming);
       if (incoming > 0) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🩸 ${boss.name} zadaje Ci ${incoming} obrażeń.`, kind: 'hit' as const }].slice(-30);
     }
