@@ -152,7 +152,28 @@ describe('silnik walki i nagród', () => {
         body: { vnum: 20, name: 'Zbroja', slot: 'body', applies: [{ type: 'APPLY_MAX_HP', value: 50 }, { type: 'APPLY_DEF_GRADE', value: 2 }], values: [0, 4] }
       }
     });
-    expect(equipmentBonuses(c)).toEqual({ attack: 13, defense: 6, maxHp: 50, maxMp: 0, magicAttack: 0, magicDefense: 0 });
+    expect(equipmentBonuses(c)).toEqual({ attack: 13, defense: 6, maxHp: 50, maxMp: 0, magicAttack: 0, magicDefense: 0, dodge: 0 });
+  });
+
+  it('przelicza bonusy statusu z ekwipunku, w tym INT, WIT, ZRĘ i uniki', () => {
+    const equipped = character({
+      equipment: {
+        weapon: { vnum: 30, name: 'Talizman', slot: 'weapon', applies: [
+          { type: 'APPLY_INT', value: 2 },
+          { type: 'APPLY_CON', value: 4 },
+          { type: 'APPLY_DEX', value: 2 },
+          { type: 'APPLY_DODGE', value: 3 }
+        ], values: [0, 0, 0, 0, 0] }
+      }
+    });
+    expect(characterBonuses(equipped)).toMatchObject({
+      defense: 6,
+      maxHp: 320,
+      maxMp: 100,
+      magicAttack: 10,
+      magicDefense: 7,
+      dodge: 5
+    });
   });
 
   it('nie przyznaje EXP ani dropu przy różnicy co najmniej 16 poziomów, ale przyznaje Yang', () => {
