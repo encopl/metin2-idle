@@ -134,6 +134,7 @@ describe('bony przebicia, bloku i uniku', () => {
   });
 
   it('przebicie ignoruje obronę potwora przy zwykłym ataku fizycznym', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.2);
     const target = mob({ hp: 1000, defense: 50, damageMin: 0, damageMax: 0, drops: [] });
     const equipped = character({
       attack: 20,
@@ -364,7 +365,7 @@ describe('kategorie rasowe i żywioły zwykłych potworów', () => {
   });
 
   it('uwzględnia bonus APPLY_CRITICAL_PCT z ekwipunku w szansie na cios krytyczny', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0.2);
+    vi.spyOn(Math, 'random').mockReturnValue(0.15);
     const target = mob({ hp: 10000, damageMin: 0, damageMax: 0, drops: [] });
     const base = character({ attack: 100, targetMob: target, combatState: { enemyHp: 10000, playerClock: 1, enemyClock: 0, skillClock: 0, respawn: 0 } });
     const geared = character({
