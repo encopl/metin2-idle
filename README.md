@@ -204,10 +204,10 @@ Dodano bezpieczny podgląd kolejnego poziomu ulepszania na podstawie pól `refin
 ## Typy obrażeń i obrona w walce
 
 - Importowany `battleType` potwora jest zachowywany w wybranym celu polowania. Ataki `MAGIC` trafiają w obronę magiczną; ataki pozostałych typów są rozliczane jako fizyczne.
-- Przy atakach fizycznych do obrony dodawana jest wartość uników. Przy atakach magicznych używana jest obrona magiczna.
+- Przy atakach fizycznych używana jest obrona fizyczna; uniki są osobnym testem dla zwykłych ataków dystansowych. Przy atakach magicznych używana jest obrona magiczna.
 - Odporność `magic` potwora z prototypu redukuje obrażenia magicznego skilla. Dla starszych zapisów bez typu ataku przyjmowany jest bezpieczny wariant `MELEE`.
 - Typy wybranych umiejętności sprawdzono w kartach Wiki: Wir Miecza, Duchowe Uderzenie, Uderzenie Palcem, Zasadzka i Powtarzalny Strzał są fizyczne; Mroczne Uderzenie, Strzelający Smok i Rzut Piorunem są magiczne.
-- W Idle nadal stosowany jest autorski mnożnik dodatkowych obrażeń 80%. To nie jest oficjalny wzór obrażeń Metin2; model nie odtwarza jeszcze wszystkich modyfikatorów serwera, penetracji ani efektów specjalnych umiejętności.
+- W Idle nadal stosowany jest autorski mnożnik dodatkowych obrażeń 80%. To nie jest oficjalny wzór obrażeń Metin2; model nie odtwarza jeszcze wszystkich modyfikatorów serwera ani wszystkich efektów specjalnych umiejętności. Przebicie obrony jest już obsługiwane według konwersji punktów TMP4.
 - Bonusy INT, WIT, SIŁ, ZRĘ i uników z założonego ekwipunku wpływają na pochodne statystyki. Przy zdjęciu przedmiotu PE i PŻ są ograniczane do nowych maksimów.
 
 Źródła: [Statystyki i Punkty Statusu](https://pl-wiki.metin2.gameforge.com/index.php/Statystyki_i_Punkty_Statusu), [Okno Statusu](https://pl-wiki.metin2.gameforge.com/index.php/Okno_Statusu), [Wojownik – Umiejętności](https://pl-wiki.metin2.gameforge.com/index.php/Wojownik/Umiej%C4%99tno%C5%9Bci), [Sura – Umiejętności](https://pl-wiki.metin2.gameforge.com/index.php/Sura/Umiej%C4%99tno%C5%9Bci), [Szaman – Umiejętności](https://pl-wiki.metin2.gameforge.com/index.php/Szaman/Umiej%C4%99tno%C5%9Bci), [Ninja – Umiejętności](https://pl-wiki.metin2.gameforge.com/index.php/Ninja/Umiej%C4%99tno%C5%9Bci).
@@ -248,7 +248,7 @@ Dodano bezpieczny podgląd kolejnego poziomu ulepszania na podstawie pól `refin
 - Każda z 48 umiejętności ma własną ikonę w panelu rozwoju.
 - Użycie umiejętności może wywołać efekt statusowy zgodnie z jej opisem: trucizna (12 s), podpalenie (9 s) albo ogłuszenie (2 s). Szanse i czasy są autorskim balansem Idle.
 - Trucizna zadaje co 3 sekundy 1,5% bazowego HP zwykłego potwora; podpalenie 2%. W walce z bossami obrażenia okresowe są ograniczone do 0,8% i 1% bazowego HP bossa na tick.
-- Cios krytyczny ma bazową szansę 10%, rosnącą o 0,2 punktu procentowego za każdy podstawowy punkt rozwinięcia użytej umiejętności (maksymalnie 30%); obrażenia krytyczne ×1,75.
+- Cios krytyczny ma bazową szansę 10%, rosnącą o 0,2 punktu procentowego za każdy podstawowy punkt rozwinięcia użytej umiejętności; bonus krytyczny z ekwipunku jest przeliczany z surowych punktów według TMP4. Obrażenia krytyczne ×2.
 - Ogłuszenie blokuje kolejny atak przeciwnika. Efekty są zapisywane w stanie walki i pokazywane jako znaczniki podczas walki.
 - Wszystkie wartości szans, obrażeń okresowych i czasu efektów to balans autorski, a nie deklaracja dokładnych parametrów oficjalnego serwera.
 
