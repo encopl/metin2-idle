@@ -9,7 +9,7 @@ const classSpecs: Record<CharacterSave['classId'], string[]> = {
 };
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const finite = (value: unknown, fallback: number, min = 0) => typeof value === 'number' && Number.isFinite(value) && value >= min ? value : fallback;
-const requiredText = (value: unknown) => typeof value === 'string' && value.trim().length > 0;
+const requiredText = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
 const defaultCombat = () => ({ enemyHp: 47, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 });
 
 function readInventory(value: unknown): InventoryEntry[] {
