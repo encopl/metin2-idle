@@ -1,0 +1,16 @@
+{
+  "imported_at": "2026-12-12T15:53:57.110062+00:00",
+  "counts": {
+    "items": 4689,
+    "weapons": 170,
+    "armors": 104,
+    "monsters": 1234,
+    "maps": 154,
+    "quests": 335,
+    "skills": 74,
+    "npcs": 308,
+    "drop_tables": 0
+  },
+  "records_with_no_template_fields": 336,
+  "source": "Metin2 Wiki PL"
+}
