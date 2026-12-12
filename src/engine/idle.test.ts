@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
-import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, equipmentBossBonusSummary, startBossFight } from './bosses';
-import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, applyMobElementResistance, rollMobDrops, rollYangReward, simulate } from './idle';
+import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, enrichBossesWithDropTables, equipmentBossBonusSummary, startBossFight } from './bosses';
+import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, applyMobElementResistance, rollDropGroups, rollMobDrops, rollYangReward, simulate } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { dodgeFromDexterity, initialStatus, statusBonuses } from '../game/status';
 
@@ -606,6 +606,65 @@ describe('walki z bossami', () => {
     expect(result.yang).toBe(5);
     expect(bossCooldownLeft(result, boss.id, 3000)).toBeGreaterThan(0);
     expect(canFightBoss(result, boss, 3000)).toBe(false);
+  });
+
+  it('łączy dropy bossów wyłącznie po dokładnym VNUM i pomija nieobsługiwane typy grup', () => {
+    const numberedBoss = { ...boss, id: '591' };
+    const [enriched] = enrichBossesWithDropTables([numberedBoss], [
+      { mobId: 591, type: 'drop', killDrop: null, entries: [{ itemVnum: 500, itemName: 'Przedmiot bossa', quantity: 1, chanceRaw: 400, extraRaw: [] }] },
+      { mobId: 591, type: 'kill', killDrop: 400, entries: [{ itemVnum: 501, itemName: 'Drop z zabicia', quantity: 1, chanceRaw: 25, extraRaw: [] }] },
+      { mobId: 591, type: 'limit', killDrop: null, entries: [{ itemVnum: 502, itemName: 'Nieobsługiwana grupa', quantity: 1, chanceRaw: 100, extraRaw: [] }] },
+      { mobId: 592, type: 'drop', killDrop: null, entries: [{ itemVnum: 503, itemName: 'Inny boss', quantity: 1, chanceRaw: 400, extraRaw: [] }] },
+      { mobId: null, type: 'drop', killDrop: null, entries: [{ itemVnum: 504, itemName: 'Bez VNUM', quantity: 1, chanceRaw: 400, extraRaw: [] }] }
+    ]);
+    expect(enriched.drops).toHaveLength(2);
+    expect(enriched.drops?.flatMap(group => group.entries.map(entry => entry.itemVnum))).toEqual([500, 501]);
+    const [withoutDrops] = enrichBossesWithDropTables([boss], [
+      { mobId: 591, type: 'drop', killDrop: null, entries: [{ itemVnum: 500, itemName: 'Nie ten boss', quantity: 1, chanceRaw: 400, extraRaw: [] }] }
+    ]);
+    expect(withoutDrops.drops).toEqual([]);
+  });
+
+  it('przyznaje bossowi drop po zwycięstwie i scala przedmioty po VNUM', () => {
+    const bossWithDrops: BossRecord = {
+      ...boss,
+      hp: 1,
+      drops: [{ type: 'drop', killDrop: null, entries: [
+        { itemVnum: 500, itemName: 'Skrzynia bossa', quantity: 2, chanceRaw: 400, extraRaw: [] }
+      ] }]
+    };
+    const started = startBossFight(character({
+      inventory: [{ id: 'existing', name: 'Skrzynia bossa', quantity: 3, source: 'server-proto', vnum: 500 }]
+    }), bossWithDrops, 1000);
+    const result = simulateBossFight(started, bossWithDrops, 2, 3000);
+    expect(result.inventory).toHaveLength(1);
+    expect(result.inventory[0]).toMatchObject({ vnum: 500, quantity: 5 });
+    expect(result.battleLog.some(event => event.kind === 'loot' && event.text.includes('Skrzynia bossa ×2'))).toBe(true);
+    expect(result.exp).toBe(10);
+    expect(result.yang).toBe(5);
+  });
+
+  it('nie przyznaje wymyślonych przedmiotów bossowi bez obsługiwanej tabeli dropu', () => {
+    const noDropBoss = { ...boss, hp: 1, drops: [] };
+    const result = simulateBossFight(startBossFight(character(), noDropBoss, 1000), noDropBoss, 2, 3000);
+    expect(result.inventory).toEqual([]);
+    expect(result.battleLog.some(event => event.kind === 'loot')).toBe(false);
+  });
+
+  it('odrzuca nieprawidłowe VNUM, ilości, szanse i killDrop w tabelach dropu', () => {
+    const result = rollDropGroups([], [
+      { type: 'drop', killDrop: null, entries: [
+        { itemVnum: 500, itemName: 'Poprawny drop', quantity: 1, chanceRaw: 400, extraRaw: [] },
+        { itemVnum: 0, itemName: 'Zły VNUM', quantity: 1, chanceRaw: 400, extraRaw: [] },
+        { itemVnum: 501, itemName: 'Zła ilość', quantity: 0, chanceRaw: 400, extraRaw: [] },
+        { itemVnum: 502, itemName: 'Zła szansa', quantity: 1, chanceRaw: Number.NaN, extraRaw: [] }
+      ] },
+      { type: 'kill', killDrop: 0, entries: [
+        { itemVnum: 503, itemName: 'Nieprawidłowy killDrop', quantity: 1, chanceRaw: 400, extraRaw: [] }
+      ] }
+    ]);
+    expect(result.dropped.map(item => item.vnum)).toEqual([500]);
+    expect(result.inventory).toHaveLength(1);
   });
 
   it('stosuje obronę bossa do obrażeń fizycznych gracza', () => {
