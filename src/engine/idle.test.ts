@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
 import { bossCooldownLeft, canFightBoss, simulateBossFight, startBossFight } from './bosses';
 import { characterBonuses, equipmentBonuses, rollMobDrops, simulate } from './idle';
-import { skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
+import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { dodgeFromDexterity, initialStatus, statusBonuses } from '../game/status';
 
 function character(overrides: Partial<CharacterSave> = {}): CharacterSave {
@@ -130,6 +130,13 @@ describe('umiejętności klasowe', () => {
     const result = simulate({ ...trained, targetMob: target }, 2, 2000);
     expect(result.battleLog.some(event => event.text.includes('Szarża'))).toBe(true);
     expect(result.mp).toBe(34);
+  });
+
+  it('zwiększa mnożnik obrażeń także na etapach ksiąg i Kamieni Duchowych', () => {
+    const skill = skillsForSpecialization('black-magic')[0];
+    expect(skillDamageRatio(skill, 17)).toBeCloseTo(1.6);
+    expect(skillDamageRatio(skill, 18)).toBeCloseTo(1.65);
+    expect(skillDamageRatio(skill, 82)).toBeCloseTo(4.85);
   });
 
   it('aktywuje autorską premię pasywną dopiero po rozwinięciu odpowiedniej umiejętności', () => {
