@@ -117,6 +117,8 @@ function normalizeCharacter(raw: unknown): CharacterSave {
     statusPoints,
     attack: finite(raw.attack, 10),
     defense: finite(raw.defense, 2),
+    magicAttack: finite(raw.magicAttack, level * 2, 0),
+    magicDefense: finite(raw.magicDefense, level, 0),
     yang: finite(raw.yang, 0),
     kills: finite(raw.kills, 0),
     lastSimulatedAt: now,
