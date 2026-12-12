@@ -3,7 +3,7 @@ import { classes } from './game/classes';
 import { canClassUseItem, canEquipItemData, compareItemBonuses, formatBlockedClasses } from './game/itemRules';
 import { exportSave, getCharacter, importSave, saveCharacter } from './database/save';
 import type { BossRecord, CharacterSave, MobCombatTarget, EquipmentSlot, EquippedItem } from './database/db';
-import { bossCooldownLeft, canFightBoss, formatCooldown, simulateBossFight, startBossFight } from './engine/bosses';
+import { bossCooldownLeft, canFightBoss, enrichBossesFromWiki, formatCooldown, simulateBossFight, startBossFight } from './engine/bosses';
 import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, expNeededFor, formatDuration, simulate } from './engine/idle';
 import { specializationBonuses } from './game/specializationRules';
 import { skillForSpecialization, skillsForSpecialization, skillProgressFor } from './game/classSkills';
@@ -57,12 +57,13 @@ export default function App() {
   const [now, setNow] = useState(Date.now());
   const selectedClass = classes.find(c => c.id === classId)!;
   useEffect(() => {
-    Promise.all([getCharacter(), fetch('./data/bosses.json').then(r => r.ok ? r.json() : []).catch(() => [])]).then(([saved, bossRows]) => {
-      setBosses(Array.isArray(bossRows) ? bossRows : []);
+    Promise.all([getCharacter(), fetch('./data/bosses.json').then(r => r.ok ? r.json() : []).catch(() => []), fetch('./data/wiki/monsters.json').then(r => r.ok ? r.json() : []).catch(() => [])]).then(([saved, bossRows, wikiMonsterRows]) => {
+      const enrichedBosses = enrichBossesFromWiki(Array.isArray(bossRows) ? bossRows : [], Array.isArray(wikiMonsterRows) ? wikiMonsterRows : []);
+      setBosses(enrichedBosses);
       if (!saved) return;
       const elapsed = Math.min(8 * 60 * 60, Math.max(0, Math.floor((Date.now() - (saved.lastSimulatedAt || Date.now())) / 1000)));
       const recovered = simulate(saved, elapsed, Date.now());
-      const activeBoss = (Array.isArray(bossRows) ? bossRows : []).find((b: BossRecord) => b.id === recovered.activeBossFight?.bossId);
+      const activeBoss = enrichedBosses.find((b: BossRecord) => b.id === recovered.activeBossFight?.bossId);
       const bossRecovered = simulateBossFight(recovered, activeBoss, elapsed, Date.now());
       setCharacter(bossRecovered); void saveCharacter(bossRecovered);
       if (elapsed > 10) setMessage(`Witaj ponownie! Rozliczono ${formatDuration(elapsed)} postępu offline.`);
