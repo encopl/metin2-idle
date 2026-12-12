@@ -76,9 +76,11 @@ function normalizeCharacter(raw: unknown): CharacterSave {
     playerClock: finite(combat.playerClock, 0),
     enemyClock: finite(combat.enemyClock, 0),
     skillClock: finite(combat.skillClock, 0),
-    respawn: finite(combat.respawn, 0)
+    respawn: finite(combat.respawn, 0),
+    mpRegenClock: finite(combat.mpRegenClock, 0)
   };
   const maxHp = finite(raw.maxHp, 100, 1);
+  const maxMp = finite(raw.maxMp, 100 + Math.max(1, finite(raw.level, 1, 1)) * 5, 1);
   const equipment = readEquipment(raw.equipment);
   const gearHpBonus = equipmentSlots.reduce((sum, slot) => {
     const equipped = equipment?.[slot];
@@ -95,6 +97,8 @@ function normalizeCharacter(raw: unknown): CharacterSave {
     updatedAt: new Date(now).toISOString(),
     hp: Math.min(finite(raw.hp, 100), maxHp + gearHpBonus),
     maxHp,
+    mp: Math.min(finite(raw.mp, maxMp), maxMp),
+    maxMp,
     attack: finite(raw.attack, 10),
     defense: finite(raw.defense, 2),
     yang: finite(raw.yang, 0),
