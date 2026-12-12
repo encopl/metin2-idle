@@ -178,6 +178,25 @@ describe('umiejętności klasowe', () => {
     expect(low.combatState.enemyHp - high.combatState.enemyHp).toBe(5);
   });
 
+  it('nakłada truciznę z umiejętności Trująca Chmura i zapisuje czas efektu', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.1);
+    const target = mob({ hp: 10000, damageMin: 0, damageMax: 0, drops: [] });
+    const trained = character({
+      classId: 'ninja', specializationId: 'blade', targetMob: target,
+      skillProgress: { 'mw:2762': { basicPoints: 1, mastery: 'basic', bookSuccesses: 0, stoneSuccesses: 0, nextAttemptAt: 0 } },
+      combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 0, skillClocks: { 'mw:2762': 25 }, respawn: 0 }
+    });
+    const result = simulate(trained, 2, 2000);
+    expect(result.combatState.poisonSeconds).toBeGreaterThan(0);
+    expect(result.battleLog.some(event => event.text.includes('został zatruty'))).toBe(true);
+  });
+
+  it('wyświetla ikonę dla każdej umiejętności w katalogu', () => {
+    for (const specialization of ['body','mental','weapon','black-magic','dragon','healer','blade','archer']) {
+      expect(skillsForSpecialization(specialization).every(skill => skill.icon.length > 0)).toBe(true);
+    }
+  });
+
   it('zwiększa maksymalną energię i przywraca 5 PE przy awansie', () => {
     const target = mob({ hp: 1, exp: 125, damageMin: 0, damageMax: 0, drops: [] });
     const result = simulate(character({ mp: 0, targetMob: target }), 2, 2000);
