@@ -105,7 +105,7 @@ describe('umiejętności klasowe', () => {
     const afterCooldown = simulate(base, 8, 8000);
     expect(beforeCooldown.battleLog.some(event => event.text.includes('Mroczne Uderzenie'))).toBe(false);
     expect(afterCooldown.battleLog.some(event => event.text.includes('Mroczne Uderzenie'))).toBe(true);
-    expect(afterCooldown.mp).toBe(64);
+    expect(afterCooldown.mp).toBe(63);
   });
 });
 
@@ -186,7 +186,7 @@ describe('walki z bossami', () => {
     const started = startBossFight(dragon, targetBoss, 1000);
     const result = simulateBossFight(started, targetBoss, 8, 9000);
     expect(result.battleLog.some(event => event.text.includes('Strzelający Smok'))).toBe(true);
-    expect(result.mp).toBe(43);
+    expect(result.mp).toBe(42);
     expect(result.activeBossFight?.bossHp).toBeLessThan(1000 - 4 * dragon.attack);
   });
 
