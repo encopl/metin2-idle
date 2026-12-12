@@ -1,0 +1,48 @@
+name: Inspect Polish Metin2 Wiki page source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch representative page wikitext
+        run: |
+          python - <<'PY'
+          import json, urllib.parse, urllib.request
+
+          BASE = "https://pl-wiki.metin2.gameforge.com/api.php"
+          HEADERS = {"User-Agent":"Metin2IdleCatalogResearch/1.0 (read-only)"}
+
+          def api(params):
+              url = BASE + "?" + urllib.parse.urlencode({**params,"format":"json","formatversion":"2"})
+              req = urllib.request.Request(url,headers=HEADERS)
+              with urllib.request.urlopen(req,timeout=30) as r:
+                  return json.loads(r.read().decode("utf-8"))
+
+          titles = ["Dziki Pies","Miecz","Yongan","Trzystronne Cięcie"]
+          for title in titles:
+              data = api({
+                  "action":"query",
+                  "prop":"revisions",
+                  "titles":title,
+                  "rvprop":"content",
+                  "rvslots":"main"
+              })
+              page = data.get("query",{}).get("pages",[{}])[0]
+              revs = page.get("revisions",[])
+              content = ""
+              if revs:
+                  content = revs[0].get("slots",{}).get("main",{}).get("content","")
+              print("\n" + "="*30 + " " + title + " " + "="*30)
+              print("pageid:",page.get("pageid"),"missing:",page.get("missing",False),"wikitext_length:",len(content))
+              print(content[:9000])
+          PY
