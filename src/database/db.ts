@@ -1,7 +1,7 @@
 import Dexie, { type Table } from 'dexie';
 import { initialStatus, statusPointsForLevel, type CharacterStatus } from '../game/status';
 
-export interface BattleEvent { at: string; text: string; kind: 'hit' | 'reward' | 'level' | 'death' | 'info' }
+export interface BattleEvent { at: string; text: string; kind: 'hit' | 'damage' | 'heal' | 'critical' | 'loot' | 'reward' | 'level' | 'death' | 'info' }
 export interface InventoryEntry { id: string; name: string; quantity: number; source: 'game-balance' | 'wiki' | 'server-proto'; vnum?: number }
 export type EquipmentSlot = 'weapon' | 'body' | 'head' | 'shield' | 'bracelet' | 'boots' | 'necklace' | 'earrings' | 'belt';
 export interface EquippedItem { vnum: number; name: string; slot: EquipmentSlot; applies: { type: string; value: number }[]; values: number[] }
