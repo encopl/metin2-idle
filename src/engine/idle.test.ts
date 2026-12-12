@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
-import { bossCooldownLeft, canFightBoss, simulateBossFight, startBossFight } from './bosses';
+import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, startBossFight } from './bosses';
 import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, rollMobDrops, rollYangReward, simulate } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { dodgeFromDexterity, initialStatus, statusBonuses } from '../game/status';
@@ -349,6 +349,15 @@ describe('walki z bossami', () => {
     yang: 5,
     source: { url: 'https://example.invalid/wiki', page_id: null }
   };
+
+  it('odrzuca niekompletne, ujemne i niefinitywne dane bossa', () => {
+    expect(isBossCombatDataValid(boss)).toBe(true);
+    expect(isBossCombatDataValid({ ...boss, yang: -1 })).toBe(false);
+    expect(isBossCombatDataValid({ ...boss, exp: Number.NaN })).toBe(false);
+    expect(isBossCombatDataValid({ ...boss, defense: null })).toBe(false);
+    expect(isBossCombatDataValid({ ...boss, attack_max: -1 })).toBe(false);
+    expect(canFightBoss(character(), { ...boss, yang: -1 })).toBe(false);
+  });
 
   it('kończy walkę po zwycięstwie, przyznaje nagrody i uruchamia cooldown', () => {
     const started = startBossFight(character(), boss, 1000);
