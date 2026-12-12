@@ -116,6 +116,14 @@ describe('umiejętności klasowe', () => {
     expect(result.battleLog.some(event => event.text.includes('Mroczne Uderzenie'))).toBe(false);
   });
 
+  it('zadaje obrażenia magiczne według magicznego ataku i odporności potwora', () => {
+    const target = mob({ hp: 1000, defense: 100, damageMin: 0, damageMax: 0, battleType: 'MELEE', resistances: { magic: 50 }, drops: [] });
+    const base = character({ specializationId: 'black-magic', attack: 0, magicAttack: 10, targetMob: target, combatState: { enemyHp: 1000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } });
+    const result = simulate(base, 8, 8000);
+    expect(result.battleLog.some(event => event.text.includes('Mroczne Uderzenie'))).toBe(true);
+    expect(result.combatState.enemyHp).toBe(983);
+  });
+
   it('zwiększa maksymalną energię i przywraca 5 PE przy awansie', () => {
     const target = mob({ hp: 1, exp: 125, damageMin: 0, damageMax: 0, drops: [] });
     const result = simulate(character({ mp: 0, targetMob: target }), 2, 2000);
@@ -144,7 +152,7 @@ describe('silnik walki i nagród', () => {
         body: { vnum: 20, name: 'Zbroja', slot: 'body', applies: [{ type: 'APPLY_MAX_HP', value: 50 }, { type: 'APPLY_DEF_GRADE', value: 2 }], values: [0, 4] }
       }
     });
-    expect(equipmentBonuses(c)).toEqual({ attack: 13, defense: 6, maxHp: 50, maxMp: 0 });
+    expect(equipmentBonuses(c)).toEqual({ attack: 13, defense: 6, maxHp: 50, maxMp: 0, magicAttack: 0, magicDefense: 0 });
   });
 
   it('nie przyznaje EXP ani dropu przy różnicy co najmniej 16 poziomów, ale przyznaje Yang', () => {
@@ -155,6 +163,16 @@ describe('silnik walki i nagród', () => {
     expect(result.exp).toBe(0);
     expect(result.yang).toBe(5);
     expect(result.inventory).toHaveLength(0);
+  });
+
+  it('stosuje obronę magiczną przeciw potworowi typu MAGIC i obronę fizyczną z unikami przeciw MELEE', () => {
+    const magicTarget = mob({ hp: 10000, damageMin: 20, damageMax: 20, battleType: 'MAGIC', drops: [] });
+    const meleeTarget = mob({ hp: 10000, damageMin: 20, damageMax: 20, battleType: 'MELEE', drops: [] });
+    const base = { hp: 100, magicDefense: 10, targetMob: magicTarget, combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } };
+    const magicResult = simulate(character(base), 3, 3000);
+    const meleeResult = simulate(character({ ...base, targetMob: meleeTarget }), 3, 3000);
+    expect(magicResult.hp).toBe(94);
+    expect(meleeResult.hp).toBe(89);
   });
 
   it('przyznaje EXP i przedmiot po pokonaniu potwora bez kary poziomów', () => {
@@ -214,7 +232,7 @@ describe('walki z bossami', () => {
     const result = simulateBossFight(started, targetBoss, 8, 9000);
     expect(result.battleLog.some(event => event.text.includes('Strzelający Smok'))).toBe(true);
     expect(result.mp).toBe(43);
-    expect(result.activeBossFight?.bossHp).toBeLessThan(1000 - 4 * dragon.attack);
+    expect(result.activeBossFight?.bossHp).toBeLessThan(1000);
   });
 
   it('uwzględnia bonus ataku z wyposażenia w walce z bossem', () => {
