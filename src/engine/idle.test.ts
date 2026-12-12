@@ -133,6 +133,13 @@ describe('umiejętności klasowe', () => {
     expect(result.combatState.enemyHp).toBe(983);
   });
 
+  it('zwiększa obrażenia umiejętności wraz z jej poziomem', () => {
+    const target = mob({ hp: 10000, defense: 100, damageMin: 0, damageMax: 0, resistances: { magic: 50 }, drops: [] });
+    const low = simulate(character({ specializationId: 'black-magic', skillLevel: 1, attack: 0, magicAttack: 100, targetMob: target, combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } }), 8, 8000);
+    const high = simulate(character({ specializationId: 'black-magic', skillLevel: 3, attack: 0, magicAttack: 100, targetMob: target, combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } }), 8, 8000);
+    expect(low.combatState.enemyHp - high.combatState.enemyHp).toBe(5);
+  });
+
   it('zwiększa maksymalną energię i przywraca 5 PE przy awansie', () => {
     const target = mob({ hp: 1, exp: 125, damageMin: 0, damageMax: 0, drops: [] });
     const result = simulate(character({ mp: 0, targetMob: target }), 2, 2000);
