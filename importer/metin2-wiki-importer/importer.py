@@ -371,7 +371,7 @@ def import_run(client: WikiClient, categories: dict[str, list[str]], sample: int
     for name, records in datasets.items():
         (output / f"{name}.json").write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
     sample_preview = {
-        kind: [{"name": rec["name"], "template": rec["source"].get("categories", []),
+        kind: [{"name": rec["name"], "template_fields": list(rec.get("source_fields", {}).keys())[:12],
                 "normalized": rec.get("normalized", {})} for rec in records[:3]]
         for kind, records in datasets.items() if records
     } if sample else {}
