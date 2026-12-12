@@ -169,10 +169,11 @@ export function soloBossDamage(playerAttack: number, bossDefense: number, bossHp
   return Math.max(soloProgressFloor, Math.floor(attackDamage));
 }
 
-export function soloBossIncomingDamage(bossAttack: number, playerDefense: number, effectiveMaxHp: number): number {
-  const netAttack = Math.max(0, bossAttack - playerDefense);
+export function soloBossIncomingDamage(bossAttack: number, playerDefense: number, effectiveMaxHp: number, penetrationBonus = 0, criticalMultiplier = 1): number {
+  const netAttack = Math.max(0, bossAttack - playerDefense) + Math.max(0, penetrationBonus);
   const hpBasedCap = Math.max(1, Math.ceil(Math.max(1, effectiveMaxHp) * BOSS_MAX_HIT_HP_RATIO));
-  return Math.min(hpBasedCap, Math.max(1, Math.ceil(netAttack * 0.25)));
+  const rawDamage = Math.max(1, Math.ceil(netAttack * 0.25)) * Math.max(1, criticalMultiplier);
+  return Math.min(hpBasedCap, rawDamage);
 }
 export function bossCooldownLeft(c: CharacterSave, bossId: string, now = Date.now()) {
   return Math.max(0, (c.bossCooldowns?.[bossId] ?? 0) - now);
@@ -332,7 +333,21 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
         n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: blocked ? '🛡️ Zablokowano atak bossa!' : '💨 Uniknięto dystansowego ataku bossa!', kind: 'info' as const }].slice(-30);
       } else if (!specialBoss) {
         const incomingDefense = magicBoss ? n.magicDefense + gear.magicDefense : n.defense + gear.defense;
-        const rawIncoming = soloBossIncomingDamage(Math.floor((boss.attack_min! + boss.attack_max!) / 2), incomingDefense, n.maxHp + gear.maxHp);
+        let penetrationBonus = 0;
+        let criticalMultiplier = 1;
+        if (magicBoss && enchant) {
+          const penetrateChance = metin2CombatChance(enchant.penetrate ?? 0);
+          const criticalChance = metin2CombatChance(enchant.critical ?? 0);
+          if (penetrateChance > 0 && Math.random() * 100 < penetrateChance) {
+            penetrationBonus = n.defense + gear.defense;
+            n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🛡️ Boss ${boss.name} przebija Twoją obronę!`, kind: 'info' as const }].slice(-30);
+          }
+          if (criticalChance > 0 && Math.random() * 100 < criticalChance) {
+            criticalMultiplier = 2;
+            n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `💥 Boss ${boss.name} zadaje cios krytyczny!`, kind: 'critical' as const }].slice(-30);
+          }
+        }
+        const rawIncoming = soloBossIncomingDamage(Math.floor((boss.attack_min! + boss.attack_max!) / 2), incomingDefense, n.maxHp + gear.maxHp, penetrationBonus, criticalMultiplier);
         const attackResistance = magicBoss
           ? equipmentApplyResistance(n, 'APPLY_RESIST_MAGIC')
           : rangedBoss ? equipmentApplyResistance(n, 'APPLY_RESIST_BOW') : 0;
