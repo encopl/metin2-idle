@@ -126,6 +126,15 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
     if (state.respawn > 0) { state.respawn--; if (state.respawn === 0) c.hp = c.maxHp + characterBonuses(c).maxHp; continue; }
     const enemy = enemyFor(c.level, c.targetMob); const gear = characterBonuses(c); state.enemyHp = Math.min(state.enemyHp, enemy.hp);
     state.playerClock++; state.enemyClock++; state.skillClock++;
+    state.effectClock = (state.effectClock ?? 0) + 1;
+    if (state.poisonSeconds && state.poisonSeconds > 0) state.poisonSeconds--;
+    if (state.burnSeconds && state.burnSeconds > 0) state.burnSeconds--;
+    if (state.stunSeconds && state.stunSeconds > 0) state.stunSeconds--;
+    if (state.effectClock >= 3) {
+      state.effectClock = 0;
+      if ((state.poisonSeconds ?? 0) > 0) { const dot = Math.max(1, Math.floor(enemy.hp * 0.015)); state.enemyHp -= dot; c.battleLog = addLog(c.battleLog, `☠️ Trucizna zadaje ${dot} obrażeń.`, 'hit', t); }
+      if ((state.burnSeconds ?? 0) > 0) { const dot = Math.max(1, Math.floor(enemy.hp * 0.02)); state.enemyHp -= dot; c.battleLog = addLog(c.battleLog, `🔥 Ogień zadaje ${dot} obrażeń.`, 'hit', t); }
+    }
     for (const candidate of activeSkills) if (candidate.role !== 'passive' && candidate.cooldownSeconds !== null && skillProgressFor(c, candidate).basicPoints > 0) state.skillClocks![candidate.id] = (state.skillClocks![candidate.id] ?? 0) + 1;
     let enemyDefeated = false;
     if (state.playerClock >= IDLE_BALANCE.playerAttackEvery) {
@@ -149,9 +158,17 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
       if (skill?.role === 'heal') {
         c.hp = Math.min(c.maxHp + characterBonuses(c).maxHp, c.hp + Math.max(20, effectiveMagicAttack * 3 + (skillProgress?.basicPoints ?? 0) * 5));
       }
-      const damage = skill && skill.role === 'attack' && skill.damageType === 'magical'
+      let damage = skill && skill.role === 'attack' && skill.damageType === 'magical'
         ? (() => { const resistance = Math.max(0, Math.min(100, enemy.magicResistance)); const resisted = Math.max(1, effectiveMagicAttack - Math.floor(effectiveMagicAttack * resistance / 100)); return resisted + Math.floor(resisted * skillDamageRatio(skill, (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0))); })()
         : Math.max(1, effectiveAttack - enemy.defense + (skill?.role === 'attack' && skill.damageType === 'physical' ? Math.floor(effectiveAttack * skillDamageRatio(skill, (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0))) : 0));
+      if (skill?.role === 'attack') {
+        const signature = (skill.name + ' ' + skill.effect).toLowerCase();
+        if (/truj|otruc|trucizn/.test(signature) && Math.random() < 0.22) { state.poisonSeconds = Math.max(state.poisonSeconds ?? 0, 12); c.battleLog = addLog(c.battleLog, `☠️ ${enemy.name} został zatruty!`, 'hit', t); }
+        if (/ognist|ogień|ognia|płomien/.test(signature) && Math.random() < 0.2) { state.burnSeconds = Math.max(state.burnSeconds ?? 0, 9); c.battleLog = addLog(c.battleLog, `🔥 ${enemy.name} został podpalony!`, 'hit', t); }
+        if (/omdlen|ogłus|stun/.test(signature) && Math.random() < 0.18) { state.stunSeconds = Math.max(state.stunSeconds ?? 0, 2); c.battleLog = addLog(c.battleLog, `💫 ${enemy.name} został ogłuszony!`, 'hit', t); }
+      }
+      const criticalChance = Math.min(0.3, 0.1 + (skillProgress?.basicPoints ?? 0) * 0.002);
+      if (Math.random() < criticalChance) { damage = Math.floor(damage * 1.75); c.battleLog = addLog(c.battleLog, `💥 CIOS KRYTYCZNY! ${damage} obrażeń.`, 'hit', t); }
       state.enemyHp -= damage;
       if (state.enemyHp <= 0) {
         enemyDefeated = true; c.kills++; c.yang += enemy.yang;
@@ -174,7 +191,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
         state.enemyHp = enemyFor(c.level, c.targetMob).hp; state.enemyClock = 0;
       }
     }
-    if (!enemyDefeated && state.enemyClock >= IDLE_BALANCE.enemyAttackEvery) {
+    if (!enemyDefeated && (state.stunSeconds ?? 0) <= 0 && state.enemyClock >= IDLE_BALANCE.enemyAttackEvery) {
       state.enemyClock = 0;
       const magicEnemy = enemy.battleType === 'MAGIC';
       const incomingDefense = magicEnemy ? c.magicDefense + gear.magicDefense : c.defense + gear.defense + gear.dodge;
