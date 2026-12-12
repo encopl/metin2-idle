@@ -18,7 +18,7 @@ export function startBossFight(c: CharacterSave, boss: BossRecord, now = Date.no
 }
 function grantBossExp(c: CharacterSave, amount: number, at: number): CharacterSave {
   let n = { ...c, exp: c.exp + amount };
-  while (n.exp >= 80 + n.level * 45) { n.exp -= 80 + n.level * 45; n.level++; n.maxHp += 12; n.hp = n.maxHp + characterBonuses(n).maxHp; n.maxMp += IDLE_BALANCE.mpPerLevel; n.mp = Math.min(n.maxMp, n.mp + IDLE_BALANCE.mpPerLevel); n.attack += 2; n.defense += 1; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Awans na poziom ${n.level}!`, kind: 'level' as const }].slice(-30); }
+  while (n.exp >= 80 + n.level * 45) { n.exp -= 80 + n.level * 45; n.level++; n.maxHp += 12; n.hp = n.maxHp + characterBonuses(n).maxHp; n.maxMp += IDLE_BALANCE.mpPerLevel; n.mp = Math.min(n.maxMp + characterBonuses(n).maxMp, n.mp + IDLE_BALANCE.mpPerLevel); n.statusPoints = Math.min(270, n.statusPoints + (n.level < 90 ? 3 : 0)); n.attack += 2; n.defense += 1; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Awans na poziom ${n.level}!`, kind: 'level' as const }].slice(-30); }
   return n;
 }
 export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined, elapsedSeconds: number, now = Date.now()): CharacterSave {
@@ -32,7 +32,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
     n.combatState.mpRegenClock = (n.combatState.mpRegenClock ?? 0) + 1;
     if (n.combatState.mpRegenClock >= IDLE_BALANCE.mpRegenEvery) {
       n.combatState.mpRegenClock = 0;
-      n.mp = Math.min(n.maxMp, n.mp + 1);
+      n.mp = Math.min(n.maxMp + characterBonuses(n).maxMp, n.mp + 1);
     }
     if (n.hp <= 0) { n.hp = n.maxHp + characterBonuses(n).maxHp; n.activeBossFight = null; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Nie udało się pokonać bossa ${boss.name}. Walka zakończona porażką.`, kind: 'death' as const }].slice(-30); break; }
     fight.playerClock++; fight.bossClock++; fight.skillClock = (fight.skillClock ?? 0) + 1;
