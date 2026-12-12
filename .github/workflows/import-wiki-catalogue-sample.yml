@@ -20,7 +20,7 @@ concurrency:
 jobs:
   catalogue-sample:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 180
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -54,7 +54,31 @@ jobs:
           missing = [name for name in required if report["counts"].get(name, 0) == 0]
           if missing:
               raise SystemExit("Wiki categories with no pages found: " + ", ".join(missing))
-          print(json.dumps({"counts": report["counts"], "category_candidate_counts": report["category_candidate_counts"], "wikitext_total_chars": report["wikitext_total_chars"]}, ensure_ascii=False, indent=2))
+          total = sum(report["counts"].values())
+          if total == 0 or report.get("wikitext_total_chars", 0) == 0:
+              raise SystemExit("Category sample contains no usable Wiki source text.")
+          if report.get("records_with_no_template_fields", 0) > max(2, total // 4):
+              raise SystemExit("Too many category sample pages have no recognized template fields.")
+          print(json.dumps({"counts": report["counts"], "category_candidate_counts": report["category_candidate_counts"], "wikitext_total_chars": report["wikitext_total_chars"], "records_with_no_template_fields": report["records_with_no_template_fields"], "sample_preview": report.get("sample_preview", {})}, ensure_ascii=False, indent=2))
+          PY
+      - name: Import full catalogue from verified Wiki categories
+        run: |
+          python importer/metin2-wiki-importer/importer.py \
+            --config importer/metin2-wiki-importer/categories.json \
+            --output wiki-catalogue-full
+      - name: Validate full catalogue output
+        run: |
+          python - <<'PY'
+          import json
+          report = json.load(open("wiki-catalogue-full/import_report.json", encoding="utf-8"))
+          required = ("items", "weapons", "armors", "monsters", "maps", "quests", "skills", "npcs")
+          missing = [name for name in required if report["counts"].get(name, 0) == 0]
+          total = sum(report["counts"].values())
+          if missing:
+              raise SystemExit("Full import is missing categories: " + ", ".join(missing))
+          if total == 0 or report.get("wikitext_total_chars", 0) == 0:
+              raise SystemExit("Full import contains no usable Wiki source text.")
+          print(json.dumps({"counts": report["counts"], "total_records": total, "wikitext_total_chars": report["wikitext_total_chars"], "records_with_no_template_fields": report["records_with_no_template_fields"], "duplicates_skipped": report["duplicates_skipped"], "errors": report["errors"]}, ensure_ascii=False, indent=2))
           PY
       - name: Validate source content and category coverage
         run: |
@@ -85,6 +109,10 @@ jobs:
       - name: Upload sample JSON and report
         uses: actions/upload-artifact@v4
         with:
-          name: metin2-wiki-catalogue-sample
-          path: wiki-catalogue-sample/
+          name: metin2-wiki-catalogue-full
+          path: |
+            wiki-catalogue-full/
+            wiki-category-sample/
+            wiki-catalogue-sample/
           if-no-files-found: error
+          retention-days: 90
