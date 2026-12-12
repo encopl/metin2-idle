@@ -143,10 +143,10 @@ export function characterBonuses(c: CharacterSave) {
  // Type=drop: chanceRaw is a percentage scaled by 10,000 and compared with a 4,000,000 range.
  // Type=kill: one weighted entry is selected after a 1/killDrop trigger.
  // Level-difference modifiers, premium bonuses and server event rates are intentionally not simulated.
-export function rollMobDrops(inventory: InventoryEntry[], target: MobCombatTarget): { inventory: InventoryEntry[]; dropped: InventoryEntry[] } {
+export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup[]): { inventory: InventoryEntry[]; dropped: InventoryEntry[] } {
   const next = inventory.map(item => ({ ...item }));
   const dropped: InventoryEntry[] = [];
-  const add = (entry: { itemVnum: number; itemName: string | null; quantity: number }) => {
+  const add = (entry: MobDropEntry) => {
     if (!Number.isSafeInteger(entry.itemVnum) || entry.itemVnum <= 0 || !Number.isSafeInteger(entry.quantity) || entry.quantity <= 0) return;
     const name = entry.itemName?.trim() || `Przedmiot VNUM ${entry.itemVnum}`;
     const matching = next.filter(item => item.vnum === entry.itemVnum);
@@ -160,24 +160,34 @@ export function rollMobDrops(inventory: InventoryEntry[], target: MobCombatTarge
     if (alreadyDropped) alreadyDropped.quantity += entry.quantity;
     else dropped.push({ id: crypto.randomUUID(), name, quantity: entry.quantity, source: 'server-proto', vnum: entry.itemVnum });
   };
-  for (const group of target.drops ?? []) {
+  const validEntry = (entry: MobDropEntry) =>
+    Number.isSafeInteger(entry.itemVnum) && entry.itemVnum > 0 &&
+    Number.isSafeInteger(entry.quantity) && entry.quantity > 0 &&
+    Number.isFinite(entry.chanceRaw) && entry.chanceRaw >= 0;
+  for (const group of groups) {
     if (group.type === 'drop') {
       for (const entry of group.entries) {
-        const chance = Math.max(0, entry.chanceRaw) / 400;
+        if (!validEntry(entry)) continue;
+        const chance = entry.chanceRaw / 400;
         if (Math.random() < Math.min(1, chance)) add(entry);
       }
-    } else if (group.type === 'kill' && (group.killDrop ?? 0) > 0 && group.entries.length) {
-      if (Math.random() < 1 / (group.killDrop as number)) {
-        const total = group.entries.reduce((sum, entry) => sum + Math.max(0, entry.chanceRaw), 0);
-        if (total > 0) {
+    } else if (group.type === 'kill' && Number.isSafeInteger(group.killDrop) && (group.killDrop ?? 0) > 0) {
+      const entries = group.entries.filter(validEntry);
+      if (entries.length && Math.random() < 1 / group.killDrop!) {
+        const total = entries.reduce((sum, entry) => sum + entry.chanceRaw, 0);
+        if (total > 0 && Number.isFinite(total)) {
           let roll = Math.random() * total;
-          const selected = group.entries.find(entry => (roll -= Math.max(0, entry.chanceRaw)) < 0) ?? group.entries[group.entries.length - 1];
+          const selected = entries.find(entry => (roll -= entry.chanceRaw) < 0) ?? entries[entries.length - 1];
           add(selected);
         }
       }
     }
   }
   return { inventory: next, dropped };
+}
+
+export function rollMobDrops(inventory: InventoryEntry[], target: Pick<MobCombatTarget, 'drops'>): { inventory: InventoryEntry[]; dropped: InventoryEntry[] } {
+  return rollDropGroups(inventory, target.drops ?? []);
 }
 
 const expNeeded = (level: number) => 80 + level * 45;
