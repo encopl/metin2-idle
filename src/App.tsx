@@ -4,7 +4,7 @@ import { canClassUseItem, canEquipItemData, formatBlockedClasses } from './game/
 import { exportSave, getCharacter, importSave, saveCharacter } from './database/save';
 import type { BossRecord, CharacterSave, MobCombatTarget, EquipmentSlot, EquippedItem } from './database/db';
 import { bossCooldownLeft, canFightBoss, formatCooldown, simulateBossFight, startBossFight } from './engine/bosses';
-import { characterBonuses, equipmentBonuses, expNeededFor, formatDuration, simulate } from './engine/idle';
+import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, expNeededFor, formatDuration, simulate } from './engine/idle';
 import { specializationBonuses } from './game/specializationRules';
 import { skillForSpecialization, skillsForSpecialization, skillProgressFor } from './game/classSkills';
 import { masteryFromBookSuccesses, masteryFromSpiritStoneSuccesses, SKILL_BOOK_SUCCESS_CHANCE, SKILL_BOOK_VNUM, SKILL_BOOKS_TO_GRAND_MASTER, SPIRIT_STONE_SUCCESS_CHANCE, SPIRIT_STONE_VNUM, SPIRIT_STONES_TO_PERFECT, skillItemCooldownMs, BASIC_SKILL_POINT_CAP } from './game/skillProgression';
@@ -168,7 +168,7 @@ export default function App() {
     const equipped: EquippedItem = { vnum, name: proto.name ?? 'Przedmiot ' + vnum, slot, applies: proto.applies.filter(a => a.type !== 'APPLY_NONE' && typeof a.value === 'number' && a.value !== 0).map(a => ({ type: a.type, value: a.value as number })), values: proto.values.map(value => typeof value === 'number' ? value : 0) };
     const equipment = { ...(character.equipment ?? {}), [slot]: equipped };
     const nextBase = { ...character, inventory, equipment, lastSimulatedAt: Date.now() };
-    const next = { ...nextBase, hp: Math.min(character.hp, Math.max(1, character.maxHp + characterBonuses(nextBase).maxHp)), mp: Math.min(character.mp, Math.max(1, character.maxMp + characterBonuses(nextBase).maxMp)) };
+    const next = { ...nextBase, ...clampVitalsToEquipment(nextBase) };
     setCharacter(next); await saveCharacter(next); setMessage('Założono: ' + equipped.name + '.');
   }
   async function unequipItem(slot: EquipmentSlot) {
@@ -181,7 +181,7 @@ export default function App() {
       : [...character.inventory, { id: crypto.randomUUID(), name: current.name, quantity: 1, source: 'server-proto' as const, vnum: current.vnum }];
     const equipment = { ...(character.equipment ?? {}), [slot]: null };
     const nextBase = { ...character, inventory, equipment, lastSimulatedAt: Date.now() };
-    const next = { ...nextBase, hp: Math.min(character.hp, Math.max(1, character.maxHp + characterBonuses(nextBase).maxHp)) };
+    const next = { ...nextBase, ...clampVitalsToEquipment(nextBase) };
     setCharacter(next); await saveCharacter(next); setMessage('Zdjęto: ' + current.name + '.');
   }
   async function beginBossFight(boss: BossRecord) {
