@@ -1,0 +1,946 @@
+{
+  "report": {
+    "imported_at": "2026-12-12T06:12:35.746913+00:00",
+    "counts": {
+      "items": 4689,
+      "weapons": 170,
+      "armors": 104,
+      "monsters": 1234,
+      "maps": 154,
+      "quests": 335,
+      "skills": 74,
+      "npcs": 308,
+      "drop_tables": 0
+    },
+    "records_with_no_template_fields": 336,
+    "missing_page_examples": [
+      {
+        "title": "% obrażeń będzie dodanych do PE",
+        "wikitext_chars": 2081,
+        "wikitext_preview": "{{Subpage|[[Strona Główna|Metin2Wiki]]|[[Lista bonusów|Wszystkie Bonusy]]}}\n\n== Czym jest bonus {{PAGENAME}}? ==\n\n[[Plik:% obrażeń będzie dodanych do PE.gif|thu"
+      },
+      {
+        "title": "% obrażeń będzie dodanych do PŻ",
+        "wikitext_chars": 1614,
+        "wikitext_preview": "{{Subpage|[[Strona Główna|Metin2Wiki]]|[[Lista bonusów|Wszystkie Bonusy]]}}\n\n== Czym jest bonus {{PAGENAME}}? ==\n\n[[Plik:% obrażeń będzie dodanych do PŻ.gif|thu"
+      },
+      {
+        "title": "6. i 7. bonus",
+        "wikitext_chars": 25139,
+        "wikitext_preview": "{{Subpage|[[Strona główna|Metin2Wiki]]|}}\n\n== Informacje ==\nAktualizacja 19.2 wniosła kolejną nowość do gry, a mianowicie możliwość dodania do wyposażenia '''6."
+      },
+      {
+        "title": "Alastor",
+        "wikitext_chars": 105,
+        "wikitext_preview": "{{Ujednoznacznienie}}\n\n* [[Alastor (słaby)]]\n* [[Alastor (silny)]]\n\n[[de:Alastor]]\n\n[[Kategoria:Potwory]]"
+      },
+      {
+        "title": "Alchemia Smoczych Kamieni",
+        "wikitext_chars": 43796,
+        "wikitext_preview": "{{Subpage|[[Strona główna|Metin2Wiki]]}}\n\n== Informacje ==\n\n* '''Alchemia Smoczych Kamieni''' jest to system wprowadzony wraz z [[Aktualizacja 7.03.2013|aktuali"
+      },
+      {
+        "title": "Alchemik",
+        "wikitext_chars": 258,
+        "wikitext_preview": "{{Ujednoznacznienie}}\n\n* [[Alchemik (Gildia)]]\n* [[Alchemik (System Energii)]]\n\n[[cz:Alchymista]]\n[[de:Alchemist (Gilde)]]\n[[en:Alchemist (Guilds)]]\n[[fr:Alchim"
+      },
+      {
+        "title": "Argos",
+        "wikitext_chars": 84,
+        "wikitext_preview": "{{Ujednoznacznienie}}\n\n* [[Argos (mrok)]]\n* [[Argos (ogień)]]\n\n[[Kategoria:Potwory]]"
+      },
+      {
+        "title": "Atak krwawienia",
+        "wikitext_chars": 612,
+        "wikitext_preview": "'''Atak krwawienia''' jest to [[Bonusy|Bonus]], wyrażony w procentach, który określa szansę na spowodowanie [[Krwawienie|Krwawienia]] u przeciwnika w wyniku ata"
+      },
+      {
+        "title": "Azjatyckie Fryzury",
+        "wikitext_chars": 459,
+        "wikitext_preview": "{{Subpage||[[Fryzury|Spis Fryzur]]}}\n\n{| width=\"100%\"  {{Prettytable}}\n|- {{Hl3}}\n! Nazwa\n! Ikona\n! Wygląd w grze\n! Pochodzenie\n|- align=\"center\"\n| [[Kapelusz S"
+      },
+      {
+        "title": "Bilet Podróżnika",
+        "wikitext_chars": 291,
+        "wikitext_preview": "{{Ujednoznacznienie}}\n\n* [[Bilet Podróżnika (Țara Românească)]]\n* [[Bilet Podróżnika (România)]]\n* [[Bilet Podróżnika (Magyarország)]]\n* [[Bilet Podróżnika (Čes"
+      },
+      {
+        "title": "Bonus Złotego Tuńczyka",
+        "wikitext_chars": 1202,
+        "wikitext_preview": "{| {{Prettytable}}\n|- {{Hl3}}\n! Efekty\n|- \n| '''Bonus Złotego Tuńczyka''' jest to premia (buff), która pozwala na złowienie dużej/rzadszej ryby.\n|-  \n|}\n\n'''Bon"
+      },
+      {
+        "title": "Bonusy",
+        "wikitext_chars": 28349,
+        "wikitext_preview": "{{Subpage|[[Strona główna|Metin2Wiki]]}}\n[[Kategoria:Informacje]]\n[[Kategoria:Przedmioty]]\n\n== Informacje ==\n* '''Bonus''' jest to premia dodana do poszczególny"
+      },
+      {
+        "title": "Bossy",
+        "wikitext_chars": 9010,
+        "wikitext_preview": "{{Subpage|[[Strona główna|Metin2Wiki]]}}\n<center>[[Plik:Logo_bossy1.jpg|700px]]</center>\n<br>\n{| align=\"center\"\n|-\n| [[Plik:Boss 1-89 level.png|270px|link=Bossy"
+      },
+      {
+        "title": "Bossy 1-89 poziom",
+        "wikitext_chars": 3647,
+        "wikitext_preview": "{| style=\"box-shadow:2px 2px 2px #000; border:1px solid black; border-spacing:10px; border-radius:10px 10px 10px 10px; width:100%;\"\n|- \n| \n{| align =\"center\" bo"
+      },
+      {
+        "title": "Bossy 90-120 poziom",
+        "wikitext_chars": 5235,
+        "wikitext_preview": "{| style=\"box-shadow:2px 2px 2px #000; border:1px solid black; border-spacing:10px; border-radius:10px 10px 10px 10px; width:100%;\"\n|- \n| \n{| align =\"center\" bo"
+      },
+      {
+        "title": "Bossy Specjalne",
+        "wikitext_chars": 1816,
+        "wikitext_preview": "{| style=\"box-shadow:2px 2px 2px #000; border:1px solid black; border-spacing:10px; border-radius:10px 10px 10px 10px; width:100%;\"\n|- \n| \n{| align =\"center\" bo"
+      },
+      {
+        "title": "Brans. z kości smoka",
+        "wikitext_chars": 114,
+        "wikitext_preview": "{{Ujednoznacznienie}}\n\n\n* [[Brans. z kości smoka (2h)]]\n* [[Brans. z kości smoka (20h)]]\n\n[[Kategoria:Przedmioty]]"
+      },
+      {
+        "title": "Bronie",
+        "wikitext_chars": 797,
+        "wikitext_preview": "{{Ujednoznacznienie}}\n\n* [[Wojownik/Bronie]]\n* [[Ninja/Bronie]]\n* [[Sura/Bronie]]\n* [[Szaman/Bronie]]\n* [[Likan/Bronie]]\n\n\n[[cz:Válečník/Zbraně]]\n[[de:Krieger/W"
+      },
+      {
+        "title": "Bronie dla Młodych Bohaterów",
+        "wikitext_chars": 24171,
+        "wikitext_preview": "[[Plik:Bronie dla Młodych Bohaterów SS.png|right]]\nDebiutanci w Metin2 mogą w przyszłości liczyć na gorliwe zaangażowanie Boga Smoków: gracze do poziomu 70 włąc"
+      },
+      {
+        "title": "Brązowa Skrzynia Okey (ujednoznacznienie)",
+        "wikitext_chars": 106,
+        "wikitext_preview": "{{Ujednoznacznienie}}\n\n* [[Brązowa Skrzynia Okey]]\n* [[Brąz. Świąt. Skrz. Okey]]\n\n[[Kategoria:Przedmioty]]"
+      }
+    ],
+    "wikitext_total_chars": 10839056,
+    "category_candidate_counts": {
+      "items": 4684,
+      "weapons": 170,
+      "armors": 104,
+      "monsters": 1232,
+      "maps": 154,
+      "quests": 330,
+      "skills": 74,
+      "npcs": 308,
+      "drop_tables": 0
+    },
+    "sample_preview": {},
+    "duplicates_skipped": 0,
+    "errors": [],
+    "sample_mode": false,
+    "category_sample": false,
+    "note": "Counts reflect fetched pages, not guaranteed complete semantic records."
+  },
+  "preview": {
+    "items": [
+      {
+        "id": "mw:20628",
+        "name": "% obrażeń będzie dodanych do PE",
+        "source": {
+          "wiki": "Metin2 Wiki PL",
+          "page_id": 20628,
+          "revision_id": null,
+          "revision_timestamp": null,
+          "url": "https://pl-wiki.metin2.gameforge.com/index.php/%25_obra%C5%BCe%C5%84_b%C4%99dzie_dodanych_do_PE",
+          "categories": []
+        },
+        "normalized": {
+          "required_level": null,
+          "item_type": null,
+          "max_upgrade": null,
+          "attack_values_by_upgrade": {},
+          "magic_attack_values_by_upgrade": {},
+          "attack_speed_by_upgrade": {},
+          "upgrade_costs": {},
+          "price_raw": null,
+          "source_fields_unmapped": true
+        },
+        "source_fields_preview": {}
+      },
+      {
+        "id": "mw:20458",
+        "name": "% obrażeń będzie dodanych do PŻ",
+        "source": {
+          "wiki": "Metin2 Wiki PL",
+          "page_id": 20458,
+          "revision_id": null,
+          "revision_timestamp": null,
+          "url": "https://pl-wiki.metin2.gameforge.com/index.php/%25_obra%C5%BCe%C5%84_b%C4%99dzie_dodanych_do_P%C5%BB",
+          "categories": []
+        },
+        "normalized": {
+          "required_level": null,
+          "item_type": null,
+          "max_upgrade": null,
+          "attack_values_by_upgrade": {},
+          "magic_attack_values_by_upgrade": {},
+          "attack_speed_by_upgrade": {},
+          "upgrade_costs": {},
+          "price_raw": null,
+          "source_fields_unmapped": true
+        },
+        "source_fields_preview": {}
+      }
+    ],
+    "weapons": [
+      {
+        "id": "mw:3720",
+        "name": "Amija",
+        "source": {
+          "wiki": "Metin2 Wiki PL",
+          "page_id": 3720,
+          "revision_id": null,
+          "revision_timestamp": null,
+          "url": "https://pl-wiki.metin2.gameforge.com/index.php/Amija",
+          "categories": []
+        },
+        "normalized": {
+          "required_level": null,
+          "item_type": "sztylety",
+          "max_upgrade": null,
+          "attack_values_by_upgrade": {
+            "0": [
+              12,
+              14
+            ],
+            "1": [
+              16,
+              18
+            ],
+            "2": [
+              20,
+              22
+            ],
+            "3": [
+              24,
+              26
+            ],
+            "4": [
+              28,
+              30
+            ],
+            "5": [
+              32,
+              34
+            ],
+            "6": [
+              36,
+              38
+            ],
+            "7": [
+              40,
+              42
+            ],
+            "8": [
+              44,
+              46
+            ],
+            "9": [
+              48,
+              52
+            ]
+          },
+          "magic_attack_values_by_upgrade": {},
+          "attack_speed_by_upgrade": {
+            "0": 28,
+            "1": 28,
+            "2": 28,
+            "3": 28,
+            "4": 28,
+            "5": 28,
+            "6": 28,
+            "7": 28,
+            "8": 28,
+            "9": 28
+          },
+          "upgrade_costs": {
+            "1": 600,
+            "2": 1200,
+            "3": 2500,
+            "4": 5000,
+            "5": 10000,
+            "6": 20000,
+            "7": 30000,
+            "8": 45000,
+            "9": 75000
+          },
+          "price_raw": "400 {{ti|Yang}}",
+          "source_fields_unmapped": true
+        },
+        "source_fields_preview": {
+          "Bronie/Layout.Nazwa": "",
+          "Bronie/Layout.Klasa": "Ninja",
+          "Bronie/Layout.PoziomMin": "5",
+          "Bronie/Layout.PoziomMax": "5",
+          "Bronie/Layout.Type": "sztylety",
+          "Bronie/Layout.Cena": "400 {{ti|Yang}}",
+          "Bronie/Layout.Sloty": "1",
+          "Bronie/Layout.Odłamek": "",
+          "Bronie/Layout.Inne": "",
+          "Bronie/Layout.Pochodzenie": "* '''Metiny:''' -\n* '''Potwory:''' [[Bezduszna Eun-Jung]], [[Pustynny Lis]], [[Głodny Alfa Wilk]]\n* '''Skrzynie:''' -\n* '''Misje:''' -\n* '''Inne:''' Możliwość zakupu u [[Handlarz Bronią|Handlarza Bronią]]",
+          "Bronie/Layout.Wytwarzanie": "",
+          "Bronie/Layout.MaxPoziomUlepszenia": "",
+          "Bronie/Layout.LVL0": "",
+          "Bronie/Layout.LVL1": "",
+          "Bronie/Layout.LVL2": "",
+          "Bronie/Layout.LVL3": "",
+          "Bronie/Layout.LVL4": "",
+          "Bronie/Layout.LVL5": ""
+        }
+      },
+      {
+        "id": "mw:1208",
+        "name": "Antyczny Dzwon",
+        "source": {
+          "wiki": "Metin2 Wiki PL",
+          "page_id": 1208,
+          "revision_id": null,
+          "revision_timestamp": null,
+          "url": "https://pl-wiki.metin2.gameforge.com/index.php/Antyczny_Dzwon",
+          "categories": []
+        },
+        "normalized": {
+          "required_level": null,
+          "item_type": "dzwon",
+          "max_upgrade": null,
+          "attack_values_by_upgrade": {
+            "0": [
+              50,
+              70
+            ],
+            "1": [
+              56,
+              76
+            ],
+            "2": [
+              61,
+              81
+            ],
+            "3": [
+              67,
+              87
+            ],
+            "4": [
+              72,
+              92
+            ],
+            "5": [
+              80,
+              100
+            ],
+            "6": [
+              88,
+              108
+            ],
+            "7": [
+              98,
+              118
+            ],
+            "8": [
+              108,
+              128
+            ],
+            "9": [
+              120,
+              140
+            ]
+          },
+          "magic_attack_values_by_upgrade": {
+            "0": [
+              35,
+              60
+            ],
+            "1": [
+              41,
+              66
+            ],
+            "2": [
+              46,
+              71
+            ],
+            "3": [
+              52,
+              77
+            ],
+            "4": [
+              57,
+              82
+            ],
+            "5": [
+              65,
+              90
+            ],
+            "6": [
+              73,
+              98
+            ],
+            "7": [
+              83,
+              108
+            ],
+            "8": [
+              93,
+              118
+            ],
+            "9": [
+              105,
+              130
+            ]
+          },
+          "attack_speed_by_upgrade": {
+            "0": 15,
+            "1": 15,
+            "2": 15,
+            "3": 15,
+            "4": 15,
+            "5": 15,
+            "6": 15,
+            "7": 15,
+            "8": 15,
+            "9": 15
+          },
+          "upgrade_costs": {
+            "1": 3000,
+            "2": 6000,
+            "3": 12000,
+            "4": 25000,
+            "5": 40000,
+            "6": 60000,
+            "7": 90000,
+            "8": 120000,
+            "9": 150000
+          },
+          "price_raw": null,
+          "source_fields_unmapped": true
+        },
+        "source_fields_preview": {
+          "Bronie/Layout.Nazwa": "",
+          "Bronie/Layout.Klasa": "Szaman",
+          "Bronie/Layout.PoziomMin": "30",
+          "Bronie/Layout.PoziomMax": "30",
+          "Bronie/Layout.Type": "dzwon",
+          "Bronie/Layout.Cena": "",
+          "Bronie/Layout.Sloty": "3",
+          "Bronie/Layout.Odłamek": "",
+          "Bronie/Layout.Inne": "* Znany jako ''Antyk''.\n* Jedyna broń na 30 poziom posiadają 3 sloty na [[Kamień Duszy|Kamienie Duszy]].",
+          "Bronie/Layout.Pochodzenie": "* '''Metiny:''' -\n* '''Potwory:''' [[Młody Człowiek Skorpion]], [[Przekl. Nieb. Alfa Wilk]], [[Przekl. Niedźw. Grizzly]], [[Przeklęty Nieb. Wilk]], [[Skorpion Łucznik]]\n* '''Skrzynie:''' -\n* '''Misje:''' -\n* '''Inne:''' -",
+          "Bronie/Layout.Wytwarzanie": "",
+          "Bronie/Layout.MaxPoziomUlepszenia": "",
+          "Bronie/Layout.LVL0": "",
+          "Bronie/Layout.LVL1": "",
+          "Bronie/Layout.LVL2": "",
+          "Bronie/Layout.LVL3": "",
+          "Bronie/Layout.LVL4": "",
+          "Bronie/Layout.LVL5": ""
+        }
+      }
+    ],
+    "armors": [
+      {
+        "id": "mw:10201",
+        "name": "Agatowy Pancerz",
+        "source": {
+          "wiki": "Metin2 Wiki PL",
+          "page_id": 10201,
+          "revision_id": null,
+          "revision_timestamp": null,
+          "url": "https://pl-wiki.metin2.gameforge.com/index.php/Agatowy_Pancerz",
+          "categories": []
+        },
+        "normalized": {
+          "required_level": null,
+          "item_type": null,
+          "max_upgrade": null,
+          "attack_values_by_upgrade": {},
+          "magic_attack_values_by_upgrade": {},
+          "attack_speed_by_upgrade": {},
+          "upgrade_costs": {},
+          "price_raw": null,
+          "source_fields_unmapped": true
+        },
+        "source_fields_preview": {
+          "Uszlachetnianie/NPC/Layout.Przedmiot": "{{PAGENAME}}",
+          "Uszlachetnianie/NPC/Layout.PrzedmiotPoziomUlepszenia": "0",
+          "Uszlachetnianie/NPC/Layout.PrzedmiotIlość": "",
+          "Uszlachetnianie/NPC/Layout.Ulepszacz1": "Zbroja Dowódcy",
+          "Uszlachetnianie/NPC/Layout.UlepszaczPoziomUlepszenia1": "+5-9",
+          "Uszlachetnianie/NPC/Layout.UlepszaczIlość1": "1",
+          "Uszlachetnianie/NPC/Layout.Ulepszacz2": "Plan Zbroi",
+          "Uszlachetnianie/NPC/Layout.UlepszaczPoziomUlepszenia2": "",
+          "Uszlachetnianie/NPC/Layout.UlepszaczIlość2": "1",
+          "Uszlachetnianie/NPC/Layout.Ulepszacz3": "Czerwony Barwnik",
+          "Uszlachetnianie/NPC/Layout.UlepszaczPoziomUlepszenia3": "",
+          "Uszlachetnianie/NPC/Layout.UlepszaczIlość3": "1",
+          "Uszlachetnianie/NPC/Layout.Ulepszacz4": "Złote Płyty",
+          "Uszlachetnianie/NPC/Layout.UlepszaczPoziomUlepszenia4": "",
+          "Uszlachetnianie/NPC/Layout.UlepszaczIlość4": "5",
+          "Uszlachetnianie/NPC/Layout.Ulepszacz5": "",
+          "Uszlachetnianie/NPC/Layout.UlepszaczPoziomUlepszenia5": "",
+          "Uszlachetnianie/NPC/Layout.UlepszaczIlość5": ""
+        }
+      },
+      {
+        "id": "mw:391",
+        "name": "Burzowa Zbroj. Płyt.",
+        "source": {
+          "wiki": "Metin2 Wiki PL",
+          "page_id": 391,
+          "revision_id": null,
+          "revision_timestamp": null,
+          "url": "https://pl-wiki.metin2.gameforge.com/index.php/Burzowa_Zbroj._P%C5%82yt.",
+          "categories": []
+        },
+        "normalized": {
+          "required_level": null,
+          "item_type": null,
+          "max_upgrade": null,
+          "attack_values_by_upgrade": {},
+          "magic_attack_values_by_upgrade": {},
+          "attack_speed_by_upgrade": {},
+          "upgrade_costs": {},
+          "price_raw": null,
+          "source_fields_unmapped": true
+        },
+        "source_fields_preview": {
+          "Zbroja/Layout.MaxPoziomUlepszenia": "",
+          "Zbroja/Layout.Poziom": "9",
+          "Zbroja/Layout.MinPoziom": "",
+          "Zbroja/Layout.MaxPoziom": "",
+          "Zbroja/Layout.Klasa": "Sura",
+          "Zbroja/Layout.Cena": "",
+          "Zbroja/Layout.SlotyKD": "1",
+          "Zbroja/Layout.Odłamek": "",
+          "Zbroja/Layout.PochodzenieMetiny": "[[Metin Bitwy]]",
+          "Zbroja/Layout.PochodzeniePotwory": "[[Głodny Niedźw.]], [[Głodny Nieb. Wilk]], [[Li-An]], [[Tygrys]], [[Young-Ji]], [[Lykos]]",
+          "Zbroja/Layout.PochodzenieSkrzynie": "",
+          "Zbroja/Layout.PochodzenieInne": "Nagroda za misję [[Zdobądź Futro Szarego Wilka]]",
+          "Zbroja/Layout.Inne": "",
+          "Zbroja/Layout.Wytwarzanie": "",
+          "Zbroja/Layout.KosztUlepszenia-0": "",
+          "Zbroja/Layout.KosztUlepszenia-1": "600",
+          "Zbroja/Layout.KosztUlepszenia-2": "1.200",
+          "Zbroja/Layout.KosztUlepszenia-3": "2.500"
+        }
+      }
+    ],
+    "monsters": [
+      {
+        "id": "mw:22482",
+        "name": "Ahtrin Czarodziej",
+        "source": {
+          "wiki": "Metin2 Wiki PL",
+          "page_id": 22482,
+          "revision_id": null,
+          "revision_timestamp": null,
+          "url": "https://pl-wiki.metin2.gameforge.com/index.php/Ahtrin_Czarodziej",
+          "categories": []
+        },
+        "normalized": {
+          "level": 121,
+          "grade": 3,
+          "base_exp": null,
+          "race": "Diabły",
+          "spawn_locations_raw": "* [[Jaskinie Gnolli (drugi poziom)]]",
+          "groups_raw": "",
+          "weapon_drops_raw": "",
+          "armor_drops_raw": "",
+          "other_drops_raw": "'''Talizmany:''' (+0)\n* {{ti|Talizman Woli INT}}\n* {{ti|Talizman Woli ODP}}\n* {{ti|Talizman Woli SIŁA}}\n* {{ti|Talizman Woli WIT}}\n\n'''Odłamki:'''\n* {{ti|Szary Odłamek}}\n* {{ti|Żółty Odłamek}}\n* {{ti|Fioletowy Odłamek}}\n* {{ti|Czerwony Odłamek}}\n* {{ti|Żółty Lśniący Odłamek}}\n\n'''Ulepszacze:'''\n* {{ti|Róg Trolla}}\n* {{ti|Srebrne Płyty}}\n* {{ti|Stalowe Płyty}}\n* {{ti|Twarda Skóra}}\n* {{ti|Wzór Rękawicy}}",
+          "resistances": {
+            "stun": "Nie",
+            "slow": "Tak",
+            "fear": "Tak"
+          },
+          "effects": {
+            "aggressive": "Tak",
+            "stuns": "Tak",
+            "poisons": "Nie",
+            "slows": "Nie"
+          },
+          "combat": {
+            "hp": null,
+            "attack_min": null,
+            "attack_max": null,
+            "defense": null,
+            "yang_min": null,
+            "yang_max": null
+          }
+        },
+        "source_fields_preview": {
+          "Monster/Layout.Level": "121",
+          "Monster/Layout.Stopień": "3",
+          "Monster/Layout.Basis-EXP": "",
+          "Monster/Layout.Champion-EXP": "35",
+          "Monster/Layout.Rasa": "Diabły",
+          "Monster/Layout.Żywioł": "Element Mroku",
+          "Monster/Layout.Bonus1": "",
+          "Monster/Layout.Bonus2": "",
+          "Monster/Layout.Bonus3": "",
+          "Monster/Layout.Występowanie": "* [[Jaskinie Gnolli (drugi poziom)]]",
+          "Monster/Layout.Grupa": "",
+          "Monster/Layout.Misje": "",
+          "Monster/Layout.Drop broni": "",
+          "Monster/Layout.Drop zbroi": "",
+          "Monster/Layout.Pozostały drop": "'''Talizmany:''' (+0)\n* {{ti|Talizman Woli INT}}\n* {{ti|Talizman Woli ODP}}\n* {{ti|Talizman Woli SIŁA}}\n* {{ti|Talizman Woli WIT}}\n\n'''Odłamki:'''\n* {{ti|Szary Odłamek}}\n* {{ti|Żółty Odłamek}}\n* {{ti|Fioletowy Odłamek}}\n* {{ti|Czerwony Odła",
+          "Monster/Layout.Odporny na Omdlenie": "Nie",
+          "Monster/Layout.Odporny na Spowolnienie": "Tak",
+          "Monster/Layout.Odporny na Strach": "Tak"
+        }
+      },
+      {
+        "id": "mw:22484",
+        "name": "Ahtrin Kapitan (lvl-126)",
+        "source": {
+          "wiki": "Metin2 Wiki PL",
+          "page_id": 22484,
+          "revision_id": null,
+          "revision_timestamp": null,
+          "url": "https://pl-wiki.metin2.gameforge.com/index.php/Ahtrin_Kapitan_(lvl-126)",
+          "categories": []
+        },
+        "normalized": {
+          "level": 126,
+          "grade": null,
+          "base_exp": null,
+          "race": "Diabły",
+          "spawn_locations_raw": "* [[Jaskinie Gnolli (drugi poziom)]]",
+          "groups_raw": "",
+          "weapon_drops_raw": "",
+          "armor_drops_raw": "",
+          "other_drops_raw": "'''Ulepszacze:'''\n* {{ti|Twarda Skóra}}\n\n'''Inne:'''\n* {{ti|Kamień Duchowy}}\n* {{ti|Bohat. Księga Zwierza}}\n* {{ti|Skrzynia Mistrza Ahtrina}}",
+          "resistances": {
+            "stun": "Tak",
+            "slow": "Tak",
+            "fear": "Tak"
+          },
+          "effects": {
+            "aggressive": "Tak",
+            "stuns": "Nie",
+            "poisons": "Nie",
+            "slows": "Tak"
+          },
+          "combat": {
+            "hp": null,
+            "attack_min": null,
+            "attack_max": null,
+            "defense": null,
+            "yang_min": null,
+            "yang_max": null
+          }
+        },
+        "source_fields_preview": {
+          "Monster/Layout.Level": "126",
+          "Monster/Layout.Stopień": "Boss",
+          "Monster/Layout.Basis-EXP": "",
+          "Monster/Layout.Champion-EXP": "35",
+          "Monster/Layout.Rasa": "Diabły",
+          "Monster/Layout.Żywioł": "Element Mroku",
+          "Monster/Layout.Bonus1": "",
+          "Monster/Layout.Bonus2": "",
+          "Monster/Layout.Bonus3": "",
+          "Monster/Layout.Występowanie": "* [[Jaskinie Gnolli (drugi poziom)]]",
+          "Monster/Layout.Grupa": "",
+          "Monster/Layout.Misje": "",
+          "Monster/Layout.Drop broni": "",
+          "Monster/Layout.Drop zbroi": "",
+          "Monster/Layout.Pozostały drop": "'''Ulepszacze:'''\n* {{ti|Twarda Skóra}}\n\n'''Inne:'''\n* {{ti|Kamień Duchowy}}\n* {{ti|Bohat. Księga Zwierza}}\n* {{ti|Skrzynia Mistrza Ahtrina}}",
+          "Monster/Layout.Odporny na Omdlenie": "Tak",
+          "Monster/Layout.Odporny na Spowolnienie": "Tak",
+          "Monster/Layout.Odporny na Strach": "Tak"
+        }
+      }
+    ],
+    "maps": [
+      {
+        "id": "mw:23108",
+        "name": "1. poziom Świątyni Węży",
+        "source": {
+          "wiki": "Metin2 Wiki PL",
+          "page_id": 23108,
+          "revision_id": null,
+          "revision_timestamp": null,
+          "url": "https://pl-wiki.metin2.gameforge.com/index.php/1._poziom_%C5%9Awi%C4%85tyni_W%C4%99%C5%BCy",
+          "categories": []
+        },
+        "normalized": {
+          "empire": null,
+          "information_raw": "* Została wprowadzona w [[Wersja 21.0|Wersji 21.0]].\n\n* Wola SungMa  (SIŁA) : 35\n* Wola SungMa  (WIT)  : 25\n* Wola SungMa  (ODP)  : 35\n* Wola SungMa  (INT)  : 40",
+          "teleports_raw": null,
+          "metins_raw": "* [[Metin Wężowy Przestrzeni]]",
+          "npcs_raw": "* {{tm|Statua Węży}}",
+          "monsters_raw": "* {{tm|Kappa Łowca}}\n* {{tm|Kappa Czarodziej}}\n* {{tm|Kappa Robotnik}}\n* {{tm|Kappa Żołnierz (lvl-123)}}\n* {{tm|Kappa Żołnierz (lvl-124)}}\n* {{tm|Skażony Generał (mrok)}}\n* {{tm|Skażony Mnich (ziemia)}}\n* {{tm|Skażony Mnich (mrok)}}\n* {{tm|Skażony Wojownik (ziemia)}}\n* {{tm|Skażony Wojownik (mrok)}}\n* {{tm|Skażony Zadziora (ziemia)}}\n* {{tm|Skażony Zadziora (mrok)}}\n* {{tm|Skażony Żołnierz (ziemia)}}\n* {{tm|Skażony Żołnierz (mrok)}}\n* {{tm|Potężny Kappa}} ('''BOSS''')",
+          "veins_raw": null
+        },
+        "source_fields_preview": {
+          "Area/Layout.Logo": "1. poziom Świątyni Węży Panorama",
+          "Area/Layout.Empire": "",
+          "Area/Layout.Informacje": "* Została wprowadzona w [[Wersja 21.0|Wersji 21.0]].\n\n* Wola SungMa  (SIŁA) : 35\n* Wola SungMa  (WIT)  : 25\n* Wola SungMa  (ODP)  : 35\n* Wola SungMa  (INT)  : 40",
+          "Area/Layout.Map": "[[Plik:1. poziom Świątyni Węży.png|250px]]",
+          "Area/Layout.Map-1-title": "",
+          "Area/Layout.Map-1": "",
+          "Area/Layout.Map-2-title": "",
+          "Area/Layout.Map-2": "",
+          "Area/Layout.Dostępne teleporty": "* [[Przełęcz Yilad]]\n* [[Świątynia Węży]]",
+          "Area/Layout.Staruszek": "",
+          "Area/Layout.Teleporter": "",
+          "Area/Layout.Żyły": "",
+          "Area/Layout.Metiny": "* [[Metin Wężowy Przestrzeni]]",
+          "Area/Layout.NPC": "* {{tm|Statua Węży}}",
+          "Area/Layout.Potwory": "* {{tm|Kappa Łowca}}\n* {{tm|Kappa Czarodziej}}\n* {{tm|Kappa Robotnik}}\n* {{tm|Kappa Żołnierz (lvl-123)}}\n* {{tm|Kappa Żołnierz (lvl-124)}}\n* {{tm|Skażony Generał (mrok)}}\n* {{tm|Skażony Mnich (ziemia)}}\n* {{tm|Skażony Mnich (mrok)}}\n* {{tm|"
+        }
+      },
+      {
+        "id": "mw:3",
+        "name": "2 loch pająków",
+        "source": {
+          "wiki": "Metin2 Wiki PL",
+          "page_id": 3,
+          "revision_id": null,
+          "revision_timestamp": null,
+          "url": "https://pl-wiki.metin2.gameforge.com/index.php/2_loch_paj%C4%85k%C3%B3w",
+          "categories": []
+        },
+        "normalized": {
+          "empire": "neutral",
+          "information_raw": "* Wejście od '''Lv. 1'''.\n* Przez graczy inaczej nazywany V2.\n* Aby wejść należy przekazać {{ti|Przepustka|Przepustkę}} Strażnikowi {{tm|Chuk-Sal}} znajdującemu się na końcu [[Kuahklo Dong|Kuahlo Dong]] (1 loch pająków).\n* Od Lv. 78 [[Potwory|potwory]] nie potrafią nas [[Otrucie|otruć]].\n* Przedmioty takie jak bronie lub hełmy w tym lochu wypadają od Lv. 60.\n* '''Nowość:''' Od czasu wprowadzenia [[Grota Wygnańców|Groty Wygnańców]], od Lv. 75 wypadają bronie na Lv. 65, max +5.\n* Dużo osób przychodzi tutaj dropić różne [[Drop_alternatywny#Przedmioty_Eventowe|Przedmioty Eventowe]].\n* Na końcu lochu znajduje się teleport, który umożliwia przedostanie się do [[3 Loch Pająków|3 lochu pająków]] (V3)\n* Można wykonać tu [[File:Misja.png|25px]] [[Polowania]] 61, 64 i 65\n* [[Potwory]] na tej mapie <b>NIE</b> są agresywne (z wyjątkiem <b>BOSSA</b>).\n* Na potwory na tej mapie działają bonusy:<ul>\n* [[Silny przeciwko Potworom]]\n* [[Siła w walce z insektami]] ( <b>TYLKO</b> Pająki ) oraz\n[[Plik:Element Wiatru.png|25px]] [[Element Wiatru]] <b>TYLKO</b> ''Królowa Pająków'' <b>(BOSS)</b>:\n* [[Siła Wiatru]]\n* [[Odporność na Wiatr]]\n* [[Grafika:Talizman Wiatru.png|25px]] [[Talizman Wiatru]]\nOd [[Wersja 20.5|wersji <b>20.5</b>]]<br>\n[[Plik:Element Ognia.png|25px]] [[Element Ognia]] wszystkie potwory, <b>OPRÓCZ</b> ''Królowej Pająków'':\n* [[Siła Ognia]]\n* [[Odporność na Ogień]]\n* [[Grafika:Talizman Ognia.png|25px]] [[Talizman Ognia]]",
+          "teleports_raw": "",
+          "metins_raw": "",
+          "npcs_raw": "* {{tm|Pung-Ho}} (385,274)",
+          "monsters_raw": "* {{tm|Czerw. Śmier. Truj. Paj. v2}}\n* {{tm|Królowa Pająków}} <b>(BOSS)</b>\n* {{tm|Mały Trujący Pająk v2}}\n* {{tm|Pustynny Zawadiaka v2}}\n* {{tm|Skorpion Łucznik v2}}\n* {{tm|Szpon. Trujący Pająk v2}}\n* {{tm|Śmiert. Trujący Pająk v2}}\n* {{tm|Trujący Pająk Żołnierz v2}}\n* {{tm|Wężowy Łucznik v2}}\n* {{tm|Wężowy Miecznik v2}}",
+          "veins_raw": ""
+        },
+        "source_fields_preview": {
+          "Area/LayoutV2.Logo": "2_Loch_Pajakow-Panorama",
+          "Area/LayoutV2.Empire": "neutral",
+          "Area/LayoutV2.Informacje": "* Wejście od '''Lv. 1'''.\n* Przez graczy inaczej nazywany V2.\n* Aby wejść należy przekazać {{ti|Przepustka|Przepustkę}} Strażnikowi {{tm|Chuk-Sal}} znajdującemu się na końcu [[Kuahklo Dong|Kuahlo Dong]] (1 loch pająków).\n* Od Lv. 78 [[Potwo",
+          "Area/LayoutV2.Map": "[[Plik:2 loch pająków mapa.png|300px]]",
+          "Area/LayoutV2.Map-1-title": "",
+          "Area/LayoutV2.Map-1": "",
+          "Area/LayoutV2.Map-2-title": "",
+          "Area/LayoutV2.Map-2": "",
+          "Area/LayoutV2.Dostępne teleporty": "* [[3 Loch Pająków]]",
+          "Area/LayoutV2.Staruszek": "",
+          "Area/LayoutV2.Teleporter": "",
+          "Area/LayoutV2.Żyły": "",
+          "Area/LayoutV2.Metiny": "",
+          "Area/LayoutV2.NPC": "* {{tm|Pung-Ho}} (385,274)",
+          "Area/LayoutV2.Potwory": "* {{tm|Czerw. Śmier. Truj. Paj. v2}}\n* {{tm|Królowa Pająków}} <b>(BOSS)</b>\n* {{tm|Mały Trujący Pająk v2}}\n* {{tm|Pustynny Zawadiaka v2}}\n* {{tm|Skorpion Łucznik v2}}\n* {{tm|Szpon. Trujący Pająk v2}}\n* {{tm|Śmiert. Trujący Pająk v2}}\n* {{tm"
+        }
+      }
+    ],
+    "quests": [
+      {
+        "id": "mw:24655",
+        "name": "2.Zlecenie w Dongan(powtórzenie)",
+        "source": {
+          "wiki": "Metin2 Wiki PL",
+          "page_id": 24655,
+          "revision_id": null,
+          "revision_timestamp": null,
+          "url": "https://pl-wiki.metin2.gameforge.com/index.php/2.Zlecenie_w_Dongan(powt%C3%B3rzenie)",
+          "categories": []
+        },
+        "normalized": {
+          "source_fields_unmapped": true
+        },
+        "source_fields_preview": {
+          "Quest/LayoutV2.Poziom": "120",
+          "Quest/LayoutV2.Zadanie od": "[[File:Komandor z Yohara.png|200px]]",
+          "Quest/LayoutV2.Misja": "",
+          "Quest/LayoutV2.Typ": "",
+          "Quest/LayoutV2.PM": "",
+          "Quest/LayoutV2.NM": "",
+          "Quest/LayoutV2.Krótki opis": "* Porozmawiaj z [[Komandor z Yohara|Komandorem z Yohara]]\n* Zniszcz 3 kamienie Metin w Dongan\n* Wróć do [[Komandor z Yohara|Komandorem z Yohara]]",
+          "Quest/LayoutV2.Przedmioty": "",
+          "Quest/LayoutV2.Nagroda": "* 1x {{ti|Klucz do Skrz. Sk. Dong.}}",
+          "Quest/LayoutV2.Treść": "",
+          "Quest/LayoutV2.Inne": "'''Misja powtarzalna, resetowana codzień o 00:00.'''"
+        }
+      },
+      {
+        "id": "mw:24653",
+        "name": "2.Zlecenie w Seoganlandzie(powt.)",
+        "source": {
+          "wiki": "Metin2 Wiki PL",
+          "page_id": 24653,
+          "revision_id": null,
+          "revision_timestamp": null,
+          "url": "https://pl-wiki.metin2.gameforge.com/index.php/2.Zlecenie_w_Seoganlandzie(powt.)",
+          "categories": []
+        },
+        "normalized": {
+          "source_fields_unmapped": true
+        },
+        "source_fields_preview": {
+          "Quest/LayoutV2.Poziom": "120",
+          "Quest/LayoutV2.Zadanie od": "[[File:Łowca Głów (Seoganland).png|200px]]",
+          "Quest/LayoutV2.Misja": "",
+          "Quest/LayoutV2.Typ": "",
+          "Quest/LayoutV2.PM": "",
+          "Quest/LayoutV2.NM": "",
+          "Quest/LayoutV2.Krótki opis": "* Porozmawiaj z [[Łowca Głów (Seoganland)|Łowcą Głów (Seoganland)]]\n* Zniszcz 3 kamienie Metin w Seoganland.\n* Wróć do [[Łowca Głów (Seoganland)|Łowcą Głów (Seoganland)]]",
+          "Quest/LayoutV2.Przedmioty": "",
+          "Quest/LayoutV2.Nagroda": "*{{ti|Klucz do Skrz. Sk. Seog}}",
+          "Quest/LayoutV2.Treść": "",
+          "Quest/LayoutV2.Inne": "'''Misja powtarzalna, resetowana codzień o 00:00.'''"
+        }
+      }
+    ],
+    "skills": [
+      {
+        "id": "mw:8828",
+        "name": "Atak +",
+        "source": {
+          "wiki": "Metin2 Wiki PL",
+          "page_id": 8828,
+          "revision_id": null,
+          "revision_timestamp": null,
+          "url": "https://pl-wiki.metin2.gameforge.com/index.php/Atak_%2B",
+          "categories": []
+        },
+        "normalized": {
+          "class": "[[Szaman|Szaman Leczenie]]",
+          "type": "SB",
+          "description_raw": "Zwiększa nieznacznie atak. Można użyć na graczu.",
+          "cooldown_seconds": 10,
+          "mana_cost": 66,
+          "attack_values_raw": {}
+        },
+        "source_fields_preview": {
+          "Umiejętność/Layout.Nazwa0": "Zwiększenie ataku",
+          "Umiejętność/Layout.NazwaM": "Podwyższenie ataku",
+          "Umiejętność/Layout.NazwaG": "Wzmocnienie ataku",
+          "Umiejętność/Layout.NazwaP": "Zwiększenie ataku",
+          "Umiejętność/Layout.Klasa": "[[Szaman|Szaman Leczenie]]",
+          "Umiejętność/Layout.Typ": "SB",
+          "Umiejętność/Layout.Efekt": "Zwiększa wartość ataku.",
+          "Umiejętność/Layout.Wzmocnienie": "Inteligencja (+), Siła (+).",
+          "Umiejętność/Layout.Opis": "Zwiększa nieznacznie atak. Można użyć na graczu.",
+          "Umiejętność/Layout.ObrazekA": "Atak.jpg",
+          "Umiejętność/Layout.CzasL-1": "10",
+          "Umiejętność/Layout.CzasL-M": "10",
+          "Umiejętność/Layout.CzasL-G": "10",
+          "Umiejętność/Layout.CzasL-P": "10",
+          "Umiejętność/Layout.KosztPE-1": "66",
+          "Umiejętność/Layout.KosztPE-M": "120",
+          "Umiejętność/Layout.KosztPE-G": "158",
+          "Umiejętność/Layout.KosztPE-P": "210"
+        }
+      },
+      {
+        "id": "mw:10",
+        "name": "Aura Miecza",
+        "source": {
+          "wiki": "Metin2 Wiki PL",
+          "page_id": 10,
+          "revision_id": null,
+          "revision_timestamp": null,
+          "url": "https://pl-wiki.metin2.gameforge.com/index.php/Aura_Miecza",
+          "categories": []
+        },
+        "normalized": {
+          "class": "[[Wojownik|Wojownik Ciało]]",
+          "type": "SB",
+          "description_raw": "Skill podstawowy wojownika body. Skill ten zwiększa nasz atak i siłę naszych skilli. Na M dodaje około 100 ataku. Zwykle trwa dłużej niż się ładuje co jest dużym plusem. Każde 1.5 pkt. siły daje 1 dodatkowych obrażeń. Czas trwania i ładowania zależy od poziomu umiejętności.",
+          "cooldown_seconds": 35,
+          "mana_cost": 110,
+          "attack_values_raw": {}
+        },
+        "source_fields_preview": {
+          "Umiejętność/Layout.Nazwa0": "Aura Miecza",
+          "Umiejętność/Layout.NazwaM": "Duchowy Miecz",
+          "Umiejętność/Layout.NazwaG": "Miecz Zjawy",
+          "Umiejętność/Layout.NazwaP": "Aura Miecza",
+          "Umiejętność/Layout.Klasa": "[[Wojownik|Wojownik Ciało]]",
+          "Umiejętność/Layout.Typ": "SB",
+          "Umiejętność/Layout.Efekt": "Zwiększa siłę ataku.",
+          "Umiejętność/Layout.Wzmocnienie": "Siła (++), Poziom Postaci",
+          "Umiejętność/Layout.Opis": "Skill podstawowy wojownika body. Skill ten zwiększa nasz atak i siłę naszych skilli. Na M dodaje około 100 ataku. Zwykle trwa dłużej niż się ładuje co jest dużym plusem. Każde 1.5 pkt. siły daje 1 dodatkowych obrażeń. Czas trwania i ładowan",
+          "Umiejętność/Layout.ObrazekA": "Aura Miecza w akcji.jpg",
+          "Umiejętność/Layout.CzasL-1": "35",
+          "Umiejętność/Layout.CzasL-M": "58",
+          "Umiejętność/Layout.CzasL-G": "74",
+          "Umiejętność/Layout.CzasL-P": "95",
+          "Umiejętność/Layout.KosztPE-1": "110",
+          "Umiejętność/Layout.KosztPE-M": "200",
+          "Umiejętność/Layout.KosztPE-G": "264",
+          "Umiejętność/Layout.KosztPE-P": "350"
+        }
+      }
+    ],
+    "npcs": [
+      {
+        "id": "mw:7951",
+        "name": "Admirał Angmur",
+        "source": {
+          "wiki": "Metin2 Wiki PL",
+          "page_id": 7951,
+          "revision_id": null,
+          "revision_timestamp": null,
+          "url": "https://pl-wiki.metin2.gameforge.com/index.php/Admira%C5%82_Angmur",
+          "categories": []
+        },
+        "normalized": {
+          "source_fields_unmapped": true
+        },
+        "source_fields_preview": {
+          "NPC/LayoutV2.Type": "",
+          "NPC/LayoutV2.Funkcja": "<ul>\n::::::::* [[NPC]]\n</ul>",
+          "NPC/LayoutV2.Misje": "* [[Skała Mrocznego Smoka]]\n* [[List Lee Chunga]]\n* [[List do Gnolii I]]\n* [[List do Gnolii II]]\n* [[Mantykory]]\n* [[Wzmocnij wał ochronny I]]\n* [[Wzmocnij wał ochronny II]]\n* [[List do Mantykorów]]\n* [[Kryjówka Martyaxwara]]\n* [[Zatruty!]]",
+          "NPC/LayoutV2.Inne": "",
+          "NPC/LayoutV2.Joan": "",
+          "NPC/LayoutV2.Bokjung": "",
+          "NPC/LayoutV2.Waryong": "",
+          "NPC/LayoutV2.Songpa": "",
+          "NPC/LayoutV2.Pyungmoo": "",
+          "NPC/LayoutV2.Bakra": "",
+          "NPC/LayoutV2.Imha": "",
+          "NPC/LayoutV2.Daeyami": "",
+          "NPC/LayoutV2.Yongan": "",
+          "NPC/LayoutV2.Jayang": "",
+          "NPC/LayoutV2.Jungrang": "",
+          "NPC/LayoutV2.Miryang": "",
+          "NPC/LayoutV2.Góra Sohan": "",
+          "NPC/LayoutV2.Wieża Demonów": ""
+        }
+      },
+      {
+        "id": "mw:24196",
+        "name": "Admirał Angmur(Yohara)",
+        "source": {
+          "wiki": "Metin2 Wiki PL",
+          "page_id": 24196,
+          "revision_id": null,
+          "revision_timestamp": null,
+          "url": "https://pl-wiki.metin2.gameforge.com/index.php/Admira%C5%82_Angmur(Yohara)",
+          "categories": []
+        },
+        "normalized": {
+          "source_fields_unmapped": true
+        },
+        "source_fields_preview": {
+          "NPC/LayoutV2.Type": "",
+          "NPC/LayoutV2.Funkcja": "<ul>\n::::::::* [[NPC]]\n</ul>",
+          "NPC/LayoutV2.Misje": "* [[Dziwne Uczucie]]\n* [[Przygotowania do Rytuału Zakłócenia]]\n* [[Rytuał Zakłócenia]]",
+          "NPC/LayoutV2.Inne": "",
+          "NPC/LayoutV2.Joan": "",
+          "NPC/LayoutV2.Bokjung": "",
+          "NPC/LayoutV2.Waryong": "",
+          "NPC/LayoutV2.Songpa": "",
+          "NPC/LayoutV2.Pyungmoo": "",
+          "NPC/LayoutV2.Bakra": "",
+          "NPC/LayoutV2.Imha": "",
+          "NPC/LayoutV2.Daeyami": "",
+          "NPC/LayoutV2.Yongan": "",
+          "NPC/LayoutV2.Jayang": "",
+          "NPC/LayoutV2.Jungrang": "",
+          "NPC/LayoutV2.Miryang": "",
+          "NPC/LayoutV2.Góra Sohan": "",
+          "NPC/LayoutV2.Wieża Demonów": ""
+        }
+      }
+    ]
+  }
+}
