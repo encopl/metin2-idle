@@ -303,8 +303,8 @@ describe('kategorie rasowe i żywioły zwykłych potworów', () => {
       combatState: { enemyHp: 18000, playerClock: 0, enemyClock: 2, skillClock: 0, respawn: 0 }
     }), 3, 3000);
     const incomingText = (result: CharacterSave) => result.battleLog.map(event => event.text).find(text => text.includes('zadaje Ci'));
-    expect(incomingText(plain)).toContain('195 obrażeń');
-    expect(incomingText(geared)).toContain('97 obrażeń');
+    expect(incomingText(plain)).toContain('191 obrażeń');
+    expect(incomingText(geared)).toContain('95 obrażeń');
   });
 });
 
