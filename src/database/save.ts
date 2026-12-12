@@ -82,6 +82,8 @@ function normalizeCharacter(raw: unknown): CharacterSave {
   const level = Math.max(1, Math.floor(finite(raw.level, 1, 1)));
   const status = readStatus(raw.status, classId);
   const statusHpBonus = status.vit * 40;
+  const statusPoints = typeof raw.statusPoints === 'number' && Number.isInteger(raw.statusPoints) && raw.statusPoints >= 0 && raw.statusPoints <= 270
+    ? raw.statusPoints : statusPointsForLevel(level);
   const combat = isRecord(raw.combatState) ? raw.combatState : {};
   const combatState = {
     enemyHp: finite(combat.enemyHp, 47, 1),
@@ -112,7 +114,7 @@ function normalizeCharacter(raw: unknown): CharacterSave {
     mp: Math.min(finite(raw.mp, maxMp), maxMp),
     maxMp,
     status,
-    statusPoints: finite(raw.statusPoints, statusPointsForLevel(level)),
+    statusPoints,
     attack: finite(raw.attack, 10),
     defense: finite(raw.defense, 2),
     yang: finite(raw.yang, 0),
