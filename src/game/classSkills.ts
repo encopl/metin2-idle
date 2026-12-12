@@ -21,7 +21,7 @@ export interface ClassSkill {
 const skill = (id: string, name: string, specializationId: string, cooldownSeconds: number | null, manaCostWiki: number, slug: string, damageType: 'physical' | 'magical', role: SkillRole, effect: string, bonusDamageRatio = 0.8, passiveBonus?: ClassSkill['passiveBonus']): ClassSkill => ({
   id, name, specializationId, cooldownSeconds, manaCostWiki,
   sourceUrl: `https://pl-wiki.metin2.gameforge.com/index.php/${slug}`,
-  damageType, role, effect, icon: /truj|truc|trut|trują|chmur|trucizn/i.test(name + ' ' + effect) ? '☠️' : /ogień|ognist|smok/i.test(name + ' ' + effect) ? '🔥' : /piorun|błyskawic|burz/i.test(name + ' ' + effect) ? '⚡' : /leczen|leczenie|błogosław/i.test(name + ' ' + effect) ? '💚' : /zbroj|ochron|ciało|strach/i.test(name + ' ' + effect) ? '🛡️' : /strzał|łuk/i.test(name + ' ' + effect) ? '🏹' : /miecz|cięcie|wir|uderzenie|atak/i.test(name + ' ' + effect) ? '⚔️' : role === 'passive' ? '✦' : '✨', effect, bonusDamageRatio, passiveBonus
+  damageType, role, icon: /truj|truc|trut|trują|chmur|trucizn/i.test(name + ' ' + effect) ? '☠️' : /ogień|ognist|smok/i.test(name + ' ' + effect) ? '🔥' : /piorun|błyskawic|burz/i.test(name + ' ' + effect) ? '⚡' : /leczen|leczenie|błogosław/i.test(name + ' ' + effect) ? '💚' : /zbroj|ochron|ciało|strach/i.test(name + ' ' + effect) ? '🛡️' : /strzał|łuk/i.test(name + ' ' + effect) ? '🏹' : /miecz|cięcie|wir|uderzenie|atak/i.test(name + ' ' + effect) ? '⚔️' : role === 'passive' ? '✦' : '✨', effect, bonusDamageRatio, passiveBonus
 });
 
 // Podstawowe sześć umiejętności każdej profesji. Dane cooldown/PE pochodzą z zaimportowanej
