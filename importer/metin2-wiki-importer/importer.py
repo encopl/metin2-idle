@@ -312,7 +312,12 @@ def normalize_source_fields(kind: str, fields: dict[str, str]) -> dict[str, Any]
 def import_run(client: WikiClient, categories: dict[str, list[str]], sample: int | None, output: Path):
     titles: dict[str, set[str]] = {k: set() for k in OUT_FILES}
     errors: list[dict[str, str]] = []
-    if categories:
+    sample_pages = categories.get("sample_pages", {}) if sample else {}
+    if sample_pages:
+        for kind, page_titles in sample_pages.items():
+            if kind in titles:
+                titles[kind].update(clean_title(title) for title in page_titles)
+    elif categories:
         per_kind_limit = max(1, sample // max(1, len([k for k in titles if k != "drop_tables"]))) if sample else None
         for kind, cats in categories.items():
             if kind not in titles: continue
