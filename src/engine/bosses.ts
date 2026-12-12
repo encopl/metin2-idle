@@ -6,10 +6,13 @@ export const BOSS_RESPAWN_MS = 30 * 60 * 1000;
 export function bossCooldownLeft(c: CharacterSave, bossId: string, now = Date.now()) {
   return Math.max(0, (c.bossCooldowns?.[bossId] ?? 0) - now);
 }
+export function isBossCombatDataValid(boss: BossRecord): boolean {
+  const values = [boss.hp, boss.attack_min, boss.attack_max, boss.defense, boss.exp, boss.yang];
+  if (values.some(value => value === null || !Number.isFinite(value) || value < 0)) return false;
+  return boss.hp! > 0 && boss.attack_max! >= boss.attack_min!;
+}
 export function canFightBoss(c: CharacterSave, boss: BossRecord, now = Date.now()) {
-  return boss.hp !== null && boss.hp > 0 && boss.attack_min !== null && boss.attack_min >= 0 &&
-    boss.attack_max !== null && boss.attack_max >= boss.attack_min && boss.exp !== null && boss.yang !== null &&
-    bossCooldownLeft(c, boss.id, now) === 0 && !c.activeBossFight;
+  return isBossCombatDataValid(boss) && bossCooldownLeft(c, boss.id, now) === 0 && !c.activeBossFight;
 }
 export function startBossFight(c: CharacterSave, boss: BossRecord, now = Date.now()): CharacterSave {
   if (!canFightBoss(c, boss, now)) return c;
@@ -22,7 +25,7 @@ function grantBossExp(c: CharacterSave, amount: number, at: number): CharacterSa
   return n;
 }
 export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined, elapsedSeconds: number, now = Date.now()): CharacterSave {
-  if (!c.activeBossFight || !boss || boss.hp === null || boss.attack_min === null || boss.attack_max === null || boss.exp === null || boss.yang === null) return { ...c, lastSimulatedAt: now };
+  if (!c.activeBossFight || !boss || !isBossCombatDataValid(boss)) return { ...c, lastSimulatedAt: now };
   let n: CharacterSave = { ...c, bossCooldowns: { ...(c.bossCooldowns ?? {}) }, activeBossFight: { ...c.activeBossFight }, battleLog: [...c.battleLog] };
   const fight = n.activeBossFight!;
   const activeSkill = skillForSpecialization(n.specializationId);
@@ -96,7 +99,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
       fight.bossHp -= damage;
     }
     if (fight.bossHp <= 0) {
-      n.kills++; n.yang += boss.yang; n = grantBossExp(n, boss.exp, at);
+      n.kills++; n.yang = Math.max(0, n.yang + boss.yang!); n = grantBossExp(n, boss.exp!, at);
       n.bossCooldowns![boss.id] = at + BOSS_RESPAWN_MS; n.activeBossFight = null;
       n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Pokonano bossa ${boss.name}: +${boss.exp} EXP, +${boss.yang} Yang. Respawn za 30 minut.`, kind: 'reward' as const }].slice(-30); break;
     }
