@@ -675,10 +675,12 @@ describe('walki z bossami', () => {
     const [enriched] = enrichBossesWithProto([vnumBoss], [{
       id: 591,
       battleType: 'RANGE',
-      resistances: { bow: 25, magic: 10 }
+      resistances: { bow: 25, magic: 10 },
+      enchant: { poison: 5, stun: 10, critical: 0, penetrate: 0 }
     }]);
     expect(enriched.battleType).toBe('RANGE');
     expect(enriched.resistances).toEqual({ bow: 25, magic: 10 });
+    expect(enriched.enchant).toEqual({ poison: 5, stun: 10, critical: 0, penetrate: 0 });
     expect(enrichBossesWithProto([vnumBoss], [{ id: 9999, battleType: 'MAGIC', resistances: {} }])[0]).toBe(vnumBoss);
   });
 
