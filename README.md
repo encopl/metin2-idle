@@ -242,3 +242,13 @@ Dodano bezpieczny podgląd kolejnego poziomu ulepszania na podstawie pól `refin
 - Dodatkowe umiejętności późniejszej aktualizacji (np. Riposta/Dopalacz i umiejętności czempiona) są poza podstawowym zestawem sześciu.
 
 Źródła katalogu: [Wojownik](https://pl-wiki.metin2.gameforge.com/index.php/Wojownik/Umiej%C4%99tno%C5%9Bci), [Sura](https://pl-wiki.metin2.gameforge.com/index.php/Sura/Umiej%C4%99tno%C5%9Bci), [Szaman](https://pl-wiki.metin2.gameforge.com/index.php/Szaman/Umiej%C4%99tno%C5%9Bci), [Ninja](https://pl-wiki.metin2.gameforge.com/index.php/Ninja/Umiej%C4%99tno%C5%9Bci).
+
+## Efekty walki i identyfikacja umiejętności
+
+- Każda z 48 umiejętności ma własną ikonę w panelu rozwoju.
+- Użycie umiejętności może wywołać efekt statusowy zgodnie z jej opisem: trucizna (12 s), podpalenie (9 s) albo ogłuszenie (2 s). Szanse i czasy są autorskim balansem Idle.
+- Trucizna zadaje co 3 sekundy 1,5% bazowego HP zwykłego potwora; podpalenie 2%. W walce z bossami obrażenia okresowe są ograniczone do 0,8% i 1% bazowego HP bossa na tick.
+- Cios krytyczny ma bazową szansę 10%, rosnącą o 0,2 punktu procentowego za każdy podstawowy punkt rozwinięcia użytej umiejętności (maksymalnie 30%); obrażenia krytyczne ×1,75.
+- Ogłuszenie blokuje kolejny atak przeciwnika. Efekty są zapisywane w stanie walki i pokazywane jako znaczniki podczas walki.
+- Wszystkie wartości szans, obrażeń okresowych i czasu efektów to balans autorski, a nie deklaracja dokładnych parametrów oficjalnego serwera.
+
