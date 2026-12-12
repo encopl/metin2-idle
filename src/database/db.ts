@@ -5,6 +5,7 @@ export interface InventoryEntry { id: string; name: string; quantity: number; so
 export interface ExpeditionSave { id: string; name: string; startedAt: number; endsAt: number; durationSeconds: number }
 export interface BossFightSave { bossId: string; bossHp: number; playerClock: number; bossClock: number }
 export interface BossRecord { id: string; name: string; level: number | null; hp: number | null; attack_min: number | null; attack_max: number | null; defense: number | null; exp: number | null; yang: number | null; source: { url: string; page_id: number | null }; }
+export interface MobCombatTarget { id: number; name: string; level: number | null; hp: number; damageMin: number; damageMax: number; defense: number; exp: number; goldMin: number; goldMax: number; }
 export interface CombatState { enemyHp: number; playerClock: number; enemyClock: number; skillClock: number; respawn: number }
 export interface CharacterSave {
   id: string; name: string; classId: 'warrior' | 'sura' | 'shaman' | 'ninja'; specializationId: string;
@@ -12,7 +13,7 @@ export interface CharacterSave {
   hp: number; maxHp: number; attack: number; defense: number; yang: number; kills: number;
   lastSimulatedAt: number; totalOfflineSeconds: number; battleLog: BattleEvent[];
   inventory: InventoryEntry[]; expedition: ExpeditionSave | null; autoCombat: boolean; combatState: CombatState;
-  bossCooldowns?: Record<string, number>; activeBossFight?: BossFightSave | null;
+  bossCooldowns?: Record<string, number>; activeBossFight?: BossFightSave | null; targetMob?: MobCombatTarget | null;
 }
 class GameDatabase extends Dexie {
   characters!: Table<CharacterSave, string>;
