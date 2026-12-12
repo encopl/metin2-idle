@@ -1,5 +1,6 @@
 import type { BattleEvent, CharacterSave, ExpeditionSave, InventoryEntry, MobCombatTarget } from '../database/db';
 import { specializationBonuses } from '../game/specializationRules';
+import { skillForSpecialization } from '../game/classSkills';
 
 // To są jawnie oznaczone parametry autorskiego balansu Idle, a nie statystyki z Wiki Metin2.
 export const IDLE_BALANCE = { offlineCapSeconds: 8 * 60 * 60, playerAttackEvery: 2, enemyAttackEvery: 3, respawnSeconds: 5, skillEvery: 12 } as const;
@@ -64,6 +65,7 @@ const addLog = (log: BattleEvent[], text: string, kind: BattleEvent['kind'], at:
 export function simulate(character: CharacterSave, elapsedSeconds: number, now = Date.now()): CharacterSave {
   const seconds = Math.max(0, Math.min(Math.floor(elapsedSeconds), IDLE_BALANCE.offlineCapSeconds));
   let c: CharacterSave = { ...character, battleLog: [...character.battleLog], inventory: [...character.inventory] };
+  const activeSkill = skillForSpecialization(c.specializationId);
   const state = { ...c.combatState };
   if (!Number.isFinite(state.enemyHp) || state.enemyHp <= 0) state.enemyHp = enemyFor(c.level, c.targetMob).hp;
   const offline = seconds > 8;
@@ -87,10 +89,13 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
     let enemyDefeated = false;
     if (state.playerClock >= IDLE_BALANCE.playerAttackEvery) {
       state.playerClock = 0;
-      const skill = state.skillClock >= IDLE_BALANCE.skillEvery;
-      if (skill) state.skillClock = 0;
+      const skill = state.skillClock >= (activeSkill?.cooldownSeconds ?? IDLE_BALANCE.skillEvery);
+      if (skill) {
+        state.skillClock = 0;
+        if (activeSkill) c.battleLog = addLog(c.battleLog, `Użyto umiejętności: ${activeSkill.name}.`, 'hit', t);
+      }
       const effectiveAttack = c.attack + gear.attack;
-      const damage = Math.max(1, effectiveAttack - enemy.defense + (skill ? Math.floor(effectiveAttack * 0.8) : 0));
+      const damage = Math.max(1, effectiveAttack - enemy.defense + (skill ? Math.floor(effectiveAttack * (activeSkill?.bonusDamageRatio ?? 0.8)) : 0));
       state.enemyHp -= damage;
       if (state.enemyHp <= 0) {
         enemyDefeated = true; c.kills++; c.yang += enemy.yang;
