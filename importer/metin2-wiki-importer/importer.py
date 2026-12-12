@@ -370,9 +370,15 @@ def import_run(client: WikiClient, categories: dict[str, list[str]], sample: int
     output.mkdir(parents=True, exist_ok=True)
     for name, records in datasets.items():
         (output / f"{name}.json").write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
+    sample_preview = {
+        kind: [{"name": rec["name"], "template": rec["source"].get("categories", []),
+                "normalized": rec.get("normalized", {})} for rec in records[:3]]
+        for kind, records in datasets.items() if records
+    } if sample else {}
     report = {"imported_at": imported_at, "counts": {k: len(v) for k, v in datasets.items()},
               "records_with_no_template_fields": missing, "missing_page_examples": missing_pages,
               "wikitext_total_chars": wikitext_chars, "category_candidate_counts": fetched_by_kind,
+              "sample_preview": sample_preview,
               "duplicates_skipped": duplicates, "errors": errors, "sample_mode": bool(sample),
               "note": "Counts reflect fetched pages, not guaranteed complete semantic records."}
     (output / "import_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
