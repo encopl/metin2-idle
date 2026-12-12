@@ -1,6 +1,6 @@
 import type { BossFightSave, BossRecord, CharacterSave } from '../database/db';
 import { characterBonuses, IDLE_BALANCE } from './idle';
-import { skillForSpecialization } from '../game/classSkills';
+import { skillDamageRatio, skillForSpecialization } from '../game/classSkills';
 
 export const BOSS_RESPAWN_MS = 30 * 60 * 1000;
 export function bossCooldownLeft(c: CharacterSave, bossId: string, now = Date.now()) {
@@ -18,7 +18,7 @@ export function startBossFight(c: CharacterSave, boss: BossRecord, now = Date.no
 }
 function grantBossExp(c: CharacterSave, amount: number, at: number): CharacterSave {
   let n = { ...c, exp: c.exp + amount };
-  while (n.exp >= 80 + n.level * 45) { n.exp -= 80 + n.level * 45; n.level++; n.maxHp += 12; n.hp = n.maxHp + characterBonuses(n).maxHp; n.magicAttack += 2; n.magicDefense += 1; n.maxMp += IDLE_BALANCE.mpPerLevel; n.mp = Math.min(n.maxMp + characterBonuses(n).maxMp, n.mp + IDLE_BALANCE.mpPerLevel); n.statusPoints = Math.min(270, n.statusPoints + (n.level <= 90 ? 3 : 0)); n.attack += 2; n.defense += 1; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Awans na poziom ${n.level}!`, kind: 'level' as const }].slice(-30); }
+  while (n.exp >= 80 + n.level * 45) { n.exp -= 80 + n.level * 45; n.level++; n.skillPoints = Math.min(119, n.skillPoints + 1); n.maxHp += 12; n.hp = n.maxHp + characterBonuses(n).maxHp; n.magicAttack += 2; n.magicDefense += 1; n.maxMp += IDLE_BALANCE.mpPerLevel; n.mp = Math.min(n.maxMp + characterBonuses(n).maxMp, n.mp + IDLE_BALANCE.mpPerLevel); n.statusPoints = Math.min(270, n.statusPoints + (n.level <= 90 ? 3 : 0)); n.attack += 2; n.defense += 1; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Awans na poziom ${n.level}!`, kind: 'level' as const }].slice(-30); }
   return n;
 }
 export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined, elapsedSeconds: number, now = Date.now()): CharacterSave {
@@ -39,7 +39,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
     const gear = characterBonuses(n);
     if (fight.playerClock >= 2) {
       fight.playerClock = 0;
-      const skill = !!activeSkill && fight.skillClock >= activeSkill.cooldownSeconds && n.mp >= activeSkill.manaCostWiki;
+      const skill = !!activeSkill && n.skillLevel > 0 && fight.skillClock >= activeSkill.cooldownSeconds && n.mp >= activeSkill.manaCostWiki;
       if (skill && activeSkill) {
         fight.skillClock = 0;
         n.mp -= activeSkill.manaCostWiki;
@@ -48,7 +48,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
       const attack = n.attack + gear.attack;
       const magicAttack = n.magicAttack + gear.magicAttack;
       const skillBase = skill && activeSkill?.damageType === 'magical' ? magicAttack : attack;
-      fight.bossHp -= Math.max(1, skillBase + (skill && activeSkill ? Math.floor(skillBase * activeSkill.bonusDamageRatio) : 0));
+      fight.bossHp -= Math.max(1, skillBase + (skill && activeSkill ? Math.floor(skillBase * skillDamageRatio(activeSkill, n.skillLevel)) : 0));
     }
     if (fight.bossHp <= 0) {
       n.kills++; n.yang += boss.yang; n = grantBossExp(n, boss.exp, at);
