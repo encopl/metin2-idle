@@ -1,18 +1,1 @@
-[
-  {
-    "source_id": 10,
-    "name": "Miecz+0",
-    "item_type": "weapon",
-    "attributes": [
-      {"name": "Wartość Ataku", "value": "13 - 15"},
-      {"name": "Wartość Magicznego Ataku", "value": "15 - 19"},
-      {"name": "Szybkość Ataku", "value": "+22%"}
-    ],
-    "classes": ["Wojownik", "Ninja", "Sura"],
-    "image_url": "https://db.metin2.forum/cache/icons/item/00010.png",
-    "source_url": "https://db.metin2.forum/pl/item/10-miecz-0",
-    "source_version": "GF 26.2.9",
-    "import_status": "verified_sample",
-    "imported_at": "2026-12-12"
-  }
-]
+[]

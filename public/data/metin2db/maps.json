@@ -1,13 +1,1 @@
-[
-  {
-    "source_id": 1,
-    "name": "Strefa Yongan",
-    "level_range": "1–25",
-    "faction": "Shinsoo",
-    "monster_count": 109,
-    "source_url": "https://db.metin2.forum/pl/map/1-strefa-yongan",
-    "source_version": "GF 26.2.9",
-    "import_status": "verified_sample",
-    "imported_at": "2026-12-12"
-  }
-]
+[]

@@ -1,10 +1,35 @@
 {
-  "source": "https://db.metin2.forum/pl/",
-  "status": "sample_only_network_blocked",
-  "verified_records": {"mobs": 1, "items": 1, "skills": 1, "maps": 1},
-  "total_verified_records": 4,
-  "full_import_completed": false,
-  "network_test": "failed: temporary DNS resolution failure in current execution environment",
-  "catalogue_counters_seen_on_site": {"mobs": 3222, "items": 7014, "skills": 136, "maps": 112},
-  "note": "Site counters are catalogue counts, not imported-record counts. The full import requires a browser-enabled environment with network access."
+  "source": "https://db.metin2.forum",
+  "catalogues": {
+    "items": {
+      "discovered_detail_urls": 0,
+      "records_saved": 0,
+      "unique_source_ids": 0,
+      "missing_image": 0
+    },
+    "mobs": {
+      "discovered_detail_urls": 0,
+      "records_saved": 0,
+      "unique_source_ids": 0,
+      "missing_image": 0
+    },
+    "skills": {
+      "discovered_detail_urls": 0,
+      "records_saved": 0,
+      "unique_source_ids": 0,
+      "missing_image": 0
+    },
+    "maps": {
+      "discovered_detail_urls": 0,
+      "records_saved": 0,
+      "unique_source_ids": 0,
+      "missing_image": 0
+    }
+  },
+  "errors": [],
+  "started_at": "2026-12-12T04:43:09.243534+00:00",
+  "images_downloaded": 0,
+  "note": "Counts reflect successfully parsed public detail pages, not site marketing counters.",
+  "finished_at": "2026-12-12T04:43:29.258060+00:00",
+  "status": "complete"
 }

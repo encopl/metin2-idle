@@ -1,13 +1,1 @@
-[
-  {
-    "source_id": 1,
-    "name": "Trzystronne Cięcie",
-    "description": "Tnij wroga z niesamowitą szybkością.",
-    "effects": ["Fizyczny atak walki wręcz (3x)", "Frontalny obszar efektu", "Wzmocnione przez SIŁĘ"],
-    "image_url": "https://db.metin2.forum/cache/icons/skill/warrior/samyeon_01.png",
-    "source_url": "https://db.metin2.forum/pl/skill/1-trzystronne-ciecie",
-    "source_version": "GF 26.2.9",
-    "import_status": "verified_sample",
-    "imported_at": "2026-12-12"
-  }
-]
+[]
