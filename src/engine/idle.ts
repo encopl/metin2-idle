@@ -88,9 +88,15 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
       state.enemyHp -= damage;
       if (state.enemyHp <= 0) {
         enemyDefeated = true; c.kills++; c.yang += enemy.yang;
-        c = grantExp(c, enemy.exp, t);
-        c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}: +${enemy.exp} EXP, +${enemy.yang} Yang.`, 'reward', t);
-        if (c.targetMob?.drops?.length) {
+        const levelGap = c.targetMob?.level == null ? null : c.level - c.targetMob.level;
+        const overleveled = levelGap !== null && levelGap >= 16;
+        if (overleveled) {
+          c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}. Różnica poziomów wynosi ${levelGap}; zgodnie z zasadą 16 poziomów nie przyznano EXP ani dropu.`, 'info', t);
+        } else {
+          c = grantExp(c, enemy.exp, t);
+          c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}: +${enemy.exp} EXP, +${enemy.yang} Yang.`, 'reward', t);
+        }
+        if (!overleveled && c.targetMob?.drops?.length) {
           const result = rollMobDrops(c.inventory, c.targetMob);
           c.inventory = result.inventory;
           if (result.dropped.length) {
