@@ -245,68 +245,118 @@ def parse_wiki_range(value: str | None):
 
 def normalize_source_fields(kind: str, fields: dict[str, str]) -> dict[str, Any]:
     """Typed, conservative extraction. Raw source_fields remain the evidence of record."""
-    def get(key: str):
-        return fields.get(key)
+    def get(*keys: str):
+        for key in keys:
+            value = fields.get(key)
+            if value is not None and str(value).strip():
+                return value
+        return None
+
+    def indexed(prefix: str, suffix: str, parser=parse_wiki_number, limit=16):
+        out = {}
+        for i in range(limit):
+            value = parser(get(f"{prefix}{suffix}{i}"))
+            if value is not None:
+                out[str(i)] = value
+        return out
+
     if kind == "monsters":
         return {
-            "level": parse_wiki_number(get("Monster/Layout.Level")),
-            "grade": parse_wiki_number(get("Monster/Layout.Stopień")),
+            "level": parse_wiki_number(get("Monster/Layout.Level", "Metin/Layout2.Poziom")),
+            "grade": parse_wiki_number(get("Monster/Layout.Stopień", "Metin/Layout2.Stopień")),
             "base_exp": parse_wiki_number(get("Monster/Layout.Basis-EXP")),
-            "race": get("Monster/Layout.Rasa"),
-            "spawn_locations_raw": get("Monster/Layout.Występowanie"),
+            "champion_exp": parse_wiki_number(get("Monster/Layout.Champion-EXP")),
+            "race": get("Monster/Layout.Rasa"), "element": get("Monster/Layout.Żywioł"),
+            "spawn_locations_raw": get("Monster/Layout.Występowanie", "Metin/Layout2.Występowanie"),
             "groups_raw": get("Monster/Layout.Grupa"),
-            "weapon_drops_raw": get("Monster/Layout.Drop broni"),
-            "armor_drops_raw": get("Monster/Layout.Drop zbroi"),
-            "other_drops_raw": get("Monster/Layout.Pozostały drop"),
-            "resistances": {
-                "stun": get("Monster/Layout.Odporny na Omdlenie"),
-                "slow": get("Monster/Layout.Odporny na Spowolnienie"),
-                "fear": get("Monster/Layout.Odporny na Strach"),
-            },
-            "effects": {
-                "aggressive": get("Monster/Layout.Agresywny"),
-                "stuns": get("Monster/Layout.Omdlewa"),
-                "poisons": get("Monster/Layout.Otruwa"),
-                "slows": get("Monster/Layout.Spowalnia"),
-            },
+            "weapon_drops_raw": get("Monster/Layout.Drop broni", "Metin/Layout2.Drop broni"),
+            "armor_drops_raw": get("Monster/Layout.Drop zbroi", "Metin/Layout2.Drop zbroi"),
+            "other_drops_raw": get("Monster/Layout.Pozostały drop", "Metin/Layout2.Drop pozostałych przedmiotów"),
+            "resistances": {"stun": get("Monster/Layout.Odporny na Omdlenie"),
+                "slow": get("Monster/Layout.Odporny na Spowolnienie"), "fear": get("Monster/Layout.Odporny na Strach")},
+            "effects": {"aggressive": get("Monster/Layout.Agresywny"), "stuns": get("Monster/Layout.Omdlewa"),
+                "poisons": get("Monster/Layout.Otruwa"), "slows": get("Monster/Layout.Spowalnia")},
             "combat": {"hp": None, "attack_min": None, "attack_max": None, "defense": None,
-                       "yang_min": None, "yang_max": None},
-        }
-    if kind in ("items", "weapons", "armors"):
-        attack = {str(i): parse_wiki_range(get(f"Bronie/Layout.AV{i}")) for i in range(10)}
-        magic = {str(i): parse_wiki_range(get(f"Bronie/Layout.MAV{i}")) for i in range(10)}
-        speed = {str(i): parse_wiki_number(get(f"Bronie/Layout.AS{i}")) for i in range(10)}
-        costs = {str(i): parse_wiki_number(get(f"Bronie/Layout.Costs{i}")) for i in range(10)}
-        return {
-            "required_level": parse_wiki_number(get("Bronie/Layout.Poziom") or get("Zbroje/Layout.Poziom") or get("Przedmioty/Layout.Poziom")),
-            "item_type": get("Bronie/Layout.Type") or get("Zbroje/Layout.Type") or get("Przedmioty/Layout.Type"),
-            "max_upgrade": parse_wiki_number(get("Bronie/Layout.MaxPoziomUlepszenia") or get("Zbroje/Layout.MaxPoziomUlepszenia") or get("Przedmioty/Layout.MaxPoziomUlepszenia")),
-            "attack_values_by_upgrade": {k:v for k,v in attack.items() if v is not None},
-            "magic_attack_values_by_upgrade": {k:v for k,v in magic.items() if v is not None},
-            "attack_speed_by_upgrade": {k:v for k,v in speed.items() if v is not None},
-            "upgrade_costs": {k:v for k,v in costs.items() if v is not None},
-            "price_raw": get("Bronie/Layout.Cena") or get("Zbroje/Layout.Cena") or get("Przedmioty/Layout.Cena"),
-            "source_fields_unmapped": True,
-        }
+                "yang_min": None, "yang_max": None}}
+
+    if kind == "weapons":
+        p = "Bronie/Layout."
+        lo, hi = parse_wiki_number(get(p+"PoziomMin")), parse_wiki_number(get(p+"PoziomMax"))
+        return {"required_level": lo if lo == hi else None,
+            "required_level_range": [lo, hi] if lo is not None or hi is not None else None,
+            "class": get(p+"Klasa"), "item_type": get(p+"Type"),
+            "max_upgrade": parse_wiki_number(get(p+"MaxPoziomUlepszenia")),
+            "attack_values_by_upgrade": indexed(p,"AV",parse_wiki_range),
+            "magic_attack_values_by_upgrade": indexed(p,"MAV",parse_wiki_range),
+            "attack_speed_by_upgrade": indexed(p,"AS"),
+            "upgrade_costs": indexed(p,"Costs"),
+            "price_raw": get(p+"Cena"), "source_obtain_raw": get(p+"Pochodzenie"),
+            "upgrade_materials_raw": {str(i): {n:get(p+f"{n}Upgitem{i}") for n in ("1st","2nd","3rd")
+                if get(p+f"{n}Upgitem{i}") is not None} for i in range(16)
+                if any(get(p+f"{n}Upgitem{i}") is not None for n in ("1st","2nd","3rd"))},
+            "bonus_names": [get(p+"Bonus1-Name"),get(p+"Bonus2-Name")]}
+
+    if kind == "armors":
+        p = "Zbroja/Layout."
+        def armor_index(field):
+            return {str(i):v for i in range(16) if (v:=parse_wiki_number(get(p+field+str(i)))) is not None}
+        materials = {}
+        for i in range(16):
+            row = {f"material{n}":get(p+f"Ulepszacz{n}-{i}") for n in range(1,4)}
+            row = {k:v for k,v in row.items() if v is not None}
+            if row: materials[str(i)] = row
+        return {"required_level":parse_wiki_number(get(p+"Poziom")),
+            "required_level_range":[parse_wiki_number(get(p+"PoziomMin")),parse_wiki_number(get(p+"PoziomMax"))],
+            "class":get(p+"Klasa"),"max_upgrade":parse_wiki_number(get(p+"MaxPoziomUlepszenia")),
+            "defense_by_upgrade":armor_index("Obrona-"),"movement_speed_by_upgrade":armor_index("SzybkośćRuchu-"),
+            "upgrade_costs":armor_index("KosztUlepszenia-"),"upgrade_materials_raw":materials,
+            "price_raw":get(p+"Cena"),"soulstone_slots":parse_wiki_number(get(p+"SlotyKD")),
+            "source_metin_raw":get(p+"PochodzenieMetiny"),"source_monsters_raw":get(p+"PochodzeniePotwory"),
+            "source_chests_raw":get(p+"PochodzenieSkrzynie"),"source_other_raw":get(p+"PochodzenieInne")}
+
+    if kind == "items":
+        p = "Item/Layout."
+        trade = ("Handel z NPC","Handlowanie z Graczem","Handel przez sklep","Upuszczanie","Magazynowanie","Łączenie","Poczta")
+        return {"description_raw":get(p+"Opis"),"function_raw":get(p+"Funkcja"),
+            "category_labels":[get(p+f"Kategoria{i}") for i in range(1,4)],
+            "trade_flags_raw":{k:get(p+k) for k in trade if get(p+k) is not None},
+            "origin_raw":get(p+"Pochodzenie"),"quest_links_raw":get(p+"Misje"),
+            "bonus_raw":get(p+"Bonus"),"additional_info_raw":get(p+"Inne")}
+
     if kind == "skills":
-        return {
-            "class": get("Umiejętność/Layout.Klasa"),
-            "type": get("Umiejętność/Layout.Typ"),
-            "description_raw": get("Umiejętność/Layout.Opis"),
-            "cooldown_seconds": parse_wiki_number(get("Umiejętność/Layout.CzasL-1")),
-            "mana_cost": parse_wiki_number(get("Umiejętność/Layout.KosztPE-1")),
-            "attack_values_raw": {k.split(".",1)[-1]:v for k,v in fields.items() if k.startswith("Umiejętność/Layout.Atak-")},
-        }
+        p = "Umiejętność/Layout."
+        cooldown={k:parse_wiki_number(get(p+"CzasL-"+k)) for k in ("1","M","G","P")}
+        mana={k:parse_wiki_number(get(p+"KosztPE-"+k)) for k in ("1","M","G","P")}
+        return {"class":get(p+"Klasa"),"type":get(p+"Typ"),"effect":get(p+"Efekt"),
+            "enhancement":get(p+"Wzmocnienie"),"description_raw":get(p+"Opis"),
+            "cooldown_seconds":cooldown["1"],"cooldown_by_level":{k:v for k,v in cooldown.items() if v is not None},
+            "mana_cost":mana["1"],"mana_cost_by_level":{k:v for k,v in mana.items() if v is not None},
+            "attack_values_raw":{k.split(".",1)[-1]:v for k,v in fields.items() if k.startswith(p+"Atak-")}}
+
     if kind == "maps":
-        return {
-            "empire": get("Area/Layout.Empire") or get("Area/LayoutV2.Empire"),
-            "information_raw": get("Area/Layout.Informacje") or get("Area/LayoutV2.Informacje"),
-            "teleports_raw": get("Area/Layout.Teleporter") or get("Area/LayoutV2.Teleporter"),
-            "metins_raw": get("Area/Layout.Metiny") or get("Area/LayoutV2.Metiny"),
-            "npcs_raw": get("Area/Layout.NPC") or get("Area/LayoutV2.NPC"),
-            "monsters_raw": get("Area/Layout.Potwory") or get("Area/LayoutV2.Potwory"),
-            "veins_raw": get("Area/Layout.Żyły") or get("Area/LayoutV2.Żyły"),
-        }
+        p = "Area/LayoutV2." if "Area/LayoutV2.Empire" in fields else "Area/Layout."
+        if "Mapa/Zodiak/Layout.Obszar" in fields: p = "Mapa/Zodiak/Layout."
+        return {"empire":get(p+"Empire",p+"Obszar"),"information_raw":get(p+"Informacje",p+"Info"),
+            "map_image_raw":get(p+"Map"),"teleports_raw":get(p+"Teleporter",p+"Dostępne teleporty"),
+            "elder_teleports_raw":get(p+"Staruszek"),"metins_raw":get(p+"Metiny"),
+            "npcs_raw":get(p+"NPC"),"monsters_raw":get(p+"Potwory"),"veins_raw":get(p+"Żyły")}
+
+    if kind == "quests":
+        p = "Quest/LayoutV2."
+        steps={k[len(p):]:v for k,v in fields.items() if k.startswith(p)
+            and re.match(r"\\d+(Go|Get|Kill|GetAmmount|KillAmmount)$",k[len(p):]) and v.strip()}
+        return {"level":parse_wiki_number(get(p+"Poziom")),"giver_raw":get(p+"Zadanie od"),
+            "mission_type":get(p+"Typ"),"short_description_raw":get(p+"Krótki opis"),
+            "required_items_raw":get(p+"Przedmioty"),"rewards_raw":get(p+"Nagroda"),
+            "quest_text_raw":get(p+"Treść"),"other_info_raw":get(p+"Inne"),"steps":steps}
+
+    if kind == "npcs":
+        p = "NPC/LayoutV2."
+        locations={k[len(p):]:v for k,v in fields.items() if k.startswith(p)
+            and k not in (p+"Funkcja",p+"Misje",p+"Inne",p+"Type") and v.strip()}
+        return {"type":get(p+"Type"),"function_raw":get(p+"Funkcja"),
+            "quests_raw":get(p+"Misje"),"additional_info_raw":get(p+"Inne"),"locations_raw":locations}
+
     return {"source_fields_unmapped": True}
 
 def import_run(client: WikiClient, categories: dict[str, list[str]], sample: int | None, output: Path, category_sample: bool = False):
