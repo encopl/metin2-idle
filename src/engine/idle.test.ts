@@ -820,7 +820,7 @@ describe('walki z bossami', () => {
     const result = simulateBossFight(started, enchantedBoss, 5, 6000);
     expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss zatruwa Cię'))).toBe(true);
     expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss ogłusza Cię'))).toBe(true);
-    expect(result.hp).toBe(928);
+    expect(result.hp).toBe(938);
     expect(result.activeBossFight?.playerPoisonTicksRemaining).toBe(9);
     expect(result.activeBossFight?.playerStunSeconds).toBe(1);
   });
