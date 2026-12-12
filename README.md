@@ -118,6 +118,18 @@ Dodano listy potworów z zakresów 101–108, 109–125 oraz Potwory Yohara. Imp
 - Ostatnia strona zaimportowana w tej iteracji: druga strona kategorii „Potwory” (w widoku Wiki do 200 stron na stronę).
 - To nie jest pełny import kategorii (Wiki pokazuje 1231 stron) ani szczegółowych kart. Brakujące wartości pozostają nieuzupełnione.
 
+
+## Import prototypów TMP4 (2023)
+
+- `public/data/proto_items.json`: 5 743 rekordy przedmiotów z `item_proto`, połączone z nazwami z `item_names_en`.
+- `public/data/proto_mobs.json`: 1 334 rekordy potworów z `mob_proto`, połączone z nazwami z `mob_names_en`.
+- Import zachowuje VNUM-y, typy, limity, bonusy, wartości, ulepszanie, HP, zakres DMG, DEF, EXP, Yang, odporności, enchanty i umiejętności.
+- Raport i metadane źródła: `public/data/proto_import_report.json`.
+- Źródło: [giosoares101/metin2-server](https://github.com/giosoares101/metin2-server), gamefiles TMP4 wskazane w upstream README jako wersja 2023-08-05.
+- To nie jest oficjalny dump Gameforge PL. Nazwy w tej paczce są angielskie. `mob_proto` nie zawiera tabel procentowych dropu; pole `dropItem` jest jedynie VNUM-em powiązanego przedmiotu.
+- Dane prototypów są odseparowane od rekordów polskiej Wiki i nie nadpisują jej danych.
+- Uwaga licencyjna: upstream ostrzega, że wykorzystanie komercyjne wymaga odpowiednich licencji. Przed publiczną dystrybucją lub monetyzacją gry należy zweryfikować prawa do tych danych.
+
 ## Metin2DB PL source import
 
 A resumable Playwright importer is available in `importer/metin2db-importer/`. A GitHub Actions workflow can run it from the repository's Actions tab (`Import Metin2DB PL`) without a local PC. First run with a small limit (e.g. 20), inspect `public/data/metin2db/import_report.json`, then run with limit `0` for all discoverable entries. Image mirroring is optional and should only be enabled when asset-use rights are confirmed.
