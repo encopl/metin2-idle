@@ -14,6 +14,18 @@ class ImporterTests(unittest.TestCase):
         got = extract_templates("{{Infobox|Poziom=42|EXP=1000}}")
         self.assertEqual(got["Infobox.Poziom"], "42")
         self.assertEqual(got["Infobox.EXP"], "1000")
+    def test_nested_templates_do_not_split_outer_fields(self):
+        wikitext = """{{Header|title=Example}}
+{{Monster/Layout
+|Level=3
+|Drop broni=* {{ti|Długi Miecz}} * {{ti|height=2|Łuk}}
+|Grupa=[[Wilk|Wilki]]
+}}"""
+        got = extract_templates(wikitext)
+        self.assertEqual(got["Monster/Layout.Level"], "3")
+        self.assertIn("{{ti|Długi Miecz}}", got["Monster/Layout.Drop broni"])
+        self.assertIn("{{ti|height=2|Łuk}}", got["Monster/Layout.Drop broni"])
+        self.assertEqual(got["Monster/Layout.Grupa"], "[[Wilk|Wilki]]")
     def test_no_invented_values(self):
         rec = base_record({"pageid": 1, "title": "Mob", "categories": []}, "now")
         self.assertNotIn("hp", rec)
