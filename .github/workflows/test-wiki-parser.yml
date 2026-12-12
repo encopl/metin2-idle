@@ -1,0 +1,90 @@
+name: Test Polish Metin2 Wiki parser
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  parser-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate representative page templates
+        run: |
+          python - <<'PY'
+          import json, re, time, urllib.parse, urllib.request
+
+          API = "https://pl-wiki.metin2.gameforge.com/api.php"
+          HEADERS = {"User-Agent": "Metin2IdleCatalogResearch/1.0 (read-only)"}
+
+          def api(params):
+              url = API + "?" + urllib.parse.urlencode({**params, "format":"json", "formatversion":"2"})
+              req = urllib.request.Request(url, headers=HEADERS)
+              with urllib.request.urlopen(req, timeout=40) as response:
+                  return json.loads(response.read().decode("utf-8"))
+
+          def fetch(title):
+              data = api({"action":"parse", "page":title, "prop":"wikitext"})
+              parsed = data.get("parse", {})
+              wt = parsed.get("wikitext", "")
+              if isinstance(wt, dict):
+                  wt = wt.get("*", "")
+              return parsed, str(wt)
+
+          def params_from_template(wt):
+              match = re.search(r"\{\{\s*([^|}\n]+)", wt)
+              if not match:
+                  return "", {}
+              template = match.group(1).strip()
+              body = wt[match.end():]
+              # Extract only top-level parameters; preserve multiline values.
+              result, key, value, depth = {}, None, [], 0
+              for line in body.splitlines():
+                  stripped = line.strip()
+                  if stripped.startswith("}}") and depth == 0:
+                      if key is not None:
+                          result[key] = "\n".join(value).strip()
+                      break
+                  if stripped.startswith("|") and depth == 0:
+                      if key is not None:
+                          result[key] = "\n".join(value).strip()
+                      part = stripped[1:]
+                      if "=" in part:
+                          key, first = part.split("=", 1)
+                          key = key.strip()
+                          value = [first.strip()]
+                      else:
+                          key, value = None, []
+                  elif key is not None:
+                      value.append(line)
+                  depth += line.count("{{") - line.count("}}")
+                  depth = max(depth, 0)
+              return template, result
+
+          samples = {
+              "monster": ["Dziki Pies", "Wilk", "Bera"],
+              "item": ["Miecz", "Długi Miecz", "Miecz Pełni Księżyca"],
+              "skill": ["Trzystronne Cięcie"],
+              "map": ["Yongan", "Joan", "Pyungmoo"]
+          }
+          report = {}
+          for kind, titles in samples.items():
+              report[kind] = []
+              for title in titles:
+                  try:
+                      parsed, wt = fetch(title)
+                      template, fields = params_from_template(wt)
+                      report[kind].append({
+                          "title": title,
+                          "pageid": parsed.get("pageid"),
+                          "template": template,
+                          "wikitext_length": len(wt),
+                          "nonempty_fields": {k:v[:180] for k,v in fields.items() if v},
+                          "fields": sorted(fields.keys())
+                      })
+                      time.sleep(0.35)
+                  except Exception as exc:
+                      report[kind].append({"title":title,"error":str(exc)})
+          print(json.dumps(report, ensure_ascii=False, indent=2))
+          PY
