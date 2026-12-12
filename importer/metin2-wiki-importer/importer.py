@@ -102,17 +102,68 @@ def classify(categories: list[str], title: str, rules: dict[str, list[str]]) -> 
     return {kind for kind, terms in rules.items() if any(term.casefold() in haystack for term in terms)}
 
 def extract_templates(wikitext: str) -> dict[str, str]:
-    """Keep raw template parameter values as evidence; no semantic guessing."""
+    """Parse balanced MediaWiki templates without splitting nested template values."""
+    text = re.sub(r"<!--.*?-->", "", wikitext or "", flags=re.S)
+    stack: list[int] = []
     result: dict[str, str] = {}
-    for match in re.finditer(r"\{\{\s*([^|{}]+)((?:\|[^{}]*)?)\}\}", wikitext or "", re.S):
-        template = match.group(1).strip()
-        params = match.group(2)
-        if not params: continue
-        for part in params.split("|")[1:]:
-            if "=" in part:
-                key, value = part.split("=", 1)
-                key = key.strip()
-                if key: result[f"{template}.{key}"] = value.strip()
+    i = 0
+
+    def split_top_level(body: str) -> list[str]:
+        parts, current = [], []
+        brace_depth = link_depth = 0
+        j = 0
+        while j < len(body):
+            pair = body[j:j + 2]
+            if pair == "{{":
+                brace_depth += 1
+                current.append(pair)
+                j += 2
+                continue
+            if pair == "}}" and brace_depth:
+                brace_depth -= 1
+                current.append(pair)
+                j += 2
+                continue
+            if pair == "[[":
+                link_depth += 1
+                current.append(pair)
+                j += 2
+                continue
+            if pair == "]]" and link_depth:
+                link_depth -= 1
+                current.append(pair)
+                j += 2
+                continue
+            if body[j] == "|" and brace_depth == 0 and link_depth == 0:
+                parts.append("".join(current).strip())
+                current = []
+                j += 1
+                continue
+            current.append(body[j])
+            j += 1
+        parts.append("".join(current).strip())
+        return parts
+
+    while i < len(text) - 1:
+        pair = text[i:i + 2]
+        if pair == "{{":
+            stack.append(i)
+            i += 2
+            continue
+        if pair == "}}" and stack:
+            start = stack.pop()
+            body = text[start + 2:i]
+            parts = split_top_level(body)
+            template = re.split(r"[\n]", parts[0], maxsplit=1)[0].strip() if parts else ""
+            for part in parts[1:]:
+                if "=" in part:
+                    key, value = part.split("=", 1)
+                    key = key.strip()
+                    if key:
+                        result[f"{template}.{key}"] = value.strip()
+            i += 2
+            continue
+        i += 1
     return result
 
 def import_run(client: WikiClient, categories: dict[str, list[str]], sample: int | None, output: Path):
