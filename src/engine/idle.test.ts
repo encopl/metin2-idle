@@ -808,6 +808,18 @@ describe('walki z bossami', () => {
     expect(penetrated.battleLog.some(event => event.text.includes('Przebicie obrony bossa'))).toBe(true);
   });
 
+  it('APPLY_STUN_PCT ogłusza bossa także przy zwykłym ataku', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const target = { ...boss, hp: 18000, attack_min: 0, attack_max: 0 };
+    const armed = startBossFight(character({
+      attack: 1,
+      equipment: { weapon: { vnum: 66, name: 'Ostrze ogłuszające', slot: 'weapon', applies: [{ type: 'APPLY_STUN_PCT', value: 100 }], values: [] } }
+    }), target, 1000);
+    const result = simulateBossFight(armed, target, 2, 3000);
+    expect(result.activeBossFight?.stunSeconds).toBe(2);
+    expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss został ogłuszony'))).toBe(true);
+  });
+
   it('stosuje odporność na typ broni bossa oraz blok ataku wręcz', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.99);
     const resistantBoss = { ...boss, hp: 18000, attack_min: 0, attack_max: 0, defense: 0, resistances: { sword: 50 } };
