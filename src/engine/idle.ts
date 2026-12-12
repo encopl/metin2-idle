@@ -5,9 +5,9 @@ import { statusBonuses } from '../game/status';
 
 // To są jawnie oznaczone parametry autorskiego balansu Idle, a nie statystyki z Wiki Metin2.
 export const IDLE_BALANCE = { offlineCapSeconds: 8 * 60 * 60, playerAttackEvery: 2, enemyAttackEvery: 3, respawnSeconds: 5, skillEvery: 12, mpRegenEvery: 5, mpPerLevel: 5 } as const;
-const enemyFor = (level: number, target?: MobCombatTarget | null) => target ? ({ name: target.name, hp: target.hp, attack: Math.max(1, Math.floor((target.damageMin + target.damageMax) / 2)), defense: target.defense, exp: target.exp, yang: Math.floor((target.goldMin + target.goldMax) / 2) }) : ({ name: 'Konstrukt treningowy', hp: 34 + level * 13, attack: 3 + Math.floor(level * 1.7), defense: Math.floor(level * 0.6), exp: 18 + level * 7, yang: 2 + Math.floor(level * 1.4) });
+const enemyFor = (level: number, target?: MobCombatTarget | null) => target ? ({ name: target.name, hp: target.hp, attack: Math.max(1, Math.floor((target.damageMin + target.damageMax) / 2)), defense: target.defense, exp: target.exp, yang: Math.floor((target.goldMin + target.goldMax) / 2), battleType: target.battleType ?? 'MELEE', magicResistance: target.resistances?.magic ?? 0 }) : ({ name: 'Konstrukt treningowy', hp: 34 + level * 13, attack: 3 + Math.floor(level * 1.7), defense: Math.floor(level * 0.6), exp: 18 + level * 7, yang: 2 + Math.floor(level * 1.4), battleType: 'MELEE', magicResistance: 0 });
 export function equipmentBonuses(c: CharacterSave) {
-  const result = { attack: 0, defense: 0, maxHp: 0, maxMp: 0 };
+  const result = { attack: 0, defense: 0, maxHp: 0, maxMp: 0, magicAttack: 0, magicDefense: 0 };
   for (const item of Object.values(c.equipment ?? {})) {
     if (!item) continue;
     for (const apply of item.applies ?? []) {
@@ -24,7 +24,7 @@ export function characterBonuses(c: CharacterSave) {
   const gear = equipmentBonuses(c);
   const spec = specializationBonuses(c);
   const status = statusBonuses(c);
-  return { attack: gear.attack + spec.attack + status.attack, defense: gear.defense + spec.defense + status.defense, maxHp: gear.maxHp + spec.maxHp + status.maxHp, maxMp: status.maxMp, magicAttack: status.magicAttack, magicDefense: status.magicDefense, dodge: status.dodge };
+  return { attack: gear.attack + spec.attack + status.attack, defense: gear.defense + spec.defense + status.defense, maxHp: gear.maxHp + spec.maxHp + status.maxHp, maxMp: status.maxMp, magicAttack: gear.magicAttack + status.magicAttack, magicDefense: gear.magicDefense + status.magicDefense, dodge: status.dodge };
 }
 // Neutral-rate interpretation verified against the source server code:
  // Type=drop: chanceRaw is a percentage scaled by 10,000 and compared with a 4,000,000 range.
@@ -105,7 +105,10 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
         c.battleLog = addLog(c.battleLog, `Użyto umiejętności: ${activeSkill.name} (-${activeSkill.manaCostWiki} PE).`, 'hit', t);
       }
       const effectiveAttack = c.attack + gear.attack;
-      const damage = Math.max(1, effectiveAttack - enemy.defense + (skill && activeSkill ? Math.floor(effectiveAttack * activeSkill.bonusDamageRatio) : 0));
+      const effectiveMagicAttack = c.magicAttack + gear.magicAttack;
+      const damage = skill && activeSkill?.damageType === 'magical'
+        ? (() => { const resistance = Math.max(0, Math.min(100, enemy.magicResistance)); const resisted = Math.max(1, effectiveMagicAttack - Math.floor(effectiveMagicAttack * resistance / 100)); return resisted + Math.floor(resisted * activeSkill.bonusDamageRatio); })()
+        : Math.max(1, effectiveAttack - enemy.defense + (skill && activeSkill ? Math.floor(effectiveAttack * activeSkill.bonusDamageRatio) : 0));
       state.enemyHp -= damage;
       if (state.enemyHp <= 0) {
         enemyDefeated = true; c.kills++; c.yang += enemy.yang;
@@ -130,7 +133,9 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
     }
     if (!enemyDefeated && state.enemyClock >= IDLE_BALANCE.enemyAttackEvery) {
       state.enemyClock = 0;
-      const damage = Math.max(1, enemy.attack - (c.defense + gear.defense));
+      const magicEnemy = enemy.battleType === 'MAGIC';
+      const incomingDefense = magicEnemy ? c.magicDefense + gear.magicDefense : c.defense + gear.defense + gear.dodge;
+      const damage = Math.max(1, enemy.attack - incomingDefense);
       c.hp -= damage;
       if (c.hp <= 0) { c.hp = 0; state.respawn = IDLE_BALANCE.respawnSeconds; c.battleLog = addLog(c.battleLog, 'Postać została pokonana. Odzyskuje siły i wraca do treningu.', 'death', t); }
     }
