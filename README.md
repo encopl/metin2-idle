@@ -271,3 +271,12 @@ Z prototypu TMP4 po dokładnym VNUM importowane są również enchanty ataków. 
 - Odporność z ekwipunku jest sumowana, a następnie ograniczana do 75%. Nieznane typy i neutralny żywioł nie przyznają fikcyjnej odporności.
 - Podsumowanie bonusów bossowych pokazuje również odporności na lód, ziemię i mrok.
 - Testy obejmują wszystkie sześć żywiołów osobno dla zwykłych potworów i bossów. Wartości limitu są balansem Idle; nie należy ich traktować jako kompletnego odtworzenia serwerowych wzorów PvM.
+
+## Ulepszanie przedmiotów – pierwszy etap
+
+- Przedmioty w plecaku zapisują własny poziom ulepszenia (+0 do +9); migracja bazy Dexie v12 uzupełnia starsze zapisy poziomem +0.
+- Przycisk ulepszania pojawia się, gdy prototyp przedmiotu wskazuje istniejący kolejny VNUM przez pole `refine`.
+- Sukces zamienia jedną sztukę na przedmiot z kolejnego VNUM. Poziom ulepszenia jest zachowywany jako osobne pole zapisu.
+- Niepowodzenie pobiera koszt Yang, ale nie niszczy przedmiotu i nie obniża jego poziomu.
+- Aktualny autorski balans Idle: szanse +0→+1 do +8→+9 wynoszą kolejno 90%, 85%, 80%, 70%, 60%, 50%, 40%, 30% i 20%; koszty wynoszą 1 000, 2 500, 5 000, 10 000, 20 000, 40 000, 75 000, 125 000 i 200 000 Yang.
+- To jawna tabela balansu Idle, a nie odtworzenie serwerowej `refine_proto`. Materiały i kamienie ulepszające zostaną podłączone dopiero po imporcie wiarygodnych receptur; gra nie udaje, że zna brakujące koszty materiałowe.
