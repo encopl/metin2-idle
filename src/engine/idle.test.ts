@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { CharacterSave, MobCombatTarget } from '../database/db';
+import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
+import { bossCooldownLeft, canFightBoss, simulateBossFight, startBossFight } from './bosses';
 import { equipmentBonuses, rollMobDrops, simulate } from './idle';
 
 function character(overrides: Partial<CharacterSave> = {}): CharacterSave {
@@ -91,5 +92,44 @@ describe('silnik walki i nagród', () => {
     }] }));
     expect(result.dropped).toHaveLength(1);
     expect(result.dropped[0]).toMatchObject({ vnum: 202, quantity: 2 });
+  });
+});
+
+describe('walki z bossami', () => {
+  const boss: BossRecord = {
+    id: 'test-boss',
+    name: 'Testowy boss',
+    level: 10,
+    hp: 1,
+    attack_min: 0,
+    attack_max: 0,
+    defense: 0,
+    exp: 10,
+    yang: 5,
+    source: { url: 'https://example.invalid/wiki', page_id: null }
+  };
+
+  it('kończy walkę po zwycięstwie, przyznaje nagrody i uruchamia cooldown', () => {
+    const started = startBossFight(character(), boss, 1000);
+    expect(started.activeBossFight?.bossId).toBe(boss.id);
+    const result = simulateBossFight(started, boss, 2, 3000);
+    expect(result.activeBossFight).toBeNull();
+    expect(result.kills).toBe(1);
+    expect(result.exp).toBe(10);
+    expect(result.yang).toBe(5);
+    expect(bossCooldownLeft(result, boss.id, 3000)).toBeGreaterThan(0);
+    expect(canFightBoss(result, boss, 3000)).toBe(false);
+  });
+
+  it('uwzględnia bonus ataku z wyposażenia w walce z bossem', () => {
+    const geared = character({
+      equipment: {
+        weapon: { vnum: 10, name: 'Miecz', slot: 'weapon', applies: [{ type: 'APPLY_ATT_GRADE_BONUS', value: 7 }], values: [0, 0, 0, 0, 0] }
+      }
+    });
+    const started = startBossFight(geared, { ...boss, hp: 26 }, 1000);
+    const result = simulateBossFight(started, { ...boss, hp: 26 }, 2, 3000);
+    expect(result.activeBossFight).toBeNull();
+    expect(result.kills).toBe(1);
   });
 });
