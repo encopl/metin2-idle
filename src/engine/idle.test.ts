@@ -470,6 +470,23 @@ describe('walki z bossami', () => {
     expect(bossElementResistance(geared, { ...boss, element: 'wind' })).toBe(75);
   });
 
+  it('rzeczywiście zwiększa obrażenia w symulacji walki z bossem po założeniu bonusu rasowego', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    const target = { ...boss, hp: 18000, attack_min: 0, attack_max: 0, raceBonus: 'APPLY_ATTBONUS_UNDEAD' as const };
+    const plain = startBossFight(character({ attack: 100 }), target, 1000);
+    const geared = startBossFight(character({
+      attack: 100,
+      equipment: {
+        weapon: { vnum: 50, name: 'Broń na nieumarłe', slot: 'weapon', applies: [{ type: 'APPLY_ATTBONUS_UNDEAD', value: 50 }], values: [] }
+      }
+    }), target, 1000);
+    const plainResult = simulateBossFight(plain, target, 2, 3000);
+    const gearedResult = simulateBossFight(geared, target, 2, 3000);
+    const damageText = (result: CharacterSave) => result.battleLog.map(event => event.text).filter(text => text.includes('Zadajesz bossowi')).at(-1);
+    expect(damageText(plainResult)).toContain('100 obrażeń');
+    expect(damageText(gearedResult)).toContain('150 obrażeń');
+  });
+
   it('zapewnia postęp obrażeń przeciw bossom o dużym HP, a lepszy atak skraca walkę', () => {
     expect(soloBossDamage(1, 999, 18000)).toBe(100);
     expect(soloBossDamage(120, 20, 18000)).toBe(100);
