@@ -1,5 +1,5 @@
 import type { BossFightSave, BossRecord, CharacterSave, MobCombatTarget, MobDropEntry, MobDropGroup } from '../database/db';
-import { applyMobWeaponResistance, characterBonuses, equipmentApplyResistance, IDLE_BALANCE, metin2CombatChance, mobWeaponResistance, rollDropGroups } from './idle';
+import { applyMobWeaponResistance, characterBonuses, equipmentApplyResistance, IDLE_BALANCE, metin2CombatChance, mobWeaponResistance, POISON_LEVEL_ADJUST, rollDropGroups } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 
 export const BOSS_MAX_ELEMENTAL_RESISTANCE = 75;
@@ -218,6 +218,25 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
     if (fight.burnSeconds && fight.burnSeconds > 0) fight.burnSeconds--;
     if (fight.stunSeconds && fight.stunSeconds > 0) fight.stunSeconds--;
     if (fight.slowSeconds && fight.slowSeconds > 0) fight.slowSeconds--;
+    if ((fight.playerStunSeconds ?? 0) > 0) fight.playerStunSeconds = Math.max(0, fight.playerStunSeconds! - 1);
+    if ((fight.playerPoisonTicksRemaining ?? 0) > 0) {
+      fight.playerPoisonClock = (fight.playerPoisonClock ?? 0) + 1;
+      if (fight.playerPoisonClock >= 3) {
+        fight.playerPoisonClock = 0;
+        fight.playerPoisonTicksRemaining = Math.max(0, fight.playerPoisonTicksRemaining! - 1);
+        const poisonRate = Math.max(0, 50 - equipmentApplyResistance(n, 'APPLY_POISON_REDUCE'));
+        const poisonDamage = Math.floor((n.maxHp + characterBonuses(n).maxHp) * poisonRate / 1000);
+        if (poisonDamage > 0) {
+          n.hp = Math.max(0, n.hp - poisonDamage);
+          n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `☠️ Trucizna odbiera Ci ${poisonDamage} PŻ.`, kind: 'hit' as const }].slice(-30);
+        }
+        if (n.hp <= 0) {
+          n.hp = 0; fight.playerPoisonTicksRemaining = 0; n.activeBossFight = null;
+          n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Nie udało się pokonać bossa ${boss.name}. Walka zakończona porażką.`, kind: 'death' as const }].slice(-30);
+          break;
+        }
+      }
+    }
     if (fight.effectClock >= 3) {
       fight.effectClock = 0;
       if ((fight.poisonSeconds ?? 0) > 0) { const dot = Math.max(1, Math.floor(boss.hp! * 0.008)); fight.bossHp -= dot; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `☠️ Trucizna zadaje bossowi ${dot} obrażeń.`, kind: 'hit' as const }].slice(-30); }
@@ -225,7 +244,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
     }
     for (const candidate of activeSkills) if (candidate.role !== 'passive' && candidate.cooldownSeconds !== null && skillProgressFor(n, candidate).basicPoints > 0) fight.skillClocks![candidate.id] = (fight.skillClocks![candidate.id] ?? 0) + 1;
     const gear = characterBonuses(n);
-    if (fight.playerClock >= 2) {
+    if (fight.playerClock >= 2 && (fight.playerStunSeconds ?? 0) <= 0) {
       fight.playerClock = 0;
       const skill = activeSkills.find(candidate => {
         if (candidate.role === 'passive' || candidate.cooldownSeconds === null) return false;
@@ -289,6 +308,24 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
       const magicBoss = battleType === 'MAGIC';
       const rangedBoss = battleType === 'RANGE';
       const specialBoss = battleType === 'SPECIAL';
+      const enchant = boss.enchant;
+      if (!specialBoss && enchant) {
+        const poisonChance = Math.max(0, Math.min(100, enchant.poison ?? 0));
+        if (poisonChance > 0 && (fight.playerPoisonTicksRemaining ?? 0) <= 0 && Math.random() * 100 < poisonChance) {
+          const levelGap = boss.level === null ? 0 : n.level - boss.level;
+          const levelAdjust = levelGap > 0 ? POISON_LEVEL_ADJUST[Math.min(8, levelGap)] : 100;
+          if (levelGap <= 0 || Math.random() * 100 < levelAdjust) {
+            fight.playerPoisonTicksRemaining = 10;
+            fight.playerPoisonClock = 2;
+            n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `☠️ Boss ${boss.name} zatruwa Cię!`, kind: 'hit' as const }].slice(-30);
+          }
+        }
+        const stunChance = Math.max(0, Math.min(100, enchant.stun ?? 0));
+        if (stunChance > 0 && (fight.playerStunSeconds ?? 0) <= 0 && Math.random() * 100 < stunChance) {
+          fight.playerStunSeconds = 2;
+          n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `💫 Boss ${boss.name} ogłusza Cię!`, kind: 'hit' as const }].slice(-30);
+        }
+      }
       const blocked = !magicBoss && !rangedBoss && !specialBoss && gear.blockChance > 0 && Math.random() * 100 < Math.min(100, gear.blockChance);
       const dodged = rangedBoss && gear.dodge > 0 && Math.random() * 100 < Math.min(100, gear.dodge);
       if (blocked || dodged) {
