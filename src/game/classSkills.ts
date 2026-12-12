@@ -1,3 +1,5 @@
+import type { CharacterSave, SkillProgressSave } from '../database/db';
+
 export type SkillRole = 'attack' | 'heal' | 'passive';
 export interface ClassSkill {
   id: string;
@@ -105,4 +107,18 @@ export function skillForSpecialization(specializationId: string): ClassSkill | n
 export function skillDamageRatio(skill: ClassSkill, skillLevel: number): number {
   if (skillLevel < 1) return 0;
   return skill.bonusDamageRatio + (Math.max(1, Math.min(17, Math.floor(skillLevel))) - 1) * 0.05;
+}
+
+export function skillProgressFor(character: CharacterSave, skill: ClassSkill): SkillProgressSave {
+  const saved = character.skillProgress?.[skill.id];
+  if (saved) return saved;
+  const legacySkill = skillForSpecialization(character.specializationId);
+  if (legacySkill?.id === skill.id) return {
+    basicPoints: Math.min(17, character.skillLevel),
+    mastery: character.skillMastery,
+    bookSuccesses: character.skillBookSuccesses,
+    stoneSuccesses: character.skillStoneSuccesses,
+    nextAttemptAt: character.skillNextBookAt
+  };
+  return { basicPoints: 0, mastery: 'basic', bookSuccesses: 0, stoneSuccesses: 0, nextAttemptAt: 0 };
 }
