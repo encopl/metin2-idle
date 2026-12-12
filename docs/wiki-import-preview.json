@@ -1,6 +1,6 @@
 {
   "report": {
-    "imported_at": "2026-12-12T06:12:35.746913+00:00",
+    "imported_at": "2026-12-12T10:59:56.136427+00:00",
     "counts": {
       "items": 4689,
       "weapons": 170,
@@ -148,15 +148,18 @@
           "categories": []
         },
         "normalized": {
-          "required_level": null,
-          "item_type": null,
-          "max_upgrade": null,
-          "attack_values_by_upgrade": {},
-          "magic_attack_values_by_upgrade": {},
-          "attack_speed_by_upgrade": {},
-          "upgrade_costs": {},
-          "price_raw": null,
-          "source_fields_unmapped": true
+          "description_raw": null,
+          "function_raw": null,
+          "category_labels": [
+            null,
+            null,
+            null
+          ],
+          "trade_flags_raw": {},
+          "origin_raw": null,
+          "quest_links_raw": null,
+          "bonus_raw": null,
+          "additional_info_raw": null
         },
         "source_fields_preview": {}
       },
@@ -172,15 +175,18 @@
           "categories": []
         },
         "normalized": {
-          "required_level": null,
-          "item_type": null,
-          "max_upgrade": null,
-          "attack_values_by_upgrade": {},
-          "magic_attack_values_by_upgrade": {},
-          "attack_speed_by_upgrade": {},
-          "upgrade_costs": {},
-          "price_raw": null,
-          "source_fields_unmapped": true
+          "description_raw": null,
+          "function_raw": null,
+          "category_labels": [
+            null,
+            null,
+            null
+          ],
+          "trade_flags_raw": {},
+          "origin_raw": null,
+          "quest_links_raw": null,
+          "bonus_raw": null,
+          "additional_info_raw": null
         },
         "source_fields_preview": {}
       }
@@ -198,7 +204,12 @@
           "categories": []
         },
         "normalized": {
-          "required_level": null,
+          "required_level": 5,
+          "required_level_range": [
+            5,
+            5
+          ],
+          "class": "Ninja",
           "item_type": "sztylety",
           "max_upgrade": null,
           "attack_values_by_upgrade": {
@@ -268,7 +279,22 @@
             "9": 75000
           },
           "price_raw": "400 {{ti|Yang}}",
-          "source_fields_unmapped": true
+          "source_obtain_raw": "* '''Metiny:''' -\n* '''Potwory:''' [[Bezduszna Eun-Jung]], [[Pustynny Lis]], [[Głodny Alfa Wilk]]\n* '''Skrzynie:''' -\n* '''Misje:''' -\n* '''Inne:''' Możliwość zakupu u [[Handlarz Bronią|Handlarza Bronią]]",
+          "upgrade_materials_raw": {
+            "7": {
+              "1st": "2x {{ti2|Futro Wilka +}}"
+            },
+            "8": {
+              "1st": "2x {{ti2|Niedźwiedzia Skóra +}}"
+            },
+            "9": {
+              "1st": "2x {{ti2|Ozdobna Spinka Do Włosów}}"
+            }
+          },
+          "bonus_names": [
+            null,
+            null
+          ]
         },
         "source_fields_preview": {
           "Bronie/Layout.Nazwa": "",
@@ -303,7 +329,12 @@
           "categories": []
         },
         "normalized": {
-          "required_level": null,
+          "required_level": 30,
+          "required_level_range": [
+            30,
+            30
+          ],
+          "class": "Szaman",
           "item_type": "dzwon",
           "max_upgrade": null,
           "attack_values_by_upgrade": {
@@ -414,7 +445,12 @@
             "9": 150000
           },
           "price_raw": null,
-          "source_fields_unmapped": true
+          "source_obtain_raw": "* '''Metiny:''' -\n* '''Potwory:''' [[Młody Człowiek Skorpion]], [[Przekl. Nieb. Alfa Wilk]], [[Przekl. Niedźw. Grizzly]], [[Przeklęty Nieb. Wilk]], [[Skorpion Łucznik]]\n* '''Skrzynie:''' -\n* '''Misje:''' -\n* '''Inne:''' -",
+          "upgrade_materials_raw": {},
+          "bonus_names": [
+            null,
+            null
+          ]
         },
         "source_fields_preview": {
           "Bronie/Layout.Nazwa": "",
@@ -452,14 +488,89 @@
         },
         "normalized": {
           "required_level": null,
-          "item_type": null,
+          "required_level_range": [
+            105,
+            115
+          ],
+          "class": "Likan",
           "max_upgrade": null,
-          "attack_values_by_upgrade": {},
-          "magic_attack_values_by_upgrade": {},
-          "attack_speed_by_upgrade": {},
-          "upgrade_costs": {},
+          "defense_by_upgrade": {
+            "0": 140,
+            "1": 150,
+            "2": 154,
+            "3": 160,
+            "4": 170,
+            "5": 184,
+            "6": 204,
+            "7": 234,
+            "8": 276,
+            "9": 340
+          },
+          "movement_speed_by_upgrade": {
+            "0": -15,
+            "1": -15,
+            "2": -15,
+            "3": -12,
+            "4": -9,
+            "5": -6,
+            "6": -4,
+            "7": -2,
+            "8": -1
+          },
+          "upgrade_costs": {
+            "1": 7500,
+            "2": 15000,
+            "3": 25000,
+            "4": 40000,
+            "5": 65000,
+            "6": 90000,
+            "7": 120000,
+            "8": 150000,
+            "9": 250000
+          },
+          "upgrade_materials_raw": {
+            "1": {
+              "material1": "1x {{ti2|Szary Barwnik}}"
+            },
+            "2": {
+              "material1": "1x {{ti2|Szary Barwnik}}",
+              "material2": "1x {{ti2|Mithril}}"
+            },
+            "3": {
+              "material1": "2x {{ti2|Szary Barwnik}}",
+              "material2": "1x {{ti2|Mithril}}"
+            },
+            "4": {
+              "material1": "2x {{ti2|Szary Barwnik}}",
+              "material2": "2x {{ti2|Mithril}}"
+            },
+            "5": {
+              "material1": "3x {{ti2|Szary Barwnik}}",
+              "material2": "2x {{ti2|Mithril}}"
+            },
+            "6": {
+              "material1": "3x {{ti2|Szary Barwnik}}",
+              "material2": "3x {{ti2|Mithril}}"
+            },
+            "7": {
+              "material1": "4x {{ti2|Mithril}}",
+              "material2": "1x {{ti2|Dwutlenek Tytanu}}"
+            },
+            "8": {
+              "material1": "4x {{ti2|Mithril}}",
+              "material2": "1x {{ti2|Agat}}"
+            },
+            "9": {
+              "material1": "4x {{ti2|Mithril}}",
+              "material2": "1x {{ti2|Kamień Księżycowy}}"
+            }
+          },
           "price_raw": null,
-          "source_fields_unmapped": true
+          "soulstone_slots": 3,
+          "source_metin_raw": null,
+          "source_monsters_raw": null,
+          "source_chests_raw": null,
+          "source_other_raw": "[[Kawuco]]"
         },
         "source_fields_preview": {
           "Uszlachetnianie/NPC/Layout.Przedmiot": "{{PAGENAME}}",
@@ -494,15 +605,65 @@
           "categories": []
         },
         "normalized": {
-          "required_level": null,
-          "item_type": null,
+          "required_level": 9,
+          "required_level_range": [
+            null,
+            null
+          ],
+          "class": "Sura",
           "max_upgrade": null,
-          "attack_values_by_upgrade": {},
-          "magic_attack_values_by_upgrade": {},
-          "attack_speed_by_upgrade": {},
-          "upgrade_costs": {},
+          "defense_by_upgrade": {
+            "0": 21,
+            "1": 27,
+            "2": 33,
+            "3": 39,
+            "4": 45,
+            "5": 51,
+            "6": 57,
+            "7": 63,
+            "8": 69,
+            "9": 75
+          },
+          "movement_speed_by_upgrade": {
+            "0": -2,
+            "1": -2,
+            "2": -2,
+            "3": -2,
+            "4": -2,
+            "5": -2,
+            "6": -2,
+            "7": -2,
+            "8": -2,
+            "9": -2
+          },
+          "upgrade_costs": {
+            "1": 600,
+            "2": 1200,
+            "3": 2500,
+            "4": 5000,
+            "5": 10000,
+            "6": 20000,
+            "7": 30000,
+            "8": 45000,
+            "9": 75000
+          },
+          "upgrade_materials_raw": {
+            "7": {
+              "material1": "2x {{ti2|Żółć Niedźwiedzia}}"
+            },
+            "8": {
+              "material1": "1x {{ti2|Ornament}}"
+            },
+            "9": {
+              "material1": "2x {{ti2|Czarny Uniform}}"
+            }
+          },
           "price_raw": null,
-          "source_fields_unmapped": true
+          "soulstone_slots": 1,
+          "source_metin_raw": "[[Metin Bitwy]]",
+          "source_monsters_raw": "[[Głodny Niedźw.]], [[Głodny Nieb. Wilk]], [[Li-An]], [[Tygrys]], [[Young-Ji]], [[Lykos]]",
+          "source_chests_raw": null,
+          "source_other_raw": "Nagroda za misję [[Zdobądź Futro Szarego Wilka]]"
         },
         "source_fields_preview": {
           "Zbroja/Layout.MaxPoziomUlepszenia": "",
@@ -542,11 +703,13 @@
           "level": 121,
           "grade": 3,
           "base_exp": null,
+          "champion_exp": 35,
           "race": "Diabły",
+          "element": "Element Mroku",
           "spawn_locations_raw": "* [[Jaskinie Gnolli (drugi poziom)]]",
-          "groups_raw": "",
-          "weapon_drops_raw": "",
-          "armor_drops_raw": "",
+          "groups_raw": null,
+          "weapon_drops_raw": null,
+          "armor_drops_raw": null,
           "other_drops_raw": "'''Talizmany:''' (+0)\n* {{ti|Talizman Woli INT}}\n* {{ti|Talizman Woli ODP}}\n* {{ti|Talizman Woli SIŁA}}\n* {{ti|Talizman Woli WIT}}\n\n'''Odłamki:'''\n* {{ti|Szary Odłamek}}\n* {{ti|Żółty Odłamek}}\n* {{ti|Fioletowy Odłamek}}\n* {{ti|Czerwony Odłamek}}\n* {{ti|Żółty Lśniący Odłamek}}\n\n'''Ulepszacze:'''\n* {{ti|Róg Trolla}}\n* {{ti|Srebrne Płyty}}\n* {{ti|Stalowe Płyty}}\n* {{ti|Twarda Skóra}}\n* {{ti|Wzór Rękawicy}}",
           "resistances": {
             "stun": "Nie",
@@ -604,11 +767,13 @@
           "level": 126,
           "grade": null,
           "base_exp": null,
+          "champion_exp": 35,
           "race": "Diabły",
+          "element": "Element Mroku",
           "spawn_locations_raw": "* [[Jaskinie Gnolli (drugi poziom)]]",
-          "groups_raw": "",
-          "weapon_drops_raw": "",
-          "armor_drops_raw": "",
+          "groups_raw": null,
+          "weapon_drops_raw": null,
+          "armor_drops_raw": null,
           "other_drops_raw": "'''Ulepszacze:'''\n* {{ti|Twarda Skóra}}\n\n'''Inne:'''\n* {{ti|Kamień Duchowy}}\n* {{ti|Bohat. Księga Zwierza}}\n* {{ti|Skrzynia Mistrza Ahtrina}}",
           "resistances": {
             "stun": "Tak",
@@ -667,7 +832,9 @@
         "normalized": {
           "empire": null,
           "information_raw": "* Została wprowadzona w [[Wersja 21.0|Wersji 21.0]].\n\n* Wola SungMa  (SIŁA) : 35\n* Wola SungMa  (WIT)  : 25\n* Wola SungMa  (ODP)  : 35\n* Wola SungMa  (INT)  : 40",
-          "teleports_raw": null,
+          "map_image_raw": "[[Plik:1. poziom Świątyni Węży.png|250px]]",
+          "teleports_raw": "* [[Przełęcz Yilad]]\n* [[Świątynia Węży]]",
+          "elder_teleports_raw": null,
           "metins_raw": "* [[Metin Wężowy Przestrzeni]]",
           "npcs_raw": "* {{tm|Statua Węży}}",
           "monsters_raw": "* {{tm|Kappa Łowca}}\n* {{tm|Kappa Czarodziej}}\n* {{tm|Kappa Robotnik}}\n* {{tm|Kappa Żołnierz (lvl-123)}}\n* {{tm|Kappa Żołnierz (lvl-124)}}\n* {{tm|Skażony Generał (mrok)}}\n* {{tm|Skażony Mnich (ziemia)}}\n* {{tm|Skażony Mnich (mrok)}}\n* {{tm|Skażony Wojownik (ziemia)}}\n* {{tm|Skażony Wojownik (mrok)}}\n* {{tm|Skażony Zadziora (ziemia)}}\n* {{tm|Skażony Zadziora (mrok)}}\n* {{tm|Skażony Żołnierz (ziemia)}}\n* {{tm|Skażony Żołnierz (mrok)}}\n* {{tm|Potężny Kappa}} ('''BOSS''')",
@@ -705,11 +872,13 @@
         "normalized": {
           "empire": "neutral",
           "information_raw": "* Wejście od '''Lv. 1'''.\n* Przez graczy inaczej nazywany V2.\n* Aby wejść należy przekazać {{ti|Przepustka|Przepustkę}} Strażnikowi {{tm|Chuk-Sal}} znajdującemu się na końcu [[Kuahklo Dong|Kuahlo Dong]] (1 loch pająków).\n* Od Lv. 78 [[Potwory|potwory]] nie potrafią nas [[Otrucie|otruć]].\n* Przedmioty takie jak bronie lub hełmy w tym lochu wypadają od Lv. 60.\n* '''Nowość:''' Od czasu wprowadzenia [[Grota Wygnańców|Groty Wygnańców]], od Lv. 75 wypadają bronie na Lv. 65, max +5.\n* Dużo osób przychodzi tutaj dropić różne [[Drop_alternatywny#Przedmioty_Eventowe|Przedmioty Eventowe]].\n* Na końcu lochu znajduje się teleport, który umożliwia przedostanie się do [[3 Loch Pająków|3 lochu pająków]] (V3)\n* Można wykonać tu [[File:Misja.png|25px]] [[Polowania]] 61, 64 i 65\n* [[Potwory]] na tej mapie <b>NIE</b> są agresywne (z wyjątkiem <b>BOSSA</b>).\n* Na potwory na tej mapie działają bonusy:<ul>\n* [[Silny przeciwko Potworom]]\n* [[Siła w walce z insektami]] ( <b>TYLKO</b> Pająki ) oraz\n[[Plik:Element Wiatru.png|25px]] [[Element Wiatru]] <b>TYLKO</b> ''Królowa Pająków'' <b>(BOSS)</b>:\n* [[Siła Wiatru]]\n* [[Odporność na Wiatr]]\n* [[Grafika:Talizman Wiatru.png|25px]] [[Talizman Wiatru]]\nOd [[Wersja 20.5|wersji <b>20.5</b>]]<br>\n[[Plik:Element Ognia.png|25px]] [[Element Ognia]] wszystkie potwory, <b>OPRÓCZ</b> ''Królowej Pająków'':\n* [[Siła Ognia]]\n* [[Odporność na Ogień]]\n* [[Grafika:Talizman Ognia.png|25px]] [[Talizman Ognia]]",
-          "teleports_raw": "",
-          "metins_raw": "",
+          "map_image_raw": "[[Plik:2 loch pająków mapa.png|300px]]",
+          "teleports_raw": "* [[3 Loch Pająków]]",
+          "elder_teleports_raw": null,
+          "metins_raw": null,
           "npcs_raw": "* {{tm|Pung-Ho}} (385,274)",
           "monsters_raw": "* {{tm|Czerw. Śmier. Truj. Paj. v2}}\n* {{tm|Królowa Pająków}} <b>(BOSS)</b>\n* {{tm|Mały Trujący Pająk v2}}\n* {{tm|Pustynny Zawadiaka v2}}\n* {{tm|Skorpion Łucznik v2}}\n* {{tm|Szpon. Trujący Pająk v2}}\n* {{tm|Śmiert. Trujący Pająk v2}}\n* {{tm|Trujący Pająk Żołnierz v2}}\n* {{tm|Wężowy Łucznik v2}}\n* {{tm|Wężowy Miecznik v2}}",
-          "veins_raw": ""
+          "veins_raw": null
         },
         "source_fields_preview": {
           "Area/LayoutV2.Logo": "2_Loch_Pajakow-Panorama",
@@ -743,7 +912,15 @@
           "categories": []
         },
         "normalized": {
-          "source_fields_unmapped": true
+          "level": 120,
+          "giver_raw": "[[File:Komandor z Yohara.png|200px]]",
+          "mission_type": null,
+          "short_description_raw": "* Porozmawiaj z [[Komandor z Yohara|Komandorem z Yohara]]\n* Zniszcz 3 kamienie Metin w Dongan\n* Wróć do [[Komandor z Yohara|Komandorem z Yohara]]",
+          "required_items_raw": null,
+          "rewards_raw": "* 1x {{ti|Klucz do Skrz. Sk. Dong.}}",
+          "quest_text_raw": null,
+          "other_info_raw": "'''Misja powtarzalna, resetowana codzień o 00:00.'''",
+          "steps": {}
         },
         "source_fields_preview": {
           "Quest/LayoutV2.Poziom": "120",
@@ -771,7 +948,15 @@
           "categories": []
         },
         "normalized": {
-          "source_fields_unmapped": true
+          "level": 120,
+          "giver_raw": "[[File:Łowca Głów (Seoganland).png|200px]]",
+          "mission_type": null,
+          "short_description_raw": "* Porozmawiaj z [[Łowca Głów (Seoganland)|Łowcą Głów (Seoganland)]]\n* Zniszcz 3 kamienie Metin w Seoganland.\n* Wróć do [[Łowca Głów (Seoganland)|Łowcą Głów (Seoganland)]]",
+          "required_items_raw": null,
+          "rewards_raw": "*{{ti|Klucz do Skrz. Sk. Seog}}",
+          "quest_text_raw": null,
+          "other_info_raw": "'''Misja powtarzalna, resetowana codzień o 00:00.'''",
+          "steps": {}
         },
         "source_fields_preview": {
           "Quest/LayoutV2.Poziom": "120",
@@ -803,9 +988,23 @@
         "normalized": {
           "class": "[[Szaman|Szaman Leczenie]]",
           "type": "SB",
+          "effect": "Zwiększa wartość ataku.",
+          "enhancement": "Inteligencja (+), Siła (+).",
           "description_raw": "Zwiększa nieznacznie atak. Można użyć na graczu.",
           "cooldown_seconds": 10,
+          "cooldown_by_level": {
+            "1": 10,
+            "M": 10,
+            "G": 10,
+            "P": 10
+          },
           "mana_cost": 66,
+          "mana_cost_by_level": {
+            "1": 66,
+            "M": 120,
+            "G": 158,
+            "P": 210
+          },
           "attack_values_raw": {}
         },
         "source_fields_preview": {
@@ -843,9 +1042,23 @@
         "normalized": {
           "class": "[[Wojownik|Wojownik Ciało]]",
           "type": "SB",
+          "effect": "Zwiększa siłę ataku.",
+          "enhancement": "Siła (++), Poziom Postaci",
           "description_raw": "Skill podstawowy wojownika body. Skill ten zwiększa nasz atak i siłę naszych skilli. Na M dodaje około 100 ataku. Zwykle trwa dłużej niż się ładuje co jest dużym plusem. Każde 1.5 pkt. siły daje 1 dodatkowych obrażeń. Czas trwania i ładowania zależy od poziomu umiejętności.",
           "cooldown_seconds": 35,
+          "cooldown_by_level": {
+            "1": 35,
+            "M": 58,
+            "G": 74,
+            "P": 95
+          },
           "mana_cost": 110,
+          "mana_cost_by_level": {
+            "1": 110,
+            "M": 200,
+            "G": 264,
+            "P": 350
+          },
           "attack_values_raw": {}
         },
         "source_fields_preview": {
@@ -883,7 +1096,14 @@
           "categories": []
         },
         "normalized": {
-          "source_fields_unmapped": true
+          "type": null,
+          "function_raw": "<ul>\n::::::::* [[NPC]]\n</ul>",
+          "quests_raw": "* [[Skała Mrocznego Smoka]]\n* [[List Lee Chunga]]\n* [[List do Gnolii I]]\n* [[List do Gnolii II]]\n* [[Mantykory]]\n* [[Wzmocnij wał ochronny I]]\n* [[Wzmocnij wał ochronny II]]\n* [[List do Mantykorów]]\n* [[Kryjówka Martyaxwara]]\n* [[Zatruty!]]\n* [[List do Bandy Czerwonych (1)]]\n* [[List do Bandy Czerwonych (2)]]\n* [[Mroczne plany]]\n* [[Wzmocnij siły I]]\n* [[Wezwanie Gór Gromistych]]\n* [[Osłab bandę Czerwonych]]\n* [[Osłab Cyklopy]]\n* [[Osłab Gigantów]]\n* [[Do Gromistych Gór]]\n* [[Czarne Złoto]]\n* [[Gorączka złota]]\n* [[Przejmij dostawę]]\n* [[Przerwij proces przetwarzania]]\n* [[Klątwa życia]]\n* [[Inskrypcja]]\n* [[Zapobiec klątwie - Poświęcona Ziemia]]\n* [[Zapobiec klątwie - Medium Ogrów]]\n* [[Zapobiec klątwie - Poszukiwanie złota]]\n* [[Zapobiec klątwie - Dopadnij Drzewne Demony]]\n* [[Zatrzymaj Banshee]]\n* [[Tylnymi Drzwiami]]\n* [[Kapłanka Świątynna]]\n* [[Odbudowa Fortu]]\n* [[Odbudowa Fortu (2)]]\n* [[Podziękowanie Admirała]]",
+          "additional_info_raw": null,
+          "locations_raw": {
+            "Przylądek Smoczego Ognia": "665,1242",
+            "Opuszczona Twierdza": "255,301"
+          }
         },
         "source_fields_preview": {
           "NPC/LayoutV2.Type": "",
@@ -918,7 +1138,13 @@
           "categories": []
         },
         "normalized": {
-          "source_fields_unmapped": true
+          "type": null,
+          "function_raw": "<ul>\n::::::::* [[NPC]]\n</ul>",
+          "quests_raw": "* [[Dziwne Uczucie]]\n* [[Przygotowania do Rytuału Zakłócenia]]\n* [[Rytuał Zakłócenia]]",
+          "additional_info_raw": null,
+          "locations_raw": {
+            "Opuszczona Twierdza": "255,301"
+          }
         },
         "source_fields_preview": {
           "NPC/LayoutV2.Type": "",
