@@ -51,7 +51,7 @@ class WikiClient:
 
     def pages_in_category(self, category: str, visited: set[str] | None = None,
                           limit: int | None = None):
-        """Recursively walk category subcategories; yield namespace-0 pages only."""
+        """Depth-first category traversal; stop as soon as the requested sample is filled."""
         visited = visited if visited is not None else set()
         category_title = category if ":" in category else f"Kategoria:{category}"
         if category_title in visited:
@@ -59,15 +59,21 @@ class WikiClient:
         visited.add(category_title)
         params = {"action": "query", "list": "categorymembers", "cmtitle": category_title,
                   "cmtype": "page|subcat", "cmlimit": "max"}
-        subcategories = []
         yielded = 0
         while True:
             data = self.get(params)
-            for page in data.get("query", {}).get("categorymembers", []):
-                if page.get("ns") == 14:
-                    subcategories.append(page["title"])
-                elif page.get("ns", 0) == 0:
-                    yield page
+            for member in data.get("query", {}).get("categorymembers", []):
+                if member.get("ns") == 14:
+                    remaining = None if limit is None else limit - yielded
+                    if remaining is not None and remaining <= 0:
+                        return
+                    for page in self.pages_in_category(member["title"], visited, remaining):
+                        yield page
+                        yielded += 1
+                        if limit is not None and yielded >= limit:
+                            return
+                elif member.get("ns", 0) == 0:
+                    yield member
                     yielded += 1
                     if limit is not None and yielded >= limit:
                         return
@@ -75,15 +81,6 @@ class WikiClient:
             if not cont:
                 break
             params.update(cont)
-        for subcategory in subcategories:
-            remaining = None if limit is None else limit - yielded
-            if remaining is not None and remaining <= 0:
-                return
-            for page in self.pages_in_category(subcategory, visited, remaining):
-                yield page
-                yielded += 1
-                if limit is not None and yielded >= limit:
-                    return
 
     def all_pages(self, limit: int | None = None):
         params = {"action": "query", "list": "allpages", "apnamespace": 0, "aplimit": "max"}
