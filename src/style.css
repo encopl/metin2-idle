@@ -52,3 +52,18 @@
 @keyframes enemy-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @keyframes log-arrive{from{opacity:.55;transform:translateX(-4px)}to{opacity:1;transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){.enemy-card,.log-entry{animation:none}.enemy-hp-track i{transition:none}}
+
+/* Combat journal event hierarchy */
+.log-entry{display:flex;align-items:flex-start;gap:9px;padding:8px 9px;margin:5px 0;border-radius:8px;background:#ffffff05;border-left:2px solid #ffffff18}
+.log-entry>span{width:18px;flex:0 0 18px;text-align:center;font-size:12px}
+.log-entry p{margin:0;flex:1;font-size:11px;line-height:1.5}
+.log-entry.damage{border-left-color:#c49a5d;background:#c49a5d0b}
+.log-entry.damage p{color:#e8d1ad}
+.log-entry.critical{border-left-color:#e66c4e;background:#b63c2b18}
+.log-entry.critical p{color:#ffad91;font-weight:800}
+.log-entry.heal{border-left-color:#65bd83;background:#286b3c18}
+.log-entry.heal p{color:#a6e2b4}
+.log-entry.loot{border-left-color:#d6b66e;background:#7a602218}
+.log-entry.loot p{color:#ead49c}
+.log-entry.hit{border-left-color:#a85c5c}
+.log-entry.reward{border-left-color:#7eaf72}
