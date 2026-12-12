@@ -4,7 +4,7 @@ import { initialStatus, statusPointsForLevel, type CharacterStatus } from '../ga
 export interface BattleEvent { at: string; text: string; kind: 'hit' | 'damage' | 'heal' | 'critical' | 'loot' | 'reward' | 'level' | 'death' | 'info' }
 export interface InventoryEntry { id: string; name: string; quantity: number; source: 'game-balance' | 'wiki' | 'server-proto'; vnum?: number }
 export type EquipmentSlot = 'weapon' | 'body' | 'head' | 'shield' | 'bracelet' | 'boots' | 'necklace' | 'earrings' | 'belt';
-export interface EquippedItem { vnum: number; name: string; slot: EquipmentSlot; applies: { type: string; value: number }[]; values: number[] }
+export interface EquippedItem { vnum: number; name: string; slot: EquipmentSlot; weaponType?: string; applies: { type: string; value: number }[]; values: number[] }
 export type EquipmentSave = Partial<Record<EquipmentSlot, EquippedItem | null>>;
 export interface ExpeditionSave { id: string; name: string; startedAt: number; endsAt: number; durationSeconds: number }
 export interface BossFightSave { bossId: string; bossHp: number; playerClock: number; bossClock: number; skillClock?: number; skillClocks?: Record<string, number>; poisonSeconds?: number; burnSeconds?: number; stunSeconds?: number; slowSeconds?: number; effectClock?: number }
