@@ -94,7 +94,7 @@ export function bossRaceDamageBonus(c: CharacterSave, boss: BossRecord): number 
   if (!boss.raceBonus) return 0;
   const total = Object.values(c.equipment ?? {}).reduce((sum, item) =>
     sum + (item?.applies ?? []).reduce((value, apply) =>
-      value + (apply.type === boss.raceBonus && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
+      value + ((apply.type === boss.raceBonus || apply.type === 'APPLY_ATTBONUS_MONSTER') && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
   return Math.max(0, Math.min(BOSS_MAX_RACE_DAMAGE_BONUS, total));
 }
 
