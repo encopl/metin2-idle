@@ -84,7 +84,7 @@ export function rollYangReward(min: number, max: number, random = Math.random): 
   return lower + Math.floor(Math.min(0.999999999999, Math.max(0, random())) * (upper - lower + 1));
 }
 export function equipmentBonuses(c: CharacterSave) {
-  const result = { attack: 0, defense: 0, maxHp: 0, maxMp: 0, magicAttack: 0, magicDefense: 0, dodge: 0, criticalChance: 0 };
+  const result = { attack: 0, defense: 0, maxHp: 0, maxMp: 0, magicAttack: 0, magicDefense: 0, dodge: 0, blockChance: 0, penetrateChance: 0, criticalChance: 0 };
   const statAdds = { vit: 0, int: 0, str: 0, dex: 0 };
   for (const item of Object.values(c.equipment ?? {})) {
     if (!item) continue;
@@ -96,7 +96,7 @@ export function equipmentBonuses(c: CharacterSave) {
       if (apply.type === 'APPLY_INT') statAdds.int += apply.value;
       if (apply.type === 'APPLY_STR') statAdds.str += apply.value;
       if (apply.type === 'APPLY_DEX') statAdds.dex += apply.value;
-      if (apply.type === 'APPLY_DODGE') result.dodge += apply.value;
+      if (apply.type === 'APPLY_DODGE' && Number.isFinite(apply.value)) result.dodge += Math.max(0, apply.value);\n      if (apply.type === 'APPLY_BLOCK' && Number.isFinite(apply.value)) result.blockChance += Math.max(0, apply.value);\n      if (apply.type === 'APPLY_PENETRATE_PCT' && Number.isFinite(apply.value)) result.penetrateChance += Math.max(0, apply.value);
       if (apply.type === 'APPLY_CRITICAL_PCT' && Number.isFinite(apply.value)) result.criticalChance += Math.max(0, apply.value);
     }
     if (item.slot === 'weapon') result.attack += Math.max(0, Math.floor(((item.values?.[3] ?? 0) + (item.values?.[4] ?? 0)) / 2));
@@ -138,7 +138,7 @@ export function characterBonuses(c: CharacterSave) {
     sum.maxHp += Math.floor(c.maxHp * (skill.passiveBonus?.maxHp ?? 0) * ratio);
     return sum;
   }, { attack: 0, defense: 0, magicDefense: 0, maxHp: 0 });
-  return { attack: gear.attack + spec.attack + status.attack + passive.attack, defense: gear.defense + spec.defense + status.defense + passive.defense, maxHp: gear.maxHp + spec.maxHp + status.maxHp + passive.maxHp, maxMp: gear.maxMp + status.maxMp, magicAttack: gear.magicAttack + status.magicAttack, magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense, dodge: gear.dodge + status.dodge, criticalChance: gear.criticalChance };
+  return { attack: gear.attack + spec.attack + status.attack + passive.attack, defense: gear.defense + spec.defense + status.defense + passive.defense, maxHp: gear.maxHp + spec.maxHp + status.maxHp + passive.maxHp, maxMp: gear.maxMp + status.maxMp, magicAttack: gear.magicAttack + status.magicAttack, magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense, dodge: gear.dodge + status.dodge, blockChance: gear.blockChance, penetrateChance: gear.penetrateChance, criticalChance: gear.criticalChance };
 }
 // Neutral-rate interpretation verified against the source server code:
  // Type=drop: chanceRaw is a percentage scaled by 10,000 and compared with a 4,000,000 range.
@@ -263,9 +263,12 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
         const healed = c.hp - beforeHeal;
         if (healed > 0) c.battleLog = addLog(c.battleLog, `✚ Leczenie: odzyskano ${healed} PŻ.`, 'heal', t);
       }
+      const penetrateChance = Math.max(0, Math.min(100, gear.penetrateChance));
+      const penetrates = !skill && penetrateChance > 0 && Math.random() * 100 < penetrateChance;
       let damage = skill && skill.role === 'attack' && skill.damageType === 'magical'
         ? (() => { const resistance = Math.max(0, Math.min(100, enemy.magicResistance)); const resisted = Math.max(1, effectiveMagicAttack - Math.floor(effectiveMagicAttack * resistance / 100)); return resisted + Math.floor(resisted * skillDamageRatio(skill, (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0))); })()
-        : Math.max(1, effectiveAttack - enemy.defense + (skill?.role === 'attack' && skill.damageType === 'physical' ? Math.floor(effectiveAttack * skillDamageRatio(skill, (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0))) : 0));
+        : Math.max(1, effectiveAttack - (penetrates ? 0 : enemy.defense) + (skill?.role === 'attack' && skill.damageType === 'physical' ? Math.floor(effectiveAttack * skillDamageRatio(skill, (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0))) : 0));
+      if (penetrates) c.battleLog = addLog(c.battleLog, '🛡️ Przebicie obrony przeciwnika!', 'info', t);
       if (skill?.role === 'attack') {
         const signature = (skill.name + ' ' + skill.effect).toLowerCase();
         if (/truj|otruc|trucizn/.test(signature) && Math.random() < 0.22) { state.poisonSeconds = Math.max(state.poisonSeconds ?? 0, 12); c.battleLog = addLog(c.battleLog, `☠️ ${enemy.name} został zatruty!`, 'hit', t); }
@@ -303,11 +306,21 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
     if (!enemyDefeated && (state.stunSeconds ?? 0) <= 0 && state.enemyClock >= (state.slowSeconds && state.slowSeconds > 0 ? IDLE_BALANCE.enemyAttackEvery + 2 : IDLE_BALANCE.enemyAttackEvery)) {
       state.enemyClock = 0;
       const magicEnemy = enemy.battleType === 'MAGIC';
-      const incomingDefense = magicEnemy ? c.magicDefense + gear.magicDefense : c.defense + gear.defense + gear.dodge;
-      const rawDamage = Math.max(1, enemy.attack - incomingDefense);
-      const damage = c.targetMob ? applyMobElementResistance(rawDamage, mobElementResistance(c, c.targetMob)) : rawDamage;
-      c.hp -= damage;
-      c.battleLog = addLog(c.battleLog, `🩸 ${enemy.name} zadaje Ci ${damage} obrażeń.`, 'hit', t);
+      const rangedEnemy = ['RANGE', 'RANGED', 'BOW'].includes(String(enemy.battleType).toUpperCase());
+      const defensiveBonuses = characterBonuses(c);
+      const blockChance = Math.max(0, Math.min(100, gear.blockChance));
+      const dodgeChance = Math.max(0, Math.min(100, defensiveBonuses.dodge));
+      const blocked = !magicEnemy && !rangedEnemy && blockChance > 0 && Math.random() * 100 < blockChance;
+      const dodged = rangedEnemy && dodgeChance > 0 && Math.random() * 100 < dodgeChance;
+      if (blocked || dodged) {
+        c.battleLog = addLog(c.battleLog, blocked ? '🛡️ Zablokowano atak przeciwnika!' : '💨 Uniknięto ataku dystansowego!', 'info', t);
+      } else {
+        const incomingDefense = magicEnemy ? c.magicDefense + gear.magicDefense : c.defense + gear.defense;
+        const rawDamage = Math.max(1, enemy.attack - incomingDefense);
+        const damage = c.targetMob ? applyMobElementResistance(rawDamage, mobElementResistance(c, c.targetMob)) : rawDamage;
+        c.hp -= damage;
+        c.battleLog = addLog(c.battleLog, `🩸 ${enemy.name} zadaje Ci ${damage} obrażeń.`, 'hit', t);
+      }
       if (c.hp <= 0) { c.hp = 0; state.respawn = IDLE_BALANCE.respawnSeconds; c.battleLog = addLog(c.battleLog, 'Postać została pokonana. Odzyskuje siły i wraca do treningu.', 'death', t); }
     }
   }
