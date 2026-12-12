@@ -336,12 +336,12 @@ describe('efekty enchantów potworów', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const target = mob({ hp: 100000, damageMin: 20, damageMax: 20, defense: 0, level: 1, enchant: { poison: 100, stun: 100 }, drops: [] });
     const result = simulate(character({
-      hp: 100, maxHp: 1000, defense: 0, targetMob: target,
+      hp: 100, maxHp: 1000, defense: 0, status: { vit: 0, int: 0, str: 0, dex: 0 }, targetMob: target,
       combatState: { enemyHp: 100000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
     }), 4, 4000);
     expect(result.battleLog.some(event => event.text.includes('zatruwa Cię'))).toBe(true);
     expect(result.battleLog.some(event => event.text.includes('ogłusza Cię'))).toBe(true);
-    expect(result.hp).toBe(22);
+    expect(result.hp).toBe(30);
     expect(result.combatState.playerPoisonTicksRemaining).toBe(9);
     expect(result.combatState.playerStunSeconds).toBe(1);
   });
@@ -816,11 +816,11 @@ describe('walki z bossami', () => {
   it('nakłada truciznę i ogłuszenie z enchantów bossa', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const enchantedBoss = { ...boss, hp: 18000, attack_min: 200, attack_max: 200, level: 1, enchant: { poison: 100, stun: 100 } };
-    const started = startBossFight(character({ hp: 1000, maxHp: 1000, defense: 0, attack: 1 }), enchantedBoss, 1000);
+    const started = startBossFight(character({ hp: 1000, maxHp: 1000, defense: 0, attack: 1, status: { vit: 0, int: 0, str: 0, dex: 0 } }), enchantedBoss, 1000);
     const result = simulateBossFight(started, enchantedBoss, 5, 6000);
     expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss zatruwa Cię'))).toBe(true);
     expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss ogłusza Cię'))).toBe(true);
-    expect(result.hp).toBe(930);
+    expect(result.hp).toBe(938);
     expect(result.activeBossFight?.playerPoisonTicksRemaining).toBe(9);
     expect(result.activeBossFight?.playerStunSeconds).toBe(1);
   });
