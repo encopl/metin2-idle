@@ -402,6 +402,24 @@ describe('efekty enchantów potworów', () => {
 });
 
 describe('odporności wyposażenia na ataki potworów', () => {
+  it('obsługuje odporność na ogień, wiatr, błyskawice, lód, ziemię i mrok', () => {
+    const applies = [
+      ['APPLY_RESIST_FIRE', 'fire'],
+      ['APPLY_RESIST_WIND', 'wind'],
+      ['APPLY_RESIST_ELEC', 'lightning'],
+      ['APPLY_RESIST_ICE', 'ice'],
+      ['APPLY_RESIST_EARTH', 'earth'],
+      ['APPLY_RESIST_DARK', 'dark']
+    ] as const;
+    for (const [type, element] of applies) {
+      const equipped = character({
+        equipment: { bracelet: { vnum: 90, name: 'Talizman żywiołów', slot: 'bracelet', values: [], applies: [{ type, value: 30 }] } }
+      });
+      expect(mobElementResistance(equipped, { element })).toBe(30);
+      expect(applyMobElementResistance(100, mobElementResistance(equipped, { element }))).toBe(70);
+    }
+  });
+
   it('APPLY_RESIST_MAGIC redukuje obrażenia ataku magicznego', () => {
     const target = mob({ hp: 100000, damageMin: 20, damageMax: 20, battleType: 'MAGIC', drops: [] });
     const equipped = character({
