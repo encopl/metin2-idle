@@ -14,13 +14,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: wiki-catalogue-sample
+  group: wiki-catalogue-sample-v2
   cancel-in-progress: true
 
 jobs:
   catalogue-sample:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -32,12 +32,25 @@ jobs:
         run: python -m py_compile importer/metin2-wiki-importer/importer.py
       - name: Run importer unit tests
         run: PYTHONPATH=importer/metin2-wiki-importer python -m unittest discover -s importer/metin2-wiki-importer/tests
-      - name: Import up to 40 representative catalogue pages
+      - name: Import up to 24 representative catalogue pages
         run: |
           python importer/metin2-wiki-importer/importer.py \
             --config importer/metin2-wiki-importer/categories.json \
             --sample 24 \
             --output wiki-catalogue-sample
+      - name: Validate source content and category coverage
+        run: |
+          python - <<'PY'
+          import json, sys
+          report = json.load(open("wiki-catalogue-sample/import_report.json", encoding="utf-8"))
+          total = sum(report["counts"].values())
+          categories = sum(1 for name, count in report["counts"].items() if name != "drop_tables" and count > 0)
+          if total == 0 or report.get("wikitext_total_chars", 0) == 0:
+              raise SystemExit("No usable Wiki page content was fetched.")
+          if categories < 3:
+              raise SystemExit(f"Insufficient category coverage: {categories}")
+          print(json.dumps({k: report[k] for k in ("counts", "wikitext_total_chars", "records_with_no_template_fields", "category_candidate_counts")}, ensure_ascii=False, indent=2))
+          PY
       - name: Upload sample JSON and report
         uses: actions/upload-artifact@v4
         with:
