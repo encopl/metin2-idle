@@ -232,7 +232,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
           n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `☠️ Trucizna odbiera Ci ${poisonDamage} PŻ.`, kind: 'hit' as const }].slice(-30);
         }
         if (n.hp <= 0) {
-          n.hp = 0; fight.playerPoisonTicksRemaining = 0; fight.playerStunSeconds = 0; n.activeBossFight = null;
+          n.hp = n.maxHp + characterBonuses(n).maxHp; fight.playerPoisonTicksRemaining = 0; fight.playerStunSeconds = 0; n.activeBossFight = null;
           n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Nie udało się pokonać bossa ${boss.name}. Walka zakończona porażką.`, kind: 'death' as const }].slice(-30);
           break;
         }
