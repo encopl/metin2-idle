@@ -230,3 +230,15 @@ Dodano bezpieczny podgląd kolejnego poziomu ulepszania na podstawie pól `refin
 - G1–P jest dostępne przez 10 udanych prób Kamieniem Duchowym. W Idle każda próba ma 60% szans powodzenia i zużywa kamień; cooldown wynosi 24 godziny po sukcesie oraz 6 godzin po porażce. Po 10 sukcesach umiejętność osiąga P. To uproszczona mechanika Idle; koszty punktów rangi z oryginalnego serwera nie są jeszcze modelowane.
 
 Źródła: [Umiejętności](https://pl-wiki.metin2.gameforge.com/index.php/Umiej%C4%99tno%C5%9Bci), [Księga Umiejętności](https://pl-wiki.metin2.gameforge.com/index.php/Ksi%C4%99ga_Umiej%C4%99tno%C5%9Bci), [Kamień Duchowy](https://pl-wiki.metin2.gameforge.com/index.php/Kamie%C5%84_Duchowy).
+
+## Umiejętności profesji
+
+- Każda z ośmiu specjalizacji ma własny zestaw sześciu podstawowych umiejętności, oparty na tabelach polskiej Wiki: Wojownik Ciało/Mental, Sura Broń/BM, Szaman Smok/Leczenie i Ninja Sztylety/Łuk.
+- Każda umiejętność ma niezależne punkty podstawowe (0–17), rangę, postęp ksiąg, postęp Kamieni Duchowych i własny czas następnej próby. Punkty umiejętności pozostają wspólną pulą postaci.
+- Umiejętności atakujące i lecznicze są automatycznie używane w walce po ich odblokowaniu, z osobnymi zegarami cooldownu i kosztem PE. Leczenie uruchamia się, gdy PŻ spadnie poniżej 80%.
+- Umiejętności wspomagające/pasywne dają uproszczone premie Idle po przydzieleniu punktów. Ich wartości są autorskim balansem, nie odwzorowaniem dokładnych buffów serwera.
+- Rozwój ksiąg i kamieni działa osobno dla każdej umiejętności: 60% szansy, 24 godziny cooldownu po sukcesie i 6 godzin po porażce. Przedmiot jest zużywany przy każdej próbie.
+- Stare zapisy zachowują rozwój dotychczasowej głównej umiejętności. Nowe postępy i czasy odnowienia są zapisywane oddzielnie dla każdej umiejętności.
+- Dodatkowe umiejętności późniejszej aktualizacji (np. Riposta/Dopalacz i umiejętności czempiona) są poza podstawowym zestawem sześciu.
+
+Źródła katalogu: [Wojownik](https://pl-wiki.metin2.gameforge.com/index.php/Wojownik/Umiej%C4%99tno%C5%9Bci), [Sura](https://pl-wiki.metin2.gameforge.com/index.php/Sura/Umiej%C4%99tno%C5%9Bci), [Szaman](https://pl-wiki.metin2.gameforge.com/index.php/Szaman/Umiej%C4%99tno%C5%9Bci), [Ninja](https://pl-wiki.metin2.gameforge.com/index.php/Ninja/Umiej%C4%99tno%C5%9Bci).
