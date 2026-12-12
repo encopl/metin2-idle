@@ -95,7 +95,10 @@ export function enrichBossesFromWiki<T extends BossRecord>(bosses: T[], wikiRows
 const ELEMENT_RESIST_APPLY: Partial<Record<NonNullable<BossRecord['element']>, string>> = {
   fire: 'APPLY_RESIST_FIRE',
   wind: 'APPLY_RESIST_WIND',
-  lightning: 'APPLY_RESIST_ELEC'
+  lightning: 'APPLY_RESIST_ELEC',
+  ice: 'APPLY_RESIST_ICE',
+  earth: 'APPLY_RESIST_EARTH',
+  dark: 'APPLY_RESIST_DARK'
 };
 
 const RACE_BONUS_LABELS: Record<NonNullable<BossRecord['raceBonus']>, string> = {
@@ -113,7 +116,10 @@ const RACE_BONUS_LABELS: Record<NonNullable<BossRecord['raceBonus']>, string> = 
 const RESISTANCE_LABELS: Record<string, string> = {
   APPLY_RESIST_FIRE: 'Ogień',
   APPLY_RESIST_WIND: 'Wiatr',
-  APPLY_RESIST_ELEC: 'Błyskawice'
+  APPLY_RESIST_ELEC: 'Błyskawice',
+  APPLY_RESIST_ICE: 'Lód',
+  APPLY_RESIST_EARTH: 'Ziemia',
+  APPLY_RESIST_DARK: 'Mrok'
 };
 
 export function equipmentBossBonusSummary(c: CharacterSave): string[] {
