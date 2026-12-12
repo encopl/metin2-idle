@@ -58,3 +58,13 @@ Kod serwera stosuje `RESIST_BOW` do zwykłego ataku dystansowego oraz `RESIST_MA
 - Dane prototypów pochodzą z repozytorium TMP4 2023-08-05. To nie jest oficjalny dump Gameforge PL.
 
 Wartości niepotwierdzone pozostają niezaimplementowane zamiast być zgadywane.
+
+
+### Enchanty potworów: trucizna i ogłuszenie
+
+Serwer nakłada efekty zwykłego ataku przez `NormalAttackAffect`:
+- trucizna: szansa z punktów `POISON_PCT`; przy różnicy poziomów atakujący niżej od ofiary używana jest tabela korekty `[100, 90, 80, 70, 50, 30, 10, 5, 0]` dla różnicy 0–8+;
+- ogłuszenie: szansa z `STUN_PCT`, czas 2 sekundy dla ataku potwora;
+- spowolnienie: `SLOW_PCT`, redukcja szybkości ruchu o 30 przez 20 sekund.
+
+Trucizna na postaci gracza zadaje 10 ticków co 3 sekundy; dla postaci bazowa stawka to 50/1000 maksymalnego HP na tick (5% maksymalnego HP). `APPLY_POISON_REDUCE` odejmuje punkty od stawki. Idle odwzorowuje truciznę, korektę poziomu, redukcję trucizny i ogłuszenie. Spowolnienie ruchu nie zmienia tempa walki Idle, więc pozostaje bez wpływu na symulację.
