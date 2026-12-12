@@ -33,15 +33,25 @@ class WikiClient:
         time.sleep(self.delay)
         return data
 
-    def pages_in_category(self, category: str):
-        params = {"action": "query", "list": "categorymembers", "cmtitle": category,
+    def pages_in_category(self, category: str, visited: set[str] | None = None):
+        """Recursively walk category subcategories; yield namespace-0 pages only."""
+        visited = visited if visited is not None else set()
+        category_title = category if ":" in category else f"Kategoria:{category}"
+        if category_title in visited:
+            return
+        visited.add(category_title)
+        params = {"action": "query", "list": "categorymembers", "cmtitle": category_title,
                   "cmtype": "page|subcat", "cmlimit": "max"}
         while True:
             data = self.get(params)
             for page in data.get("query", {}).get("categorymembers", []):
-                yield page
+                if page.get("ns") == 14:
+                    yield from self.pages_in_category(page["title"], visited)
+                elif page.get("ns", 0) == 0:
+                    yield page
             cont = data.get("continue")
-            if not cont: break
+            if not cont:
+                break
             params.update(cont)
 
     def all_pages(self, limit: int | None = None):
@@ -134,7 +144,6 @@ def import_run(client: WikiClient, categories: dict[str, list[str]], sample: int
         if not assigned: assigned = ["items"]
         for kind in assigned:
             datasets[kind].append(rec)
-        if "weapons" in assigned or "armors" in assigned: datasets["items"].append(rec)
     output.mkdir(parents=True, exist_ok=True)
     for name, records in datasets.items():
         (output / f"{name}.json").write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
