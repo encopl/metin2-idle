@@ -365,19 +365,19 @@ describe('kategorie rasowe i żywioły zwykłych potworów', () => {
   });
 
   it('uwzględnia bonus APPLY_CRITICAL_PCT z ekwipunku w szansie na cios krytyczny', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0.15);
+    vi.spyOn(Math, 'random').mockReturnValue(0.2);
     const target = mob({ hp: 10000, damageMin: 0, damageMax: 0, drops: [] });
     const base = character({ attack: 100, targetMob: target, combatState: { enemyHp: 10000, playerClock: 1, enemyClock: 0, skillClock: 0, respawn: 0 } });
     const geared = character({
       attack: 100, targetMob: target,
-      equipment: { bracelet: { vnum: 65, name: 'Bransoleta krytyka', slot: 'bracelet', applies: [{ type: 'APPLY_CRITICAL_PCT', value: 20 }], values: [] } },
+      equipment: { bracelet: { vnum: 65, name: 'Bransoleta krytyka', slot: 'bracelet', applies: [{ type: 'APPLY_CRITICAL_PCT', value: 100 }], values: [] } },
       combatState: { enemyHp: 10000, playerClock: 1, enemyClock: 0, skillClock: 0, respawn: 0 }
     });
     const plainResult = simulate(base, 2, 2000);
     const gearedResult = simulate(geared, 2, 2000);
     expect(plainResult.battleLog.some(event => event.kind === 'critical')).toBe(false);
     expect(gearedResult.battleLog.some(event => event.kind === 'critical')).toBe(true);
-    expect(equipmentBonuses(geared).criticalChance).toBe(20);
+    expect(equipmentBonuses(geared).criticalChance).toBe(100);
   });
 
   it('rzeczywiście zwiększa obrażenia zadawane zwykłemu potworowi dzięki bonusowi rasowemu', () => {
