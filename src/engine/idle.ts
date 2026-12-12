@@ -1,6 +1,6 @@
 import type { BattleEvent, CharacterSave, ExpeditionSave, InventoryEntry, MobCombatTarget } from '../database/db';
 import { specializationBonuses } from '../game/specializationRules';
-import { skillForSpecialization } from '../game/classSkills';
+import { skillDamageRatio, skillForSpecialization } from '../game/classSkills';
 import { statusBonuses } from '../game/status';
 
 // To są jawnie oznaczone parametry autorskiego balansu Idle, a nie statystyki z Wiki Metin2.
@@ -118,7 +118,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
     let enemyDefeated = false;
     if (state.playerClock >= IDLE_BALANCE.playerAttackEvery) {
       state.playerClock = 0;
-      const skill = !!activeSkill && state.skillClock >= activeSkill.cooldownSeconds && c.mp >= activeSkill.manaCostWiki;
+      const skill = !!activeSkill && c.skillLevel > 0 && state.skillClock >= activeSkill.cooldownSeconds && c.mp >= activeSkill.manaCostWiki;
       if (skill && activeSkill) {
         state.skillClock = 0;
         c.mp -= activeSkill.manaCostWiki;
@@ -127,8 +127,8 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
       const effectiveAttack = c.attack + gear.attack;
       const effectiveMagicAttack = c.magicAttack + gear.magicAttack;
       const damage = skill && activeSkill?.damageType === 'magical'
-        ? (() => { const resistance = Math.max(0, Math.min(100, enemy.magicResistance)); const resisted = Math.max(1, effectiveMagicAttack - Math.floor(effectiveMagicAttack * resistance / 100)); return resisted + Math.floor(resisted * activeSkill.bonusDamageRatio); })()
-        : Math.max(1, effectiveAttack - enemy.defense + (skill && activeSkill ? Math.floor(effectiveAttack * activeSkill.bonusDamageRatio) : 0));
+        ? (() => { const resistance = Math.max(0, Math.min(100, enemy.magicResistance)); const resisted = Math.max(1, effectiveMagicAttack - Math.floor(effectiveMagicAttack * resistance / 100)); return resisted + Math.floor(resisted * skillDamageRatio(activeSkill, c.skillLevel)); })()
+        : Math.max(1, effectiveAttack - enemy.defense + (skill && activeSkill ? Math.floor(effectiveAttack * skillDamageRatio(activeSkill, c.skillLevel)) : 0));
       state.enemyHp -= damage;
       if (state.enemyHp <= 0) {
         enemyDefeated = true; c.kills++; c.yang += enemy.yang;
@@ -171,7 +171,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
 function grantExp(c: CharacterSave, amount: number, at: number): CharacterSave {
   let next = { ...c, exp: c.exp + amount };
   while (next.exp >= expNeeded(next.level)) {
-    next.exp -= expNeeded(next.level); next.level++;
+    next.exp -= expNeeded(next.level); next.level++; next.skillPoints = Math.min(119, next.skillPoints + 1);
     next.maxHp += 12; next.hp = next.maxHp + characterBonuses(next).maxHp; next.magicAttack += 2; next.magicDefense += 1; next.maxMp += IDLE_BALANCE.mpPerLevel; next.mp = Math.min(next.maxMp + characterBonuses(next).maxMp, next.mp + IDLE_BALANCE.mpPerLevel); next.statusPoints = Math.min(270, next.statusPoints + (next.level <= 90 ? 3 : 0)); next.attack += 2; next.defense += 1;
     next.battleLog = addLog(next.battleLog, `Awans na poziom ${next.level}! Statystyki wzrosły.`, 'level', at);
   }
