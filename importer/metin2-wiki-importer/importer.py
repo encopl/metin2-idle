@@ -197,6 +197,100 @@ def extract_templates(wikitext: str) -> dict[str, str]:
         i += 1
     return result
 
+
+def parse_wiki_number(value: str | None):
+    if value is None:
+        return None
+    text = re.sub(r"<[^>]+>", "", value).strip()
+    match = re.search(r"-?\d[\d\s.,]*", text)
+    if not match:
+        return None
+    token = match.group(0).replace(" ", "")
+    if token.count(",") == 1 and "." not in token:
+        token = token.replace(",", ".")
+        try: return float(token) if "." in token else int(token)
+        except ValueError: return None
+    token = token.replace(".", "").replace(",", "")
+    try: return int(token)
+    except ValueError: return None
+
+
+def parse_wiki_range(value: str | None):
+    if value is None:
+        return None
+    match = re.search(r"(-?[\d.,]+)\s*[-–]\s*(-?[\d.,]+)", value)
+    if not match:
+        number = parse_wiki_number(value)
+        return [number, number] if number is not None else None
+    return [parse_wiki_number(match.group(1)), parse_wiki_number(match.group(2))]
+
+
+def normalize_source_fields(kind: str, fields: dict[str, str]) -> dict[str, Any]:
+    """Typed, conservative extraction. Raw source_fields remain the evidence of record."""
+    def get(key: str):
+        return fields.get(key)
+    if kind == "monsters":
+        return {
+            "level": parse_wiki_number(get("Monster/Layout.Level")),
+            "grade": parse_wiki_number(get("Monster/Layout.Stopień")),
+            "base_exp": parse_wiki_number(get("Monster/Layout.Basis-EXP")),
+            "race": get("Monster/Layout.Rasa"),
+            "spawn_locations_raw": get("Monster/Layout.Występowanie"),
+            "groups_raw": get("Monster/Layout.Grupa"),
+            "weapon_drops_raw": get("Monster/Layout.Drop broni"),
+            "armor_drops_raw": get("Monster/Layout.Drop zbroi"),
+            "other_drops_raw": get("Monster/Layout.Pozostały drop"),
+            "resistances": {
+                "stun": get("Monster/Layout.Odporny na Omdlenie"),
+                "slow": get("Monster/Layout.Odporny na Spowolnienie"),
+                "fear": get("Monster/Layout.Odporny na Strach"),
+            },
+            "effects": {
+                "aggressive": get("Monster/Layout.Agresywny"),
+                "stuns": get("Monster/Layout.Omdlewa"),
+                "poisons": get("Monster/Layout.Otruwa"),
+                "slows": get("Monster/Layout.Spowalnia"),
+            },
+            "combat": {"hp": None, "attack_min": None, "attack_max": None, "defense": None,
+                       "yang_min": None, "yang_max": None},
+        }
+    if kind in ("items", "weapons", "armors"):
+        attack = {str(i): parse_wiki_range(get(f"Bronie/Layout.AV{i}")) for i in range(10)}
+        magic = {str(i): parse_wiki_range(get(f"Bronie/Layout.MAV{i}")) for i in range(10)}
+        speed = {str(i): parse_wiki_number(get(f"Bronie/Layout.AS{i}")) for i in range(10)}
+        costs = {str(i): parse_wiki_number(get(f"Bronie/Layout.Costs{i}")) for i in range(10)}
+        return {
+            "required_level": parse_wiki_number(get("Bronie/Layout.Poziom") or get("Zbroje/Layout.Poziom") or get("Przedmioty/Layout.Poziom")),
+            "item_type": get("Bronie/Layout.Type") or get("Zbroje/Layout.Type") or get("Przedmioty/Layout.Type"),
+            "max_upgrade": parse_wiki_number(get("Bronie/Layout.MaxPoziomUlepszenia") or get("Zbroje/Layout.MaxPoziomUlepszenia") or get("Przedmioty/Layout.MaxPoziomUlepszenia")),
+            "attack_values_by_upgrade": {k:v for k,v in attack.items() if v is not None},
+            "magic_attack_values_by_upgrade": {k:v for k,v in magic.items() if v is not None},
+            "attack_speed_by_upgrade": {k:v for k,v in speed.items() if v is not None},
+            "upgrade_costs": {k:v for k,v in costs.items() if v is not None},
+            "price_raw": get("Bronie/Layout.Cena") or get("Zbroje/Layout.Cena") or get("Przedmioty/Layout.Cena"),
+            "source_fields_unmapped": True,
+        }
+    if kind == "skills":
+        return {
+            "class": get("Umiejętność/Layout.Klasa"),
+            "type": get("Umiejętność/Layout.Typ"),
+            "description_raw": get("Umiejętność/Layout.Opis"),
+            "cooldown_seconds": parse_wiki_number(get("Umiejętność/Layout.CzasL-1")),
+            "mana_cost": parse_wiki_number(get("Umiejętność/Layout.KosztPE-1")),
+            "attack_values_raw": {k.split(".",1)[-1]:v for k,v in fields.items() if k.startswith("Umiejętność/Layout.Atak-")},
+        }
+    if kind == "maps":
+        return {
+            "empire": get("Area/Layout.Empire") or get("Area/LayoutV2.Empire"),
+            "information_raw": get("Area/Layout.Informacje") or get("Area/LayoutV2.Informacje"),
+            "teleports_raw": get("Area/Layout.Teleporter") or get("Area/LayoutV2.Teleporter"),
+            "metins_raw": get("Area/Layout.Metiny") or get("Area/LayoutV2.Metiny"),
+            "npcs_raw": get("Area/Layout.NPC") or get("Area/LayoutV2.NPC"),
+            "monsters_raw": get("Area/Layout.Potwory") or get("Area/LayoutV2.Potwory"),
+            "veins_raw": get("Area/Layout.Żyły") or get("Area/LayoutV2.Żyły"),
+        }
+    return {"source_fields_unmapped": True}
+
 def import_run(client: WikiClient, categories: dict[str, list[str]], sample: int | None, output: Path):
     titles: dict[str, set[str]] = {k: set() for k in OUT_FILES}
     errors: list[dict[str, str]] = []
@@ -234,7 +328,10 @@ def import_run(client: WikiClient, categories: dict[str, list[str]], sample: int
         assigned = [kind for kind, names in titles.items() if page["title"] in names]
         if not assigned: assigned = ["items"]
         for kind in assigned:
-            datasets[kind].append(rec)
+            kind_record = dict(rec)
+            kind_record["normalized"] = normalize_source_fields(kind, rec["source_fields"])
+            kind_record["dataset_kind"] = kind
+            datasets[kind].append(kind_record)
     output.mkdir(parents=True, exist_ok=True)
     for name, records in datasets.items():
         (output / f"{name}.json").write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
