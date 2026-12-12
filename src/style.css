@@ -28,6 +28,7 @@
 .effect.poison{color:#a7d69c;background:#203528;border-color:#527e5a}
 .effect.burn{color:#f1a36f;background:#3c261d;border-color:#8f5636}
 .effect.stun{color:#d9c3f0;background:#30243c;border-color:#765b91}
+.effect.slow{color:#a9d8e8;background:#20313b;border-color:#4e8497}
 
 /* Combat encounter panel: class-specific visual identity and responsive HP feedback */
 .enemy-card{--enemy-accent:#d4a15f;--enemy-glow:#d4a15f22;margin:17px 0 12px;padding:15px;border:1px solid color-mix(in srgb,var(--enemy-accent) 42%,transparent);border-radius:13px;background:linear-gradient(135deg,var(--enemy-glow),#15161d 72%);box-shadow:inset 0 1px #ffffff12,0 8px 24px #0002;animation:enemy-enter .35s ease-out both}
