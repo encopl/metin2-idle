@@ -121,7 +121,7 @@ export function rollYangReward(min: number, max: number, random = Math.random): 
   return lower + Math.floor(Math.min(0.999999999999, Math.max(0, random())) * (upper - lower + 1));
 }
 export function equipmentBonuses(c: CharacterSave) {
-  const result = { attack: 0, defense: 0, maxHp: 0, maxMp: 0, magicAttack: 0, magicDefense: 0, dodge: 0, blockChance: 0, penetrateChance: 0, criticalChance: 0 };
+  const result = { attack: 0, defense: 0, maxHp: 0, maxMp: 0, magicAttack: 0, magicDefense: 0, dodge: 0, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0 };
   const statAdds = { vit: 0, int: 0, str: 0, dex: 0 };
   for (const item of Object.values(c.equipment ?? {})) {
     if (!item) continue;
@@ -135,6 +135,7 @@ export function equipmentBonuses(c: CharacterSave) {
       if (apply.type === 'APPLY_DEX') statAdds.dex += apply.value;
       if (apply.type === 'APPLY_DODGE' && Number.isFinite(apply.value)) result.dodge += Math.max(0, apply.value);
       if (apply.type === 'APPLY_BLOCK' && Number.isFinite(apply.value)) result.blockChance += Math.max(0, apply.value);
+      if (apply.type === 'APPLY_STUN_PCT' && Number.isFinite(apply.value)) result.stunChance += Math.max(0, apply.value);
       if (apply.type === 'APPLY_PENETRATE_PCT' && Number.isFinite(apply.value)) result.penetrateChance += Math.max(0, apply.value);
       if (apply.type === 'APPLY_CRITICAL_PCT' && Number.isFinite(apply.value)) result.criticalChance += Math.max(0, apply.value);
     }
@@ -177,7 +178,7 @@ export function characterBonuses(c: CharacterSave) {
     sum.maxHp += Math.floor(c.maxHp * (skill.passiveBonus?.maxHp ?? 0) * ratio);
     return sum;
   }, { attack: 0, defense: 0, magicDefense: 0, maxHp: 0 });
-  return { attack: gear.attack + spec.attack + status.attack + passive.attack, defense: gear.defense + spec.defense + status.defense + passive.defense, maxHp: gear.maxHp + spec.maxHp + status.maxHp + passive.maxHp, maxMp: gear.maxMp + status.maxMp, magicAttack: gear.magicAttack + status.magicAttack, magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense, dodge: gear.dodge + status.dodge, blockChance: gear.blockChance, penetrateChance: gear.penetrateChance, criticalChance: gear.criticalChance };
+  return { attack: gear.attack + spec.attack + status.attack + passive.attack, defense: gear.defense + spec.defense + status.defense + passive.defense, maxHp: gear.maxHp + spec.maxHp + status.maxHp + passive.maxHp, maxMp: gear.maxMp + status.maxMp, magicAttack: gear.magicAttack + status.magicAttack, magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense, dodge: gear.dodge + status.dodge, blockChance: gear.blockChance, stunChance: gear.stunChance, penetrateChance: gear.penetrateChance, criticalChance: gear.criticalChance };
 }
 // Neutral-rate interpretation verified against the source server code:
  // Type=drop: chanceRaw is a percentage scaled by 10,000 and compared with a 4,000,000 range.
@@ -334,7 +335,9 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
         const signature = (skill.name + ' ' + skill.effect).toLowerCase();
         if (/truj|otruc|trucizn/.test(signature) && Math.random() < 0.22) { state.poisonSeconds = Math.max(state.poisonSeconds ?? 0, 12); c.battleLog = addLog(c.battleLog, `☠️ ${enemy.name} został zatruty!`, 'hit', t); }
         if (/ognist|ogień|ognia|płomien/.test(signature) && Math.random() < 0.2) { state.burnSeconds = Math.max(state.burnSeconds ?? 0, 9); c.battleLog = addLog(c.battleLog, `🔥 ${enemy.name} został podpalony!`, 'hit', t); }
-        if (/omdlen|ogłus|stun/.test(signature) && Math.random() < 0.18) { state.stunSeconds = Math.max(state.stunSeconds ?? 0, 2); c.battleLog = addLog(c.battleLog, `💫 ${enemy.name} został ogłuszony!`, 'hit', t); }
+        const skillStunChance = /omdlen|ogłus|stun/.test(signature) ? 0.18 : 0;
+        const stunChance = Math.max(0, Math.min(1, skillStunChance + equipmentBonuses(c).stunChance / 100));
+        if (stunChance > 0 && Math.random() < stunChance) { state.stunSeconds = Math.max(state.stunSeconds ?? 0, 2); c.battleLog = addLog(c.battleLog, `💫 ${enemy.name} został ogłuszony!`, 'hit', t); }
         if (/spowoln/.test(signature) && Math.random() < 0.2) { state.slowSeconds = Math.max(state.slowSeconds ?? 0, 6); c.battleLog = addLog(c.battleLog, `🐌 ${enemy.name} został spowolniony!`, 'hit', t); }
       }
       damage = Math.floor(damage * (1 + mobRaceDamageBonus(c, c.targetMob ?? { id: 0, name: enemy.name, level: null, hp: enemy.hp, damageMin: enemy.attack, damageMax: enemy.attack, defense: enemy.defense, exp: enemy.exp, goldMin: enemy.yangMin, goldMax: enemy.yangMax }) / 100));
