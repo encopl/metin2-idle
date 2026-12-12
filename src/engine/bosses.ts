@@ -1,5 +1,6 @@
 import type { BossFightSave, BossRecord, CharacterSave } from '../database/db';
 import { characterBonuses } from './idle';
+import { skillForSpecialization } from '../game/classSkills';
 
 export const BOSS_RESPAWN_MS = 30 * 60 * 1000;
 export function bossCooldownLeft(c: CharacterSave, bossId: string, now = Date.now()) {
@@ -12,7 +13,7 @@ export function canFightBoss(c: CharacterSave, boss: BossRecord, now = Date.now(
 }
 export function startBossFight(c: CharacterSave, boss: BossRecord, now = Date.now()): CharacterSave {
   if (!canFightBoss(c, boss, now)) return c;
-  const fight: BossFightSave = { bossId: boss.id, bossHp: boss.hp!, playerClock: 0, bossClock: 0 };
+  const fight: BossFightSave = { bossId: boss.id, bossHp: boss.hp!, playerClock: 0, bossClock: 0, skillClock: 0 };
   return { ...c, activeBossFight: fight, lastSimulatedAt: now, battleLog: [...c.battleLog, { at: new Date(now).toISOString(), text: `Rozpoczęto walkę z bossem: ${boss.name}.`, kind: 'info' as const }].slice(-30) };
 }
 function grantBossExp(c: CharacterSave, amount: number, at: number): CharacterSave {
@@ -24,13 +25,23 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
   if (!c.activeBossFight || !boss || boss.hp === null || boss.attack_min === null || boss.attack_max === null || boss.exp === null || boss.yang === null) return { ...c, lastSimulatedAt: now };
   let n: CharacterSave = { ...c, bossCooldowns: { ...(c.bossCooldowns ?? {}) }, activeBossFight: { ...c.activeBossFight }, battleLog: [...c.battleLog] };
   const fight = n.activeBossFight!;
+  const activeSkill = skillForSpecialization(n.specializationId);
   for (let sec = 0; sec < Math.max(0, Math.min(28800, Math.floor(elapsedSeconds))); sec++) {
     const at = now - (Math.max(0, Math.floor(elapsedSeconds)) - sec - 1) * 1000;
     if (!n.activeBossFight) break;
     if (n.hp <= 0) { n.hp = n.maxHp + characterBonuses(n).maxHp; n.activeBossFight = null; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Nie udało się pokonać bossa ${boss.name}. Walka zakończona porażką.`, kind: 'death' as const }].slice(-30); break; }
-    fight.playerClock++; fight.bossClock++;
+    fight.playerClock++; fight.bossClock++; fight.skillClock = (fight.skillClock ?? 0) + 1;
     const gear = characterBonuses(n);
-    if (fight.playerClock >= 2) { fight.playerClock = 0; fight.bossHp -= Math.max(1, n.attack + gear.attack); }
+    if (fight.playerClock >= 2) {
+      fight.playerClock = 0;
+      const skill = !!activeSkill && fight.skillClock >= activeSkill.cooldownSeconds;
+      if (skill) {
+        fight.skillClock = 0;
+        n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Użyto umiejętności: ${activeSkill.name}.`, kind: 'hit' as const }].slice(-30);
+      }
+      const attack = n.attack + gear.attack;
+      fight.bossHp -= Math.max(1, attack + (skill ? Math.floor(attack * (activeSkill?.bonusDamageRatio ?? 0.8)) : 0));
+    }
     if (fight.bossHp <= 0) {
       n.kills++; n.yang += boss.yang; n = grantBossExp(n, boss.exp, at);
       n.bossCooldowns![boss.id] = at + BOSS_RESPAWN_MS; n.activeBossFight = null;
