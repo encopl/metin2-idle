@@ -183,6 +183,7 @@ def main():
         print(f"{kind}: {len(records)} fetched, {recognized} recognized")
         for record in records:
             print(f"  - {record['title']}: {record['template']} ({len(record['source_fields'])} fields)")
+            print("    SOURCE_FIELDS=" + json.dumps(record["source_fields"], ensure_ascii=False))
     print("Errors:", len(report["errors"]))
 
 if __name__ == "__main__":
