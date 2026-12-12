@@ -24,7 +24,7 @@ export function characterBonuses(c: CharacterSave) {
   const gear = equipmentBonuses(c);
   const spec = specializationBonuses(c);
   const status = statusBonuses(c);
-  return { attack: gear.attack + spec.attack + status.attack, defense: gear.defense + spec.defense + status.defense, maxHp: gear.maxHp + spec.maxHp + status.maxHp, maxMp: status.maxMp };
+  return { attack: gear.attack + spec.attack + status.attack, defense: gear.defense + spec.defense + status.defense, maxHp: gear.maxHp + spec.maxHp + status.maxHp, maxMp: status.maxMp, magicAttack: status.magicAttack, magicDefense: status.magicDefense, dodge: status.dodge };
 }
 // Neutral-rate interpretation verified against the source server code:
  // Type=drop: chanceRaw is a percentage scaled by 10,000 and compared with a 4,000,000 range.
@@ -147,7 +147,7 @@ function grantExp(c: CharacterSave, amount: number, at: number): CharacterSave {
   let next = { ...c, exp: c.exp + amount };
   while (next.exp >= expNeeded(next.level)) {
     next.exp -= expNeeded(next.level); next.level++;
-    next.maxHp += 12; next.hp = next.maxHp + characterBonuses(next).maxHp; next.maxMp += IDLE_BALANCE.mpPerLevel; next.mp = Math.min(next.maxMp + characterBonuses(next).maxMp, next.mp + IDLE_BALANCE.mpPerLevel); next.statusPoints = Math.min(270, next.statusPoints + (next.level <= 90 ? 3 : 0)); next.attack += 2; next.defense += 1;
+    next.maxHp += 12; next.hp = next.maxHp + characterBonuses(next).maxHp; next.magicAttack += 2; next.magicDefense += 1; next.maxMp += IDLE_BALANCE.mpPerLevel; next.mp = Math.min(next.maxMp + characterBonuses(next).maxMp, next.mp + IDLE_BALANCE.mpPerLevel); next.statusPoints = Math.min(270, next.statusPoints + (next.level <= 90 ? 3 : 0)); next.attack += 2; next.defense += 1;
     next.battleLog = addLog(next.battleLog, `Awans na poziom ${next.level}! Statystyki wzrosły.`, 'level', at);
   }
   return next;
