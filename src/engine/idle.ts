@@ -138,7 +138,7 @@ export function characterBonuses(c: CharacterSave) {
     sum.maxHp += Math.floor(c.maxHp * (skill.passiveBonus?.maxHp ?? 0) * ratio);
     return sum;
   }, { attack: 0, defense: 0, magicDefense: 0, maxHp: 0 });
-  return { attack: gear.attack + spec.attack + status.attack + passive.attack, defense: gear.defense + spec.defense + status.defense + passive.defense, maxHp: gear.maxHp + spec.maxHp + status.maxHp + passive.maxHp, maxMp: gear.maxMp + status.maxMp, magicAttack: gear.magicAttack + status.magicAttack, magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense, dodge: gear.dodge + status.dodge };
+  return { attack: gear.attack + spec.attack + status.attack + passive.attack, defense: gear.defense + spec.defense + status.defense + passive.defense, maxHp: gear.maxHp + spec.maxHp + status.maxHp + passive.maxHp, maxMp: gear.maxMp + status.maxMp, magicAttack: gear.magicAttack + status.magicAttack, magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense, dodge: gear.dodge + status.dodge, criticalChance: gear.criticalChance };
 }
 // Neutral-rate interpretation verified against the source server code:
  // Type=drop: chanceRaw is a percentage scaled by 10,000 and compared with a 4,000,000 range.
