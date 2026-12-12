@@ -107,6 +107,8 @@ function normalizeCharacter(raw: unknown): CharacterSave {
     specializationId: raw.specializationId,
     level,
     exp: finite(raw.exp, 0),
+    skillPoints: Math.min(119, Math.floor(finite(raw.skillPoints, Math.max(0, level - 1)))),
+    skillLevel: Math.min(20, Math.floor(finite(raw.skillLevel, 0))),
     createdAt: requiredText(raw.createdAt) ? raw.createdAt : new Date(now).toISOString(),
     updatedAt: new Date(now).toISOString(),
     hp: Math.min(finite(raw.hp, 100), maxHp + gearHpBonus + statusHpBonus),
