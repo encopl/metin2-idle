@@ -309,10 +309,10 @@ def normalize_source_fields(kind: str, fields: dict[str, str]) -> dict[str, Any]
         }
     return {"source_fields_unmapped": True}
 
-def import_run(client: WikiClient, categories: dict[str, list[str]], sample: int | None, output: Path):
+def import_run(client: WikiClient, categories: dict[str, list[str]], sample: int | None, output: Path, category_sample: bool = False):
     titles: dict[str, set[str]] = {k: set() for k in OUT_FILES}
     errors: list[dict[str, str]] = []
-    sample_pages = categories.get("sample_pages", {}) if sample else {}
+    sample_pages = categories.get("sample_pages", {}) if sample and not category_sample else {}
     if sample_pages:
         for kind, page_titles in sample_pages.items():
             if kind in titles:
@@ -379,7 +379,7 @@ def import_run(client: WikiClient, categories: dict[str, list[str]], sample: int
               "records_with_no_template_fields": missing, "missing_page_examples": missing_pages,
               "wikitext_total_chars": wikitext_chars, "category_candidate_counts": fetched_by_kind,
               "sample_preview": sample_preview,
-              "duplicates_skipped": duplicates, "errors": errors, "sample_mode": bool(sample),
+              "duplicates_skipped": duplicates, "errors": errors, "sample_mode": bool(sample), "category_sample": category_sample,
               "note": "Counts reflect fetched pages, not guaranteed complete semantic records."}
     (output / "import_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return report
@@ -388,12 +388,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="categories.json")
     ap.add_argument("--sample", type=int, default=None, help="Limit to N pages (test/sample run)")
+    ap.add_argument("--category-sample", action="store_true", help="Sample real category members instead of pinned smoke-test pages")
     ap.add_argument("--output", default="data")
     ap.add_argument("--api", default=API)
     args = ap.parse_args()
     config_path = Path(args.config)
     config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
-    report = import_run(WikiClient(api=args.api), config, args.sample, Path(args.output))
+    report = import_run(WikiClient(api=args.api), config, args.sample, Path(args.output), args.category_sample)
     print(json.dumps(report, ensure_ascii=False, indent=2))
 
 if __name__ == "__main__": main()
