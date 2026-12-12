@@ -174,5 +174,7 @@ Dodano bezpieczny podgląd kolejnego poziomu ulepszania na podstawie pól `refin
 - Czasy ładowania i koszty PE prezentowane w grze pochodzą z zaimportowanych rekordów polskiej Wiki; każda umiejętność ma odnośnik do źródła.
 - Silnik automatycznie rzuca umiejętność po upływie cooldownu zarówno w zwykłej walce, jak i podczas polowania na bossa. Zegar umiejętności jest zapisywany w stanie walki.
 - Wartość dodatkowych obrażeń umiejętności (80% ataku postaci) jest autorskim balansem Idle, a nie wzorem obrażeń Gameforge.
-- PE nie jest jeszcze modelowane jako zasób, więc koszt PE jest informacją źródłową i nie jest odejmowany od postaci.
+- Postać ma pasek PE: regeneracja wynosi 1 PE co 5 sekund, a maksymalna pula zaczyna się od 105 PE i rośnie o 5 PE na poziom. Regeneracja działa także podczas wypraw i walk z bossami.
+- Rzucenie umiejętności wymaga jednocześnie gotowego cooldownu i pełnego kosztu PE z Wiki; energia jest odejmowana przy rzuceniu. Przy braku PE zegar cooldownu pozostaje gotowy, a umiejętność zostanie użyta po zgromadzeniu wymaganej energii.
+- PE, maksymalna pula i częściowy zegar regeneracji są zapisywane lokalnie i uwzględnione w migracji oraz imporcie starszych zapisów.
 - Premie specjalizacji do ataku, obrony i HP są również autorskim balansem Idle.
