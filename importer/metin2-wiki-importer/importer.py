@@ -21,14 +21,14 @@ OUT_FILES = ["items", "weapons", "armors", "monsters", "maps", "quests", "skills
 class WikiClient:
     api: str = API
     delay: float = 0.35
-    timeout: int = 30
+    timeout: int = 45
 
     def get(self, params: dict[str, Any]) -> dict[str, Any]:
         from urllib.parse import urlencode
         query = urlencode({**params, "format": "json", "formatversion": 2})
         req = Request(f"{self.api}?{query}", headers={"User-Agent": "Metin2IdleCatalogResearch/1.0 (read-only)"})
         last_error = None
-        for attempt in range(6):
+        for attempt in range(8):
             try:
                 with urlopen(req, timeout=self.timeout) as response:
                     data = json.loads(response.read().decode("utf-8"))
@@ -41,11 +41,11 @@ class WikiClient:
                 if exc.code not in (408, 425, 429, 500, 502, 503, 504):
                     raise
                 retry_after = exc.headers.get("Retry-After")
-                wait = float(retry_after) if retry_after and retry_after.isdigit() else min(30.0, 1.5 * (2 ** attempt))
+                wait = float(retry_after) if retry_after and retry_after.isdigit() else min(45.0, 1.5 * (2 ** attempt))
             except (URLError, TimeoutError, json.JSONDecodeError) as exc:
                 last_error = exc
                 wait = min(30.0, 1.5 * (2 ** attempt))
-            if attempt < 5:
+            if attempt < 7:
                 time.sleep(wait)
         raise RuntimeError(f"MediaWiki request failed after retries: {last_error}") from last_error
 
