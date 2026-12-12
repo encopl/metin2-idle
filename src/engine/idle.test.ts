@@ -16,6 +16,8 @@ function character(overrides: Partial<CharacterSave> = {}): CharacterSave {
     updatedAt: new Date(0).toISOString(),
     hp: 100,
     maxHp: 100,
+    mp: 100,
+    maxMp: 100,
     attack: 20,
     defense: 5,
     yang: 0,
@@ -80,6 +82,22 @@ describe('umiejętności klasowe', () => {
     expect(skillForSpecialization('unknown')).toBeNull();
   });
 
+  it('nie rzuca umiejętności bez wymaganej energii i regeneruje PE poza walką', () => {
+    const target = mob({ hp: 10000, damageMin: 0, damageMax: 0, drops: [] });
+    const empty = character({ specializationId: 'black-magic', mp: 0, targetMob: target, autoCombat: false, combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 8, respawn: 0 } });
+    const result = simulate(empty, 8, 8000);
+    expect(result.mp).toBe(1);
+    expect(result.battleLog.some(event => event.text.includes('Mroczne Uderzenie'))).toBe(false);
+  });
+
+  it('zwiększa maksymalną energię i przywraca 5 PE przy awansie', () => {
+    const target = mob({ hp: 1, exp: 125, damageMin: 0, damageMax: 0, drops: [] });
+    const result = simulate(character({ mp: 0, targetMob: target }), 2, 2000);
+    expect(result.level).toBe(2);
+    expect(result.maxMp).toBe(105);
+    expect(result.mp).toBe(5);
+  });
+
   it('automatycznie używa umiejętności po upływie jej czasu ładowania', () => {
     const target = mob({ hp: 10000, damageMin: 0, damageMax: 0, drops: [] });
     const base = character({ specializationId: 'black-magic', targetMob: target, combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } });
@@ -87,6 +105,7 @@ describe('umiejętności klasowe', () => {
     const afterCooldown = simulate(base, 8, 8000);
     expect(beforeCooldown.battleLog.some(event => event.text.includes('Mroczne Uderzenie'))).toBe(false);
     expect(afterCooldown.battleLog.some(event => event.text.includes('Mroczne Uderzenie'))).toBe(true);
+    expect(afterCooldown.mp).toBe(64);
   });
 });
 
