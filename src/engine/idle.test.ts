@@ -179,6 +179,21 @@ describe('umiejętności klasowe', () => {
     expect(low.combatState.enemyHp - high.combatState.enemyHp).toBe(5);
   });
 
+  it('nakłada spowolnienie umiejętnością Duchowy Cios i opóźnia atak przeciwnika', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.1);
+    const target = mob({ hp: 10000, damageMin: 20, damageMax: 20, drops: [] });
+    const trained = character({
+      specializationId: 'black-magic',
+      skillProgress: { 'mw:67': { basicPoints: 1, mastery: 'basic', bookSuccesses: 0, stoneSuccesses: 0, nextAttemptAt: 0 } },
+      targetMob: target,
+      combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 0, skillClocks: { 'mw:67': 12 }, respawn: 0 }
+    });
+    const result = simulate(trained, 3, 3000);
+    expect(result.combatState.slowSeconds).toBeGreaterThan(0);
+    expect(result.battleLog.some(event => event.text.includes('został spowolniony'))).toBe(true);
+    expect(result.hp).toBe(100);
+  });
+
   it('nakłada truciznę z umiejętności Trująca Chmura i zapisuje czas efektu', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.1);
     const target = mob({ hp: 10000, damageMin: 0, damageMax: 0, drops: [] });
