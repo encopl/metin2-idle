@@ -321,6 +321,21 @@ describe('silnik walki i nagród', () => {
     expect(result.inventory[0]).toMatchObject({ vnum: 200, quantity: 1, name: 'Testowy miecz' });
   });
 
+  it('pomija dropy z nieprawidłowym VNUM lub ilością', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const result = rollMobDrops([], mob({ drops: [{
+      type: 'drop', killDrop: null, entries: [
+        { itemVnum: 0, itemName: 'Błędny VNUM', quantity: 1, chanceRaw: 400, extraRaw: [] },
+        { itemVnum: 203, itemName: 'Ułamek', quantity: 1.5, chanceRaw: 400, extraRaw: [] },
+        { itemVnum: 204, itemName: 'NaN', quantity: Number.NaN, chanceRaw: 400, extraRaw: [] },
+        { itemVnum: 205, itemName: 'Poprawny', quantity: 2, chanceRaw: 400, extraRaw: [] }
+      ]
+    }] }));
+    expect(result.inventory).toHaveLength(1);
+    expect(result.inventory[0]).toMatchObject({ vnum: 205, quantity: 2 });
+    expect(result.dropped).toHaveLength(1);
+  });
+
   it('losuje jeden ważony wpis z grupy typu kill po aktywacji triggera', () => {
     vi.spyOn(Math, 'random').mockReturnValueOnce(0).mockReturnValueOnce(0.75);
     const result = rollMobDrops([], mob({ drops: [{
