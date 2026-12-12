@@ -98,11 +98,11 @@ describe('premie specjalizacji w walce', () => {
 
 describe('umiejętności klasowe', () => {
   it('przypisuje każdej specjalizacji umiejętność z potwierdzonym cooldownem Wiki', () => {
-    expect(skillForSpecialization('body')).toMatchObject({ name: 'Wir Miecza', cooldownSeconds: 15, manaCostWiki: 56 });
-    expect(skillForSpecialization('weapon')).toMatchObject({ name: 'Uderzenie Palcem', cooldownSeconds: 10 });
-    expect(skillForSpecialization('black-magic')).toMatchObject({ name: 'Mroczne Uderzenie', cooldownSeconds: 7 });
-    expect(skillForSpecialization('dragon')).toMatchObject({ name: 'Strzelający Smok', cooldownSeconds: 8 });
-    expect(skillForSpecialization('healer')).toMatchObject({ name: 'Rzut Piorunem', cooldownSeconds: 7 });
+    expect(skillForSpecialization('body')).toMatchObject({ name: 'Wir Miecza', cooldownSeconds: 15, manaCostWiki: 56, damageType: 'physical' });
+    expect(skillForSpecialization('weapon')).toMatchObject({ name: 'Uderzenie Palcem', cooldownSeconds: 10, damageType: 'physical' });
+    expect(skillForSpecialization('black-magic')).toMatchObject({ name: 'Mroczne Uderzenie', cooldownSeconds: 7, damageType: 'magical' });
+    expect(skillForSpecialization('dragon')).toMatchObject({ name: 'Strzelający Smok', cooldownSeconds: 8, damageType: 'magical' });
+    expect(skillForSpecialization('healer')).toMatchObject({ name: 'Rzut Piorunem', cooldownSeconds: 7, damageType: 'magical' });
     expect(skillForSpecialization('blade')).toMatchObject({ name: 'Zasadzka', cooldownSeconds: 15 });
     expect(skillForSpecialization('archer')).toMatchObject({ name: 'Powtarzalny Strzał', cooldownSeconds: 15 });
     expect(skillForSpecialization('unknown')).toBeNull();
