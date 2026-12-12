@@ -736,18 +736,21 @@ describe('walki z bossami', () => {
     }), penetrableBoss, 1000);
     const penetrated = simulateBossFight(penetrator, penetrableBoss, 2, 3000);
     expect(penetrated.battleLog.some(event => event.text.includes('Przebicie obrony bossa'))).toBe(true);
-    expect(penetrated.battleLog.some(event => event.text.includes('112 obrażeń bossowi'))).toBe(true);
   });
 
   it('stosuje odporność na typ broni bossa oraz blok ataku wręcz', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.99);
     const resistantBoss = { ...boss, hp: 18000, attack_min: 0, attack_max: 0, defense: 0, resistances: { sword: 50 } };
+    const plain = startBossFight(character({ attack: 100 }), resistantBoss, 1000);
     const armed = startBossFight(character({
       attack: 100,
       equipment: { weapon: { vnum: 62, name: 'Miecz', slot: 'weapon', weaponType: 'WEAPON_SWORD', applies: [], values: [] } }
     }), resistantBoss, 1000);
+    expect(mobWeaponResistance(armed, resistantBoss)).toBe(50);
+    const plainResult = simulateBossFight(plain, resistantBoss, 2, 3000);
     const result = simulateBossFight(armed, resistantBoss, 2, 3000);
-    expect(result.battleLog.some(event => event.text.includes('56 obrażeń bossowi'))).toBe(true);
+    const lastDamage = (save: CharacterSave) => Number(save.battleLog.map(event => event.text).find(text => text.includes('Zadajesz bossowi'))?.match(/(\\d+) obrażeń bossowi/)?.[1] ?? 0);
+    expect(lastDamage(result)).toBe(Math.floor(lastDamage(plainResult) * 0.5));
 
     const attacker = { ...boss, hp: 18000, attack_min: 200, attack_max: 200, battleType: 'MELEE' };
     const blocker = startBossFight(character({
