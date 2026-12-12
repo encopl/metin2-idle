@@ -5,8 +5,68 @@ import { statusBonuses } from '../game/status';
 
 // To są jawnie oznaczone parametry autorskiego balansu Idle, a nie statystyki z Wiki Metin2.
 export const IDLE_BALANCE = { offlineCapSeconds: 8 * 60 * 60, playerAttackEvery: 2, enemyAttackEvery: 3, respawnSeconds: 5, skillEvery: 12, mpRegenEvery: 5, mpPerLevel: 5 } as const;
+export const MOB_MAX_ELEMENTAL_RESISTANCE = 75;
+export const MOB_MAX_RACE_DAMAGE_BONUS = 100;
+
+const MOB_RACE_FLAGS: Record<string, NonNullable<MobCombatTarget['raceBonus']>> = {
+  ANIMAL: 'APPLY_ATTBONUS_ANIMAL',
+  HUMAN: 'APPLY_ATTBONUS_HUMAN',
+  UNDEAD: 'APPLY_ATTBONUS_UNDEAD',
+  DESERT: 'APPLY_ATTBONUS_DESERT',
+  MILGYO: 'APPLY_ATTBONUS_MILGYO',
+  INSECT: 'APPLY_ATTBONUS_INSECT',
+  ORC: 'APPLY_ATTBONUS_ORC',
+  DEVIL: 'APPLY_ATTBONUS_DEVIL'
+};
+
+const MOB_ELEMENT_FLAGS: Record<string, NonNullable<MobCombatTarget['element']>> = {
+  ATT_FIRE: 'fire',
+  FIRE: 'fire',
+  ATT_WIND: 'wind',
+  ATT_ELEC: 'lightning',
+  ATT_ICE: 'ice',
+  ATT_EARTH: 'earth',
+  ATT_DARK: 'dark'
+};
+
+export function classifyMobRaceFlags(raceFlags: string | null | undefined, mobType = 'MONSTER'): Pick<MobCombatTarget, 'raceBonus' | 'element'> {
+  const flags = (raceFlags ?? '').split(',').map(flag => flag.trim().toUpperCase()).filter(Boolean);
+  const raceBonus = flags.map(flag => MOB_RACE_FLAGS[flag]).find(Boolean)
+    ?? (mobType.toUpperCase() === 'MONSTER' ? 'APPLY_ATTBONUS_MONSTER' : null);
+  const element = flags.map(flag => MOB_ELEMENT_FLAGS[flag]).find(Boolean) ?? 'neutral';
+  return { raceBonus, element };
+}
+
+const MOB_ELEMENT_RESIST_APPLY: Partial<Record<NonNullable<MobCombatTarget['element']>, string>> = {
+  fire: 'APPLY_RESIST_FIRE',
+  wind: 'APPLY_RESIST_WIND',
+  lightning: 'APPLY_RESIST_ELEC'
+};
+
+export function mobRaceDamageBonus(c: CharacterSave, target: MobCombatTarget): number {
+  if (!target.raceBonus) return 0;
+  const total = Object.values(c.equipment ?? {}).reduce((sum, item) =>
+    sum + (item?.applies ?? []).reduce((value, apply) =>
+      value + ((apply.type === target.raceBonus || apply.type === 'APPLY_ATTBONUS_MONSTER') && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
+  return Math.max(0, Math.min(MOB_MAX_RACE_DAMAGE_BONUS, total));
+}
+
+export function mobElementResistance(c: CharacterSave, target: MobCombatTarget): number {
+  const applyType = target.element ? MOB_ELEMENT_RESIST_APPLY[target.element] : undefined;
+  if (!applyType) return 0;
+  const total = Object.values(c.equipment ?? {}).reduce((sum, item) =>
+    sum + (item?.applies ?? []).reduce((value, apply) =>
+      value + (apply.type === applyType && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
+  return Math.max(0, Math.min(MOB_MAX_ELEMENTAL_RESISTANCE, total));
+}
+
+export function applyMobElementResistance(incomingDamage: number, resistancePercent: number): number {
+  const resistance = Math.max(0, Math.min(MOB_MAX_ELEMENTAL_RESISTANCE, resistancePercent));
+  return Math.max(1, Math.floor(incomingDamage * (1 - resistance / 100)));
+}
+
 const enemyFor = (level: number, target?: MobCombatTarget | null) => target ? ({
-  name: target.name, hp: target.hp,
+  name: target.name, hp: target.hp, raceBonus: target.raceBonus ?? null, element: target.element ?? 'neutral',
   attack: Math.max(1, Math.floor((target.damageMin + target.damageMax) / 2)),
   defense: target.defense, exp: target.exp,
   yangMin: target.goldMin, yangMax: target.goldMax,
@@ -202,6 +262,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
         if (/omdlen|ogłus|stun/.test(signature) && Math.random() < 0.18) { state.stunSeconds = Math.max(state.stunSeconds ?? 0, 2); c.battleLog = addLog(c.battleLog, `💫 ${enemy.name} został ogłuszony!`, 'hit', t); }
         if (/spowoln/.test(signature) && Math.random() < 0.2) { state.slowSeconds = Math.max(state.slowSeconds ?? 0, 6); c.battleLog = addLog(c.battleLog, `🐌 ${enemy.name} został spowolniony!`, 'hit', t); }
       }
+      damage = Math.floor(damage * (1 + mobRaceDamageBonus(c, c.targetMob ?? { id: 0, name: enemy.name, level: null, hp: enemy.hp, damageMin: enemy.attack, damageMax: enemy.attack, defense: enemy.defense, exp: enemy.exp, goldMin: enemy.yangMin, goldMax: enemy.yangMax }) / 100));
       const criticalChance = Math.min(0.3, 0.1 + (skillProgress?.basicPoints ?? 0) * 0.002);
       const critical = Math.random() < criticalChance;
       if (critical) { damage = Math.floor(damage * 1.75); c.battleLog = addLog(c.battleLog, `💥 CIOS KRYTYCZNY: ${damage} obrażeń przeciwnikowi.`, 'critical', t); }
@@ -232,7 +293,8 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
       state.enemyClock = 0;
       const magicEnemy = enemy.battleType === 'MAGIC';
       const incomingDefense = magicEnemy ? c.magicDefense + gear.magicDefense : c.defense + gear.defense + gear.dodge;
-      const damage = Math.max(1, enemy.attack - incomingDefense);
+      const rawDamage = Math.max(1, enemy.attack - incomingDefense);
+      const damage = c.targetMob ? applyMobElementResistance(rawDamage, mobElementResistance(c, c.targetMob)) : rawDamage;
       c.hp -= damage;
       c.battleLog = addLog(c.battleLog, `🩸 ${enemy.name} zadaje Ci ${damage} obrażeń.`, 'hit', t);
       if (c.hp <= 0) { c.hp = 0; state.respawn = IDLE_BALANCE.respawnSeconds; c.battleLog = addLog(c.battleLog, 'Postać została pokonana. Odzyskuje siły i wraca do treningu.', 'death', t); }
