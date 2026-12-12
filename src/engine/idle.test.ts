@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
 import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, enrichBossesWithDropTables, equipmentBossBonusSummary, startBossFight } from './bosses';
-import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, applyMobElementResistance, rollDropGroups, rollMobDrops, rollYangReward, simulate } from './idle';
+import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, applyMobElementResistance, metin2CombatChance, rollDropGroups, rollMobDrops, rollYangReward, simulate } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { dodgeFromDexterity, initialStatus, statusBonuses } from '../game/status';
 
@@ -83,6 +83,38 @@ describe('punkty statusu', () => {
     expect(statusBonuses({ classId: 'warrior', status: initialStatus('warrior') })).toEqual({ attack: 9, defense: 3, maxHp: 160, maxMp: 60, magicAttack: 6, magicDefense: 4, dodge: 1 });
     expect(statusBonuses({ classId: 'ninja', status: initialStatus('ninja') })).toEqual({ attack: 10, defense: 2, maxHp: 120, maxMp: 60, magicAttack: 6, magicDefense: 4, dodge: 3 });
     expect(statusBonuses({ classId: 'shaman', status: initialStatus('shaman') })).toEqual({ attack: 8, defense: 3, maxHp: 160, maxMp: 120, magicAttack: 12, magicDefense: 7, dodge: 1 });
+  });
+});
+
+describe('konwersja szans według mechaniki Metin2', () => {
+  it('przelicza surowe punkty krytyka i przebicia na efektywną szansę', () => {
+    expect(metin2CombatChance(0)).toBe(0);
+    expect(metin2CombatChance(9)).toBe(4);
+    expect(metin2CombatChance(10)).toBe(5);
+    expect(metin2CombatChance(14)).toBe(6);
+    expect(metin2CombatChance(50)).toBe(15);
+    expect(metin2CombatChance(1000)).toBe(100);
+  });
+
+  it('typ POWER i TANKER podlega blokowi jak atak wręcz', () => {
+    const shield = { vnum: 2, name: 'Tarcza', slot: 'shield' as const, values: [], applies: [{ type: 'APPLY_BLOCK', value: 100 }] };
+    for (const battleType of ['POWER', 'TANKER']) {
+      const target = mob({ hp: 10000, damageMin: 20, damageMax: 20, battleType, drops: [] });
+      const result = simulate(character({
+        equipment: { shield }, hp: 100, maxHp: 100, targetMob: target,
+        combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
+      }), 3, 3000);
+      expect(result.hp).toBe(100);
+    }
+  });
+
+  it('potwory typu SPECIAL nie wykonują ataków w standardowym cyklu', () => {
+    const target = mob({ hp: 10000, damageMin: 200, damageMax: 200, battleType: 'SPECIAL', drops: [] });
+    const result = simulate(character({
+      hp: 100, maxHp: 100, targetMob: target,
+      combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
+    }), 6, 6000);
+    expect(result.hp).toBe(100);
   });
 });
 
