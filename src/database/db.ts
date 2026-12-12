@@ -14,7 +14,7 @@ export type BossElement = 'fire' | 'wind' | 'lightning' | 'ice' | 'earth' | 'dar
 export interface BossRecord { id: string; name: string; level: number | null; hp: number | null; attack_min: number | null; attack_max: number | null; defense: number | null; exp: number | null; yang: number | null; raceBonus?: BossRaceBonus | null; element?: BossElement | null; source: { url: string; page_id: number | null }; }
 export interface MobDropEntry { itemVnum: number; itemName: string | null; quantity: number; chanceRaw: number; extraRaw: number[]; }
 export interface MobDropGroup { type: 'drop' | 'kill'; killDrop: number | null; entries: MobDropEntry[]; }
-export interface MobCombatTarget { id: number; name: string; level: number | null; hp: number; damageMin: number; damageMax: number; defense: number; exp: number; goldMin: number; goldMax: number; battleType?: string; resistances?: Record<string, number | null>; drops?: MobDropGroup[]; }
+export interface MobCombatTarget { id: number; name: string; level: number | null; hp: number; damageMin: number; damageMax: number; defense: number; exp: number; goldMin: number; goldMax: number; battleType?: string; raceBonus?: BossRaceBonus | null; element?: BossElement | null; resistances?: Record<string, number | null>; drops?: MobDropGroup[]; }
 export interface CombatState { enemyHp: number; playerClock: number; enemyClock: number; skillClock: number; respawn: number; mpRegenClock?: number; skillClocks?: Record<string, number>; poisonSeconds?: number; burnSeconds?: number; stunSeconds?: number; slowSeconds?: number; effectClock?: number }
 export interface CharacterSave {
   id: string; name: string; classId: 'warrior' | 'sura' | 'shaman' | 'ninja'; specializationId: string;
