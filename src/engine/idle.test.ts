@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
 import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, equipmentBossBonusSummary, startBossFight } from './bosses';
-import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, rollMobDrops, rollYangReward, simulate } from './idle';
+import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, applyMobElementResistance, rollMobDrops, rollYangReward, simulate } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { dodgeFromDexterity, initialStatus, statusBonuses } from '../game/status';
 
@@ -245,6 +245,66 @@ describe('umiejętności klasowe', () => {
     expect(beforeCooldown.battleLog.some(event => event.text.includes('Mroczne Uderzenie'))).toBe(false);
     expect(afterCooldown.battleLog.some(event => event.text.includes('Mroczne Uderzenie'))).toBe(true);
     expect(afterCooldown.mp).toBe(64);
+  });
+});
+
+describe('kategorie rasowe i żywioły zwykłych potworów', () => {
+  it('odczytuje kategorię i żywioł z flag prototypu, także gdy są połączone', () => {
+    expect(classifyMobRaceFlags('UNDEAD,ATT_DARK')).toEqual({ raceBonus: 'APPLY_ATTBONUS_UNDEAD', element: 'dark' });
+    expect(classifyMobRaceFlags('DEVIL,ATT_ELEC')).toEqual({ raceBonus: 'APPLY_ATTBONUS_DEVIL', element: 'lightning' });
+    expect(classifyMobRaceFlags('ANIMAL,ATT_WIND')).toEqual({ raceBonus: 'APPLY_ATTBONUS_ANIMAL', element: 'wind' });
+    expect(classifyMobRaceFlags(null, 'MONSTER')).toEqual({ raceBonus: 'APPLY_ATTBONUS_MONSTER', element: 'neutral' });
+    expect(classifyMobRaceFlags(null, 'NPC')).toEqual({ raceBonus: null, element: 'neutral' });
+  });
+
+  it('sumuje bonus rasowy z ogólnym bonusem na potwory i ogranicza jego wartość', () => {
+    const target = mob({ raceBonus: 'APPLY_ATTBONUS_UNDEAD' });
+    const geared = character({ equipment: {
+      weapon: { vnum: 60, name: 'Broń', slot: 'weapon', applies: [
+        { type: 'APPLY_ATTBONUS_MONSTER', value: 10 },
+        { type: 'APPLY_ATTBONUS_UNDEAD', value: 20 }
+      ], values: [] }
+    } });
+    expect(mobRaceDamageBonus(geared, target)).toBe(30);
+    expect(mobRaceDamageBonus(character(), target)).toBe(0);
+  });
+
+  it('stosuje odporność na żywioł zwykłego potwora i ogranicza ją do 75%', () => {
+    const target = mob({ element: 'wind' });
+    const geared = character({ equipment: {
+      body: { vnum: 61, name: 'Pancerz', slot: 'body', applies: [{ type: 'APPLY_RESIST_WIND', value: 50 }], values: [] },
+      boots: { vnum: 62, name: 'Buty', slot: 'boots', applies: [{ type: 'APPLY_RESIST_WIND', value: 40 }], values: [] }
+    } });
+    expect(mobElementResistance(geared, target)).toBe(75);
+    expect(applyMobElementResistance(100, 50)).toBe(50);
+    expect(applyMobElementResistance(100, 100)).toBe(25);
+    expect(mobElementResistance(character(), target)).toBe(0);
+  });
+
+  it('rzeczywiście zwiększa obrażenia zadawane zwykłemu potworowi dzięki bonusowi rasowemu', () => {
+    const target = mob({ hp: 18000, damageMin: 0, damageMax: 0, raceBonus: 'APPLY_ATTBONUS_UNDEAD' });
+    const plain = simulate(character({ attack: 100, targetMob: target, combatState: { enemyHp: 18000, playerClock: 1, enemyClock: 0, skillClock: 0, respawn: 0 } }), 2, 2000);
+    const geared = simulate(character({
+      attack: 100, targetMob: target,
+      equipment: { weapon: { vnum: 63, name: 'Broń na nieumarłe', slot: 'weapon', applies: [{ type: 'APPLY_ATTBONUS_UNDEAD', value: 50 }], values: [] } },
+      combatState: { enemyHp: 18000, playerClock: 1, enemyClock: 0, skillClock: 0, respawn: 0 }
+    }), 2, 2000);
+    const damageText = (result: CharacterSave) => result.battleLog.map(event => event.text).find(text => text.includes('Zadajesz'));
+    expect(damageText(plain)).toContain('112 obrażeń');
+    expect(damageText(geared)).toContain('168 obrażeń');
+  });
+
+  it('rzeczywiście zmniejsza obrażenia zwykłego potwora przez odporność żywiołową', () => {
+    const target = mob({ hp: 18000, damageMin: 200, damageMax: 200, element: 'wind' });
+    const plain = simulate(character({ targetMob: target, combatState: { enemyHp: 18000, playerClock: 0, enemyClock: 2, skillClock: 0, respawn: 0 } }), 3, 3000);
+    const geared = simulate(character({
+      targetMob: target,
+      equipment: { body: { vnum: 64, name: 'Pancerz wiatru', slot: 'body', applies: [{ type: 'APPLY_RESIST_WIND', value: 50 }], values: [0, 0] } },
+      combatState: { enemyHp: 18000, playerClock: 0, enemyClock: 2, skillClock: 0, respawn: 0 }
+    }), 3, 3000);
+    const incomingText = (result: CharacterSave) => result.battleLog.map(event => event.text).find(text => text.includes('zadaje Ci'));
+    expect(incomingText(plain)).toContain('195 obrażeń');
+    expect(incomingText(geared)).toContain('97 obrażeń');
   });
 });
 
