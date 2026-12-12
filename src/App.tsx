@@ -7,7 +7,8 @@ import { expNeededFor, formatDuration, simulate } from './engine/idle';
 
 type Tab = 'postac' | 'wyprawy' | 'ekwipunek' | 'bestiariusz' | 'questy' | 'ustawienia';
 type ProtoItem = { id:number; name:string|null; type:string; subtype:string; size:number|null; refine:number|null; refineSet:number|null; values:(number|string|null)[]; applies:{type:string;value:number|string|null}[]; limits:{type:string;value:number|string|null}[] };
-type ProtoMob = { id:number; name:string|null; rank:string; type:string; battleType:string; level:number|null; hp:number|null; damageMin:number|null; damageMax:number|null; defense:number|null; exp:number|null; goldMin:number|null; goldMax:number|null; dropItem:number|null; resistances:Record<string,number|null> };
+type ProtoDropEntry = { itemVnum:number; itemName:string|null; quantity:number; chanceRaw:number; groupType:string; killDrop:number|null; extraRaw:number[] };
+type ProtoMob = { id:number; name:string|null; rank:string; type:string; battleType:string; level:number|null; hp:number|null; damageMin:number|null; damageMax:number|null; defense:number|null; exp:number|null; goldMin:number|null; goldMax:number|null; dropItem:number|null; resistances:Record<string,number|null>; drops?:ProtoDropEntry[] };
 const fmt = (n: number) => Math.floor(n).toLocaleString('pl-PL');
 export default function App() {
   const [character, setCharacter] = useState<CharacterSave | null>(null);
