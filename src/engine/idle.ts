@@ -84,7 +84,7 @@ export function rollYangReward(min: number, max: number, random = Math.random): 
   return lower + Math.floor(Math.min(0.999999999999, Math.max(0, random())) * (upper - lower + 1));
 }
 export function equipmentBonuses(c: CharacterSave) {
-  const result = { attack: 0, defense: 0, maxHp: 0, maxMp: 0, magicAttack: 0, magicDefense: 0, dodge: 0 };
+  const result = { attack: 0, defense: 0, maxHp: 0, maxMp: 0, magicAttack: 0, magicDefense: 0, dodge: 0, criticalChance: 0 };
   const statAdds = { vit: 0, int: 0, str: 0, dex: 0 };
   for (const item of Object.values(c.equipment ?? {})) {
     if (!item) continue;
@@ -97,6 +97,7 @@ export function equipmentBonuses(c: CharacterSave) {
       if (apply.type === 'APPLY_STR') statAdds.str += apply.value;
       if (apply.type === 'APPLY_DEX') statAdds.dex += apply.value;
       if (apply.type === 'APPLY_DODGE') result.dodge += apply.value;
+      if (apply.type === 'APPLY_CRITICAL_PCT' && Number.isFinite(apply.value)) result.criticalChance += Math.max(0, apply.value);
     }
     if (item.slot === 'weapon') result.attack += Math.max(0, Math.floor(((item.values?.[3] ?? 0) + (item.values?.[4] ?? 0)) / 2));
     if (['body', 'head', 'shield', 'boots'].includes(item.slot)) result.defense += Math.max(0, item.values?.[1] ?? 0);
@@ -273,7 +274,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
         if (/spowoln/.test(signature) && Math.random() < 0.2) { state.slowSeconds = Math.max(state.slowSeconds ?? 0, 6); c.battleLog = addLog(c.battleLog, `🐌 ${enemy.name} został spowolniony!`, 'hit', t); }
       }
       damage = Math.floor(damage * (1 + mobRaceDamageBonus(c, c.targetMob ?? { id: 0, name: enemy.name, level: null, hp: enemy.hp, damageMin: enemy.attack, damageMax: enemy.attack, defense: enemy.defense, exp: enemy.exp, goldMin: enemy.yangMin, goldMax: enemy.yangMax }) / 100));
-      const criticalChance = Math.min(0.3, 0.1 + (skillProgress?.basicPoints ?? 0) * 0.002);
+      const criticalChance = Math.max(0, Math.min(1, 0.1 + (skillProgress?.basicPoints ?? 0) * 0.002 + characterBonuses(c).criticalChance / 100));
       const critical = Math.random() < criticalChance;
       if (critical) { damage = Math.floor(damage * 1.75); c.battleLog = addLog(c.battleLog, `💥 CIOS KRYTYCZNY: ${damage} obrażeń przeciwnikowi.`, 'critical', t); }
       else c.battleLog = addLog(c.battleLog, `⚔️ Zadajesz ${damage} obrażeń przeciwnikowi.`, 'damage', t);
