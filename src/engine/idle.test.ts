@@ -688,6 +688,24 @@ describe('walki z bossami', () => {
     expect(enriched.element).toBe('wind');
   });
 
+  it('obsługuje wszystkie sześć żywiołów w odporności wyposażenia na bossów', () => {
+    const applies = [
+      ['APPLY_RESIST_FIRE', 'fire'],
+      ['APPLY_RESIST_WIND', 'wind'],
+      ['APPLY_RESIST_ELEC', 'lightning'],
+      ['APPLY_RESIST_ICE', 'ice'],
+      ['APPLY_RESIST_EARTH', 'earth'],
+      ['APPLY_RESIST_DARK', 'dark']
+    ] as const;
+    for (const [type, element] of applies) {
+      const equipped = character({
+        equipment: { bracelet: { vnum: 91, name: 'Talizman żywiołów', slot: 'bracelet', values: [], applies: [{ type, value: 40 }] } }
+      });
+      expect(bossElementResistance(equipped, { ...boss, element })).toBe(40);
+      expect(applyBossElementResistance(100, bossElementResistance(equipped, { ...boss, element }))).toBe(60);
+    }
+  });
+
   it('łączy typ ataku i odporności bossa z prototypem po dokładnym VNUM', () => {
     const vnumBoss = { ...boss, id: '591' };
     const [enriched] = enrichBossesWithProto([vnumBoss], [{
