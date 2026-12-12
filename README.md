@@ -1,7 +1,9 @@
-# Metin2 Idle MMORPG – PWA prototype 0.2.0
+# Metin2 Idle MMORPG – PWA prototype 0.8.0
 
-## Stan projektu
-To jest działający szkielet PWA i lokalnego zapisu, a nie ukończona gra ani zaimportowana baza Metin2. Pliki `public/data/*.json` są celowo puste. Nie zawierają wymyślonych przedmiotów, potworów, dropów ani questów.
+## Aktualny stan projektu
+Projekt jest rozwijanym prototypem PWA przeznaczonym do instalacji na iOS przez Safari. Zawiera lokalny zapis postaci, auto walkę, wybór klas i specjalizacji, katalog przedmiotów, bestiariusz oraz zaimportowane tabele dropu. To nadal nie jest ukończona gra ani natywna aplikacja App Store.
+
+Dane źródłowe TMP4 2023 są oddzielone od danych importowanych z polskiej Wiki. Nie należy traktować ich jako oficjalnej, aktualnej bazy Gameforge PL. Brakujące dane pozostają jawnie nieuzupełnione.
 
 ## Technologie
 - React + TypeScript + Vite
@@ -135,3 +137,15 @@ Dodano listy potworów z zakresów 101–108, 109–125 oraz Potwory Yohara. Imp
 A resumable Playwright importer is available in `importer/metin2db-importer/`. A GitHub Actions workflow can run it from the repository's Actions tab (`Import Metin2DB PL`) without a local PC. First run with a small limit (e.g. 20), inspect `public/data/metin2db/import_report.json`, then run with limit `0` for all discoverable entries. Image mirroring is optional and should only be enabled when asset-use rights are confirmed.
 
 The current checked-in Metin2DB data is a four-record verified sample only. See `public/data/metin2db/import_report.json`; it is not the full database.
+
+
+## Import prototypów TMP4 – polska lokalizacja (v0.8.0)
+
+- `public/data/proto_items.json`: 5 743 przedmioty z `item_proto`, z nazwami PL dopasowanymi po VNUM.
+- `public/data/proto_mobs.json`: 1 334 potwory z `mob_proto`, z nazwami PL dopasowanymi po VNUM.
+- `public/data/drop_tables.json`: 578 grup dropu/kill-drop, 4 419 wpisów, 349 unikalnych VNUM-ów potworów.
+- Bestiariusz pokazuje przedmioty z tabel dropu i surową wartość `chanceRaw`; nie opisuje jej jako procentu, dopóki formuła serwera nie zostanie zweryfikowana.
+- W Bestiariuszu można wybrać zwykłego potwora jako cel polowania. Auto walka wykorzystuje jego HP, średni zakres DMG, DEF, EXP i średnią nagrodę Yang; wybrany cel jest zapisywany w postaci i działa przy rozliczaniu offline.
+- Bossowie/King nie są dostępni jako zwykłe cele polowania; pozostają w oddzielnym module bossów.
+- Źródło: `giosoares101/metin2-server`, pliki TMP4 z 2023-08-05. To nie jest oficjalny dump Gameforge PL. Przed publiczną dystrybucją należy zweryfikować licencje i prawa do danych.
+
