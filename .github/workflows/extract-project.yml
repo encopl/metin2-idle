@@ -20,7 +20,7 @@ jobs:
           mkdir -p /tmp/metin2-project
           unzip -q "$ARCHIVE" -d /tmp/metin2-project
           test -d /tmp/metin2-project/metin2-idle-pwa
-          cp -a /tmp/metin2-project/metin2-idle-pwa/. .
+          rsync -a --exclude=".github/workflows/" /tmp/metin2-project/metin2-idle-pwa/ ./
           rm -f "$ARCHIVE"
           rm -rf node_modules
           find . -type d -name __pycache__ -prune -exec rm -rf {} +
