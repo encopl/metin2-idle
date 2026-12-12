@@ -281,7 +281,7 @@ def normalize_source_fields(kind: str, fields: dict[str, str]) -> dict[str, Any]
 
     if kind == "weapons":
         p = "Bronie/Layout."
-        lo, hi = parse_wiki_number(get(p+"PoziomMin")), parse_wiki_number(get(p+"PoziomMax"))
+        lo, hi = parse_wiki_number(get(p+"PoziomMin", p+"Poziom")), parse_wiki_number(get(p+"PoziomMax", p+"Poziom"))
         return {"required_level": lo if lo == hi else None,
             "required_level_range": [lo, hi] if lo is not None or hi is not None else None,
             "class": get(p+"Klasa"), "item_type": get(p+"Type"),
