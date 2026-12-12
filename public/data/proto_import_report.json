@@ -1,0 +1,18 @@
+{
+  "sourceRepository": "https://github.com/giosoares101/metin2-server",
+  "sourceFiles": [
+    "gamefiles/conf/item_proto.txt",
+    "gamefiles/conf/mob_proto.txt",
+    "gamefiles/conf/item_names_en.txt",
+    "gamefiles/conf/mob_names_en.txt"
+  ],
+  "sourceDataVersion": "TMP4 gamefiles 2023-08-05 (as stated by upstream README)",
+  "importedAt": "2026-12-12",
+  "note": "English locale names are joined by VNUM. This dataset is not an official Gameforge/Polish server dump. Drop percentages are not included in mob_proto; dropItem is only a linked VNUM.",
+  "counts": {
+    "items": 5743,
+    "mobs": 1334,
+    "itemsWithoutName": 0,
+    "mobsWithoutName": 0
+  }
+}
