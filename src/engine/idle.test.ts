@@ -387,6 +387,21 @@ describe('walki z bossami', () => {
     expect(soloBossIncomingDamage(200, 160, 1000)).toBe(10);
     expect(soloBossIncomingDamage(200, 196, 1000)).toBe(1);
   });
+  it('pozwala pokonać silnego bossa solo z odpowiednim pancerzem, ale karze brak wyposażenia', () => {
+    const hardBoss = { ...boss, hp: 18000, attack_min: 200, attack_max: 200, defense: 999 };
+    const unarmored = startBossFight(character({ hp: 1000, maxHp: 1000, attack: 1 }), hardBoss, 1000);
+    const unarmoredResult = simulateBossFight(unarmored, hardBoss, 360, 361000);
+    expect(unarmoredResult.kills).toBe(0);
+    expect(unarmoredResult.activeBossFight).toBeNull();
+    const armored = startBossFight(character({
+      hp: 1000, maxHp: 1000, attack: 1,
+      equipment: { body: { vnum: 900, name: 'Pancerz na poziom', slot: 'body', applies: [], values: [0, 196] } }
+    }), hardBoss, 1000);
+    const armoredResult = simulateBossFight(armored, hardBoss, 360, 361000);
+    expect(armoredResult.kills).toBe(1);
+    expect(armoredResult.activeBossFight).toBeNull();
+    expect(armoredResult.hp).toBeGreaterThan(0);
+  });
   it('kończy walkę po zwycięstwie, przyznaje nagrody i uruchamia cooldown', () => {
     const started = startBossFight(character(), boss, 1000);
     expect(started.activeBossFight?.bossId).toBe(boss.id);
