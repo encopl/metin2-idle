@@ -68,3 +68,8 @@ Serwer nakłada efekty zwykłego ataku przez `NormalAttackAffect`:
 - spowolnienie: `SLOW_PCT`, redukcja szybkości ruchu o 30 przez 20 sekund.
 
 Trucizna na postaci gracza zadaje 10 ticków co 3 sekundy; dla postaci bazowa stawka to 50/1000 maksymalnego HP na tick (5% maksymalnego HP). `APPLY_POISON_REDUCE` odejmuje punkty od stawki. Idle odwzorowuje truciznę, korektę poziomu, redukcję trucizny i ogłuszenie. Spowolnienie ruchu nie zmienia tempa walki Idle, więc pozostaje bez wpływu na symulację.
+
+
+### Magiczne ataki potworów
+
+Dla ataków typu `MAGIC` silnik wykorzystuje również enchanty `critical` i `penetrate` z prototypu. Surowe punkty są przeliczane tą samą formułą co bonusy postaci; krytyk podwaja obrażenia, a przebicie dodaje obronę fizyczną celu do obrażeń. Ataki zwykłe `MELEE` i `RANGE` pozostają osobnymi gałęziami, w których serwer obsługuje blok/unik, a nie ten test krytyka/przebicia.
