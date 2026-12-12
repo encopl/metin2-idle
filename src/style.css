@@ -7,3 +7,17 @@
 
 .inventory-row .secondary-button{width:auto;min-width:62px;margin:0;padding:9px 11px;}
 .inventory-row strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* Skill catalog and combat feedback */
+.skill-row{align-items:center;gap:10px}
+.skill-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(145deg,#46351f,#211d1a);border:1px solid #9c75444d;font-size:20px;box-shadow:inset 0 1px #ffffff18}
+.skill-icon.passive{background:linear-gradient(145deg,#263b36,#1a2424);border-color:#6caa8c55}
+.skill-icon.heal{background:linear-gradient(145deg,#244431,#19271f);border-color:#72bb8655}
+.skill-row>div:first-of-type{flex:1}
+.skill-actions{display:flex;align-items:center;flex:0 0 auto}
+.skill-actions .secondary-button{width:auto;min-width:65px;margin:0;padding:9px 10px}
+.log-entry.hit p{color:#e4cda9}
+.log-entry.hit>span{color:#e7ad61}
+.log-entry.reward>span{color:#a7d69c}
+.log-entry.death p{color:#dc9990}
+@media(max-width:370px){.skill-icon{width:32px;height:32px;flex-basis:32px;font-size:17px}.skill-row{gap:7px}.skill-actions .secondary-button{min-width:54px;padding:8px 7px}}
