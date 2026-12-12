@@ -720,7 +720,7 @@ describe('walki z bossami', () => {
     expect(enrichBossesWithProto([vnumBoss], [{ id: 9999, battleType: 'MAGIC', resistances: {} }])[0]).toBe(vnumBoss);
   });
 
-  it('przypisuje bezpieczne wartości domyślne bossom z brakującymi danymi Wiki', () => {
+  it('przypisuje bezpieczne wartości domyślne bossom z brakującymi danymi Wiki i obsługuje odporność na lód', () => {
     const [enriched] = enrichBossesFromWiki([boss], [{
       name: boss.name,
       normalized: { grade: 5, race: null, element: null }
@@ -729,7 +729,7 @@ describe('walki z bossami', () => {
     expect(enriched.element).toBe('neutral');
     expect(bossElementResistance(character({ equipment: {
       bracelet: { vnum: 20, name: 'Nieobsługiwana odporność', slot: 'bracelet', applies: [{ type: 'APPLY_RESIST_ICE', value: 30 }], values: [] }
-    } }), { ...boss, element: 'ice' })).toBe(0);
+    } }), { ...boss, element: 'ice' })).toBe(30);
   });
 
   it('nie przypisuje bonusów na podstawie zwykłych potworów ani nie nadpisuje ręcznych danych', () => {
