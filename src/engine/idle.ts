@@ -88,6 +88,13 @@ export function applyMobWeaponResistance(damage: number, resistancePercent: numb
   return Math.max(0, Math.floor(damage * (100 - resistance) / 100));
 }
 
+export function equipmentApplyResistance(c: CharacterSave, applyType: string): number {
+  const total = Object.values(c.equipment ?? {}).reduce((sum, item) =>
+    sum + (item?.applies ?? []).reduce((value, apply) =>
+      value + (apply.type === applyType && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
+  return Math.max(0, Math.min(100, total));
+}
+
 export function applyMobElementResistance(incomingDamage: number, resistancePercent: number): number {
   const resistance = Math.max(0, Math.min(MOB_MAX_ELEMENTAL_RESISTANCE, resistancePercent));
   return Math.max(1, Math.floor(incomingDamage * (1 - resistance / 100)));
@@ -352,7 +359,11 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
       } else if (!specialEnemy) {
         const incomingDefense = magicEnemy ? c.magicDefense + gear.magicDefense : c.defense + gear.defense;
         const rawDamage = Math.max(1, enemy.attack - incomingDefense);
-        const damage = c.targetMob ? applyMobElementResistance(rawDamage, mobElementResistance(c, c.targetMob)) : rawDamage;
+        const attackResistance = magicEnemy
+          ? equipmentApplyResistance(c, 'APPLY_RESIST_MAGIC')
+          : rangedEnemy ? equipmentApplyResistance(c, 'APPLY_RESIST_BOW') : 0;
+        const resistedDamage = applyMobWeaponResistance(rawDamage, attackResistance);
+        const damage = c.targetMob ? applyMobElementResistance(resistedDamage, mobElementResistance(c, c.targetMob)) : resistedDamage;
         c.hp -= damage;
         c.battleLog = addLog(c.battleLog, `🩸 ${enemy.name} zadaje Ci ${damage} obrażeń.`, 'hit', t);
       }
