@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
 import { bossCooldownLeft, canFightBoss, simulateBossFight, startBossFight } from './bosses';
-import { characterBonuses, equipmentBonuses, rollMobDrops, simulate } from './idle';
+import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, rollMobDrops, simulate } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { dodgeFromDexterity, initialStatus, statusBonuses } from '../game/status';
 
@@ -385,6 +385,22 @@ describe('walki z bossami', () => {
     expect(result.battleLog.some(event => event.text.includes('Strzelający Smok'))).toBe(true);
     expect(result.mp).toBe(43);
     expect(result.activeBossFight?.bossHp).toBeLessThan(1000);
+  });
+
+  it('ogranicza HP i MP do limitów po zdjęciu bonusów wyposażenia', () => {
+    const overLimit = character({
+      hp: 180,
+      maxHp: 100,
+      mp: 115,
+      maxMp: 100,
+      equipment: {
+        body: { vnum: 20, name: 'Zbroja', slot: 'body', applies: [{ type: 'APPLY_MAX_HP', value: 80 }], values: [] },
+        bracelet: { vnum: 21, name: 'Bransoleta', slot: 'bracelet', applies: [{ type: 'APPLY_INT', value: 1 }], values: [] }
+      }
+    });
+    const afterUnequip = clampVitalsToEquipment({ ...overLimit, equipment: {} });
+    expect(afterUnequip.hp).toBe(100);
+    expect(afterUnequip.mp).toBe(100);
   });
 
   it('uwzględnia bonus ataku z wyposażenia w walce z bossem', () => {
