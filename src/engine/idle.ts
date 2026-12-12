@@ -335,11 +335,12 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
         const signature = (skill.name + ' ' + skill.effect).toLowerCase();
         if (/truj|otruc|trucizn/.test(signature) && Math.random() < 0.22) { state.poisonSeconds = Math.max(state.poisonSeconds ?? 0, 12); c.battleLog = addLog(c.battleLog, `☠️ ${enemy.name} został zatruty!`, 'hit', t); }
         if (/ognist|ogień|ognia|płomien/.test(signature) && Math.random() < 0.2) { state.burnSeconds = Math.max(state.burnSeconds ?? 0, 9); c.battleLog = addLog(c.battleLog, `🔥 ${enemy.name} został podpalony!`, 'hit', t); }
-        const skillStunChance = /omdlen|ogłus|stun/.test(signature) ? 0.18 : 0;
-        const stunChance = Math.max(0, Math.min(1, skillStunChance + equipmentBonuses(c).stunChance / 100));
-        if (stunChance > 0 && Math.random() < stunChance) { state.stunSeconds = Math.max(state.stunSeconds ?? 0, 2); c.battleLog = addLog(c.battleLog, `💫 ${enemy.name} został ogłuszony!`, 'hit', t); }
         if (/spowoln/.test(signature) && Math.random() < 0.2) { state.slowSeconds = Math.max(state.slowSeconds ?? 0, 6); c.battleLog = addLog(c.battleLog, `🐌 ${enemy.name} został spowolniony!`, 'hit', t); }
       }
+      const skillSignature = skill?.role === 'attack' ? (skill.name + ' ' + skill.effect).toLowerCase() : '';
+      const skillStunChance = /omdlen|ogłus|stun/.test(skillSignature) ? 0.18 : 0;
+      const stunChance = Math.max(0, Math.min(1, skillStunChance + equipmentBonuses(c).stunChance / 100));
+      if (stunChance > 0 && Math.random() < stunChance) { state.stunSeconds = Math.max(state.stunSeconds ?? 0, 2); c.battleLog = addLog(c.battleLog, `💫 ${enemy.name} został ogłuszony!`, 'hit', t); }
       damage = Math.floor(damage * (1 + mobRaceDamageBonus(c, c.targetMob ?? { id: 0, name: enemy.name, level: null, hp: enemy.hp, damageMin: enemy.attack, damageMax: enemy.attack, defense: enemy.defense, exp: enemy.exp, goldMin: enemy.yangMin, goldMax: enemy.yangMax }) / 100));
       const criticalChance = Math.max(0, Math.min(1, 0.1 + (skillProgress?.basicPoints ?? 0) * 0.002 + metin2CombatChance(equipmentBonuses(c).criticalChance) / 100));
       const critical = Math.random() < criticalChance;
