@@ -194,6 +194,20 @@ describe('umiejętności klasowe', () => {
     expect(result.hp).toBe(100);
   });
 
+  it('kończy efekt spowolnienia po sześciu sekundach i przywraca normalne ataki potwora', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.1);
+    const target = mob({ hp: 10000, damageMin: 20, damageMax: 20, drops: [] });
+    const trained = character({
+      specializationId: 'black-magic',
+      skillProgress: { 'mw:67': { basicPoints: 1, mastery: 'basic', bookSuccesses: 0, stoneSuccesses: 0, nextAttemptAt: 0 } },
+      targetMob: target,
+      combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 0, skillClocks: { 'mw:67': 12 }, respawn: 0 }
+    });
+    const result = simulate(trained, 8, 8000);
+    expect(result.combatState.slowSeconds).toBe(0);
+    expect(result.hp).toBeLessThan(100);
+  });
+
   it('nakłada truciznę z umiejętności Trująca Chmura i zapisuje czas efektu', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.1);
     const target = mob({ hp: 10000, damageMin: 0, damageMax: 0, drops: [] });
