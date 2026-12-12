@@ -8,6 +8,13 @@ export const IDLE_BALANCE = { offlineCapSeconds: 8 * 60 * 60, playerAttackEvery:
 export const MOB_MAX_ELEMENTAL_RESISTANCE = 75;
 export const MOB_MAX_RACE_DAMAGE_BONUS = 100;
 
+// Metin2 source converts the raw APPLY_CRITICAL_PCT / APPLY_PENETRATE_PCT
+// point value into an effective chance before rolling.
+export function metin2CombatChance(rawPoints: number): number {
+  const points = Number.isFinite(rawPoints) ? Math.max(0, rawPoints) : 0;
+  return Math.max(0, Math.min(100, points >= 10 ? 5 + Math.floor((points - 10) / 4) : Math.floor(points / 2)));
+}
+
 const MOB_RACE_FLAGS: Record<string, NonNullable<MobCombatTarget['raceBonus']>> = {
   ANIMAL: 'APPLY_ATTBONUS_ANIMAL',
   HUMAN: 'APPLY_ATTBONUS_HUMAN',
@@ -265,7 +272,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
         const healed = c.hp - beforeHeal;
         if (healed > 0) c.battleLog = addLog(c.battleLog, `✚ Leczenie: odzyskano ${healed} PŻ.`, 'heal', t);
       }
-      const penetrateChance = Math.max(0, Math.min(100, gear.penetrateChance));
+      const penetrateChance = metin2CombatChance(gear.penetrateChance);
       const penetrates = !skill && penetrateChance > 0 && Math.random() * 100 < penetrateChance;
       let damage = skill && skill.role === 'attack' && skill.damageType === 'magical'
         ? (() => { const resistance = Math.max(0, Math.min(100, enemy.magicResistance)); const resisted = Math.max(1, effectiveMagicAttack - Math.floor(effectiveMagicAttack * resistance / 100)); return resisted + Math.floor(resisted * skillDamageRatio(skill, (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0))); })()
@@ -279,7 +286,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
         if (/spowoln/.test(signature) && Math.random() < 0.2) { state.slowSeconds = Math.max(state.slowSeconds ?? 0, 6); c.battleLog = addLog(c.battleLog, `🐌 ${enemy.name} został spowolniony!`, 'hit', t); }
       }
       damage = Math.floor(damage * (1 + mobRaceDamageBonus(c, c.targetMob ?? { id: 0, name: enemy.name, level: null, hp: enemy.hp, damageMin: enemy.attack, damageMax: enemy.attack, defense: enemy.defense, exp: enemy.exp, goldMin: enemy.yangMin, goldMax: enemy.yangMax }) / 100));
-      const criticalChance = Math.max(0, Math.min(1, 0.1 + (skillProgress?.basicPoints ?? 0) * 0.002 + equipmentBonuses(c).criticalChance / 100));
+      const criticalChance = Math.max(0, Math.min(1, 0.1 + (skillProgress?.basicPoints ?? 0) * 0.002 + metin2CombatChance(equipmentBonuses(c).criticalChance) / 100));
       const critical = Math.random() < criticalChance;
       if (critical) { damage = Math.floor(damage * 1.75); c.battleLog = addLog(c.battleLog, `💥 CIOS KRYTYCZNY: ${damage} obrażeń przeciwnikowi.`, 'critical', t); }
       else c.battleLog = addLog(c.battleLog, `⚔️ Zadajesz ${damage} obrażeń przeciwnikowi.`, 'damage', t);
@@ -307,16 +314,18 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
     }
     if (!enemyDefeated && (state.stunSeconds ?? 0) <= 0 && state.enemyClock >= (state.slowSeconds && state.slowSeconds > 0 ? IDLE_BALANCE.enemyAttackEvery + 2 : IDLE_BALANCE.enemyAttackEvery)) {
       state.enemyClock = 0;
-      const magicEnemy = enemy.battleType === 'MAGIC';
-      const rangedEnemy = ['RANGE', 'RANGED', 'BOW'].includes(String(enemy.battleType).toUpperCase());
+      const battleType = String(enemy.battleType).toUpperCase();
+      const magicEnemy = battleType === 'MAGIC';
+      const rangedEnemy = battleType === 'RANGE';
+      const specialEnemy = battleType === 'SPECIAL';
       const defensiveBonuses = characterBonuses(c);
       const blockChance = Math.max(0, Math.min(100, gear.blockChance));
       const dodgeChance = Math.max(0, Math.min(100, defensiveBonuses.dodge));
-      const blocked = !magicEnemy && !rangedEnemy && blockChance > 0 && Math.random() * 100 < blockChance;
+      const blocked = !magicEnemy && !rangedEnemy && !specialEnemy && blockChance > 0 && Math.random() * 100 < blockChance;
       const dodged = rangedEnemy && dodgeChance > 0 && Math.random() * 100 < dodgeChance;
       if (blocked || dodged) {
         c.battleLog = addLog(c.battleLog, blocked ? '🛡️ Zablokowano atak przeciwnika!' : '💨 Uniknięto ataku dystansowego!', 'info', t);
-      } else {
+      } else if (!specialEnemy) {
         const incomingDefense = magicEnemy ? c.magicDefense + gear.magicDefense : c.defense + gear.defense;
         const rawDamage = Math.max(1, enemy.attack - incomingDefense);
         const damage = c.targetMob ? applyMobElementResistance(rawDamage, mobElementResistance(c, c.targetMob)) : rawDamage;
