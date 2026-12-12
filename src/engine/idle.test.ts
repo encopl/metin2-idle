@@ -369,6 +369,7 @@ describe('walki z bossami', () => {
     expect(isBossCombatDataValid(boss)).toBe(true);
     expect(isBossCombatDataValid({ ...boss, yang: -1 })).toBe(false);
     expect(isBossCombatDataValid({ ...boss, exp: Number.NaN })).toBe(false);
+    expect(isBossCombatDataValid({ ...boss, yang: 1.5 })).toBe(false);
     expect(isBossCombatDataValid({ ...boss, defense: null })).toBe(false);
     expect(isBossCombatDataValid({ ...boss, attack_max: -1 })).toBe(false);
     expect(canFightBoss(character(), { ...boss, yang: -1 })).toBe(false);
