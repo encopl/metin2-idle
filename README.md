@@ -167,3 +167,12 @@ W `docs/drop-mechanics-tmp4.md` opisano semantykę `Type=drop` i `Type=kill` pot
 ## Audyt ulepszania przedmiotów TMP4
 
 Dodano bezpieczny podgląd kolejnego poziomu ulepszania na podstawie pól `refine` i `refineSet` w item_proto. W zaimportowanym katalogu 2 724 przedmioty wskazują istniejący kolejny VNUM. Nie aktywowano ulepszania: snapshot nie zawiera tabeli SQL `refine_proto`, która definiuje materiały, koszt Yang i prawdopodobieństwo. Szczegóły audytu: `docs/refinement-audit-tmp4.md`. Nie zgadujemy skutków niepowodzenia ani szans powodzenia.
+
+## Umiejętności klasowe i specjalizacje
+
+- Każda z ośmiu specjalizacji ma przypisaną umiejętność automatycznie używaną w walce: Body – Wir Miecza, Mental – Duchowe Uderzenie, WP – Uderzenie Palcem, BM – Mroczne Uderzenie, Smok – Strzelający Smok, Leczenie – Rzut Piorunem, Sztylety – Zasadzka, Łuk – Powtarzalny Strzał.
+- Czasy ładowania i koszty PE prezentowane w grze pochodzą z zaimportowanych rekordów polskiej Wiki; każda umiejętność ma odnośnik do źródła.
+- Silnik automatycznie rzuca umiejętność po upływie cooldownu zarówno w zwykłej walce, jak i podczas polowania na bossa. Zegar umiejętności jest zapisywany w stanie walki.
+- Wartość dodatkowych obrażeń umiejętności (80% ataku postaci) jest autorskim balansem Idle, a nie wzorem obrażeń Gameforge.
+- PE nie jest jeszcze modelowane jako zasób, więc koszt PE jest informacją źródłową i nie jest odejmowany od postaci.
+- Premie specjalizacji do ataku, obrony i HP są również autorskim balansem Idle.
