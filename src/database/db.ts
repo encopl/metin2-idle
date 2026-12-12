@@ -6,7 +6,7 @@ export type EquipmentSlot = 'weapon' | 'body' | 'head' | 'shield' | 'bracelet' |
 export interface EquippedItem { vnum: number; name: string; slot: EquipmentSlot; applies: { type: string; value: number }[]; values: number[] }
 export type EquipmentSave = Partial<Record<EquipmentSlot, EquippedItem | null>>;
 export interface ExpeditionSave { id: string; name: string; startedAt: number; endsAt: number; durationSeconds: number }
-export interface BossFightSave { bossId: string; bossHp: number; playerClock: number; bossClock: number }
+export interface BossFightSave { bossId: string; bossHp: number; playerClock: number; bossClock: number; skillClock?: number }
 export interface BossRecord { id: string; name: string; level: number | null; hp: number | null; attack_min: number | null; attack_max: number | null; defense: number | null; exp: number | null; yang: number | null; source: { url: string; page_id: number | null }; }
 export interface MobDropEntry { itemVnum: number; itemName: string | null; quantity: number; chanceRaw: number; extraRaw: number[]; }
 export interface MobDropGroup { type: 'drop' | 'kill'; killDrop: number | null; entries: MobDropEntry[]; }
