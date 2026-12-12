@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
-import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, enrichBossesWithDropTables, equipmentBossBonusSummary, startBossFight } from './bosses';
+import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, startBossFight } from './bosses';
 import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, rollDropGroups, rollMobDrops, rollYangReward, simulate } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { dodgeFromDexterity, initialStatus, statusBonuses } from '../game/status';
@@ -600,6 +600,17 @@ describe('walki z bossami', () => {
     expect(enriched.element).toBe('wind');
   });
 
+  it('łączy typ ataku i odporności bossa z prototypem po dokładnym VNUM', () => {
+    const [enriched] = enrichBossesWithProto([boss], [{
+      id: Number(boss.id),
+      battleType: 'RANGE',
+      resistances: { bow: 25, magic: 10 }
+    }]);
+    expect(enriched.battleType).toBe('RANGE');
+    expect(enriched.resistances).toEqual({ bow: 25, magic: 10 });
+    expect(enrichBossesWithProto([boss], [{ id: 9999, battleType: 'MAGIC', resistances: {} }])[0]).toBe(boss);
+  });
+
   it('przypisuje bezpieczne wartości domyślne bossom z brakującymi danymi Wiki', () => {
     const [enriched] = enrichBossesFromWiki([boss], [{
       name: boss.name,
@@ -705,6 +716,60 @@ describe('walki z bossami', () => {
     const damageText = (result: CharacterSave) => result.battleLog.map(event => event.text).filter(text => text.includes('Zadajesz bossowi')).at(-1);
     expect(damageText(plainResult)).toContain('112 obrażeń');
     expect(damageText(gearedResult)).toContain('168 obrażeń');
+  });
+
+  it('stosuje bonus krytyczny i przebicie obrony także podczas walki z bossem', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.2);
+    const criticalBoss = { ...boss, hp: 18000, attack_min: 0, attack_max: 0, defense: 0 };
+    const criticalCharacter = startBossFight(character({
+      attack: 100,
+      equipment: { bracelet: { vnum: 60, name: 'Krytyk', slot: 'bracelet', applies: [{ type: 'APPLY_CRITICAL_PCT', value: 100 }], values: [] } }
+    }), criticalBoss, 1000);
+    const criticalResult = simulateBossFight(criticalCharacter, criticalBoss, 2, 3000);
+    expect(criticalResult.battleLog.some(event => event.kind === 'critical' && event.text.includes('224 obrażeń'))).toBe(true);
+
+    const penetrableBoss = { ...boss, hp: 18000, attack_min: 0, attack_max: 0, defense: 100 };
+    const penetrator = startBossFight(character({
+      attack: 100,
+      equipment: { weapon: { vnum: 61, name: 'Przebicie', slot: 'weapon', applies: [{ type: 'APPLY_PENETRATE_PCT', value: 100 }], values: [] } }
+    }), penetrableBoss, 1000);
+    const penetrated = simulateBossFight(penetrator, penetrableBoss, 2, 3000);
+    expect(penetrated.battleLog.some(event => event.text.includes('Przebicie obrony bossa'))).toBe(true);
+    expect(penetrated.battleLog.some(event => event.text.includes('112 obrażeń bossowi'))).toBe(true);
+  });
+
+  it('stosuje odporność na typ broni bossa oraz blok ataku wręcz', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    const resistantBoss = { ...boss, hp: 18000, attack_min: 0, attack_max: 0, defense: 0, resistances: { sword: 50 } };
+    const armed = startBossFight(character({
+      attack: 100,
+      equipment: { weapon: { vnum: 62, name: 'Miecz', slot: 'weapon', weaponType: 'WEAPON_SWORD', applies: [], values: [] } }
+    }), resistantBoss, 1000);
+    const result = simulateBossFight(armed, resistantBoss, 2, 3000);
+    expect(result.battleLog.some(event => event.text.includes('56 obrażeń bossowi'))).toBe(true);
+
+    const attacker = { ...boss, hp: 18000, attack_min: 200, attack_max: 200, battleType: 'MELEE' };
+    const blocker = startBossFight(character({
+      hp: 1000, maxHp: 1000, attack: 1,
+      equipment: { shield: { vnum: 63, name: 'Tarcza', slot: 'shield', applies: [{ type: 'APPLY_BLOCK', value: 100 }], values: [] } }
+    }), attacker, 1000);
+    expect(simulateBossFight(blocker, attacker, 4, 5000).hp).toBe(1000);
+  });
+
+  it('stosuje odporność na łuk i magię przeciw odpowiednim typom ataku bossa', () => {
+    const rangedBoss = { ...boss, hp: 18000, attack_min: 200, attack_max: 200, battleType: 'RANGE' };
+    const rangedDefender = startBossFight(character({
+      hp: 1000, maxHp: 1000,
+      equipment: { bracelet: { vnum: 64, name: 'Odporność łuk', slot: 'bracelet', applies: [{ type: 'APPLY_RESIST_BOW', value: 100 }], values: [] } }
+    }), rangedBoss, 1000);
+    expect(simulateBossFight(rangedDefender, rangedBoss, 4, 5000).hp).toBe(1000);
+
+    const magicBoss = { ...rangedBoss, battleType: 'MAGIC' };
+    const magicDefender = startBossFight(character({
+      hp: 1000, maxHp: 1000,
+      equipment: { bracelet: { vnum: 65, name: 'Odporność magia', slot: 'bracelet', applies: [{ type: 'APPLY_RESIST_MAGIC', value: 100 }], values: [] }
+    }), magicBoss, 1000);
+    expect(simulateBossFight(magicDefender, magicBoss, 4, 5000).hp).toBe(1000);
   });
 
   it('rzeczywiście redukuje cios bossa dzięki odporności żywiołowej w symulacji', () => {
