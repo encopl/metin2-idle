@@ -119,6 +119,27 @@ describe('konwersja szans według mechaniki Metin2', () => {
 });
 
 describe('bony przebicia, bloku i uniku', () => {
+  it('odczytuje APPLY_STUN_PCT jako bonus szansy ogłuszenia', () => {
+    const equipped = character({
+      equipment: { weapon: { vnum: 3, name: 'Ostrze ogłuszające', slot: 'weapon', applies: [{ type: 'APPLY_STUN_PCT', value: 15 }], values: [] } }
+    });
+    expect(equipmentBonuses(equipped).stunChance).toBe(15);
+  });
+
+  it('bonus APPLY_STUN_PCT ogłusza potwora także przy zwykłym ataku', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const target = mob({ hp: 100000, damageMin: 0, damageMax: 0, drops: [] });
+    const equipped = character({
+      attack: 1,
+      equipment: { weapon: { vnum: 4, name: 'Ostrze ogłuszające', slot: 'weapon', applies: [{ type: 'APPLY_STUN_PCT', value: 100 }], values: [] } },
+      targetMob: target,
+      combatState: { enemyHp: 100000, playerClock: 1, enemyClock: 0, skillClock: 0, respawn: 0 }
+    });
+    const result = simulate(equipped, 2, 2000);
+    expect(result.combatState.stunSeconds).toBe(2);
+    expect(result.battleLog.some(event => event.text.includes('został ogłuszony'))).toBe(true);
+  });
+
   it('odczytuje szanse przebicia i bloku oraz uniki z wyposażenia', () => {
     const equipped = character({ equipment: {
       weapon: { vnum: 1, name: 'Broń', slot: 'weapon', values: [], applies: [
@@ -130,7 +151,7 @@ describe('bony przebicia, bloku i uniku', () => {
         { type: 'APPLY_DODGE', value: 5 }
       ] }
     } });
-    expect(equipmentBonuses(equipped)).toMatchObject({ penetrateChance: 15, blockChance: 20, dodge: 5, criticalChance: 10 });
+    expect(equipmentBonuses(equipped)).toMatchObject({ penetrateChance: 15, blockChance: 20, stunChance: 0, dodge: 5, criticalChance: 10 });
   });
 
   it('przebicie ignoruje obronę potwora przy zwykłym ataku fizycznym', () => {
@@ -173,8 +194,8 @@ describe('premie specjalizacji w walce', () => {
   it('dodaje premie specjalizacji do statystyk bazowych i ekwipunku', () => {
     const body = character({ specializationId: 'body' });
     const healer = character({ classId: 'shaman', specializationId: 'healer' });
-    expect(characterBonuses(body)).toEqual({ attack: 12, defense: 3, maxHp: 160, maxMp: 60, magicAttack: 6, magicDefense: 4, dodge: 1, blockChance: 0, penetrateChance: 0, criticalChance: 0 });
-    expect(characterBonuses(healer)).toEqual({ attack: 8, defense: 5, maxHp: 185, maxMp: 120, magicAttack: 12, magicDefense: 7, dodge: 1, blockChance: 0, penetrateChance: 0, criticalChance: 0 });
+    expect(characterBonuses(body)).toEqual({ attack: 12, defense: 3, maxHp: 160, maxMp: 60, magicAttack: 6, magicDefense: 4, dodge: 1, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0 });
+    expect(characterBonuses(healer)).toEqual({ attack: 8, defense: 5, maxHp: 185, maxMp: 120, magicAttack: 12, magicDefense: 7, dodge: 1, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0 });
   });
 
   it('premia ofensywna specjalizacji zwiększa obrażenia zadawane potworowi', () => {
@@ -520,7 +541,7 @@ describe('silnik walki i nagród', () => {
         body: { vnum: 20, name: 'Zbroja', slot: 'body', applies: [{ type: 'APPLY_MAX_HP', value: 50 }, { type: 'APPLY_DEF_GRADE', value: 2 }], values: [0, 4] }
       }
     });
-    expect(equipmentBonuses(c)).toEqual({ attack: 13, defense: 6, maxHp: 50, maxMp: 0, magicAttack: 0, magicDefense: 0, dodge: 0, blockChance: 0, penetrateChance: 0, criticalChance: 0 });
+    expect(equipmentBonuses(c)).toEqual({ attack: 13, defense: 6, maxHp: 50, maxMp: 0, magicAttack: 0, magicDefense: 0, dodge: 0, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0 });
   });
 
   it('przelicza bonusy statusu z ekwipunku, w tym INT, WIT, ZRĘ i uniki', () => {
