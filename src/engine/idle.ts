@@ -3,6 +3,20 @@ import type { BattleEvent, CharacterSave, ExpeditionSave, MobCombatTarget } from
 // To są jawnie oznaczone parametry autorskiego balansu Idle, a nie statystyki z Wiki Metin2.
 export const IDLE_BALANCE = { offlineCapSeconds: 8 * 60 * 60, playerAttackEvery: 2, enemyAttackEvery: 3, respawnSeconds: 5, skillEvery: 12 } as const;
 const enemyFor = (level: number, target?: MobCombatTarget | null) => target ? ({ name: target.name, hp: target.hp, attack: Math.max(1, Math.floor((target.damageMin + target.damageMax) / 2)), defense: target.defense, exp: target.exp, yang: Math.floor((target.goldMin + target.goldMax) / 2) }) : ({ name: 'Konstrukt treningowy', hp: 34 + level * 13, attack: 3 + Math.floor(level * 1.7), defense: Math.floor(level * 0.6), exp: 18 + level * 7, yang: 2 + Math.floor(level * 1.4) });
+export function equipmentBonuses(c: CharacterSave) {
+  const result = { attack: 0, defense: 0, maxHp: 0 };
+  for (const item of Object.values(c.equipment ?? {})) {
+    if (!item) continue;
+    for (const apply of item.applies ?? []) {
+      if (apply.type === 'APPLY_MAX_HP') result.maxHp += apply.value;
+      if (apply.type === 'APPLY_ATT_GRADE_BONUS' || apply.type === 'APPLY_ATT_GRADE') result.attack += apply.value;
+      if (apply.type === 'APPLY_DEF_GRADE_BONUS' || apply.type === 'APPLY_DEF_GRADE') result.defense += apply.value;
+    }
+    if (item.slot === 'weapon') result.attack += Math.max(0, Math.floor(((item.values?.[3] ?? 0) + (item.values?.[4] ?? 0)) / 2));
+    if (['body', 'head', 'shield', 'boots'].includes(item.slot)) result.defense += Math.max(0, item.values?.[1] ?? 0);
+  }
+  return result;
+}
 const expNeeded = (level: number) => 80 + level * 45;
 const addLog = (log: BattleEvent[], text: string, kind: BattleEvent['kind'], at: number) => [...log, { at: new Date(at).toISOString(), text, kind }].slice(-30);
 
@@ -27,14 +41,15 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
     if (c.activeBossFight) continue; // boss hunt replaces normal training combat
     if (!c.autoCombat) continue;
     if (state.respawn > 0) { state.respawn--; if (state.respawn === 0) c.hp = c.maxHp; continue; }
-    const enemy = enemyFor(c.level, c.targetMob); state.enemyHp = Math.min(state.enemyHp, enemy.hp);
+    const enemy = enemyFor(c.level, c.targetMob); const gear = equipmentBonuses(c); state.enemyHp = Math.min(state.enemyHp, enemy.hp);
     state.playerClock++; state.enemyClock++; state.skillClock++;
     let enemyDefeated = false;
     if (state.playerClock >= IDLE_BALANCE.playerAttackEvery) {
       state.playerClock = 0;
       const skill = state.skillClock >= IDLE_BALANCE.skillEvery;
       if (skill) state.skillClock = 0;
-      const damage = Math.max(1, c.attack - enemy.defense + (skill ? Math.floor(c.attack * 0.8) : 0));
+      const effectiveAttack = c.attack + gear.attack;
+      const damage = Math.max(1, effectiveAttack - enemy.defense + (skill ? Math.floor(effectiveAttack * 0.8) : 0));
       state.enemyHp -= damage;
       if (state.enemyHp <= 0) {
         enemyDefeated = true; c.kills++; c.yang += enemy.yang;
@@ -45,7 +60,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
     }
     if (!enemyDefeated && state.enemyClock >= IDLE_BALANCE.enemyAttackEvery) {
       state.enemyClock = 0;
-      const damage = Math.max(1, enemy.attack - c.defense);
+      const damage = Math.max(1, enemy.attack - (c.defense + gear.defense));
       c.hp -= damage;
       if (c.hp <= 0) { c.hp = 0; state.respawn = IDLE_BALANCE.respawnSeconds; c.battleLog = addLog(c.battleLog, 'Postać została pokonana. Odzyskuje siły i wraca do treningu.', 'death', t); }
     }
