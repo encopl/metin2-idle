@@ -873,6 +873,18 @@ describe('walki z bossami', () => {
     expect(result.hp).toBe(99800);
   });
 
+  it('kończy walkę po śmierci od trucizny bossa i przywraca PŻ postaci', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const poisonousBoss = { ...boss, hp: 18000, attack_min: 0, attack_max: 0, level: 1, enchant: { poison: 100 } };
+    const started = startBossFight(character({
+      hp: 5, maxHp: 100, defense: 0, attack: 1, status: { vit: 0, int: 0, str: 0, dex: 0 }
+    }), poisonousBoss, 1000);
+    const result = simulateBossFight(started, poisonousBoss, 5, 6000);
+    expect(result.hp).toBe(100);
+    expect(result.activeBossFight).toBeNull();
+    expect(result.battleLog.some(event => event.text.includes('Walka zakończona porażką'))).toBe(true);
+  });
+
   it('nakłada truciznę i ogłuszenie z enchantów bossa', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const enchantedBoss = { ...boss, hp: 18000, attack_min: 200, attack_max: 200, level: 1, enchant: { poison: 100, stun: 100 } };
