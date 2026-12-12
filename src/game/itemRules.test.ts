@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blockedClassesByAntiFlag, canClassUseItem, canEquipItemData, formatBlockedClasses } from './itemRules';
+import { blockedClassesByAntiFlag, canClassUseItem, canEquipItemData, formatBlockedClasses, compareItemBonuses } from './itemRules';
 
 describe('ograniczenia klas przedmiotów z antiFlag', () => {
   it('mapuje flagi profesji na klasy gry', () => {
@@ -32,5 +32,23 @@ describe('warunki zakładania wyposażenia', () => {
   it('nie pozwala zakładać przedmiotów użytkowych bez flagi slotu', () => {
     expect(canEquipItemData({ wear: '', limits: [] }, 'warrior', 99)).toBe(false);
     expect(canEquipItemData({ wear: 'WEAR_BODY', limits: [] }, 'ninja', 1)).toBe(true);
+  });
+});
+
+describe('porównanie bonusów wyposażenia', () => {
+  it('pokazuje zysk i stratę względem założonego przedmiotu', () => {
+    expect(compareItemBonuses(
+      { applies: [{ type: 'APPLY_MAX_HP', value: 150 }, { type: 'APPLY_STR', value: 2 }] },
+      { applies: [{ type: 'APPLY_MAX_HP', value: 100 }, { type: 'APPLY_STR', value: 4 }] }
+    )).toEqual(['MAX_HP: +50', 'STR: -2']);
+  });
+  it('pomija nieznane wartości i niezmienione bonusy', () => {
+    expect(compareItemBonuses(
+      { applies: [{ type: 'APPLY_NONE', value: 0 }, { type: 'APPLY_MAX_HP', value: null }] },
+      { applies: [{ type: 'APPLY_MAX_HP', value: 0 }] }
+    )).toEqual(['Brak różnic w dodatkowych bonusach.']);
+  });
+  it('informuje o pustym slocie', () => {
+    expect(compareItemBonuses({ applies: [] }, null)).toEqual(['Slot jest pusty — brak przedmiotu do porównania.']);
   });
 });
