@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
-import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, soloBossDamage, soloBossIncomingDamage, startBossFight } from './bosses';
+import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, startBossFight } from './bosses';
 import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, rollMobDrops, rollYangReward, simulate } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { dodgeFromDexterity, initialStatus, statusBonuses } from '../game/status';
@@ -373,6 +373,28 @@ describe('walki z bossami', () => {
     expect(isBossCombatDataValid({ ...boss, defense: null })).toBe(false);
     expect(isBossCombatDataValid({ ...boss, attack_max: -1 })).toBe(false);
     expect(canFightBoss(character(), { ...boss, yang: -1 })).toBe(false);
+  });
+
+  it('zwiększa obrażenia dzięki bonusowi silny przeciwko rasie bossa', () => {
+    const undeadBoss = { ...boss, raceBonus: 'APPLY_ATTBONUS_UNDEAD' as const };
+    const geared = character({ equipment: {
+      weapon: { vnum: 10, name: 'Broń na nieumarłe', slot: 'weapon', applies: [{ type: 'APPLY_ATTBONUS_UNDEAD', value: 20 }], values: [0, 0, 0, 0, 0] },
+      bracelet: { vnum: 11, name: 'Bransoleta', slot: 'bracelet', applies: [{ type: 'APPLY_ATTBONUS_UNDEAD', value: 15 }], values: [] }
+    } });
+    expect(bossRaceDamageBonus(geared, undeadBoss)).toBe(35);
+    expect(bossRaceDamageBonus(character(), undeadBoss)).toBe(0);
+  });
+
+  it('zmniejsza obrażenia żywiołowe bossa dzięki odporności z wyposażenia', () => {
+    const windBoss = { ...boss, element: 'wind' as const };
+    const geared = character({ equipment: {
+      body: { vnum: 12, name: 'Pancerz wiatru', slot: 'body', applies: [{ type: 'APPLY_RESIST_WIND', value: 20 }], values: [] },
+      boots: { vnum: 13, name: 'Buty', slot: 'boots', applies: [{ type: 'APPLY_RESIST_WIND', value: 15 }], values: [] }
+    } });
+    expect(bossElementResistance(geared, windBoss)).toBe(35);
+    expect(applyBossElementResistance(100, 35)).toBe(65);
+    expect(applyBossElementResistance(100, 100)).toBe(25);
+    expect(bossElementResistance(character(), windBoss)).toBe(0);
   });
 
   it('zapewnia postęp obrażeń przeciw bossom o dużym HP, a lepszy atak skraca walkę', () => {
