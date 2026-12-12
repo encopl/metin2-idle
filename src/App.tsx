@@ -167,7 +167,7 @@ export default function App() {
     const equipped: EquippedItem = { vnum, name: proto.name ?? 'Przedmiot ' + vnum, slot, applies: proto.applies.filter(a => a.type !== 'APPLY_NONE' && typeof a.value === 'number' && a.value !== 0).map(a => ({ type: a.type, value: a.value as number })), values: proto.values.map(value => typeof value === 'number' ? value : 0) };
     const equipment = { ...(character.equipment ?? {}), [slot]: equipped };
     const nextBase = { ...character, inventory, equipment, lastSimulatedAt: Date.now() };
-    const next = { ...nextBase, hp: Math.min(character.hp, Math.max(1, character.maxHp + characterBonuses(nextBase).maxHp)) };
+    const next = { ...nextBase, hp: Math.min(character.hp, Math.max(1, character.maxHp + characterBonuses(nextBase).maxHp)), mp: Math.min(character.mp, Math.max(1, character.maxMp + characterBonuses(nextBase).maxMp)) };
     setCharacter(next); await saveCharacter(next); setMessage('Założono: ' + equipped.name + '.');
   }
   async function unequipItem(slot: EquipmentSlot) {
