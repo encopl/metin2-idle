@@ -321,6 +321,18 @@ describe('walki z bossami', () => {
     expect(canFightBoss(result, boss, 3000)).toBe(false);
   });
 
+  it('stosuje obronę bossa do obrażeń fizycznych gracza', () => {
+    const noDefense = { ...boss, hp: 1000, defense: 0 };
+    const armored = { ...boss, hp: 1000, defense: 10 };
+    const noDefenseStart = startBossFight(character({ attack: 20 }), noDefense, 1000);
+    const armoredStart = startBossFight(character({ attack: 20 }), armored, 1000);
+    const noDefenseResult = simulateBossFight(noDefenseStart, noDefense, 2, 3000);
+    const armoredResult = simulateBossFight(armoredStart, armored, 2, 3000);
+    const noDefenseDamage = 1000 - noDefenseResult.activeBossFight!.bossHp;
+    const armoredDamage = 1000 - armoredResult.activeBossFight!.bossHp;
+    expect(noDefenseDamage - armoredDamage).toBe(10);
+  });
+
   it('używa umiejętności specjalizacji również podczas walki z bossem', () => {
     const dragon = character({ classId: 'shaman', specializationId: 'dragon', skillLevel: 1 });
     const targetBoss = { ...boss, hp: 1000 };
