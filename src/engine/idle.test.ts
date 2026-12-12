@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
-import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, startBossFight } from './bosses';
+import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, startBossFight } from './bosses';
 import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, rollMobDrops, rollYangReward, simulate } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { dodgeFromDexterity, initialStatus, statusBonuses } from '../game/status';
@@ -373,6 +373,31 @@ describe('walki z bossami', () => {
     expect(isBossCombatDataValid({ ...boss, defense: null })).toBe(false);
     expect(isBossCombatDataValid({ ...boss, attack_max: -1 })).toBe(false);
     expect(canFightBoss(character(), { ...boss, yang: -1 })).toBe(false);
+  });
+
+  it('przypisuje rasę i żywioł bossa na podstawie zweryfikowanych danych Wiki', () => {
+    const [enriched] = enrichBossesFromWiki([boss], [{
+      id: 'mw:123',
+      name: boss.name,
+      normalized: { grade: 5, race: 'Nieumarli', element: 'Element Wiatru' }
+    }]);
+    expect(enriched.raceBonus).toBe('APPLY_ATTBONUS_UNDEAD');
+    expect(enriched.element).toBe('wind');
+  });
+
+  it('nie przypisuje bonusów na podstawie zwykłych potworów ani nie nadpisuje ręcznych danych', () => {
+    const [ordinary] = enrichBossesFromWiki([boss], [{
+      name: boss.name,
+      normalized: { grade: 4, race: 'Nieumarli', element: 'Element Wiatru' }
+    }]);
+    expect(ordinary.raceBonus).toBeUndefined();
+    expect(ordinary.element).toBeUndefined();
+    const [explicit] = enrichBossesFromWiki([{ ...boss, raceBonus: 'APPLY_ATTBONUS_DEVIL', element: 'fire' }], [{
+      name: boss.name,
+      normalized: { grade: 5, race: 'Nieumarli', element: 'Element Wiatru' }
+    }]);
+    expect(explicit.raceBonus).toBe('APPLY_ATTBONUS_DEVIL');
+    expect(explicit.element).toBe('fire');
   });
 
   it('zwiększa obrażenia dzięki bonusowi silny przeciwko rasie bossa', () => {
