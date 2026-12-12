@@ -315,6 +315,10 @@ def import_run(client: WikiClient, categories: dict[str, list[str]], sample: int
     imported_at = datetime.now(timezone.utc).isoformat()
     datasets = {name: [] for name in OUT_FILES}
     seen: set[str] = set(); duplicates = 0; missing = 0
+    title_to_kinds: dict[str, list[str]] = {}
+    for kind, names in titles.items():
+        for name in names:
+            title_to_kinds.setdefault(clean_title(name).casefold(), []).append(kind)
     missing_pages: list[dict[str, Any]] = []
     fetched_by_kind = {kind: len(names) for kind, names in titles.items()}
     wikitext_chars = 0
@@ -330,7 +334,8 @@ def import_run(client: WikiClient, categories: dict[str, list[str]], sample: int
         key = rec["id"]
         if key in seen: duplicates += 1; continue
         seen.add(key)
-        assigned = [kind for kind, names in titles.items() if page["title"] in names]
+        page_key = clean_title(page["title"]).casefold()
+        assigned = title_to_kinds.get(page_key, [])
         if not assigned: assigned = ["items"]
         for kind in assigned:
             kind_record = dict(rec)
