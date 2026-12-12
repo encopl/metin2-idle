@@ -17,7 +17,7 @@ export function startBossFight(c: CharacterSave, boss: BossRecord, now = Date.no
 }
 function grantBossExp(c: CharacterSave, amount: number, at: number): CharacterSave {
   let n = { ...c, exp: c.exp + amount };
-  while (n.exp >= 80 + n.level * 45) { n.exp -= 80 + n.level * 45; n.level++; n.maxHp += 12; n.hp = n.maxHp; n.attack += 2; n.defense += 1; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Awans na poziom ${n.level}!`, kind: 'level' as const }].slice(-30); }
+  while (n.exp >= 80 + n.level * 45) { n.exp -= 80 + n.level * 45; n.level++; n.maxHp += 12; n.hp = n.maxHp + equipmentBonuses(n).maxHp; n.attack += 2; n.defense += 1; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Awans na poziom ${n.level}!`, kind: 'level' as const }].slice(-30); }
   return n;
 }
 export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined, elapsedSeconds: number, now = Date.now()): CharacterSave {
