@@ -113,7 +113,7 @@ export default function App() {
   async function createCharacter() {
     if (!name.trim()) { setMessage('Wpisz nazwę postaci.'); return; }
     const nowMs = Date.now();
-    const next: CharacterSave = { id: crypto.randomUUID(), name: name.trim(), classId, specializationId: specId, level: 1, exp: 0, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), hp: 100, maxHp: 100, attack: 12, defense: 3, yang: 0, kills: 0, lastSimulatedAt: nowMs, totalOfflineSeconds: 0, battleLog: [{ at: new Date().toISOString(), text: 'Wyruszasz na trening. To autorski obszar testowy, nie lokacja z Wiki.', kind: 'info' }], inventory: [{ id: 'starter-weapon', name: classId === 'ninja' ? 'Sztylet+0' : classId === 'shaman' ? 'Wachlarz+0' : 'Miecz+0', quantity: 1, source: 'wiki', vnum: classId === 'ninja' ? 1000 : classId === 'shaman' ? 7000 : 10 }], equipment: {}, expedition: null, autoCombat: true, bossCooldowns: {}, activeBossFight: null, targetMob: null, combatState: { enemyHp: 47, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } };
+    const next: CharacterSave = { id: crypto.randomUUID(), name: name.trim(), classId, specializationId: specId, level: 1, exp: 0, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), hp: 100, maxHp: 100, attack: 12, defense: 3, yang: 0, kills: 0, lastSimulatedAt: nowMs, totalOfflineSeconds: 0, battleLog: [{ at: new Date().toISOString(), text: 'Wyruszasz na trening. To autorski obszar testowy, nie lokacja z Wiki.', kind: 'info' }], inventory: [{ id: 'starter-weapon', name: classId === 'ninja' ? 'Sztylet+0' : classId === 'shaman' ? 'Wachlarz+0' : 'Miecz+0', quantity: 1, source: 'server-proto', vnum: classId === 'ninja' ? 1000 : classId === 'shaman' ? 7000 : 10 }], equipment: {}, expedition: null, autoCombat: true, bossCooldowns: {}, activeBossFight: null, targetMob: null, combatState: { enemyHp: 47, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } };
     await saveCharacter(next); setCharacter(next); setMessage('Postać utworzona. Auto Combat jest aktywny!');
   }
   async function handleImport(file?: File) {
@@ -141,12 +141,19 @@ export default function App() {
     const slot = proto ? slotForItem(proto) : null;
     const owned = character.inventory.find(item => item.vnum === vnum && item.quantity > 0);
     if (!proto || !slot || !owned) { setMessage('Przedmiot nie znajduje się w plecaku lub nie może być założony.'); return; }
+    const requiredLevel = proto.limits
+      .filter(limit => limit.type === 'LEVEL' && typeof limit.value === 'number')
+      .reduce((highest, limit) => Math.max(highest, limit.value as number), 0);
+    if (character.level < requiredLevel) {
+      setMessage(`Ten przedmiot wymaga poziomu ${requiredLevel}. Twoja postać ma poziom ${character.level}.`);
+      return;
+    }
     const current = character.equipment?.[slot];
     const inventory = character.inventory.map(item => item.id === owned.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
     if (current) {
       const existing = inventory.find(item => item.vnum === current.vnum);
       if (existing) existing.quantity += 1;
-      else inventory.push({ id: crypto.randomUUID(), name: current.name, quantity: 1, source: 'wiki', vnum: current.vnum });
+      else inventory.push({ id: crypto.randomUUID(), name: current.name, quantity: 1, source: 'server-proto', vnum: current.vnum });
     }
     const equipped: EquippedItem = { vnum, name: proto.name ?? 'Przedmiot ' + vnum, slot, applies: proto.applies.filter(a => a.type !== 'APPLY_NONE' && typeof a.value === 'number' && a.value !== 0).map(a => ({ type: a.type, value: a.value as number })), values: proto.values.map(value => typeof value === 'number' ? value : 0) };
     const equipment = { ...(character.equipment ?? {}), [slot]: equipped };
@@ -161,7 +168,7 @@ export default function App() {
     const existing = character.inventory.some(item => item.vnum === current.vnum);
     const inventory = existing
       ? character.inventory.map(item => item.vnum === current.vnum ? { ...item, quantity: item.quantity + 1 } : item)
-      : [...character.inventory, { id: crypto.randomUUID(), name: current.name, quantity: 1, source: 'wiki' as const, vnum: current.vnum }];
+      : [...character.inventory, { id: crypto.randomUUID(), name: current.name, quantity: 1, source: 'server-proto' as const, vnum: current.vnum }];
     const equipment = { ...(character.equipment ?? {}), [slot]: null };
     const nextBase = { ...character, inventory, equipment, lastSimulatedAt: Date.now() };
     const next = { ...nextBase, hp: Math.min(character.hp, Math.max(1, character.maxHp + equipmentBonuses(nextBase).maxHp)) };
