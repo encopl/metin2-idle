@@ -1,7 +1,10 @@
 import Dexie, { type Table } from 'dexie';
 
 export interface BattleEvent { at: string; text: string; kind: 'hit' | 'reward' | 'level' | 'death' | 'info' }
-export interface InventoryEntry { id: string; name: string; quantity: number; source: 'game-balance' | 'wiki' }
+export interface InventoryEntry { id: string; name: string; quantity: number; source: 'game-balance' | 'wiki'; vnum?: number }
+export type EquipmentSlot = 'weapon' | 'body' | 'head' | 'shield' | 'bracelet' | 'boots' | 'necklace' | 'earrings' | 'belt';
+export interface EquippedItem { vnum: number; name: string; slot: EquipmentSlot; applies: { type: string; value: number }[]; values: number[] }
+export type EquipmentSave = Partial<Record<EquipmentSlot, EquippedItem | null>>;
 export interface ExpeditionSave { id: string; name: string; startedAt: number; endsAt: number; durationSeconds: number }
 export interface BossFightSave { bossId: string; bossHp: number; playerClock: number; bossClock: number }
 export interface BossRecord { id: string; name: string; level: number | null; hp: number | null; attack_min: number | null; attack_max: number | null; defense: number | null; exp: number | null; yang: number | null; source: { url: string; page_id: number | null }; }
@@ -12,7 +15,7 @@ export interface CharacterSave {
   level: number; exp: number; createdAt: string; updatedAt: string;
   hp: number; maxHp: number; attack: number; defense: number; yang: number; kills: number;
   lastSimulatedAt: number; totalOfflineSeconds: number; battleLog: BattleEvent[];
-  inventory: InventoryEntry[]; expedition: ExpeditionSave | null; autoCombat: boolean; combatState: CombatState;
+  inventory: InventoryEntry[]; equipment?: EquipmentSave; expedition: ExpeditionSave | null; autoCombat: boolean; combatState: CombatState;
   bossCooldowns?: Record<string, number>; activeBossFight?: BossFightSave | null; targetMob?: MobCombatTarget | null;
 }
 class GameDatabase extends Dexie {
@@ -31,6 +34,9 @@ class GameDatabase extends Dexie {
       await tx.table('characters').toCollection().modify((c: Partial<CharacterSave>) => {
         c.bossCooldowns ??= {}; c.activeBossFight ??= null;
       });
+    });
+    this.version(4).stores({ characters: 'id, name, updatedAt' }).upgrade(async tx => {
+      await tx.table('characters').toCollection().modify((c: Partial<CharacterSave>) => { c.equipment ??= {}; });
     });
   }
 }
