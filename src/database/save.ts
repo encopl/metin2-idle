@@ -117,8 +117,9 @@ function normalizeCharacter(raw: unknown): CharacterSave {
     activeBossFight: raw.activeBossFight === null || raw.activeBossFight === undefined ? null : isRecord(raw.activeBossFight) &&
       requiredText(raw.activeBossFight.bossId) && typeof raw.activeBossFight.bossHp === 'number' && Number.isFinite(raw.activeBossFight.bossHp) &&
       typeof raw.activeBossFight.playerClock === 'number' && Number.isFinite(raw.activeBossFight.playerClock) &&
-      typeof raw.activeBossFight.bossClock === 'number' && Number.isFinite(raw.activeBossFight.bossClock)
-        ? { bossId: raw.activeBossFight.bossId, bossHp: raw.activeBossFight.bossHp, playerClock: raw.activeBossFight.playerClock, bossClock: raw.activeBossFight.bossClock }
+      typeof raw.activeBossFight.bossClock === 'number' && Number.isFinite(raw.activeBossFight.bossClock) &&
+      (raw.activeBossFight.skillClock === undefined || (typeof raw.activeBossFight.skillClock === 'number' && Number.isFinite(raw.activeBossFight.skillClock) && raw.activeBossFight.skillClock >= 0))
+        ? { bossId: raw.activeBossFight.bossId, bossHp: raw.activeBossFight.bossHp, playerClock: raw.activeBossFight.playerClock, bossClock: raw.activeBossFight.bossClock, skillClock: typeof raw.activeBossFight.skillClock === 'number' ? raw.activeBossFight.skillClock : 0 }
         : (() => { throw new Error('Plik zawiera nieprawidłową walkę z bossem.'); })(),
     targetMob: raw.targetMob === null || raw.targetMob === undefined ? null : readTargetMob(raw.targetMob)
   };
