@@ -1,11 +1,26 @@
 {
-  "items": [],
-  "weapons": [],
-  "armors": [],
-  "monsters": [],
-  "maps": [],
-  "quests": [],
-  "skills": [],
-  "npcs": [],
-  "drop_tables": []
+  "items": [
+    "Kategoria:Przedmioty"
+  ],
+  "weapons": [
+    "Kategoria:Przedmioty/Bronie"
+  ],
+  "armors": [
+    "Kategoria:Przedmioty/Zbroje"
+  ],
+  "monsters": [
+    "Kategoria:Potwory"
+  ],
+  "maps": [
+    "Kategoria:Mapy"
+  ],
+  "quests": [
+    "Kategoria:Questy"
+  ],
+  "skills": [
+    "Kategoria:Umiejętności"
+  ],
+  "npcs": [
+    "Kategoria:NPC"
+  ]
 }
