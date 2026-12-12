@@ -285,8 +285,14 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
         const signature = (skill.name + ' ' + skill.effect).toLowerCase();
         if (/truj|otruc|trucizn/.test(signature) && Math.random() < 0.18) { fight.poisonSeconds = Math.max(fight.poisonSeconds ?? 0, 12); n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `☠️ Boss ${boss.name} został zatruty!`, kind: 'hit' as const }].slice(-30); }
         if (/ognist|ogień|ognia|płomien/.test(signature) && Math.random() < 0.16) { fight.burnSeconds = Math.max(fight.burnSeconds ?? 0, 9); n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🔥 Boss ${boss.name} został podpalony!`, kind: 'hit' as const }].slice(-30); }
-        if (/omdlen|ogłus|stun/.test(signature) && Math.random() < 0.12) { fight.stunSeconds = Math.max(fight.stunSeconds ?? 0, 2); n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `💫 Boss ${boss.name} został ogłuszony!`, kind: 'hit' as const }].slice(-30); }
         if (/spowoln/.test(signature) && Math.random() < 0.2) { fight.slowSeconds = Math.max(fight.slowSeconds ?? 0, 6); n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🐌 Boss ${boss.name} został spowolniony!`, kind: 'hit' as const }].slice(-30); }
+      }
+      const skillSignature = skill?.role === 'attack' ? (skill.name + ' ' + skill.effect).toLowerCase() : '';
+      const skillStunChance = /omdlen|ogłus|stun/.test(skillSignature) ? 0.12 : 0;
+      const stunChance = Math.max(0, Math.min(1, skillStunChance + gear.stunChance / 100));
+      if (stunChance > 0 && Math.random() < stunChance) {
+        fight.stunSeconds = Math.max(fight.stunSeconds ?? 0, 2);
+        n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `💫 Boss ${boss.name} został ogłuszony!`, kind: 'hit' as const }].slice(-30);
       }
       const criticalChance = Math.max(0, Math.min(1, 0.1 + (skillProgress?.basicPoints ?? 0) * 0.002 + metin2CombatChance(gear.criticalChance) / 100));
       const critical = Math.random() < criticalChance;
