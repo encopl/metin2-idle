@@ -432,6 +432,7 @@ describe('kategorie rasowe i żywioły zwykłych potworów', () => {
     const gearedResult = simulate(geared, 2, 2000);
     expect(plainResult.battleLog.some(event => event.kind === 'critical')).toBe(false);
     expect(gearedResult.battleLog.some(event => event.kind === 'critical')).toBe(true);
+    expect(gearedResult.battleLog.find(event => event.kind === 'critical')?.text).toContain('224 obrażeń');
     expect(equipmentBonuses(geared).criticalChance).toBe(100);
   });
 
