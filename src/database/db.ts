@@ -1,14 +1,16 @@
 import Dexie, { type Table } from 'dexie';
 
 export interface BattleEvent { at: string; text: string; kind: 'hit' | 'reward' | 'level' | 'death' | 'info' }
-export interface InventoryEntry { id: string; name: string; quantity: number; source: 'game-balance' | 'wiki'; vnum?: number }
+export interface InventoryEntry { id: string; name: string; quantity: number; source: 'game-balance' | 'wiki' | 'server-proto'; vnum?: number }
 export type EquipmentSlot = 'weapon' | 'body' | 'head' | 'shield' | 'bracelet' | 'boots' | 'necklace' | 'earrings' | 'belt';
 export interface EquippedItem { vnum: number; name: string; slot: EquipmentSlot; applies: { type: string; value: number }[]; values: number[] }
 export type EquipmentSave = Partial<Record<EquipmentSlot, EquippedItem | null>>;
 export interface ExpeditionSave { id: string; name: string; startedAt: number; endsAt: number; durationSeconds: number }
 export interface BossFightSave { bossId: string; bossHp: number; playerClock: number; bossClock: number }
 export interface BossRecord { id: string; name: string; level: number | null; hp: number | null; attack_min: number | null; attack_max: number | null; defense: number | null; exp: number | null; yang: number | null; source: { url: string; page_id: number | null }; }
-export interface MobCombatTarget { id: number; name: string; level: number | null; hp: number; damageMin: number; damageMax: number; defense: number; exp: number; goldMin: number; goldMax: number; }
+export interface MobDropEntry { itemVnum: number; itemName: string | null; quantity: number; chanceRaw: number; extraRaw: number[]; }
+export interface MobDropGroup { type: 'drop' | 'kill'; killDrop: number | null; entries: MobDropEntry[]; }
+export interface MobCombatTarget { id: number; name: string; level: number | null; hp: number; damageMin: number; damageMax: number; defense: number; exp: number; goldMin: number; goldMax: number; drops?: MobDropGroup[]; }
 export interface CombatState { enemyHp: number; playerClock: number; enemyClock: number; skillClock: number; respawn: number }
 export interface CharacterSave {
   id: string; name: string; classId: 'warrior' | 'sura' | 'shaman' | 'ninja'; specializationId: string;
