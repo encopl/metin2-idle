@@ -26,7 +26,7 @@ class WikiClient:
     def get(self, params: dict[str, Any]) -> dict[str, Any]:
         from urllib.parse import urlencode
         query = urlencode({**params, "format": "json", "formatversion": 2})
-        req = Request(f"{self.api}?{query}", headers={"User-Agent": "IdleMMORPGDataImporter/0.2 (respectful research client)"})
+        req = Request(f"{self.api}?{query}", headers={"User-Agent": "Metin2IdleCatalogResearch/1.0 (read-only)"})
         last_error = None
         for attempt in range(6):
             try:
