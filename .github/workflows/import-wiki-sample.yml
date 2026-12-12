@@ -1,0 +1,26 @@
+name: Import Polish Metin2 Wiki sample
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sample-import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Import representative records
+        run: python importer/wiki_sample_importer.py
+      - name: Upload sample JSON and report
+        uses: actions/upload-artifact@v4
+        with:
+          name: metin2-wiki-sample
+          path: wiki-sample/
+          if-no-files-found: error
