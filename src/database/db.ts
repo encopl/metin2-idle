@@ -2,9 +2,9 @@ import Dexie, { type Table } from 'dexie';
 import { initialStatus, statusPointsForLevel, type CharacterStatus } from '../game/status';
 
 export interface BattleEvent { at: string; text: string; kind: 'hit' | 'damage' | 'heal' | 'critical' | 'loot' | 'reward' | 'level' | 'death' | 'info' }
-export interface InventoryEntry { id: string; name: string; quantity: number; source: 'game-balance' | 'wiki' | 'server-proto'; vnum?: number }
+export interface InventoryEntry { id: string; name: string; quantity: number; source: 'game-balance' | 'wiki' | 'server-proto'; vnum?: number; refineLevel?: number }
 export type EquipmentSlot = 'weapon' | 'body' | 'head' | 'shield' | 'bracelet' | 'boots' | 'necklace' | 'earrings' | 'belt';
-export interface EquippedItem { vnum: number; name: string; slot: EquipmentSlot; weaponType?: string; applies: { type: string; value: number }[]; values: number[] }
+export interface EquippedItem { vnum: number; name: string; slot: EquipmentSlot; weaponType?: string; refineLevel?: number; applies: { type: string; value: number }[]; values: number[] }
 export type EquipmentSave = Partial<Record<EquipmentSlot, EquippedItem | null>>;
 export interface ExpeditionSave { id: string; name: string; startedAt: number; endsAt: number; durationSeconds: number }
 export interface BossFightSave { bossId: string; bossHp: number; playerClock: number; bossClock: number; skillClock?: number; skillClocks?: Record<string, number>; poisonSeconds?: number; burnSeconds?: number; stunSeconds?: number; slowSeconds?: number; effectClock?: number; playerPoisonTicksRemaining?: number; playerPoisonClock?: number; playerStunSeconds?: number }
@@ -95,6 +95,13 @@ class GameDatabase extends Dexie {
         }
         if (c.combatState) c.combatState.skillClocks ??= {};
         if (c.activeBossFight) c.activeBossFight.skillClocks ??= {};
+      });
+    });
+    this.version(12).stores({ characters: 'id, name, updatedAt' }).upgrade(async tx => {
+      await tx.table('characters').toCollection().modify((c: Partial<CharacterSave>) => {
+        c.inventory ??= [];
+        c.inventory.forEach(item => { item.refineLevel ??= 0; });
+        Object.values(c.equipment ?? {}).forEach(item => { if (item) item.refineLevel ??= 0; });
       });
     });
   }
