@@ -53,7 +53,7 @@ export const SKILLS_BY_SPECIALIZATION: Record<string, ClassSkill[]> = {
   'black-magic': [
     skill('mw:201','Mroczne Uderzenie','black-magic',7,37,'Mroczne_Uderzenie','magical','attack','Atak magiczny z dystansu'),
     skill('mw:67','Duchowy Cios','black-magic',12,46,'Duchowy_Cios','magical','attack','Atak magiczny ze spowolnieniem'),
-    skill('mw:4553','Mroczna Sfera','black-magic',24,91,'Mroczna_Sfera','magical','attack','Silny pocisk magiczny'),
+    skill('mw:4553','Mroczny Kamień','black-magic',24,91,'Mroczna_Sfera','magical','attack','Silny pocisk magiczny'),
     skill('mw:229','Ogniste Uderzenie','black-magic',12,67,'Ogniste_Uderzenie','magical','attack','Obszarowy atak ogniem'),
     skill('mw:199','Mroczna Ochrona','black-magic',69,21,'Mroczna_Ochrona','magical','passive','Zwiększa obronę i odporność na magię',0.8,{defense:0.06,magicDefense:0.08}),
     skill('mw:4395','Ognisty Duch','black-magic',null,21,'Ognisty_Duch_(Umiej%C4%99tno%C5%9B%C4%87)','magical','passive','Przywołuje ognistego ducha do atakowania celów',0.8,{attack:0.04})
