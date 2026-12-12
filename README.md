@@ -151,6 +151,14 @@ The current checked-in Metin2DB data is a four-record verified sample only. See 
 
 
 
+## Zasada różnicy poziomów
+
+- Jeśli postać ma co najmniej 16 poziomów więcej niż wybrany potwór, pokonanie go nie przyznaje EXP ani przedmiotów z dropu.
+- Yang pozostaje rozliczany według danych celu; ograniczenie dotyczy EXP i dropu przedmiotów.
+- Gdy poziom potwora nie jest znany (`null`), system nie zakłada różnicy poziomów i nie nakłada tej blokady.
+- Brak dodatkowego mnożnika EXP nie jest zgadywany: silnik zachowuje bazowe EXP z rekordu źródłowego.
+
+
 ## Audyt mechaniki dropu TMP4
 
 W `docs/drop-mechanics-tmp4.md` opisano semantykę `Type=drop` i `Type=kill` potwierdzoną w kodzie serwera TMP4. Wartości `chanceRaw` nie są uniwersalnymi procentami. Drop pozostaje wyłączony w silniku do czasu pozyskania wszystkich modyfikatorów i tabel potrzebnych do odtworzenia testu serwera. Dane TMP4 nie są oficjalną bazą Gameforge PL.
