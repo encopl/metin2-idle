@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
-import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, startBossFight } from './bosses';
+import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, soloBossDamage, soloBossIncomingDamage, startBossFight } from './bosses';
 import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, rollMobDrops, rollYangReward, simulate } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { dodgeFromDexterity, initialStatus, statusBonuses } from '../game/status';
@@ -375,6 +375,18 @@ describe('walki z bossami', () => {
     expect(canFightBoss(character(), { ...boss, yang: -1 })).toBe(false);
   });
 
+  it('zapewnia postęp obrażeń przeciw bossom o dużym HP, a lepszy atak skraca walkę', () => {
+    expect(soloBossDamage(1, 999, 18000)).toBe(100);
+    expect(soloBossDamage(120, 20, 18000)).toBe(100);
+    expect(soloBossDamage(250, 20, 18000)).toBe(230);
+    expect(soloBossDamage(20, 0, 1)).toBe(20);
+  });
+
+  it('ogranicza pojedynczy cios bossa i nagradza obronę z ekwipunku', () => {
+    expect(soloBossIncomingDamage(200, 0, 1000)).toBe(12);
+    expect(soloBossIncomingDamage(200, 160, 1000)).toBe(10);
+    expect(soloBossIncomingDamage(200, 196, 1000)).toBe(1);
+  });
   it('kończy walkę po zwycięstwie, przyznaje nagrody i uruchamia cooldown', () => {
     const started = startBossFight(character(), boss, 1000);
     expect(started.activeBossFight?.bossId).toBe(boss.id);
