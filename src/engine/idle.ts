@@ -5,7 +5,24 @@ import { statusBonuses } from '../game/status';
 
 // To są jawnie oznaczone parametry autorskiego balansu Idle, a nie statystyki z Wiki Metin2.
 export const IDLE_BALANCE = { offlineCapSeconds: 8 * 60 * 60, playerAttackEvery: 2, enemyAttackEvery: 3, respawnSeconds: 5, skillEvery: 12, mpRegenEvery: 5, mpPerLevel: 5 } as const;
-const enemyFor = (level: number, target?: MobCombatTarget | null) => target ? ({ name: target.name, hp: target.hp, attack: Math.max(1, Math.floor((target.damageMin + target.damageMax) / 2)), defense: target.defense, exp: target.exp, yang: Math.floor((target.goldMin + target.goldMax) / 2), battleType: target.battleType ?? 'MELEE', magicResistance: target.resistances?.magic ?? 0 }) : ({ name: 'Konstrukt treningowy', hp: 34 + level * 13, attack: 3 + Math.floor(level * 1.7), defense: Math.floor(level * 0.6), exp: 18 + level * 7, yang: 2 + Math.floor(level * 1.4), battleType: 'MELEE', magicResistance: 0 });
+const enemyFor = (level: number, target?: MobCombatTarget | null) => target ? ({
+  name: target.name, hp: target.hp,
+  attack: Math.max(1, Math.floor((target.damageMin + target.damageMax) / 2)),
+  defense: target.defense, exp: target.exp,
+  yangMin: target.goldMin, yangMax: target.goldMax,
+  battleType: target.battleType ?? 'MELEE', magicResistance: target.resistances?.magic ?? 0
+}) : ({
+  name: 'Konstrukt treningowy', hp: 34 + level * 13,
+  attack: 3 + Math.floor(level * 1.7), defense: Math.floor(level * 0.6),
+  exp: 18 + level * 7, yangMin: 2 + Math.floor(level * 1.4),
+  yangMax: 2 + Math.floor(level * 1.4), battleType: 'MELEE', magicResistance: 0
+});
+
+export function rollYangReward(min: number, max: number, random = Math.random): number {
+  const lower = Number.isFinite(min) ? Math.max(0, Math.ceil(min)) : 0;
+  const upper = Number.isFinite(max) ? Math.max(lower, Math.floor(max)) : lower;
+  return lower + Math.floor(Math.min(0.999999999999, Math.max(0, random())) * (upper - lower + 1));
+}
 export function equipmentBonuses(c: CharacterSave) {
   const result = { attack: 0, defense: 0, maxHp: 0, maxMp: 0, magicAttack: 0, magicDefense: 0, dodge: 0 };
   const statAdds = { vit: 0, int: 0, str: 0, dex: 0 };
@@ -191,14 +208,14 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
       else c.battleLog = addLog(c.battleLog, `⚔️ Zadajesz ${damage} obrażeń przeciwnikowi.`, 'damage', t);
       state.enemyHp -= damage;
       if (state.enemyHp <= 0) {
-        enemyDefeated = true; c.kills++; c.yang += enemy.yang;
+        enemyDefeated = true; c.kills++; const yangReward = rollYangReward(enemy.yangMin, enemy.yangMax); c.yang = Math.max(0, c.yang + yangReward);
         const levelGap = c.targetMob?.level == null ? null : c.level - c.targetMob.level;
         const overleveled = levelGap !== null && levelGap >= 16;
         if (overleveled) {
           c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}. Różnica poziomów wynosi ${levelGap}; zgodnie z zasadą 16 poziomów nie przyznano EXP ani dropu.`, 'info', t);
         } else {
           c = grantExp(c, enemy.exp, t);
-          c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}: +${enemy.exp} EXP, +${enemy.yang} Yang.`, 'reward', t);
+          c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}: +${enemy.exp} EXP, +${yangReward} Yang.`, 'reward', t);
         }
         if (!overleveled && c.targetMob?.drops?.length) {
           const result = rollMobDrops(c.inventory, c.targetMob);
