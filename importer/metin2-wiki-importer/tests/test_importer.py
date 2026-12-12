@@ -1,5 +1,5 @@
 import unittest
-from importer import base_record, clean_title, extract_templates
+from importer import base_record, clean_title, extract_templates, normalize_source_fields, parse_wiki_number, parse_wiki_range
 
 class ImporterTests(unittest.TestCase):
     def test_title_normalization(self):
@@ -26,6 +26,32 @@ class ImporterTests(unittest.TestCase):
         self.assertIn("{{ti|Długi Miecz}}", got["Monster/Layout.Drop broni"])
         self.assertIn("{{ti|height=2|Łuk}}", got["Monster/Layout.Drop broni"])
         self.assertEqual(got["Monster/Layout.Grupa"], "[[Wilk|Wilki]]")
+    def test_numeric_locale_and_ranges(self):
+        self.assertEqual(parse_wiki_number("2.660"), 2660)
+        self.assertEqual(parse_wiki_range("13-15"), [13, 15])
+        self.assertEqual(parse_wiki_range("57–73"), [57, 73])
+
+    def test_monster_normalization_keeps_unknown_combat_values_null(self):
+        got = normalize_source_fields("monsters", {
+            "Monster/Layout.Level": "33",
+            "Monster/Layout.Basis-EXP": "2.660",
+            "Monster/Layout.Odporny na Omdlenie": "Tak"
+        })
+        self.assertEqual(got["level"], 33)
+        self.assertEqual(got["base_exp"], 2660)
+        self.assertIsNone(got["combat"]["hp"])
+        self.assertEqual(got["resistances"]["stun"], "Tak")
+
+    def test_weapon_normalization_preserves_upgrade_ranges(self):
+        got = normalize_source_fields("weapons", {
+            "Bronie/Layout.Poziom": "30",
+            "Bronie/Layout.AV0": "57-73",
+            "Bronie/Layout.Costs1": "3.000"
+        })
+        self.assertEqual(got["required_level"], 30)
+        self.assertEqual(got["attack_values_by_upgrade"]["0"], [57, 73])
+        self.assertEqual(got["upgrade_costs"]["1"], 3000)
+
     def test_no_invented_values(self):
         rec = base_record({"pageid": 1, "title": "Mob", "categories": []}, "now")
         self.assertNotIn("hp", rec)
