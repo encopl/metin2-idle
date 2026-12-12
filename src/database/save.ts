@@ -80,6 +80,10 @@ function normalizeCharacter(raw: unknown): CharacterSave {
   };
   const maxHp = finite(raw.maxHp, 100, 1);
   const equipment = readEquipment(raw.equipment);
+  const gearHpBonus = equipmentSlots.reduce((sum, slot) => {
+    const equipped = equipment[slot];
+    return sum + (equipped?.applies.reduce((total, apply) => total + (apply.type === 'APPLY_MAX_HP' ? apply.value : 0), 0) ?? 0);
+  }, 0);
   const item: CharacterSave = {
     id: raw.id,
     name: raw.name.trim().slice(0, 18),
@@ -89,7 +93,7 @@ function normalizeCharacter(raw: unknown): CharacterSave {
     exp: finite(raw.exp, 0),
     createdAt: requiredText(raw.createdAt) ? raw.createdAt : new Date(now).toISOString(),
     updatedAt: new Date(now).toISOString(),
-    hp: Math.min(finite(raw.hp, 100), maxHp + Object.values(equipment).reduce((sum, equipped) => sum + (equipped?.applies ?? []).reduce((total, apply) => total + (apply.type === 'APPLY_MAX_HP' ? apply.value : 0), 0), 0)),
+    hp: Math.min(finite(raw.hp, 100), maxHp + gearHpBonus),
     maxHp,
     attack: finite(raw.attack, 10),
     defense: finite(raw.defense, 2),
