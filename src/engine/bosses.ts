@@ -248,14 +248,17 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
         if (healed > 0) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `✚ Leczenie: odzyskano ${healed} PŻ.`, kind: 'heal' as const }].slice(-30);
       }
       const isMagicalSkill = skill?.role === 'attack' && skill.damageType === 'magical';
-      const skillBase = isMagicalSkill ? magicAttack : attack;
+      const bossMagicResistance = typeof boss.resistances?.magic === 'number' ? Math.max(0, Math.min(100, boss.resistances.magic)) : 0;
+      const skillBase = isMagicalSkill ? Math.floor(magicAttack * (1 - bossMagicResistance / 100)) : attack;
       const skillBonus = skill?.role === 'attack'
         ? Math.floor(skillBase * skillDamageRatio(skill, (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0)))
         : 0;
-      // Obrona bossa redukuje ataki fizyczne tak samo jak obrona zwykłego potwora.
-      // Ataki magiczne korzystają z magicznego ataku; BossRecord nie zawiera osobnej odporności magicznej.
-      let damage = soloBossDamage(skillBase, isMagicalSkill ? 0 : boss.defense!, boss.hp!, skillBonus);
+      const penetrateChance = metin2CombatChance(gear.penetrateChance);
+      const penetrates = penetrateChance > 0 && Math.random() * 100 < penetrateChance;
+      let damage = soloBossDamage(skillBase, isMagicalSkill || penetrates ? 0 : boss.defense!, boss.hp!, skillBonus);
+      if (!isMagicalSkill) damage = applyMobWeaponResistance(damage, mobWeaponResistance(n, boss));
       damage = Math.floor(damage * (1 + bossRaceDamageBonus(n, boss) / 100));
+      if (penetrates) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: '🛡️ Przebicie obrony bossa!', kind: 'info' as const }].slice(-30);
       if (skill?.role === 'attack') {
         const signature = (skill.name + ' ' + skill.effect).toLowerCase();
         if (/truj|otruc|trucizn/.test(signature) && Math.random() < 0.18) { fight.poisonSeconds = Math.max(fight.poisonSeconds ?? 0, 12); n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `☠️ Boss ${boss.name} został zatruty!`, kind: 'hit' as const }].slice(-30); }
@@ -263,8 +266,9 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
         if (/omdlen|ogłus|stun/.test(signature) && Math.random() < 0.12) { fight.stunSeconds = Math.max(fight.stunSeconds ?? 0, 2); n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `💫 Boss ${boss.name} został ogłuszony!`, kind: 'hit' as const }].slice(-30); }
         if (/spowoln/.test(signature) && Math.random() < 0.2) { fight.slowSeconds = Math.max(fight.slowSeconds ?? 0, 6); n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🐌 Boss ${boss.name} został spowolniony!`, kind: 'hit' as const }].slice(-30); }
       }
-      const critical = Math.random() < Math.min(0.3, 0.1 + (skillProgress?.basicPoints ?? 0) * 0.002);
-      if (critical) { damage = Math.floor(damage * 1.75); n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `💥 CIOS KRYTYCZNY: ${damage} obrażeń bossowi.`, kind: 'critical' as const }].slice(-30); }
+      const criticalChance = Math.max(0, Math.min(1, 0.1 + (skillProgress?.basicPoints ?? 0) * 0.002 + metin2CombatChance(gear.criticalChance) / 100));
+      const critical = Math.random() < criticalChance;
+      if (critical) { damage = Math.floor(damage * 2); n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `💥 CIOS KRYTYCZNY: ${damage} obrażeń bossowi.`, kind: 'critical' as const }].slice(-30); }
       else n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `⚔️ Zadajesz bossowi ${damage} obrażeń.`, kind: 'damage' as const }].slice(-30);
       fight.bossHp -= damage;
     }
@@ -279,10 +283,25 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
     }
     if ((fight.stunSeconds ?? 0) <= 0 && fight.bossClock >= (fight.slowSeconds && fight.slowSeconds > 0 ? BOSS_SLOW_ATTACK_EVERY : BOSS_ATTACK_EVERY)) {
       fight.bossClock = 0;
-      const rawIncoming = soloBossIncomingDamage(Math.floor((boss.attack_min! + boss.attack_max!) / 2), n.defense + gear.defense, n.maxHp + gear.maxHp);
-      const incoming = applyBossElementResistance(rawIncoming, bossElementResistance(n, boss));
-      n.hp = Math.max(0, n.hp - incoming);
-      if (incoming > 0) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🩸 ${boss.name} zadaje Ci ${incoming} obrażeń.`, kind: 'hit' as const }].slice(-30);
+      const battleType = String(boss.battleType ?? 'MELEE').toUpperCase();
+      const magicBoss = battleType === 'MAGIC';
+      const rangedBoss = battleType === 'RANGE';
+      const specialBoss = battleType === 'SPECIAL';
+      const blocked = !magicBoss && !rangedBoss && !specialBoss && gear.blockChance > 0 && Math.random() * 100 < Math.min(100, gear.blockChance);
+      const dodged = rangedBoss && gear.dodge > 0 && Math.random() * 100 < Math.min(100, gear.dodge);
+      if (blocked || dodged) {
+        n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: blocked ? '🛡️ Zablokowano atak bossa!' : '💨 Uniknięto dystansowego ataku bossa!', kind: 'info' as const }].slice(-30);
+      } else if (!specialBoss) {
+        const incomingDefense = magicBoss ? n.magicDefense + gear.magicDefense : n.defense + gear.defense;
+        const rawIncoming = soloBossIncomingDamage(Math.floor((boss.attack_min! + boss.attack_max!) / 2), incomingDefense, n.maxHp + gear.maxHp);
+        const attackResistance = magicBoss
+          ? equipmentApplyResistance(n, 'APPLY_RESIST_MAGIC')
+          : rangedBoss ? equipmentApplyResistance(n, 'APPLY_RESIST_BOW') : 0;
+        const resistedIncoming = applyMobWeaponResistance(rawIncoming, attackResistance);
+        const incoming = applyBossElementResistance(resistedIncoming, bossElementResistance(n, boss));
+        n.hp = Math.max(0, n.hp - incoming);
+        if (incoming > 0) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🩸 ${boss.name} zadaje Ci ${incoming} obrażeń.`, kind: 'hit' as const }].slice(-30);
+      }
     }
   }
   n.activeBossFight = n.activeBossFight ? fight : null; n.lastSimulatedAt = now; return n;
