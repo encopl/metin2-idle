@@ -1,8 +1,8 @@
-import type { BattleEvent, CharacterSave, ExpeditionSave } from '../database/db';
+import type { BattleEvent, CharacterSave, ExpeditionSave, MobCombatTarget } from '../database/db';
 
 // To są jawnie oznaczone parametry autorskiego balansu Idle, a nie statystyki z Wiki Metin2.
 export const IDLE_BALANCE = { offlineCapSeconds: 8 * 60 * 60, playerAttackEvery: 2, enemyAttackEvery: 3, respawnSeconds: 5, skillEvery: 12 } as const;
-const enemyFor = (level: number) => ({ name: 'Konstrukt treningowy', hp: 34 + level * 13, attack: 3 + Math.floor(level * 1.7), defense: Math.floor(level * 0.6), exp: 18 + level * 7, yang: 2 + Math.floor(level * 1.4) });
+const enemyFor = (level: number, target?: MobCombatTarget | null) => target ? ({ name: target.name, hp: target.hp, attack: Math.max(1, Math.floor((target.damageMin + target.damageMax) / 2)), defense: target.defense, exp: target.exp, yang: Math.floor((target.goldMin + target.goldMax) / 2) }) : ({ name: 'Konstrukt treningowy', hp: 34 + level * 13, attack: 3 + Math.floor(level * 1.7), defense: Math.floor(level * 0.6), exp: 18 + level * 7, yang: 2 + Math.floor(level * 1.4) });
 const expNeeded = (level: number) => 80 + level * 45;
 const addLog = (log: BattleEvent[], text: string, kind: BattleEvent['kind'], at: number) => [...log, { at: new Date(at).toISOString(), text, kind }].slice(-30);
 
@@ -10,7 +10,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
   const seconds = Math.max(0, Math.min(Math.floor(elapsedSeconds), IDLE_BALANCE.offlineCapSeconds));
   let c: CharacterSave = { ...character, battleLog: [...character.battleLog], inventory: [...character.inventory] };
   const state = { ...c.combatState };
-  if (!Number.isFinite(state.enemyHp) || state.enemyHp <= 0) state.enemyHp = enemyFor(c.level).hp;
+  if (!Number.isFinite(state.enemyHp) || state.enemyHp <= 0) state.enemyHp = enemyFor(c.level, c.targetMob).hp;
   const offline = seconds > 8;
   for (let s = 0; s < seconds; s++) {
     const t = now - (seconds - s) * 1000;
@@ -27,7 +27,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
     if (c.activeBossFight) continue; // boss hunt replaces normal training combat
     if (!c.autoCombat) continue;
     if (state.respawn > 0) { state.respawn--; if (state.respawn === 0) c.hp = c.maxHp; continue; }
-    const enemy = enemyFor(c.level); state.enemyHp = Math.min(state.enemyHp, enemy.hp);
+    const enemy = enemyFor(c.level, c.targetMob); state.enemyHp = Math.min(state.enemyHp, enemy.hp);
     state.playerClock++; state.enemyClock++; state.skillClock++;
     let enemyDefeated = false;
     if (state.playerClock >= IDLE_BALANCE.playerAttackEvery) {
@@ -40,7 +40,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
         enemyDefeated = true; c.kills++; c.yang += enemy.yang;
         c = grantExp(c, enemy.exp, t);
         c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}: +${enemy.exp} EXP, +${enemy.yang} Yang.`, 'reward', t);
-        state.enemyHp = enemyFor(c.level).hp; state.enemyClock = 0;
+        state.enemyHp = enemyFor(c.level, c.targetMob).hp; state.enemyClock = 0;
       }
     }
     if (!enemyDefeated && state.enemyClock >= IDLE_BALANCE.enemyAttackEvery) {
