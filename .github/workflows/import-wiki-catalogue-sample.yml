@@ -49,7 +49,20 @@ jobs:
               raise SystemExit("No usable Wiki page content was fetched.")
           if categories < 3:
               raise SystemExit(f"Insufficient category coverage: {categories}")
-          print(json.dumps({k: report[k] for k in ("counts", "wikitext_total_chars", "records_with_no_template_fields", "category_candidate_counts")}, ensure_ascii=False, indent=2))
+          preview = report.get("sample_preview", {})
+          checks = {
+              "monster level": bool(preview.get("monsters")) and preview["monsters"][0]["normalized"].get("level") is not None,
+              "monster base EXP": bool(preview.get("monsters")) and preview["monsters"][0]["normalized"].get("base_exp") is not None,
+              "weapon attack values": bool(preview.get("weapons")) and bool(preview["weapons"][0]["normalized"].get("attack_values_by_upgrade")),
+              "skill cooldown": bool(preview.get("skills")) and preview["skills"][0]["normalized"].get("cooldown_seconds") is not None,
+              "map empire": bool(preview.get("maps")) and bool(preview["maps"][0]["normalized"].get("empire")),
+          }
+          failed = [name for name, passed in checks.items() if not passed]
+          if failed:
+              raise SystemExit("Normalized field checks failed: " + ", ".join(failed))
+          if report.get("records_with_no_template_fields", 0) > max(2, total // 4):
+              raise SystemExit("Too many imported pages have no recognized template fields.")
+          print(json.dumps({"counts": report["counts"], "wikitext_total_chars": report["wikitext_total_chars"], "records_with_no_template_fields": report["records_with_no_template_fields"], "category_candidate_counts": report["category_candidate_counts"], "normalized_checks": checks, "sample_preview": preview}, ensure_ascii=False, indent=2))
           PY
       - name: Upload sample JSON and report
         uses: actions/upload-artifact@v4
