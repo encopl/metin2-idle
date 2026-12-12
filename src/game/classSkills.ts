@@ -25,3 +25,9 @@ export const CLASS_SKILLS: Record<string, ClassSkill> = {
 export function skillForSpecialization(specializationId: string): ClassSkill | null {
   return CLASS_SKILLS[specializationId] ?? null;
 }
+
+/** Autorski przyrost obrażeń Idle: pierwszy punkt odblokowuje skill, kolejne dodają 5 pp do bonusu. */
+export function skillDamageRatio(skill: ClassSkill, skillLevel: number): number {
+  if (skillLevel < 1) return 0;
+  return skill.bonusDamageRatio + (Math.max(1, Math.min(20, Math.floor(skillLevel))) - 1) * 0.05;
+}
