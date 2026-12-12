@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blockedClassesByAntiFlag, canClassUseItem, formatBlockedClasses } from './itemRules';
+import { blockedClassesByAntiFlag, canClassUseItem, canEquipItemData, formatBlockedClasses } from './itemRules';
 
 describe('ograniczenia klas przedmiotów z antiFlag', () => {
   it('mapuje flagi profesji na klasy gry', () => {
@@ -17,5 +17,20 @@ describe('ograniczenia klas przedmiotów z antiFlag', () => {
   it('formatuje nazwy klas zablokowanych w katalogu', () => {
     expect(formatBlockedClasses('ANTI_MUSA | ANTI_SURA')).toBe('Wojownik, Sura');
     expect(formatBlockedClasses('NONE')).toBe('');
+  });
+});
+
+describe('warunki zakładania wyposażenia', () => {
+  const sword = { wear: 'WEAR_WEAPON', antiFlag: 'ANTI_MUDANG', limits: [{ type: 'LEVEL', value: 30 }] };
+
+  it('wymaga właściwego slotu, dozwolonej klasy i poziomu', () => {
+    expect(canEquipItemData(sword, 'warrior', 30)).toBe(true);
+    expect(canEquipItemData(sword, 'warrior', 29)).toBe(false);
+    expect(canEquipItemData(sword, 'shaman', 99)).toBe(false);
+  });
+
+  it('nie pozwala zakładać przedmiotów użytkowych bez flagi slotu', () => {
+    expect(canEquipItemData({ wear: '', limits: [] }, 'warrior', 99)).toBe(false);
+    expect(canEquipItemData({ wear: 'WEAR_BODY', limits: [] }, 'ninja', 1)).toBe(true);
   });
 });
