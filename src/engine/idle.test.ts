@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
 import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, enrichBossesWithDropTables, equipmentBossBonusSummary, startBossFight } from './bosses';
-import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, applyMobElementResistance, metin2CombatChance, rollDropGroups, rollMobDrops, rollYangReward, simulate } from './idle';
+import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, rollDropGroups, rollMobDrops, rollYangReward, simulate } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { dodgeFromDexterity, initialStatus, statusBonuses } from '../game/status';
 
@@ -328,6 +328,30 @@ describe('umiejętności klasowe', () => {
     expect(beforeCooldown.battleLog.some(event => event.text.includes('Mroczne Uderzenie'))).toBe(false);
     expect(afterCooldown.battleLog.some(event => event.text.includes('Mroczne Uderzenie'))).toBe(true);
     expect(afterCooldown.mp).toBe(64);
+  });
+});
+
+describe('odporności wyposażenia na ataki potworów', () => {
+  it('APPLY_RESIST_MAGIC redukuje obrażenia ataku magicznego', () => {
+    const target = mob({ hp: 100000, damageMin: 20, damageMax: 20, battleType: 'MAGIC', drops: [] });
+    const equipped = character({
+      hp: 100, maxHp: 100, magicDefense: 0, targetMob: target,
+      equipment: { bracelet: { vnum: 1, name: 'Bransoleta magii', slot: 'bracelet', applies: [{ type: 'APPLY_RESIST_MAGIC', value: 100 }], values: [] } },
+      combatState: { enemyHp: 100000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
+    });
+    expect(equipmentApplyResistance(equipped, 'APPLY_RESIST_MAGIC')).toBe(100);
+    expect(simulate(equipped, 3, 3000).hp).toBe(100);
+  });
+
+  it('APPLY_RESIST_BOW redukuje obrażenia ataku dystansowego', () => {
+    const target = mob({ hp: 100000, damageMin: 20, damageMax: 20, battleType: 'RANGE', drops: [] });
+    const equipped = character({
+      hp: 100, maxHp: 100, defense: 0, targetMob: target,
+      equipment: { bracelet: { vnum: 1, name: 'Bransoleta łucznika', slot: 'bracelet', applies: [{ type: 'APPLY_RESIST_BOW', value: 100 }], values: [] } },
+      combatState: { enemyHp: 100000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
+    });
+    expect(equipmentApplyResistance(equipped, 'APPLY_RESIST_BOW')).toBe(100);
+    expect(simulate(equipped, 3, 3000).hp).toBe(100);
   });
 });
 
