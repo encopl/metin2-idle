@@ -1,0 +1,15 @@
+{
+  "sourceRepository": "https://github.com/giosoares101/metin2-server",
+  "sourceFile": "gamefiles/data/mob_drop_item.txt",
+  "sourceVersion": "TMP4 gamefiles 2023-08-05",
+  "locale": "pl",
+  "importedAt": "2026-12-12",
+  "note": "Raw chance values retained; not converted into percentages without validating the game-server formula.",
+  "counts": {
+    "groups": 578,
+    "mobsWithDrops": 349,
+    "entries": 4419,
+    "unmatchedMobNames": 98,
+    "unmatchedItemNames": 0
+  }
+}
