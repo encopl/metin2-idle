@@ -415,3 +415,27 @@ describe('walki z bossami', () => {
     expect(result.kills).toBe(1);
   });
 });
+
+describe('łączenie dropów w ekwipunku', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('scala istniejące stosy tego samego VNUM i łączy powtarzające się dropy', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const inventory = [
+      { id: 'stack-a', name: 'Mikstura', quantity: 2, source: 'server-proto' as const, vnum: 27001 },
+      { id: 'stack-b', name: 'Mikstura', quantity: 3, source: 'server-proto' as const, vnum: 27001 }
+    ];
+    const target = mob({
+      drops: [
+        { type: 'drop', killDrop: null, entries: [{ itemVnum: 27001, itemName: 'Mikstura', quantity: 1, chanceRaw: 400, extraRaw: [] }] },
+        { type: 'drop', killDrop: null, entries: [{ itemVnum: 27001, itemName: 'Mikstura', quantity: 2, chanceRaw: 400, extraRaw: [] }] }
+      ]
+    });
+    const result = rollMobDrops(inventory, target);
+    expect(result.inventory).toHaveLength(1);
+    expect(result.inventory[0].id).toBe('stack-a');
+    expect(result.inventory[0].quantity).toBe(8);
+    expect(result.dropped).toHaveLength(1);
+    expect(result.dropped[0].quantity).toBe(3);
+  });
+});
