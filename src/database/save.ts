@@ -93,7 +93,7 @@ function normalizeCharacter(raw: unknown): CharacterSave {
     respawn: finite(combat.respawn, 0),
     mpRegenClock: finite(combat.mpRegenClock, 0),
     skillClocks: isRecord(combat.skillClocks) ? Object.fromEntries(Object.entries(combat.skillClocks).filter(([,v]) => typeof v === 'number' && Number.isFinite(v) && v >= 0).map(([k,v]) => [k, v as number])) : {},
-    poisonSeconds: finite(combat.poisonSeconds, 0), burnSeconds: finite(combat.burnSeconds, 0), stunSeconds: finite(combat.stunSeconds, 0), effectClock: finite(combat.effectClock, 0)
+    poisonSeconds: finite(combat.poisonSeconds, 0), burnSeconds: finite(combat.burnSeconds, 0), stunSeconds: finite(combat.stunSeconds, 0), effectClock: finite(combat.effectClock, 0), playerPoisonTicksRemaining: Math.min(10, Math.floor(finite(combat.playerPoisonTicksRemaining, 0))), playerPoisonClock: finite(combat.playerPoisonClock, 0), playerStunSeconds: finite(combat.playerStunSeconds, 0)
   };
   const skillProgress: Record<string, SkillProgressSave> = {};
   if (isRecord(raw.skillProgress)) for (const [id, value] of Object.entries(raw.skillProgress)) {
@@ -162,11 +162,22 @@ function normalizeCharacter(raw: unknown): CharacterSave {
       typeof raw.activeBossFight.playerClock === 'number' && Number.isFinite(raw.activeBossFight.playerClock) &&
       typeof raw.activeBossFight.bossClock === 'number' && Number.isFinite(raw.activeBossFight.bossClock) &&
       (raw.activeBossFight.skillClock === undefined || (typeof raw.activeBossFight.skillClock === 'number' && Number.isFinite(raw.activeBossFight.skillClock) && raw.activeBossFight.skillClock >= 0))
-        ? { bossId: raw.activeBossFight.bossId, bossHp: raw.activeBossFight.bossHp, playerClock: raw.activeBossFight.playerClock, bossClock: raw.activeBossFight.bossClock, skillClock: typeof raw.activeBossFight.skillClock === 'number' ? raw.activeBossFight.skillClock : 0, skillClocks: isRecord(raw.activeBossFight.skillClocks) ? Object.fromEntries(Object.entries(raw.activeBossFight.skillClocks).filter(([,v]) => typeof v === 'number' && Number.isFinite(v) && v >= 0).map(([k,v]) => [k, v as number])) : {}, poisonSeconds: finite(raw.activeBossFight.poisonSeconds, 0), burnSeconds: finite(raw.activeBossFight.burnSeconds, 0), stunSeconds: finite(raw.activeBossFight.stunSeconds, 0), effectClock: finite(raw.activeBossFight.effectClock, 0) }
+        ? { bossId: raw.activeBossFight.bossId, bossHp: raw.activeBossFight.bossHp, playerClock: raw.activeBossFight.playerClock, bossClock: raw.activeBossFight.bossClock, skillClock: typeof raw.activeBossFight.skillClock === 'number' ? raw.activeBossFight.skillClock : 0, skillClocks: isRecord(raw.activeBossFight.skillClocks) ? Object.fromEntries(Object.entries(raw.activeBossFight.skillClocks).filter(([,v]) => typeof v === 'number' && Number.isFinite(v) && v >= 0).map(([k,v]) => [k, v as number])) : {}, poisonSeconds: finite(raw.activeBossFight.poisonSeconds, 0), burnSeconds: finite(raw.activeBossFight.burnSeconds, 0), stunSeconds: finite(raw.activeBossFight.stunSeconds, 0), effectClock: finite(raw.activeBossFight.effectClock, 0), playerPoisonTicksRemaining: Math.min(10, Math.floor(finite(raw.activeBossFight.playerPoisonTicksRemaining, 0))), playerPoisonClock: finite(raw.activeBossFight.playerPoisonClock, 0), playerStunSeconds: finite(raw.activeBossFight.playerStunSeconds, 0) }
         : (() => { throw new Error('Plik zawiera nieprawidłową walkę z bossem.'); })(),
     targetMob: raw.targetMob === null || raw.targetMob === undefined ? null : readTargetMob(raw.targetMob)
   };
   return item;
+}
+
+function readMobEnchant(value: unknown): MobCombatTarget['enchant'] {
+  if (!isRecord(value)) return null;
+  const keys = ['curse', 'slow', 'poison', 'stun', 'critical', 'penetrate'] as const;
+  const result: NonNullable<MobCombatTarget['enchant']> = {};
+  for (const key of keys) {
+    const raw = value[key];
+    if (typeof raw === 'number' && Number.isFinite(raw)) result[key] = Math.max(0, Math.min(100, raw));
+  }
+  return result;
 }
 
 function readTargetMob(value: unknown): MobCombatTarget {
@@ -188,7 +199,8 @@ function readTargetMob(value: unknown): MobCombatTarget {
   return {
     ...(value as unknown as MobCombatTarget),
     battleType: requiredText(value.battleType) ? value.battleType : 'MELEE',
-    resistances
+    resistances,
+    enchant: readMobEnchant(value.enchant)
   };
 }
 
