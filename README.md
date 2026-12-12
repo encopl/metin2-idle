@@ -262,3 +262,12 @@ W `docs/combat-mechanics-tmp4.md` zapisano reguły potwierdzone w kodzie serwera
 ### Enchanty potworów i bossów
 
 Z prototypu TMP4 po dokładnym VNUM importowane są również enchanty ataków. Silnik obsługuje truciznę, korektę jej szansy zależną od różnicy poziomów, redukcję obrażeń przez `APPLY_POISON_REDUCE`, ogłuszenie oraz krytyki i przebicia w magicznych atakach potworów. Efekty gracza są zapisywane i rozliczane także w walce offline. Bonus `APPLY_STUN_PCT` z wyposażenia zwiększa szansę ogłuszenia przeciwnika w zwykłej walce i podczas polowania na bossa. Spowolnienie ruchu nie wpływa na tempo walki Idle i nie jest symulowane. Szczegóły źródłowe: `docs/combat-mechanics-tmp4.md`.
+
+
+## Odporności żywiołowe – rozszerzenie
+
+- Mechanika wyposażenia rozpoznaje sześć żywiołów celu: ogień, wiatr, błyskawice, lód, ziemię i mrok.
+- Ta sama mapa bonusów działa dla zwykłych potworów i bossów: odpowiednio `APPLY_RESIST_FIRE`, `APPLY_RESIST_WIND`, `APPLY_RESIST_ELEC`, `APPLY_RESIST_ICE`, `APPLY_RESIST_EARTH` i `APPLY_RESIST_DARK`.
+- Odporność z ekwipunku jest sumowana, a następnie ograniczana do 75%. Nieznane typy i neutralny żywioł nie przyznają fikcyjnej odporności.
+- Podsumowanie bonusów bossowych pokazuje również odporności na lód, ziemię i mrok.
+- Testy obejmują wszystkie sześć żywiołów osobno dla zwykłych potworów i bossów. Wartości limitu są balansem Idle; nie należy ich traktować jako kompletnego odtworzenia serwerowych wzorów PvM.
