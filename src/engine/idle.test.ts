@@ -3,7 +3,7 @@ import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db'
 import { bossCooldownLeft, canFightBoss, simulateBossFight, startBossFight } from './bosses';
 import { characterBonuses, equipmentBonuses, rollMobDrops, simulate } from './idle';
 import { skillForSpecialization } from '../game/classSkills';
-import { initialStatus } from '../game/status';
+import { initialStatus, statusBonuses } from '../game/status';
 
 function character(overrides: Partial<CharacterSave> = {}): CharacterSave {
   return {
@@ -56,6 +56,21 @@ function mob(overrides: Partial<MobCombatTarget> = {}): MobCombatTarget {
 
 afterEach(() => vi.restoreAllMocks());
 
+describe('punkty statusu', () => {
+  it('ustawia prawidłowe statystyki startowe czterech klas', () => {
+    expect(initialStatus('warrior')).toEqual({ vit: 4, int: 3, str: 6, dex: 3 });
+    expect(initialStatus('sura')).toEqual({ vit: 3, int: 5, str: 5, dex: 3 });
+    expect(initialStatus('shaman')).toEqual({ vit: 4, int: 6, str: 3, dex: 3 });
+    expect(initialStatus('ninja')).toEqual({ vit: 3, int: 3, str: 4, dex: 6 });
+  });
+
+  it('przelicza bonusy WIT, INT, SIŁ i ZRĘ według klasy', () => {
+    expect(statusBonuses({ classId: 'warrior', status: initialStatus('warrior') })).toEqual({ attack: 9, defense: 3, maxHp: 160, maxMp: 60 });
+    expect(statusBonuses({ classId: 'ninja', status: initialStatus('ninja') })).toEqual({ attack: 10, defense: 2, maxHp: 120, maxMp: 60 });
+    expect(statusBonuses({ classId: 'shaman', status: initialStatus('shaman') })).toEqual({ attack: 1, defense: 3, maxHp: 160, maxMp: 120 });
+  });
+});
+
 describe('premie specjalizacji w walce', () => {
   it('dodaje premie specjalizacji do statystyk bazowych i ekwipunku', () => {
     const body = character({ specializationId: 'body' });
@@ -67,7 +82,7 @@ describe('premie specjalizacji w walce', () => {
   it('premia ofensywna specjalizacji zwiększa obrażenia zadawane potworowi', () => {
     const target = mob({ hp: 31, damageMin: 0, damageMax: 0, drops: [] });
     const body = simulate(character({ specializationId: 'body', targetMob: target, combatState: { enemyHp: 31, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } }), 2, 2000);
-    const mental = simulate(character({ specializationId: 'mental', targetMob: target, combatState: { enemyHp: 22, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } }), 2, 2000);
+    const mental = simulate(character({ specializationId: 'mental', targetMob: target, combatState: { enemyHp: 31, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } }), 2, 2000);
     expect(body.kills).toBe(1);
     expect(mental.kills).toBe(0);
   });
@@ -99,6 +114,7 @@ describe('umiejętności klasowe', () => {
     expect(result.level).toBe(2);
     expect(result.maxMp + characterBonuses(result).maxMp).toBe(165);
     expect(result.mp).toBe(5);
+    expect(result.statusPoints).toBe(3);
   });
 
   it('automatycznie używa umiejętności po upływie jej czasu ładowania', () => {
