@@ -186,6 +186,7 @@ describe('walki z bossami', () => {
     const started = startBossFight(dragon, targetBoss, 1000);
     const result = simulateBossFight(started, targetBoss, 8, 9000);
     expect(result.battleLog.some(event => event.text.includes('Strzelający Smok'))).toBe(true);
+    expect(result.mp).toBe(43);
     expect(result.activeBossFight?.bossHp).toBeLessThan(1000 - 4 * dragon.attack);
   });
 
