@@ -344,7 +344,7 @@ def normalize_source_fields(kind: str, fields: dict[str, str]) -> dict[str, Any]
     if kind == "quests":
         p = "Quest/LayoutV2."
         steps={k[len(p):]:v for k,v in fields.items() if k.startswith(p)
-            and re.match(r"\\d+(Go|Get|Kill|GetAmmount|KillAmmount)$",k[len(p):]) and v.strip()}
+            and re.match(r"\d+(Go|Get|Kill|GetAmmount|KillAmmount)$",k[len(p):]) and v.strip()}
         return {"level":parse_wiki_number(get(p+"Poziom")),"giver_raw":get(p+"Zadanie od"),
             "mission_type":get(p+"Typ"),"short_description_raw":get(p+"Krótki opis"),
             "required_items_raw":get(p+"Przedmioty"),"rewards_raw":get(p+"Nagroda"),
