@@ -201,3 +201,13 @@ Dodano bezpieczny podgląd kolejnego poziomu ulepszania na podstawie pól `refin
 - Nie stosujemy jeszcze uników jako procentowej szansy ani nie odejmujemy obrony magicznej od ataków potworów: źródłowe dane celów nie określają typu obrażeń każdego ataku. Te efekty zostaną podłączone, gdy model ataków rozróżni obrażenia fizyczne i magiczne.
 
 Źródło: [Statystyki i Punkty Statusu – Metin2 Wiki PL](https://pl-wiki.metin2.gameforge.com/index.php/Statystyki_i_Punkty_Statusu), [Okno Statusu – Metin2 Wiki PL](https://pl-wiki.metin2.gameforge.com/index.php/Okno_Statusu).
+## Typy obrażeń i obrona w walce
+
+- Importowany `battleType` potwora jest zachowywany w wybranym celu polowania. Ataki `MAGIC` trafiają w obronę magiczną; ataki pozostałych typów są rozliczane jako fizyczne.
+- Przy atakach fizycznych do obrony dodawana jest wartość uników. Przy atakach magicznych używana jest obrona magiczna.
+- Odporność `magic` potwora z prototypu redukuje obrażenia magicznego skilla. Dla starszych zapisów bez typu ataku przyjmowany jest bezpieczny wariant `MELEE`.
+- Typy wybranych umiejętności sprawdzono w kartach Wiki: Wir Miecza, Duchowe Uderzenie, Uderzenie Palcem, Zasadzka i Powtarzalny Strzał są fizyczne; Mroczne Uderzenie, Strzelający Smok i Rzut Piorunem są magiczne.
+- W Idle nadal stosowany jest autorski mnożnik dodatkowych obrażeń 80%. To nie jest oficjalny wzór obrażeń Metin2; model nie odtwarza jeszcze wszystkich modyfikatorów serwera, penetracji ani efektów specjalnych umiejętności.
+- Bonusy INT, WIT, SIŁ, ZRĘ i uników z założonego ekwipunku wpływają na pochodne statystyki. Przy zdjęciu przedmiotu PE i PŻ są ograniczane do nowych maksimów.
+
+Źródła: [Statystyki i Punkty Statusu](https://pl-wiki.metin2.gameforge.com/index.php/Statystyki_i_Punkty_Statusu), [Okno Statusu](https://pl-wiki.metin2.gameforge.com/index.php/Okno_Statusu), [Wojownik – Umiejętności](https://pl-wiki.metin2.gameforge.com/index.php/Wojownik/Umiej%C4%99tno%C5%9Bci), [Sura – Umiejętności](https://pl-wiki.metin2.gameforge.com/index.php/Sura/Umiej%C4%99tno%C5%9Bci), [Szaman – Umiejętności](https://pl-wiki.metin2.gameforge.com/index.php/Szaman/Umiej%C4%99tno%C5%9Bci), [Ninja – Umiejętności](https://pl-wiki.metin2.gameforge.com/index.php/Ninja/Umiej%C4%99tno%C5%9Bci).
