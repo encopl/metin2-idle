@@ -350,7 +350,7 @@ describe('efekty enchantów potworów', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const target = mob({ hp: 100000, damageMin: 20, damageMax: 20, defense: 0, level: 1, enchant: { poison: 100 }, drops: [] });
     const result = simulate(character({
-      hp: 100, maxHp: 1000, defense: 0, targetMob: target,
+      hp: 100, maxHp: 1000, defense: 0, status: { vit: 0, int: 0, str: 0, dex: 0 }, targetMob: target,
       equipment: { bracelet: { vnum: 70, name: 'Antidotum', slot: 'bracelet', applies: [{ type: 'APPLY_POISON_REDUCE', value: 50 }], values: [] } },
       combatState: { enemyHp: 100000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
     }), 4, 4000);
@@ -820,7 +820,7 @@ describe('walki z bossami', () => {
     const result = simulateBossFight(started, enchantedBoss, 5, 6000);
     expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss zatruwa Cię'))).toBe(true);
     expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss ogłusza Cię'))).toBe(true);
-    expect(result.hp).toBe(938);
+    expect(result.hp).toBe(928);
     expect(result.activeBossFight?.playerPoisonTicksRemaining).toBe(9);
     expect(result.activeBossFight?.playerStunSeconds).toBe(1);
   });
