@@ -1,5 +1,5 @@
-import type { BossFightSave, BossRecord, CharacterSave, MobDropEntry, MobDropGroup } from '../database/db';
-import { characterBonuses, IDLE_BALANCE, rollDropGroups } from './idle';
+import type { BossFightSave, BossRecord, CharacterSave, MobCombatTarget, MobDropEntry, MobDropGroup } from '../database/db';
+import { applyMobWeaponResistance, characterBonuses, equipmentApplyResistance, IDLE_BALANCE, metin2CombatChance, mobWeaponResistance, rollDropGroups } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 
 export const BOSS_MAX_ELEMENTAL_RESISTANCE = 75;
@@ -10,6 +10,23 @@ export interface BossDropTableRow {
   type: string | null;
   killDrop: number | null;
   entries: MobDropEntry[];
+}
+
+export function enrichBossesWithProto<T extends BossRecord>(
+  bosses: T[],
+  mobs: Pick<MobCombatTarget, 'id' | 'battleType' | 'resistances'>[]
+): T[] {
+  const byId = new Map(mobs.map(mob => [mob.id, mob]));
+  return bosses.map(boss => {
+    const mob = byId.get(Number(boss.id));
+    if (!mob) return boss;
+    const resistances = mob.resistances ?? {};
+    const current = boss.resistances ?? {};
+    const sameResistances = Object.keys(resistances).length === Object.keys(current).length &&
+      Object.entries(resistances).every(([key, value]) => current[key] === value);
+    if (boss.battleType === mob.battleType && sameResistances) return boss;
+    return { ...boss, battleType: mob.battleType, resistances };
+  });
 }
 
 /** Joins server drop groups to bosses by exact mob_proto VNUM; unsupported group types are intentionally ignored. */
@@ -133,6 +150,7 @@ export function bossElementResistance(c: CharacterSave, boss: BossRecord): numbe
 
 export function applyBossElementResistance(incomingDamage: number, resistancePercent: number): number {
   const resistance = Math.max(0, Math.min(BOSS_MAX_ELEMENTAL_RESISTANCE, resistancePercent));
+  if (incomingDamage <= 0) return 0;
   return Math.max(1, Math.floor(incomingDamage * (1 - resistance / 100)));
 }
 
