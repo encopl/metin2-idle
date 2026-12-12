@@ -33,7 +33,8 @@ class WikiClient:
         time.sleep(self.delay)
         return data
 
-    def pages_in_category(self, category: str, visited: set[str] | None = None):
+    def pages_in_category(self, category: str, visited: set[str] | None = None,
+                          limit: int | None = None):
         """Recursively walk category subcategories; yield namespace-0 pages only."""
         visited = visited if visited is not None else set()
         category_title = category if ":" in category else f"Kategoria:{category}"
@@ -42,17 +43,31 @@ class WikiClient:
         visited.add(category_title)
         params = {"action": "query", "list": "categorymembers", "cmtitle": category_title,
                   "cmtype": "page|subcat", "cmlimit": "max"}
+        subcategories = []
+        yielded = 0
         while True:
             data = self.get(params)
             for page in data.get("query", {}).get("categorymembers", []):
                 if page.get("ns") == 14:
-                    yield from self.pages_in_category(page["title"], visited)
+                    subcategories.append(page["title"])
                 elif page.get("ns", 0) == 0:
                     yield page
+                    yielded += 1
+                    if limit is not None and yielded >= limit:
+                        return
             cont = data.get("continue")
             if not cont:
                 break
             params.update(cont)
+        for subcategory in subcategories:
+            remaining = None if limit is None else limit - yielded
+            if remaining is not None and remaining <= 0:
+                return
+            for page in self.pages_in_category(subcategory, visited, remaining):
+                yield page
+                yielded += 1
+                if limit is not None and yielded >= limit:
+                    return
 
     def all_pages(self, limit: int | None = None):
         params = {"action": "query", "list": "allpages", "apnamespace": 0, "aplimit": "max"}
@@ -170,16 +185,25 @@ def import_run(client: WikiClient, categories: dict[str, list[str]], sample: int
     titles: dict[str, set[str]] = {k: set() for k in OUT_FILES}
     errors: list[dict[str, str]] = []
     if categories:
+        per_kind_limit = max(1, sample // max(1, len([k for k in titles if k != "drop_tables"]))) if sample else None
         for kind, cats in categories.items():
             if kind not in titles: continue
+            visited_categories: set[str] = set()
             for cat in cats:
                 try:
-                    for p in client.pages_in_category(cat): titles[kind].add(p["title"])
+                    remaining = None if per_kind_limit is None else per_kind_limit - len(titles[kind])
+                    if remaining is not None and remaining <= 0:
+                        break
+                    for p in client.pages_in_category(cat, visited_categories, remaining):
+                        titles[kind].add(p["title"])
                 except Exception as exc: errors.append({"category": cat, "error": str(exc)})
     else:
         for p in client.all_pages(limit=sample): titles["items"].add(p["title"])
-    all_titles = sorted(set().union(*titles.values()))
-    if sample: all_titles = all_titles[:sample]
+    if sample:
+        per_kind_limit = max(1, sample // max(1, len([k for k in titles if k != "drop_tables"])))
+        all_titles = sorted(set().union(*(set(sorted(values)[:per_kind_limit]) for values in titles.values())))
+    else:
+        all_titles = sorted(set().union(*titles.values()))
     imported_at = datetime.now(timezone.utc).isoformat()
     datasets = {name: [] for name in OUT_FILES}
     seen: set[str] = set(); duplicates = 0; missing = 0
