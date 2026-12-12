@@ -223,10 +223,10 @@ Dodano bezpieczny podgląd kolejnego poziomu ulepszania na podstawie pól `refin
 ## Księgi umiejętności i mistrzostwo
 
 - Plecak rozpoznaje Księgę Umiejętności VNUM 50300 oraz Kamień Duchowy VNUM 50513 z prototypu TMP4 PL. Księgi są obecne w zaimportowanych tabelach dropu; ich `chanceRaw` pozostaje wartością źródłową, nie deklarujemy z niej procentowej szansy.
-- W prototypie podstawowe szkolenie kończy się na 20/20 punktach i odblokowuje M1. To jawne uproszczenie: oficjalna Wiki opisuje losowe przejście na M1 pomiędzy 17. a 20. punktem, ale nie podaje wprost rozkładu prawdopodobieństwa dla każdego punktu.
-- M1–G1 działa według polskiej Wiki: każda próba zużywa jedną Księgę Umiejętności, bazowa szansa sukcesu wynosi 40%, a potrzeba 55 udanych odczytów. Postęp jest zachowywany po nieudanej próbie.
-- Czas oczekiwania w Idle: po sukcesie losowane jest 24–30 godzin, po porażce 18–24 godziny. Następna data próby jest zapisywana w postaci i zachowuje się po zamknięciu aplikacji.
+- W prototypie podstawowe szkolenie kończy się na 17/17 punktach i automatycznie odblokowuje M1. Starsze zapisy z 18–20 punktami są migrowane do limitu 17.
+- M1–G1 działa według polskiej Wiki: każda próba zużywa jedną Księgę Umiejętności, szansa sukcesu wynosi 60%, a potrzeba 55 udanych odczytów. Postęp jest zachowywany po nieudanej próbie.
+- Czas oczekiwania w Idle: po sukcesie cooldown wynosi dokładnie 24 godziny, po porażce 6 godzin. Następna data próby jest zapisywana w postaci i zachowuje się po zamknięciu aplikacji.
 - Progi udanych odczytów odpowiadają tabeli Wiki: M2=1, M3=3, M4=6, M5=10, M6=15, M7=21, M8=28, M9=36, M10=45, G1=55.
-- G1–P nie jest jeszcze aktywne. Wiki wymaga 10 udanych prób Kamieniem Duchowym, około 12 godzin przerwy oraz uwzględnia koszt punktów rangi; gra nie ma jeszcze kompletnego systemu rangi i zweryfikowanej tabeli szans G1–G10, więc nie zużywa kamieni i nie losuje fikcyjnych wyników.
+- G1–P jest dostępne przez 10 udanych prób Kamieniem Duchowym. W Idle każda próba ma 60% szans powodzenia i zużywa kamień; cooldown wynosi 24 godziny po sukcesie oraz 6 godzin po porażce. Po 10 sukcesach umiejętność osiąga P. To uproszczona mechanika Idle; koszty punktów rangi z oryginalnego serwera nie są jeszcze modelowane.
 
 Źródła: [Umiejętności](https://pl-wiki.metin2.gameforge.com/index.php/Umiej%C4%99tno%C5%9Bci), [Księga Umiejętności](https://pl-wiki.metin2.gameforge.com/index.php/Ksi%C4%99ga_Umiej%C4%99tno%C5%9Bci), [Kamień Duchowy](https://pl-wiki.metin2.gameforge.com/index.php/Kamie%C5%84_Duchowy).
