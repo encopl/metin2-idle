@@ -96,17 +96,40 @@ class WikiClient:
             params.update(cont)
 
     def fetch_pages(self, titles: list[str]):
-        # action=parse is used per page: the PL Wiki's large revision batches
-        # intermittently return HTTP 502, while this endpoint is stable.
         for title in titles:
             data = self.get({"action": "parse", "page": title, "prop": "wikitext"})
             parsed = data.get("parse", {})
             wikitext = parsed.get("wikitext", "")
             if isinstance(wikitext, dict):
-                wikitext = wikitext.get("*", "")
-            yield {"pageid": parsed.get("pageid"), "title": parsed.get("title", title),
-                   "revision_id": parsed.get("revid"), "revision_timestamp": None,
-                   "categories": [], "wikitext": str(wikitext)}
+                wikitext = wikitext.get("*") or wikitext.get("content") or ""
+            revision_id = parsed.get("revid")
+            page_id = parsed.get("pageid")
+            page_title = parsed.get("title", title)
+            revision_timestamp = None
+
+            # Some PL Wiki parse responses omit wikitext for titles with unusual
+            # characters. Fall back to the revision slot API for those pages.
+            if not wikitext:
+                fallback = self.get({
+                    "action": "query", "prop": "revisions", "rvprop": "ids|timestamp|content",
+                    "rvslots": "main", "titles": title
+                })
+                pages = fallback.get("query", {}).get("pages", [])
+                page = pages[0] if pages else {}
+                revisions = page.get("revisions", [])
+                revision = revisions[0] if revisions else {}
+                slot = revision.get("slots", {}).get("main", {})
+                wikitext = slot.get("content") or slot.get("*") or revision.get("content") or ""
+                if isinstance(wikitext, dict):
+                    wikitext = wikitext.get("*") or wikitext.get("content") or ""
+                page_id = page.get("pageid", page_id)
+                page_title = page.get("title", page_title)
+                revision_id = revision.get("revid", revision_id)
+                revision_timestamp = revision.get("timestamp")
+
+            yield {"pageid": page_id, "title": page_title, "revision_id": revision_id,
+                   "revision_timestamp": revision_timestamp, "categories": [],
+                   "wikitext": str(wikitext)}
 
 
 def clean_title(title: str) -> str:
