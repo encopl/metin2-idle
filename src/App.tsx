@@ -149,7 +149,9 @@ export default function App() {
       else inventory.push({ id: crypto.randomUUID(), name: current.name, quantity: 1, source: 'wiki', vnum: current.vnum });
     }
     const equipped: EquippedItem = { vnum, name: proto.name ?? 'Przedmiot ' + vnum, slot, applies: proto.applies.filter(a => a.type !== 'APPLY_NONE' && typeof a.value === 'number' && a.value !== 0).map(a => ({ type: a.type, value: a.value as number })), values: proto.values.map(value => typeof value === 'number' ? value : 0) };
-    const next = { ...character, inventory, equipment: { ...(character.equipment ?? {}), [slot]: equipped }, lastSimulatedAt: Date.now() };
+    const equipment = { ...(character.equipment ?? {}), [slot]: equipped };
+    const nextBase = { ...character, inventory, equipment, lastSimulatedAt: Date.now() };
+    const next = { ...nextBase, hp: Math.min(character.hp, Math.max(1, character.maxHp + equipmentBonuses(nextBase).maxHp)) };
     setCharacter(next); await saveCharacter(next); setMessage('Założono: ' + equipped.name + '.');
   }
   async function unequipItem(slot: EquipmentSlot) {
@@ -161,7 +163,8 @@ export default function App() {
     if (existing) existing.quantity += 1;
     else inventory.push({ id: crypto.randomUUID(), name: current.name, quantity: 1, source: 'wiki', vnum: current.vnum });
     const equipment = { ...(character.equipment ?? {}), [slot]: null };
-    const next = { ...character, inventory, equipment, lastSimulatedAt: Date.now() };
+    const nextBase = { ...character, inventory, equipment, lastSimulatedAt: Date.now() };
+    const next = { ...nextBase, hp: Math.min(character.hp, Math.max(1, character.maxHp + equipmentBonuses(nextBase).maxHp)) };
     setCharacter(next); await saveCharacter(next); setMessage('Zdjęto: ' + current.name + '.');
   }
   async function beginBossFight(boss: BossRecord) {
