@@ -274,7 +274,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
         if (/spowoln/.test(signature) && Math.random() < 0.2) { state.slowSeconds = Math.max(state.slowSeconds ?? 0, 6); c.battleLog = addLog(c.battleLog, `🐌 ${enemy.name} został spowolniony!`, 'hit', t); }
       }
       damage = Math.floor(damage * (1 + mobRaceDamageBonus(c, c.targetMob ?? { id: 0, name: enemy.name, level: null, hp: enemy.hp, damageMin: enemy.attack, damageMax: enemy.attack, defense: enemy.defense, exp: enemy.exp, goldMin: enemy.yangMin, goldMax: enemy.yangMax }) / 100));
-      const criticalChance = Math.max(0, Math.min(1, 0.1 + (skillProgress?.basicPoints ?? 0) * 0.002 + characterBonuses(c).criticalChance / 100));
+      const criticalChance = Math.max(0, Math.min(1, 0.1 + (skillProgress?.basicPoints ?? 0) * 0.002 + equipmentBonuses(c).criticalChance / 100));
       const critical = Math.random() < criticalChance;
       if (critical) { damage = Math.floor(damage * 1.75); c.battleLog = addLog(c.battleLog, `💥 CIOS KRYTYCZNY: ${damage} obrażeń przeciwnikowi.`, 'critical', t); }
       else c.battleLog = addLog(c.battleLog, `⚔️ Zadajesz ${damage} obrażeń przeciwnikowi.`, 'damage', t);
