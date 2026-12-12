@@ -7,15 +7,16 @@ export type EquipmentSlot = 'weapon' | 'body' | 'head' | 'shield' | 'bracelet' |
 export interface EquippedItem { vnum: number; name: string; slot: EquipmentSlot; applies: { type: string; value: number }[]; values: number[] }
 export type EquipmentSave = Partial<Record<EquipmentSlot, EquippedItem | null>>;
 export interface ExpeditionSave { id: string; name: string; startedAt: number; endsAt: number; durationSeconds: number }
-export interface BossFightSave { bossId: string; bossHp: number; playerClock: number; bossClock: number; skillClock?: number }
+export interface BossFightSave { bossId: string; bossHp: number; playerClock: number; bossClock: number; skillClock?: number; skillClocks?: Record<string, number> }
+export interface SkillProgressSave { basicPoints: number; mastery: 'basic' | 'master' | 'grand-master' | 'perfect'; bookSuccesses: number; stoneSuccesses: number; nextAttemptAt: number }
 export interface BossRecord { id: string; name: string; level: number | null; hp: number | null; attack_min: number | null; attack_max: number | null; defense: number | null; exp: number | null; yang: number | null; source: { url: string; page_id: number | null }; }
 export interface MobDropEntry { itemVnum: number; itemName: string | null; quantity: number; chanceRaw: number; extraRaw: number[]; }
 export interface MobDropGroup { type: 'drop' | 'kill'; killDrop: number | null; entries: MobDropEntry[]; }
 export interface MobCombatTarget { id: number; name: string; level: number | null; hp: number; damageMin: number; damageMax: number; defense: number; exp: number; goldMin: number; goldMax: number; battleType?: string; resistances?: Record<string, number | null>; drops?: MobDropGroup[]; }
-export interface CombatState { enemyHp: number; playerClock: number; enemyClock: number; skillClock: number; respawn: number; mpRegenClock?: number }
+export interface CombatState { enemyHp: number; playerClock: number; enemyClock: number; skillClock: number; respawn: number; mpRegenClock?: number; skillClocks?: Record<string, number> }
 export interface CharacterSave {
   id: string; name: string; classId: 'warrior' | 'sura' | 'shaman' | 'ninja'; specializationId: string;
-  level: number; exp: number; skillPoints: number; skillLevel: number; skillMastery: 'basic' | 'master' | 'grand-master' | 'perfect'; skillBookSuccesses: number; skillStoneSuccesses: number; skillNextBookAt: number; createdAt: string; updatedAt: string;
+  level: number; exp: number; skillPoints: number; skillLevel: number; skillMastery: 'basic' | 'master' | 'grand-master' | 'perfect'; skillBookSuccesses: number; skillStoneSuccesses: number; skillNextBookAt: number; skillProgress?: Record<string, SkillProgressSave>; createdAt: string; updatedAt: string;
   hp: number; maxHp: number; mp: number; maxMp: number; status: CharacterStatus; statusPoints: number; attack: number; defense: number; magicAttack: number; magicDefense: number; yang: number; kills: number;
   lastSimulatedAt: number; totalOfflineSeconds: number; battleLog: BattleEvent[];
   inventory: InventoryEntry[]; equipment?: EquipmentSave; expedition: ExpeditionSave | null; autoCombat: boolean; combatState: CombatState;
@@ -80,6 +81,18 @@ class GameDatabase extends Dexie {
         c.skillMastery ??= 'basic';
         if (c.skillMastery === 'basic' && (c.skillLevel ?? 0) >= 17) c.skillMastery = 'master';
         c.skillStoneSuccesses ??= 0;
+      });
+    });
+    this.version(11).stores({ characters: 'id, name, updatedAt' }).upgrade(async tx => {
+      await tx.table('characters').toCollection().modify((c: Partial<CharacterSave>) => {
+        const legacyIds: Record<string, string> = { body: 'mw:366', mental: 'mw:1706', weapon: 'mw:2515', 'black-magic': 'mw:201', dragon: 'mw:307', healer: 'mw:4493', blade: 'mw:2457', archer: 'mw:1934' };
+        c.skillProgress ??= {};
+        const legacyId = legacyIds[c.specializationId ?? ''];
+        if (legacyId && !c.skillProgress[legacyId] && ((c.skillLevel ?? 0) > 0 || c.skillMastery !== 'basic')) {
+          c.skillProgress[legacyId] = { basicPoints: Math.min(17, c.skillLevel ?? 0), mastery: c.skillMastery ?? 'basic', bookSuccesses: c.skillBookSuccesses ?? 0, stoneSuccesses: c.skillStoneSuccesses ?? 0, nextAttemptAt: c.skillNextBookAt ?? 0 };
+        }
+        if (c.combatState) c.combatState.skillClocks ??= {};
+        if (c.activeBossFight) c.activeBossFight.skillClocks ??= {};
       });
     });
   }
