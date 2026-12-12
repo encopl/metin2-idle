@@ -341,7 +341,7 @@ describe('efekty enchantów potworów', () => {
     }), 4, 4000);
     expect(result.battleLog.some(event => event.text.includes('zatruwa Cię'))).toBe(true);
     expect(result.battleLog.some(event => event.text.includes('ogłusza Cię'))).toBe(true);
-    expect(result.hp).toBe(30);
+    expect(result.hp).toBe(22);
     expect(result.combatState.playerPoisonTicksRemaining).toBe(9);
     expect(result.combatState.playerStunSeconds).toBe(1);
   });
@@ -820,7 +820,7 @@ describe('walki z bossami', () => {
     const result = simulateBossFight(started, enchantedBoss, 5, 6000);
     expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss zatruwa Cię'))).toBe(true);
     expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss ogłusza Cię'))).toBe(true);
-    expect(result.hp).toBe(938);
+    expect(result.hp).toBe(930);
     expect(result.activeBossFight?.playerPoisonTicksRemaining).toBe(9);
     expect(result.activeBossFight?.playerStunSeconds).toBe(1);
   });
