@@ -40,6 +40,13 @@ export function equipmentBonuses(c: CharacterSave) {
   result.dodge += equippedStatus.dodge - baseStatus.dodge;
   return result;
 }
+export function clampVitalsToEquipment(c: CharacterSave): Pick<CharacterSave, 'hp' | 'mp'> {
+  const bonuses = characterBonuses(c);
+  return {
+    hp: Math.min(c.hp, Math.max(1, c.maxHp + bonuses.maxHp)),
+    mp: Math.min(c.mp, Math.max(1, c.maxMp + bonuses.maxMp))
+  };
+}
 export function characterBonuses(c: CharacterSave) {
   const gear = equipmentBonuses(c);
   const spec = specializationBonuses(c);
