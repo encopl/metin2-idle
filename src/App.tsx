@@ -4,7 +4,8 @@ import { canClassUseItem, formatBlockedClasses } from './game/itemRules';
 import { exportSave, getCharacter, importSave, saveCharacter } from './database/save';
 import type { BossRecord, CharacterSave, MobCombatTarget, EquipmentSlot, EquippedItem } from './database/db';
 import { bossCooldownLeft, canFightBoss, formatCooldown, simulateBossFight, startBossFight } from './engine/bosses';
-import { equipmentBonuses, expNeededFor, formatDuration, simulate } from './engine/idle';
+import { characterBonuses, equipmentBonuses, expNeededFor, formatDuration, simulate } from './engine/idle';
+import { specializationBonuses } from './game/specializationRules';
 
 type Tab = 'postac' | 'wyprawy' | 'ekwipunek' | 'bestiariusz' | 'questy' | 'swiat' | 'ustawienia';
 type ProtoItem = { id:number; name:string|null; type:string; subtype:string; antiFlag?:string; wear?:string; size:number|null; refine:number|null; refineSet:number|null; values:(number|string|null)[]; applies:{type:string;value:number|string|null}[]; limits:{type:string;value:number|string|null}[] };
@@ -163,7 +164,7 @@ export default function App() {
     const equipped: EquippedItem = { vnum, name: proto.name ?? 'Przedmiot ' + vnum, slot, applies: proto.applies.filter(a => a.type !== 'APPLY_NONE' && typeof a.value === 'number' && a.value !== 0).map(a => ({ type: a.type, value: a.value as number })), values: proto.values.map(value => typeof value === 'number' ? value : 0) };
     const equipment = { ...(character.equipment ?? {}), [slot]: equipped };
     const nextBase = { ...character, inventory, equipment, lastSimulatedAt: Date.now() };
-    const next = { ...nextBase, hp: Math.min(character.hp, Math.max(1, character.maxHp + equipmentBonuses(nextBase).maxHp)) };
+    const next = { ...nextBase, hp: Math.min(character.hp, Math.max(1, character.maxHp + characterBonuses(nextBase).maxHp)) };
     setCharacter(next); await saveCharacter(next); setMessage('Założono: ' + equipped.name + '.');
   }
   async function unequipItem(slot: EquipmentSlot) {
@@ -191,7 +192,7 @@ export default function App() {
   }
   const nav: {id:Tab,label:string,icon:string}[] = [{id:'postac',label:'Postać',icon:'♟'},{id:'wyprawy',label:'Wyprawy',icon:'⚔'},{id:'ekwipunek',label:'Ekwipunek',icon:'▦'},{id:'bestiariusz',label:'Bestiariusz',icon:'☠'},{id:'questy',label:'Questy',icon:'📜'},{id:'swiat',label:'Świat',icon:'🌍'},{id:'ustawienia',label:'Opcje',icon:'⚙'}];
   const progress = character ? Math.min(100, character.exp / expNeededFor(character.level) * 100) : 0;
-  const effectiveMaxHp = character ? Math.max(1, character.maxHp + equipmentBonuses(character).maxHp) : 1;
+  const effectiveMaxHp = character ? Math.max(1, character.maxHp + characterBonuses(character).maxHp) : 1;
   const latestEvents = useMemo(() => character?.battleLog.slice(-8).reverse() ?? [], [character?.battleLog]);
   const filteredItems = useMemo(() => {
     const q = catalogQuery.trim().toLocaleLowerCase('pl-PL');
@@ -257,14 +258,14 @@ export default function App() {
     <section className="hero compact-hero"><div className="eyebrow">JEDNOOSOBOWE IDLE MMORPG</div><h1>Twoja legenda<br/><em>zaczyna się tutaj.</em></h1><p>Automatyczna walka, wyprawy i postęp offline. Twój świat pozostaje z Tobą.</p></section>
     {!character ? <section className="panel create-panel"><div className="section-kicker">PIERWSZE KROKI</div><h2>Stwórz bohatera</h2><label className="field-label" htmlFor="hero-name">Nazwa postaci</label><input id="hero-name" value={name} onChange={e=>setName(e.target.value)} maxLength={18} placeholder="Wpisz nazwę..." />
       <div className="section-kicker spaced">WYBIERZ KLASĘ</div><div className="class-grid">{classes.map(c=><button key={c.id} className={`class-card ${classId===c.id?'selected':''}`} onClick={()=>setClassId(c.id)}><span className="class-icon">{c.icon}</span><strong>{c.name}</strong><small>{c.description}</small></button>)}</div>
-      <div className="section-kicker spaced">SPECJALIZACJA</div><div className="spec-row">{selectedClass.specs.map(s=><button key={s.id} className={`spec-button ${specId===s.id?'selected':''}`} onClick={()=>setSpecId(s.id)}>{s.name}</button>)}</div>
+      <div className="section-kicker spaced">SPECJALIZACJA</div><div className="spec-row">{selectedClass.specs.map(s=><button key={s.id} className={`spec-button ${specId===s.id?'selected':''}`} onClick={()=>setSpecId(s.id)}>{s.name}</button>)}</div><div className="muted tiny">{specializationBonuses({ specializationId: specId }).description} Premie: +{specializationBonuses({ specializationId: specId }).attack} ataku, +{specializationBonuses({ specializationId: specId }).defense} obrony, +{specializationBonuses({ specializationId: specId }).maxHp} HP. To autorski balans gry.</div>
       <button className="primary-button" onClick={createCharacter}>Rozpocznij przygodę <span>→</span></button><p className="muted tiny">Postać i postęp będą zapisywane lokalnie na tym iPhonie.</p>
     </section> : <>
       <section className="character-strip"><div className="avatar">{classes.find(c=>c.id===character.classId)?.icon}</div><div className="char-info"><strong>{character.name}</strong><span>{classes.find(c=>c.id===character.classId)?.name} · {classes.find(c=>c.id===character.classId)?.specs.find(s=>s.id===character.specializationId)?.name}</span></div><div className="level">POZ. <b>{character.level}</b></div></section>
       <nav className="tabs">{nav.map(n=><button key={n.id} className={tab===n.id?'active':''} onClick={()=>setTab(n.id)}><span>{n.icon}</span>{n.label}</button>)}</nav>
       {tab==='postac' && <>
         <section className="panel"><div className="panel-heading"><div><div className="section-kicker">KARTA POSTACI</div><h2>{character.name}</h2></div><span className="status-pill live">AUTO {character.autoCombat?'ON':'OFF'}</span></div>
-          <div className="stat-grid"><div><small>ZDROWIE</small><strong>{fmt(character.hp)} / {fmt(character.maxHp + equipmentBonuses(character).maxHp)}</strong><div className="mini-track"><i style={{width:`${Math.max(0,Math.min(100,character.hp/effectiveMaxHp*100))}%`}}/></div></div><div><small>ATAK</small><strong>{fmt(character.attack + equipmentBonuses(character).attack)}</strong></div><div><small>OBRONA</small><strong>{fmt(character.defense + equipmentBonuses(character).defense)}</strong></div><div><small>YANG</small><strong>{fmt(character.yang)}</strong></div></div>
+          <div className="stat-grid"><div><small>ZDROWIE</small><strong>{fmt(character.hp)} / {fmt(character.maxHp + characterBonuses(character).maxHp)}</strong><div className="mini-track"><i style={{width:`${Math.max(0,Math.min(100,character.hp/effectiveMaxHp*100))}%`}}/></div></div><div><small>ATAK</small><strong>{fmt(character.attack + characterBonuses(character).attack)}</strong></div><div><small>OBRONA</small><strong>{fmt(character.defense + characterBonuses(character).defense)}</strong></div><div><small>YANG</small><strong>{fmt(character.yang)}</strong></div></div>
           <div className="exp-line"><span>DOŚWIADCZENIE</span><b>{fmt(character.exp)} / {fmt(expNeededFor(character.level))} EXP</b></div><div className="progress-track"><span style={{width:`${progress}%`}}/></div>
           <div className="combat-controls"><button className={`primary-button ${character.autoCombat?'active-combat':''}`} onClick={toggleAuto}>{character.autoCombat?'Ⅱ Wstrzymaj auto walkę':'▶ Wznów auto walkę'}</button></div>
           <div className="combat-summary"><span>☠ Pokonani: <b>{fmt(character.kills)}</b></span><span>◷ Offline: <b>{formatDuration(character.totalOfflineSeconds)}</b></span></div>
