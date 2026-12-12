@@ -43,7 +43,7 @@ const MOB_ELEMENT_RESIST_APPLY: Partial<Record<NonNullable<MobCombatTarget['elem
   lightning: 'APPLY_RESIST_ELEC'
 };
 
-export function mobRaceDamageBonus(c: CharacterSave, target: MobCombatTarget): number {
+export function mobRaceDamageBonus(c: CharacterSave, target: Pick<MobCombatTarget, 'raceBonus'>): number {
   if (!target.raceBonus) return 0;
   const total = Object.values(c.equipment ?? {}).reduce((sum, item) =>
     sum + (item?.applies ?? []).reduce((value, apply) =>
@@ -51,7 +51,7 @@ export function mobRaceDamageBonus(c: CharacterSave, target: MobCombatTarget): n
   return Math.max(0, Math.min(MOB_MAX_RACE_DAMAGE_BONUS, total));
 }
 
-export function mobElementResistance(c: CharacterSave, target: MobCombatTarget): number {
+export function mobElementResistance(c: CharacterSave, target: Pick<MobCombatTarget, 'element'>): number {
   const applyType = target.element ? MOB_ELEMENT_RESIST_APPLY[target.element] : undefined;
   if (!applyType) return 0;
   const total = Object.values(c.equipment ?? {}).reduce((sum, item) =>
