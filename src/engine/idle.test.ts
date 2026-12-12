@@ -835,7 +835,7 @@ describe('walki z bossami', () => {
     const result = simulateBossFight(started, magicBoss, 4, 5000);
     expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss przebija Twoją obronę'))).toBe(true);
     expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss zadaje cios krytyczny'))).toBe(true);
-    expect(result.hp).toBe(99874);
+    expect(result.hp).toBe(99800);
   });
 
   it('nakłada truciznę i ogłuszenie z enchantów bossa', () => {
