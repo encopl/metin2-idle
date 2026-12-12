@@ -2,6 +2,11 @@ name: Import Polish Metin2 Wiki sample
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "importer/wiki_sample_importer.py"
+      - ".github/workflows/import-wiki-sample.yml"
 
 permissions:
   contents: read
