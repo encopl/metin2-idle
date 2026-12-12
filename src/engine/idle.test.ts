@@ -62,7 +62,7 @@ describe('silnik walki i nagród', () => {
 
   it('nie przyznaje EXP ani dropu przy różnicy co najmniej 16 poziomów, ale przyznaje Yang', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
-    const c = character({ targetMob: mob({ level: -15 }) });
+    const c = character({ level: 17, targetMob: mob({ level: 1 }) });
     const result = simulate(c, 2, 2000);
     expect(result.kills).toBe(1);
     expect(result.exp).toBe(0);
