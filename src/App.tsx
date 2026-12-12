@@ -6,7 +6,7 @@ import type { BossRecord, CharacterSave, MobCombatTarget, EquipmentSlot, Equippe
 import { bossCooldownLeft, canFightBoss, formatCooldown, simulateBossFight, startBossFight } from './engine/bosses';
 import { characterBonuses, equipmentBonuses, expNeededFor, formatDuration, simulate } from './engine/idle';
 import { specializationBonuses } from './game/specializationRules';
-import { skillForSpecialization } from './game/classSkills';
+import { skillForSpecialization, skillsForSpecialization, skillProgressFor } from './game/classSkills';
 import { masteryFromBookSuccesses, masteryFromSpiritStoneSuccesses, SKILL_BOOK_SUCCESS_CHANCE, SKILL_BOOK_VNUM, SKILL_BOOKS_TO_GRAND_MASTER, SPIRIT_STONE_SUCCESS_CHANCE, SPIRIT_STONE_VNUM, SPIRIT_STONES_TO_PERFECT, skillItemCooldownMs, BASIC_SKILL_POINT_CAP } from './game/skillProgression';
 import { initialStatus, type StatusKey, STATUS_LIMIT } from './game/status';
 
@@ -196,43 +196,62 @@ export default function App() {
     setCharacter(next); await saveCharacter(next);
     setMessage(`Dodano 1 punkt do ${({ vit: 'Witalności', int: 'Inteligencji', str: 'Siły', dex: 'Zręczności' } as Record<StatusKey, string>)[key]}.`);
   }
-  async function allocateSkillPoint() {
-    if (!character || !currentSkill) return;
+  async function allocateSkillPoint(skillId: string) {
+    if (!character) return;
+    const skill = skillsForSpecialization(character.specializationId).find(row => row.id === skillId);
+    if (!skill) return;
     if (character.level < 5) { setMessage('Punkty umiejętności można rozdawać od poziomu 5.'); return; }
     if (character.skillPoints <= 0) { setMessage('Nie masz wolnych punktów umiejętności.'); return; }
-    if (character.skillLevel >= BASIC_SKILL_POINT_CAP) { setMessage('Ta umiejętność osiągnęła limit 17 punktów podstawowych.'); return; }
-    const nextLevel = character.skillLevel + 1;
-    const next = { ...character, skillPoints: character.skillPoints - 1, skillLevel: nextLevel, skillMastery: nextLevel >= BASIC_SKILL_POINT_CAP ? 'master' as const : character.skillMastery, lastSimulatedAt: Date.now() };
+    const progress = skillProgressFor(character, skill);
+    if (progress.basicPoints >= BASIC_SKILL_POINT_CAP) { setMessage('Ta umiejętność osiągnęła limit 17 punktów podstawowych.'); return; }
+    const basicPoints = progress.basicPoints + 1;
+    const updatedProgress = { ...progress, basicPoints, mastery: basicPoints >= BASIC_SKILL_POINT_CAP ? 'master' as const : progress.mastery };
+    const next = { ...character, skillPoints: character.skillPoints - 1, skillProgress: { ...(character.skillProgress ?? {}), [skillId]: updatedProgress }, lastSimulatedAt: Date.now() };
+    if (skillForSpecialization(character.specializationId)?.id === skillId) {
+      next.skillLevel = basicPoints; next.skillMastery = updatedProgress.mastery;
+    }
     setCharacter(next); await saveCharacter(next);
-    setMessage('Rozwinięto ' + currentSkill.name + ' do poziomu ' + next.skillLevel + '/17.');
+    setMessage('Rozwinięto ' + skill.name + ' do poziomu ' + basicPoints + '/17.' + (basicPoints === 17 ? ' Umiejętność osiągnęła M1.' : ''));
   }
-  async function readSkillBook() {
-    if (!character || !currentSkill || character.skillMastery !== 'master' || character.skillBookSuccesses >= SKILL_BOOKS_TO_GRAND_MASTER) return;
-    const now = Date.now();
-    if (character.skillNextBookAt > now) { setMessage('Kolejną księgę możesz przeczytać za ' + formatDuration(Math.ceil((character.skillNextBookAt - now) / 1000)) + '.'); return; }
+  async function readSkillBook(skillId: string) {
+    if (!character) return;
+    const skill = skillsForSpecialization(character.specializationId).find(row => row.id === skillId);
+    if (!skill) return;
+    const progress = skillProgressFor(character, skill);
+    if (progress.mastery !== 'master' || progress.bookSuccesses >= SKILL_BOOKS_TO_GRAND_MASTER) return;
+    const nowMs = Date.now();
+    if (progress.nextAttemptAt > nowMs) { setMessage('Kolejną księgę dla ' + skill.name + ' możesz przeczytać za ' + formatDuration(Math.ceil((progress.nextAttemptAt - nowMs) / 1000)) + '.'); return; }
     const book = character.inventory.find(item => item.vnum === SKILL_BOOK_VNUM && item.quantity > 0);
-    if (!book) { setMessage('Brak Księgi Umiejętności (VNUM 50300). Zdobędziesz ją z odpowiednich dropów.'); return; }
+    if (!book) { setMessage('Brak Księgi Umiejętności (VNUM 50300).'); return; }
     const success = Math.random() < SKILL_BOOK_SUCCESS_CHANCE;
-    const cooldown = skillItemCooldownMs(success);
     const inventory = character.inventory.map(item => item.id === book.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
-    const successes = Math.min(SKILL_BOOKS_TO_GRAND_MASTER, character.skillBookSuccesses + (success ? 1 : 0));
-    const next = { ...character, inventory, skillBookSuccesses: successes, skillMastery: successes >= SKILL_BOOKS_TO_GRAND_MASTER ? 'grand-master' as const : 'master' as const, skillNextBookAt: now + cooldown, lastSimulatedAt: now, battleLog: [...character.battleLog, { at: new Date(now).toISOString(), text: success ? 'Księga Umiejętności przeczytana pomyślnie (' + successes + '/55).' : 'Czytanie Księgi Umiejętności nie powiodło się. Księga została zużyta.', kind: success ? 'reward' as const : 'info' as const }].slice(-30) };
+    const bookSuccesses = Math.min(SKILL_BOOKS_TO_GRAND_MASTER, progress.bookSuccesses + (success ? 1 : 0));
+    const mastery = bookSuccesses >= SKILL_BOOKS_TO_GRAND_MASTER ? 'grand-master' as const : 'master' as const;
+    const updatedProgress = { ...progress, bookSuccesses, mastery, nextAttemptAt: nowMs + skillItemCooldownMs(success) };
+    const next = { ...character, inventory, skillProgress: { ...(character.skillProgress ?? {}), [skillId]: updatedProgress }, lastSimulatedAt: nowMs, battleLog: [...character.battleLog, { at: new Date(nowMs).toISOString(), text: success ? skill.name + ': udany odczyt Księgi Umiejętności (' + bookSuccesses + '/55).' : skill.name + ': nieudany odczyt Księgi Umiejętności.', kind: success ? 'reward' as const : 'info' as const }].slice(-30) };
+    if (skillForSpecialization(character.specializationId)?.id === skillId) { next.skillBookSuccesses = bookSuccesses; next.skillMastery = mastery; next.skillNextBookAt = updatedProgress.nextAttemptAt; }
     setCharacter(next); await saveCharacter(next);
-    setMessage(success ? (successes >= SKILL_BOOKS_TO_GRAND_MASTER ? 'Umiejętność osiągnęła G1!' : 'Księga przeczytana pomyślnie: ' + masteryFromBookSuccesses(successes).label + ' (' + successes + '/55).') : 'Księga zużyta. Nauka nie powiodła się; postęp pozostaje bez zmian.');
+    setMessage(success ? (mastery === 'grand-master' ? skill.name + ' osiągnęła G1!' : skill.name + ': ' + masteryFromBookSuccesses(bookSuccesses).label + ' (' + bookSuccesses + '/55).') : skill.name + ': księga zużyta, próba nieudana. Następna za 6 godzin.');
   }
-  async function readSpiritStone() {
-    if (!character || !currentSkill || character.skillMastery !== 'grand-master' || character.skillStoneSuccesses >= SPIRIT_STONES_TO_PERFECT) return;
-    const now = Date.now();
-    if (character.skillNextBookAt > now) { setMessage('Kolejną próbę możesz wykonać za ' + formatDuration(Math.ceil((character.skillNextBookAt - now) / 1000)) + '.'); return; }
+  async function readSpiritStone(skillId: string) {
+    if (!character) return;
+    const skill = skillsForSpecialization(character.specializationId).find(row => row.id === skillId);
+    if (!skill) return;
+    const progress = skillProgressFor(character, skill);
+    if (progress.mastery !== 'grand-master' || progress.stoneSuccesses >= SPIRIT_STONES_TO_PERFECT) return;
+    const nowMs = Date.now();
+    if (progress.nextAttemptAt > nowMs) { setMessage('Kolejną próbę dla ' + skill.name + ' możesz wykonać za ' + formatDuration(Math.ceil((progress.nextAttemptAt - nowMs) / 1000)) + '.'); return; }
     const stone = character.inventory.find(item => item.vnum === SPIRIT_STONE_VNUM && item.quantity > 0);
     if (!stone) { setMessage('Brak Kamienia Duchowego (VNUM 50513).'); return; }
     const success = Math.random() < SPIRIT_STONE_SUCCESS_CHANCE;
     const inventory = character.inventory.map(item => item.id === stone.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
-    const successes = Math.min(SPIRIT_STONES_TO_PERFECT, character.skillStoneSuccesses + (success ? 1 : 0));
-    const mastery = successes >= SPIRIT_STONES_TO_PERFECT ? 'perfect' as const : 'grand-master' as const;
-    const next = { ...character, inventory, skillStoneSuccesses: successes, skillMastery: mastery, skillNextBookAt: now + skillItemCooldownMs(success), lastSimulatedAt: now, battleLog: [...character.battleLog, { at: new Date(now).toISOString(), text: success ? 'Kamień Duchowy użyty pomyślnie (' + successes + '/10).' : 'Użycie Kamienia Duchowego nie powiodło się. Kamień został zużyty.', kind: success ? 'reward' as const : 'info' as const }].slice(-30) };
+    const stoneSuccesses = Math.min(SPIRIT_STONES_TO_PERFECT, progress.stoneSuccesses + (success ? 1 : 0));
+    const mastery = stoneSuccesses >= SPIRIT_STONES_TO_PERFECT ? 'perfect' as const : 'grand-master' as const;
+    const updatedProgress = { ...progress, stoneSuccesses, mastery, nextAttemptAt: nowMs + skillItemCooldownMs(success) };
+    const next = { ...character, inventory, skillProgress: { ...(character.skillProgress ?? {}), [skillId]: updatedProgress }, lastSimulatedAt: nowMs, battleLog: [...character.battleLog, { at: new Date(nowMs).toISOString(), text: success ? skill.name + ': udana próba Kamieniem Duchowym (' + stoneSuccesses + '/10).' : skill.name + ': nieudana próba Kamieniem Duchowym.', kind: success ? 'reward' as const : 'info' as const }].slice(-30) };
+    if (skillForSpecialization(character.specializationId)?.id === skillId) { next.skillStoneSuccesses = stoneSuccesses; next.skillMastery = mastery; next.skillNextBookAt = updatedProgress.nextAttemptAt; }
     setCharacter(next); await saveCharacter(next);
-    setMessage(success ? (mastery === 'perfect' ? 'Umiejętność osiągnęła poziom P!' : 'Awans umiejętności: ' + masteryFromSpiritStoneSuccesses(successes).label + ' (' + successes + '/10).') : 'Kamień zużyty. Próba nie powiodła się.');
+    setMessage(success ? (mastery === 'perfect' ? skill.name + ' osiągnęła poziom P!' : skill.name + ': ' + masteryFromSpiritStoneSuccesses(stoneSuccesses).label + ' (' + stoneSuccesses + '/10).') : skill.name + ': kamień zużyty, próba nieudana. Następna za 6 godzin.');
   }
   async function toggleAuto() {
     if (!character) return;
@@ -243,7 +262,7 @@ export default function App() {
   const progress = character ? Math.min(100, character.exp / expNeededFor(character.level) * 100) : 0;
   const effectiveMaxHp = character ? Math.max(1, character.maxHp + characterBonuses(character).maxHp) : 1;
   const effectiveMaxMp = character ? Math.max(1, character.maxMp + characterBonuses(character).maxMp) : 1;
-  const currentSkill = character ? skillForSpecialization(character.specializationId) : null;
+  const currentSkills = character ? skillsForSpecialization(character.specializationId) : [];
   const latestEvents = useMemo(() => character?.battleLog.slice(-8).reverse() ?? [], [character?.battleLog]);
   const filteredItems = useMemo(() => {
     const q = catalogQuery.trim().toLocaleLowerCase('pl-PL');
@@ -316,7 +335,7 @@ export default function App() {
       <nav className="tabs">{nav.map(n=><button key={n.id} className={tab===n.id?'active':''} onClick={()=>setTab(n.id)}><span>{n.icon}</span>{n.label}</button>)}</nav>
       {tab==='postac' && <>
         <section className="panel"><div className="panel-heading"><div><div className="section-kicker">KARTA POSTACI</div><h2>{character.name}</h2></div><span className="status-pill live">AUTO {character.autoCombat?'ON':'OFF'}</span></div>
-          <div className="stat-grid"><div><small>ZDROWIE</small><strong>{fmt(character.hp)} / {fmt(character.maxHp + characterBonuses(character).maxHp)}</strong><div className="mini-track"><i style={{width:`${Math.max(0,Math.min(100,character.hp/effectiveMaxHp*100))}%`}}/></div></div><div><small>ATAK</small><strong>{fmt(character.attack + characterBonuses(character).attack)}</strong></div><div><small>OBRONA</small><strong>{fmt(character.defense + characterBonuses(character).defense)}</strong></div><div><small>ATAK MAGICZNY</small><strong>{fmt(character.magicAttack + characterBonuses(character).magicAttack)}</strong></div><div><small>OBRONA MAGICZNA</small><strong>{fmt(character.magicDefense + characterBonuses(character).magicDefense)}</strong></div><div><small>UNIKI</small><strong>{fmt(characterBonuses(character).dodge)}</strong></div><div><small>YANG</small><strong>{fmt(character.yang)}</strong></div></div><div className="notice"><b>ENERGIA (PE): {fmt(character.mp)} / {fmt(effectiveMaxMp)}</b><div className="mini-track"><i style={{width:`${Math.max(0,Math.min(100,character.mp/effectiveMaxMp*100))}%`}}/></div><span className="muted tiny">Regeneracja: 1 PE co 5 sekund · +5 maks. PE za poziom · +20 maks. PE za punkt INT.</span></div><div className="section-kicker spaced">STATYSTYKI POSTACI · {character.statusPoints} PUNKTÓW DO ROZDANIA</div><div className="boss-list">{([{key:"vit",label:"WIT · Witalność",detail:"+40 PŻ za punkt; +3 obrony co 4 WIT; +1 obrony magicznej co 3 WIT."},{key:"int",label:"INT · Inteligencja",detail:"+20 PE, +2 ataku magicznego i +1 obrony magicznej za punkt."},{key:"str",label:"SIŁ · Siła",detail:"Wzmacnia atak zależnie od klasy."},{key:"dex",label:"ZRĘ · Zręczność",detail:"Wzmacnia atak zależnie od klasy oraz uniki: 1/2 pkt do 10, 1/3 do 20, 1/4 do 30."}] as {key:StatusKey;label:string;detail:string}[]).map(stat=><div className="boss-row" key={stat.key}><div><strong>{stat.label}: {character.status[stat.key]} / {STATUS_LIMIT}</strong><small>{stat.detail}</small></div><button className="secondary-button" disabled={character.statusPoints<=0||character.status[stat.key]>=STATUS_LIMIT} onClick={()=>void allocateStatus(stat.key)}>+1</button></div>)}</div>{currentSkill && <div className="notice"><b>Rozwój umiejętności: {currentSkill.name}</b><br/>{currentSkill.effect} · {character.skillMastery === 'basic' ? 'Poziom podstawowy ' + character.skillLevel + '/17' : character.skillMastery === 'perfect' ? 'Poziom P' : character.skillMastery === 'grand-master' ? masteryFromSpiritStoneSuccesses(character.skillStoneSuccesses).label : masteryFromBookSuccesses(character.skillBookSuccesses).label} · koszt: {currentSkill.manaCostWiki} PE · cooldown walki: {currentSkill.cooldownSeconds} s.<div className="mini-track"><i style={{width:`${character.skillMastery === 'basic' ? character.skillLevel/BASIC_SKILL_POINT_CAP*100 : character.skillMastery === 'master' ? character.skillBookSuccesses/SKILL_BOOKS_TO_GRAND_MASTER*100 : character.skillStoneSuccesses/SPIRIT_STONES_TO_PERFECT*100}%`}}/></div>{character.skillMastery === 'basic' ? <div className="boss-row"><small>{character.skillPoints} pkt. umiejętności do rozdania. {character.level < 5 ? 'Dostępne od poziomu 5.' : 'Maksymalnie 17 punktów; 17/17 automatycznie odblokowuje M1.'}</small><button className="secondary-button" disabled={character.level<5||character.skillPoints<=0||character.skillLevel>=BASIC_SKILL_POINT_CAP} onClick={()=>void allocateSkillPoint()}>+1</button></div> : character.skillMastery === 'master' ? <><div className="boss-row"><small>Księgi Umiejętności: {character.skillBookSuccesses}/55 udanych odczytów · w plecaku: {character.inventory.find(item=>item.vnum===SKILL_BOOK_VNUM)?.quantity ?? 0}</small><button className="secondary-button" disabled={character.skillNextBookAt>Date.now()||!(character.inventory.find(item=>item.vnum===SKILL_BOOK_VNUM)?.quantity)} onClick={()=>void readSkillBook()}>Czytaj księgę</button></div><small>{character.skillNextBookAt>Date.now()?'Następna próba za: '+formatDuration(Math.ceil((character.skillNextBookAt-Date.now())/1000)):'Możesz przeczytać kolejną księgę.'} · szansa powodzenia: 60%.</small></> : character.skillMastery === 'grand-master' ? <><div className="boss-row"><small>Kamienie Duchowe: {character.skillStoneSuccesses}/10 udanych prób · w plecaku: {character.inventory.find(item=>item.vnum===SPIRIT_STONE_VNUM)?.quantity ?? 0}</small><button className="secondary-button" disabled={character.skillNextBookAt>Date.now()||!(character.inventory.find(item=>item.vnum===SPIRIT_STONE_VNUM)?.quantity)} onClick={()=>void readSpiritStone()}>Użyj Kamienia</button></div><small>{character.skillNextBookAt>Date.now()?'Następna próba za: '+formatDuration(Math.ceil((character.skillNextBookAt-Date.now())/1000)):'Możesz użyć Kamienia Duchowego.'} · szansa powodzenia: 60%.</small></> : <small>Umiejętność osiągnęła poziom Perfekcyjnego Mistrza (P).</small>}<span className="muted tiny">Księgi i Kamienie Duchowe mają 60% szans powodzenia. Po sukcesie cooldown wynosi 24 godziny, po porażce 6 godzin. Każda próba zużywa przedmiot.</span><br/><a href={currentSkill.sourceUrl} target="_blank" rel="noreferrer">Dane umiejętności w Wiki ↗</a></div>}
+          <div className="stat-grid"><div><small>ZDROWIE</small><strong>{fmt(character.hp)} / {fmt(character.maxHp + characterBonuses(character).maxHp)}</strong><div className="mini-track"><i style={{width:`${Math.max(0,Math.min(100,character.hp/effectiveMaxHp*100))}%`}}/></div></div><div><small>ATAK</small><strong>{fmt(character.attack + characterBonuses(character).attack)}</strong></div><div><small>OBRONA</small><strong>{fmt(character.defense + characterBonuses(character).defense)}</strong></div><div><small>ATAK MAGICZNY</small><strong>{fmt(character.magicAttack + characterBonuses(character).magicAttack)}</strong></div><div><small>OBRONA MAGICZNA</small><strong>{fmt(character.magicDefense + characterBonuses(character).magicDefense)}</strong></div><div><small>UNIKI</small><strong>{fmt(characterBonuses(character).dodge)}</strong></div><div><small>YANG</small><strong>{fmt(character.yang)}</strong></div></div><div className="notice"><b>ENERGIA (PE): {fmt(character.mp)} / {fmt(effectiveMaxMp)}</b><div className="mini-track"><i style={{width:`${Math.max(0,Math.min(100,character.mp/effectiveMaxMp*100))}%`}}/></div><span className="muted tiny">Regeneracja: 1 PE co 5 sekund · +5 maks. PE za poziom · +20 maks. PE za punkt INT.</span></div><div className="section-kicker spaced">STATYSTYKI POSTACI · {character.statusPoints} PUNKTÓW DO ROZDANIA</div><div className="boss-list">{([{key:"vit",label:"WIT · Witalność",detail:"+40 PŻ za punkt; +3 obrony co 4 WIT; +1 obrony magicznej co 3 WIT."},{key:"int",label:"INT · Inteligencja",detail:"+20 PE, +2 ataku magicznego i +1 obrony magicznej za punkt."},{key:"str",label:"SIŁ · Siła",detail:"Wzmacnia atak zależnie od klasy."},{key:"dex",label:"ZRĘ · Zręczność",detail:"Wzmacnia atak zależnie od klasy oraz uniki: 1/2 pkt do 10, 1/3 do 20, 1/4 do 30."}] as {key:StatusKey;label:string;detail:string}[]).map(stat=><div className="boss-row" key={stat.key}><div><strong>{stat.label}: {character.status[stat.key]} / {STATUS_LIMIT}</strong><small>{stat.detail}</small></div><button className="secondary-button" disabled={character.statusPoints<=0||character.status[stat.key]>=STATUS_LIMIT} onClick={()=>void allocateStatus(stat.key)}>+1</button></div>)}</div><div className="notice skill-list"><b>UMIEJĘTNOŚCI · ${currentSkills.length} / 6</b><p className="muted tiny">Każda umiejętność rozwija się niezależnie. Punkty umiejętności są wspólne dla całej profesji. Umiejętności atakujące używają się automatycznie po odblokowaniu; pasywne dają premie do statystyk.</p>{currentSkills.map(skill=>{const progress=skillProgressFor(character,skill);const masteryLabel=progress.mastery==='basic'?'Podstawowa '+progress.basicPoints+'/17':progress.mastery==='master'?masteryFromBookSuccesses(progress.bookSuccesses).label:progress.mastery==='grand-master'?masteryFromSpiritStoneSuccesses(progress.stoneSuccesses).label:'P';const waiting=progress.nextAttemptAt>now;return <div className="boss-row skill-row" key={skill.id}><div><strong>{skill.name} · {masteryLabel}</strong><small>{skill.effect} · {skill.role==='passive'?'pasywna':skill.role==='heal'?'leczenie':'atak'} · {skill.manaCostWiki} PE{skill.cooldownSeconds===null?' · stały efekt':' · '+skill.cooldownSeconds+' s'}</small>{progress.mastery==='basic'?<small>Rozdane punkty: {progress.basicPoints}/17</small>:progress.mastery==='master'?<small>Księgi: {progress.bookSuccesses}/55 udanych odczytów</small>:progress.mastery==='grand-master'?<small>Kamienie Duchowe: {progress.stoneSuccesses}/10 udanych prób</small>:<small>Umiejętność osiągnęła Perfekcyjnego Mistrza.</small>}{waiting&&<small>Próba dostępna za: {formatDuration(Math.ceil((progress.nextAttemptAt-now)/1000))}</small>}</div><div className="skill-actions">{progress.mastery==='basic'?<button className="secondary-button" disabled={character.level<5||character.skillPoints<=0||progress.basicPoints>=BASIC_SKILL_POINT_CAP} onClick={()=>void allocateSkillPoint(skill.id)}>+1</button>:progress.mastery==='master'?<button className="secondary-button" disabled={waiting||!(character.inventory.find(item=>item.vnum===SKILL_BOOK_VNUM)?.quantity)} onClick={()=>void readSkillBook(skill.id)}>Księga</button>:progress.mastery==='grand-master'?<button className="secondary-button" disabled={waiting||!(character.inventory.find(item=>item.vnum===SPIRIT_STONE_VNUM)?.quantity)} onClick={()=>void readSpiritStone(skill.id)}>Kamień</button>:<span className="muted tiny">MAX</span>}</div></div>})}<small className="muted tiny">Wolne punkty: {character.skillPoints} · Księgi: 60% szans, cooldown 24 h po sukcesie / 6 h po porażce · Kamienie: 60%, cooldown 24 h / 6 h.</small></div>
           <div className="exp-line"><span>DOŚWIADCZENIE</span><b>{fmt(character.exp)} / {fmt(expNeededFor(character.level))} EXP</b></div><div className="progress-track"><span style={{width:`${progress}%`}}/></div>
           <div className="combat-controls"><button className={`primary-button ${character.autoCombat?'active-combat':''}`} onClick={toggleAuto}>{character.autoCombat?'Ⅱ Wstrzymaj auto walkę':'▶ Wznów auto walkę'}</button></div>
           <div className="combat-summary"><span>☠ Pokonani: <b>{fmt(character.kills)}</b></span><span>◷ Offline: <b>{formatDuration(character.totalOfflineSeconds)}</b></span></div>
