@@ -317,11 +317,18 @@ def import_run(client: WikiClient, categories: dict[str, list[str]], sample: int
     imported_at = datetime.now(timezone.utc).isoformat()
     datasets = {name: [] for name in OUT_FILES}
     seen: set[str] = set(); duplicates = 0; missing = 0
-    rules = {k: [k[:-1]] for k in []}  # Classification is intentionally configuration-driven.
+    missing_pages: list[dict[str, Any]] = []
+    fetched_by_kind = {kind: len(names) for kind, names in titles.items()}
+    wikitext_chars = 0
     for page in client.fetch_pages(all_titles):
         rec = base_record(page, imported_at)
-        rec["source_fields"] = extract_templates(page.get("wikitext", ""))
-        if not rec["source_fields"]: missing += 1
+        wikitext = page.get("wikitext", "") or ""
+        wikitext_chars += len(wikitext)
+        rec["source_fields"] = extract_templates(wikitext)
+        if not rec["source_fields"]:
+            missing += 1
+            if len(missing_pages) < 20:
+                missing_pages.append({"title": page.get("title"), "wikitext_chars": len(wikitext), "wikitext_preview": wikitext[:160]})
         key = rec["id"]
         if key in seen: duplicates += 1; continue
         seen.add(key)
@@ -336,8 +343,9 @@ def import_run(client: WikiClient, categories: dict[str, list[str]], sample: int
     for name, records in datasets.items():
         (output / f"{name}.json").write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
     report = {"imported_at": imported_at, "counts": {k: len(v) for k, v in datasets.items()},
-              "records_with_no_template_fields": missing, "duplicates_skipped": duplicates,
-              "errors": errors, "sample_mode": bool(sample),
+              "records_with_no_template_fields": missing, "missing_page_examples": missing_pages,
+              "wikitext_total_chars": wikitext_chars, "category_candidate_counts": fetched_by_kind,
+              "duplicates_skipped": duplicates, "errors": errors, "sample_mode": bool(sample),
               "note": "Counts reflect fetched pages, not guaranteed complete semantic records."}
     (output / "import_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return report
