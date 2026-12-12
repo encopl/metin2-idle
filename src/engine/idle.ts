@@ -87,7 +87,7 @@ export function rollMobDrops(inventory: InventoryEntry[], target: MobCombatTarge
   const next = inventory.map(item => ({ ...item }));
   const dropped: InventoryEntry[] = [];
   const add = (entry: { itemVnum: number; itemName: string | null; quantity: number }) => {
-    if (!Number.isFinite(entry.itemVnum) || entry.itemVnum <= 0 || entry.quantity <= 0) return;
+    if (!Number.isSafeInteger(entry.itemVnum) || entry.itemVnum <= 0 || !Number.isSafeInteger(entry.quantity) || entry.quantity <= 0) return;
     const name = entry.itemName?.trim() || `Przedmiot VNUM ${entry.itemVnum}`;
     const matching = next.filter(item => item.vnum === entry.itemVnum);
     if (matching.length) {
