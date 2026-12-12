@@ -48,7 +48,10 @@ export function classifyMobRaceFlags(raceFlags: string | null | undefined, mobTy
 const MOB_ELEMENT_RESIST_APPLY: Partial<Record<NonNullable<MobCombatTarget['element']>, string>> = {
   fire: 'APPLY_RESIST_FIRE',
   wind: 'APPLY_RESIST_WIND',
-  lightning: 'APPLY_RESIST_ELEC'
+  lightning: 'APPLY_RESIST_ELEC',
+  ice: 'APPLY_RESIST_ICE',
+  earth: 'APPLY_RESIST_EARTH',
+  dark: 'APPLY_RESIST_DARK'
 };
 
 export function mobRaceDamageBonus(c: CharacterSave, target: Pick<MobCombatTarget, 'raceBonus'>): number {
