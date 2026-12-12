@@ -68,7 +68,12 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
       }
       const attack = n.attack + gear.attack;
       const magicAttack = n.magicAttack + gear.magicAttack;
-      if (skill?.role === 'heal') n.hp = Math.min(n.maxHp + gear.maxHp, n.hp + Math.max(20, magicAttack * 3 + (skillProgress?.basicPoints ?? 0) * 5));
+      if (skill?.role === 'heal') {
+        const beforeHeal = n.hp;
+        n.hp = Math.min(n.maxHp + gear.maxHp, n.hp + Math.max(20, magicAttack * 3 + (skillProgress?.basicPoints ?? 0) * 5));
+        const healed = n.hp - beforeHeal;
+        if (healed > 0) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `✚ Leczenie: odzyskano ${healed} PŻ.`, kind: 'heal' as const }].slice(-30);
+      }
       const skillBase = skill?.role === 'attack' && skill.damageType === 'magical' ? magicAttack : attack;
       let damage = Math.max(1, skill?.role === 'attack' ? skillBase + Math.floor(skillBase * skillDamageRatio(skill, (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0))) : skillBase);
       if (skill?.role === 'attack') {
@@ -77,7 +82,9 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
         if (/ognist|ogień|ognia|płomien/.test(signature) && Math.random() < 0.16) { fight.burnSeconds = Math.max(fight.burnSeconds ?? 0, 9); n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🔥 Boss ${boss.name} został podpalony!`, kind: 'hit' as const }].slice(-30); }
         if (/omdlen|ogłus|stun/.test(signature) && Math.random() < 0.12) { fight.stunSeconds = Math.max(fight.stunSeconds ?? 0, 2); n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `💫 Boss ${boss.name} został ogłuszony!`, kind: 'hit' as const }].slice(-30); }
       }
-      if (Math.random() < Math.min(0.3, 0.1 + (skillProgress?.basicPoints ?? 0) * 0.002)) { damage = Math.floor(damage * 1.75); n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `💥 CIOS KRYTYCZNY! ${damage} obrażeń bossowi.`, kind: 'hit' as const }].slice(-30); }
+      const critical = Math.random() < Math.min(0.3, 0.1 + (skillProgress?.basicPoints ?? 0) * 0.002);
+      if (critical) { damage = Math.floor(damage * 1.75); n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `💥 CIOS KRYTYCZNY: ${damage} obrażeń bossowi.`, kind: 'critical' as const }].slice(-30); }
+      else n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `⚔️ Zadajesz bossowi ${damage} obrażeń.`, kind: 'damage' as const }].slice(-30);
       fight.bossHp -= damage;
     }
     if (fight.bossHp <= 0) {
@@ -85,7 +92,12 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
       n.bossCooldowns![boss.id] = at + BOSS_RESPAWN_MS; n.activeBossFight = null;
       n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Pokonano bossa ${boss.name}: +${boss.exp} EXP, +${boss.yang} Yang. Respawn za 30 minut.`, kind: 'reward' as const }].slice(-30); break;
     }
-    if ((fight.stunSeconds ?? 0) <= 0 && fight.bossClock >= 3) { fight.bossClock = 0; const incoming = Math.max(0, Math.floor((boss.attack_min + boss.attack_max) / 2) - n.defense - gear.defense); n.hp = Math.max(0, n.hp - incoming); }
+    if ((fight.stunSeconds ?? 0) <= 0 && fight.bossClock >= 3) {
+      fight.bossClock = 0;
+      const incoming = Math.max(0, Math.floor((boss.attack_min + boss.attack_max) / 2) - n.defense - gear.defense);
+      n.hp = Math.max(0, n.hp - incoming);
+      if (incoming > 0) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🩸 ${boss.name} zadaje Ci ${incoming} obrażeń.`, kind: 'hit' as const }].slice(-30);
+    }
   }
   n.activeBossFight = n.activeBossFight ? fight : null; n.lastSimulatedAt = now; return n;
 }
