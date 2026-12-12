@@ -99,19 +99,17 @@ class WikiClient:
             params.update(cont)
 
     def fetch_pages(self, titles: list[str]):
-        # MediaWiki limits titles per request; 20 is conservative.
-        for start in range(0, len(titles), 5):
-            batch = titles[start:start+5]
-            data = self.get({"action": "query", "prop": "revisions|categories", "rvprop": "ids|timestamp|content",
-                             "rvslots": "main", "cllimit": "max", "titles": "|".join(batch)})
-            for page in data.get("query", {}).get("pages", []):
-                rev = (page.get("revisions") or [{}])[0]
-                slots = rev.get("slots", {})
-                wikitext = slots.get("main", {}).get("content", "")
-                yield {"pageid": page.get("pageid"), "title": page.get("title"),
-                       "revision_id": rev.get("revid"), "revision_timestamp": rev.get("timestamp"),
-                       "categories": [c["title"] for c in page.get("categories", [])],
-                       "wikitext": wikitext}
+        # action=parse is used per page: the PL Wiki's large revision batches
+        # intermittently return HTTP 502, while this endpoint is stable.
+        for title in titles:
+            data = self.get({"action": "parse", "page": title, "prop": "wikitext"})
+            parsed = data.get("parse", {})
+            wikitext = parsed.get("wikitext", "")
+            if isinstance(wikitext, dict):
+                wikitext = wikitext.get("*", "")
+            yield {"pageid": parsed.get("pageid"), "title": parsed.get("title", title),
+                   "revision_id": parsed.get("revid"), "revision_timestamp": None,
+                   "categories": [], "wikitext": str(wikitext)}
 
 
 def clean_title(title: str) -> str:
