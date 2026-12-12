@@ -9,7 +9,9 @@ export type EquipmentSave = Partial<Record<EquipmentSlot, EquippedItem | null>>;
 export interface ExpeditionSave { id: string; name: string; startedAt: number; endsAt: number; durationSeconds: number }
 export interface BossFightSave { bossId: string; bossHp: number; playerClock: number; bossClock: number; skillClock?: number; skillClocks?: Record<string, number>; poisonSeconds?: number; burnSeconds?: number; stunSeconds?: number; slowSeconds?: number; effectClock?: number }
 export interface SkillProgressSave { basicPoints: number; mastery: 'basic' | 'master' | 'grand-master' | 'perfect'; bookSuccesses: number; stoneSuccesses: number; nextAttemptAt: number }
-export interface BossRecord { id: string; name: string; level: number | null; hp: number | null; attack_min: number | null; attack_max: number | null; defense: number | null; exp: number | null; yang: number | null; source: { url: string; page_id: number | null }; }
+export type BossRaceBonus = 'APPLY_ATTBONUS_UNDEAD' | 'APPLY_ATTBONUS_DEVIL' | 'APPLY_ATTBONUS_ANIMAL' | 'APPLY_ATTBONUS_ORC' | 'APPLY_ATTBONUS_MILGYO' | 'APPLY_ATTBONUS_INSECT' | 'APPLY_ATTBONUS_DESERT' | 'APPLY_ATTBONUS_MONSTER';
+export type BossElement = 'fire' | 'wind' | 'lightning';
+export interface BossRecord { id: string; name: string; level: number | null; hp: number | null; attack_min: number | null; attack_max: number | null; defense: number | null; exp: number | null; yang: number | null; raceBonus?: BossRaceBonus | null; element?: BossElement | null; source: { url: string; page_id: number | null }; }
 export interface MobDropEntry { itemVnum: number; itemName: string | null; quantity: number; chanceRaw: number; extraRaw: number[]; }
 export interface MobDropGroup { type: 'drop' | 'kill'; killDrop: number | null; entries: MobDropEntry[]; }
 export interface MobCombatTarget { id: number; name: string; level: number | null; hp: number; damageMin: number; damageMax: number; defense: number; exp: number; goldMin: number; goldMax: number; battleType?: string; resistances?: Record<string, number | null>; drops?: MobDropGroup[]; }
