@@ -16,16 +16,17 @@ export const DRAGON_SOUL_ACTIVE_DURATION_MS = 24 * 60 * 60 * 1000;
 
 export type DragonSoulType = 'diamond' | 'ruby' | 'jade' | 'sapphire' | 'garnet' | 'onyx';
 export type DragonSoulApply = 'INT' | 'STR' | 'MAX_SP' | 'DEX' | 'MAX_HP' | 'CON';
+export type DragonSoulElement = 'ice' | 'fire' | 'wind' | 'earth' | 'lightning' | 'dark';
 export interface DragonSoulDefinition {
-  type: DragonSoulType; vnumPrefix: number; name: string; apply: DragonSoulApply; value: number;
+  type: DragonSoulType; vnumPrefix: number; name: string; apply: DragonSoulApply; value: number; resistance: DragonSoulElement;
 }
 export const DRAGON_SOUL_TYPES: readonly DragonSoulDefinition[] = [
-  { type: 'diamond', vnumPrefix: 11, name: 'Smoczy Diament', apply: 'INT', value: 10 },
-  { type: 'ruby', vnumPrefix: 12, name: 'Smoczy Rubin', apply: 'STR', value: 10 },
-  { type: 'jade', vnumPrefix: 13, name: 'Smoczy Jadeit', apply: 'MAX_SP', value: 500 },
-  { type: 'sapphire', vnumPrefix: 14, name: 'Smoczy Szafir', apply: 'DEX', value: 10 },
-  { type: 'garnet', vnumPrefix: 15, name: 'Smoczy Granat', apply: 'MAX_HP', value: 1500 },
-  { type: 'onyx', vnumPrefix: 16, name: 'Smoczy Onyks', apply: 'CON', value: 10 }
+  { type: 'diamond', vnumPrefix: 11, name: 'Smoczy Diament', apply: 'INT', value: 10, resistance: 'ice' },
+  { type: 'ruby', vnumPrefix: 12, name: 'Smoczy Rubin', apply: 'STR', value: 10, resistance: 'fire' },
+  { type: 'jade', vnumPrefix: 13, name: 'Smoczy Jadeit', apply: 'MAX_SP', value: 500, resistance: 'wind' },
+  { type: 'sapphire', vnumPrefix: 14, name: 'Smoczy Szafir', apply: 'DEX', value: 10, resistance: 'earth' },
+  { type: 'garnet', vnumPrefix: 15, name: 'Smoczy Granat', apply: 'MAX_HP', value: 1500, resistance: 'lightning' },
+  { type: 'onyx', vnumPrefix: 16, name: 'Smoczy Onyks', apply: 'CON', value: 10, resistance: 'dark' }
 ] as const;
 
 export interface AlchemySave {
@@ -122,8 +123,9 @@ export function activateDragonSoulSet(save: AlchemySave, now: number): AlchemySa
 }
 export function activeDragonSoulBonuses(save: AlchemySave | undefined, inventory: InventoryEntry[], now = Date.now()): {
   vit: number; int: number; str: number; dex: number; maxHp: number; maxMp: number;
+  resistances: Record<DragonSoulElement, number>;
 } {
-  const empty = { vit: 0, int: 0, str: 0, dex: 0, maxHp: 0, maxMp: 0 };
+  const empty = { vit: 0, int: 0, str: 0, dex: 0, maxHp: 0, maxMp: 0, resistances: { ice: 0, fire: 0, wind: 0, earth: 0, lightning: 0, dark: 0 } };
   if (!save || save.activeUntil <= now) return empty;
   const definitions = new Map(DRAGON_SOUL_TYPES.map(definition => [definition.type, definition]));
   return Object.entries(save.equippedStoneIds).reduce((sum, [type, id]) => {
@@ -133,6 +135,7 @@ export function activeDragonSoulBonuses(save: AlchemySave | undefined, inventory
     const definition = definitions.get(type as DragonSoulType);
     if (!stone || !definition || stone.type !== type) return sum;
     const value = dragonSoulBonusValue(definition.value, stone.grade);
+    sum.resistances[definition.resistance] += dragonSoulBonusValue(10, stone.grade);
     if (definition.apply === 'INT') sum.int += value;
     if (definition.apply === 'STR') sum.str += value;
     if (definition.apply === 'DEX') sum.dex += value;
