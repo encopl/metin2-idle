@@ -94,11 +94,21 @@ export function consumeRefineMaterials<T extends RefineMaterialInventoryEntry>(
   inventory: T[],
   materials: RefineMaterial[]
 ): T[] | null {
+  if (!Array.isArray(inventory) || !Array.isArray(materials)) return null;
   const required = new Map<number, number>();
-  for (const material of materials) required.set(material.vnum, (required.get(material.vnum) ?? 0) + material.quantity);
+  for (const material of materials) {
+    if (!material || !isPositiveInt(material.vnum) || !isPositiveInt(material.quantity)) return null;
+    const total = (required.get(material.vnum) ?? 0) + material.quantity;
+    if (!Number.isSafeInteger(total)) return null;
+    required.set(material.vnum, total);
+  }
+  for (const item of inventory) {
+    if (!item || !isNonNegativeInt(item.quantity) ||
+        (item.vnum !== undefined && !isPositiveInt(item.vnum))) return null;
+  }
   for (const [vnum, quantity] of required) {
     const available = inventory.filter(item => item.vnum === vnum).reduce((sum, item) => sum + item.quantity, 0);
-    if (available < quantity) return null;
+    if (!Number.isSafeInteger(available) || available < quantity) return null;
   }
   const next = inventory.map(item => ({ ...item }));
   for (const [vnum, needed] of required) {
@@ -109,6 +119,7 @@ export function consumeRefineMaterials<T extends RefineMaterialInventoryEntry>(
       item.quantity -= used;
       remaining -= used;
     }
+    if (remaining !== 0) return null;
   }
   return next.filter(item => item.quantity > 0);
 }
