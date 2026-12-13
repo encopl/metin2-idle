@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { attemptImportedRefinement, consumeRefineMaterials, findRefineRecipe, loadRefineRecipes, validateRefineRecipe } from './refineRecipes';
+import { attemptImportedRefinement, consumeRefineMaterials, findRefineRecipe, hasUniqueInventoryIds, loadRefineRecipes, validateRefineRecipe } from './refineRecipes';
 
 const sqlRow = {
   id: 12, material_count: 2, cost: 1000, prob: 75,
@@ -127,5 +127,16 @@ describe('rozliczanie receptury źródłowej', () => {
     const inventory = [{ id: 'a', vnum: 200, quantity: 1 }];
     expect(consumeRefineMaterials(inventory, [{ vnum: 200, quantity: 2 }])).toBeNull();
     expect(inventory[0].quantity).toBe(1);
+  });
+});
+
+
+describe('integralność identyfikatorów ekwipunku przy ulepszaniu', () => {
+  it('akceptuje unikalne ID i odrzuca puste lub powtórzone identyfikatory', () => {
+    expect(hasUniqueInventoryIds([{ id: 'a' }, { id: 'b' }])).toBe(true);
+    expect(hasUniqueInventoryIds([{ id: 'a' }, { id: 'a' }])).toBe(false);
+    expect(hasUniqueInventoryIds([{ id: '' }])).toBe(false);
+    expect(hasUniqueInventoryIds([{}])).toBe(false);
+    expect(hasUniqueInventoryIds(null)).toBe(false);
   });
 });
