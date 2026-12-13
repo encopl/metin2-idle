@@ -143,11 +143,15 @@ function readStringIds(value: unknown): string[] {
 
 function readStoryQuests(value: unknown): NonNullable<CharacterSave['storyQuests']> {
   if (!isRecord(value)) return { activeQuestId: null, progress: 0, completedIds: [] };
-  const decisions = isRecord(value.decisions)
-    ? Object.fromEntries(Object.entries(value.decisions)
-        .filter(([id, choice]) => requiredText(id) && id.length <= 160 && requiredText(choice) && choice.length <= 160)
-        .slice(0, 200))
-    : {};
+  const decisions: Record<string, string> = {};
+  if (isRecord(value.decisions)) {
+    for (const [id, choice] of Object.entries(value.decisions)) {
+      if (Object.keys(decisions).length >= 200) break;
+      if (requiredText(id) && id.length <= 160 && requiredText(choice) && choice.length <= 160) {
+        decisions[id] = choice;
+      }
+    }
+  }
   return {
     activeQuestId: value.activeQuestId === null || value.activeQuestId === undefined
       ? null : requiredText(value.activeQuestId) ? value.activeQuestId.slice(0, 160) : null,
