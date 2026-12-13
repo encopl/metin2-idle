@@ -522,6 +522,13 @@ const EXPEDITION_BONUS_ITEMS: Record<keyof typeof EXPEDITION_KINDS, { vnum?: num
     { vnum: 30221, name: 'Świątynny Kamień Duszy' },
     { vnum: 30050, name: 'Matowy Lód' },
     { vnum: 30167, name: 'Czerw. Konar Duchodrzewa' },
+    { vnum: 30270, name: 'Odłamek Smocz. Kamienia' },
+    { vnum: 110000, name: 'Surowy Smoczy Diament' },
+    { vnum: 120000, name: 'Surowy Smoczy Rubin' },
+    { vnum: 130000, name: 'Surowy Smoczy Jadeit' },
+    { vnum: 140000, name: 'Surowy Smoczy Szafir' },
+    { vnum: 150000, name: 'Surowy Smoczy Granat' },
+    { vnum: 160000, name: 'Surowy Smoczy Onyks' },
     { name: 'Skrzynia Zwierzaka', source: 'game-balance' }
   ],
   hunt: [
@@ -531,6 +538,13 @@ const EXPEDITION_BONUS_ITEMS: Record<keyof typeof EXPEDITION_KINDS, { vnum?: num
     { vnum: 30086, name: 'Pamiątka Po Demonie+' },
     { vnum: 30166, name: 'Certyfikat Tugyisa' },
     { vnum: 30168, name: 'Notatka Przywódcy' },
+    { vnum: 30270, name: 'Odłamek Smocz. Kamienia' },
+    { vnum: 110000, name: 'Surowy Smoczy Diament' },
+    { vnum: 120000, name: 'Surowy Smoczy Rubin' },
+    { vnum: 130000, name: 'Surowy Smoczy Jadeit' },
+    { vnum: 140000, name: 'Surowy Smoczy Szafir' },
+    { vnum: 150000, name: 'Surowy Smoczy Granat' },
+    { vnum: 160000, name: 'Surowy Smoczy Onyks' },
     { name: 'Skrzynia Zwierzaka', source: 'game-balance' }
   ]
 };
