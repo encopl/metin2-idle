@@ -141,12 +141,12 @@ function refineDragonSoul(
   nextVnum: (selected: DragonSoulStone, outcome: number) => number,
   random: () => number
 ): DragonSoulRefineResult {
-  const entry = inventory.find(item => item.id === entryId && item.quantity > 0 && (item.expiresAt === undefined || item.expiresAt > Date.now()));
+  const entry = inventory.find(item => item.id === entryId && item.quantity > 0);
   const selected = dragonSoulStoneForVnum(entry?.vnum);
   if (!entry || !selected) return { inventory, result: null, yang, reason: 'missing' };
   const matching = inventory.filter(item => {
     const candidate = dragonSoulStoneForVnum(item.vnum);
-    return Boolean(candidate && match(candidate, selected) && (item.expiresAt === undefined || item.expiresAt > Date.now()));
+    return Boolean(candidate && match(candidate, selected));
   });
   if (matching.reduce((sum, item) => sum + item.quantity, 0) < rule.needCount) {
     return { inventory, result: null, yang, reason: 'quantity', rule };
@@ -163,13 +163,13 @@ function refineDragonSoul(
   let remaining = rule.needCount;
   const consumed = inventory.flatMap(item => {
     const candidate = dragonSoulStoneForVnum(item.vnum);
-    if (!candidate || !match(candidate, selected) || (item.expiresAt !== undefined && item.expiresAt <= Date.now()) || remaining <= 0) return [item];
+    if (!candidate || !match(candidate, selected) || false || remaining <= 0) return [item];
     const used = Math.min(item.quantity, remaining);
     remaining -= used;
     return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
   });
   return {
-    inventory: [...consumed, { ...entry, id: crypto.randomUUID(), name: output.name, quantity: 1, source: 'server-proto', vnum: output.vnum }],
+    inventory: [...consumed, { ...entry, id: crypto.randomUUID(), name: output.name, quantity: 1, source: 'server-proto', vnum: output.vnum, expiresAt: undefined }],
     result: output,
     yang: yang - rule.fee,
     rule
@@ -214,7 +214,7 @@ export function refineDragonSoulStrength(
   random = Math.random,
   protectedEntryIds: readonly string[] = []
 ): DragonSoulStrengthResult {
-  const entry = inventory.find(item => item.id === entryId && item.quantity > 0 && (item.expiresAt === undefined || item.expiresAt > Date.now()));
+  const entry = inventory.find(item => item.id === entryId && item.quantity > 0);
   const stone = dragonSoulStoneForVnum(entry?.vnum);
   const material = DRAGON_SOUL_STRENGTH_MATERIALS.find(item => item.vnum === materialVnum);
   if (!entry || !stone) return { inventory, result: null, yang, success: false, chance: 0, materialVnum, reason: 'missing' };
@@ -245,7 +245,7 @@ export function refineDragonSoulStrength(
   });
   const nextInventory = afterMaterial.flatMap(item => {
     if (item.id !== entryId || !success) return [item];
-    if (item.quantity > 1) return [{ ...item, quantity: item.quantity - 1 }, { ...item, id: crypto.randomUUID(), name: resultStone.name, quantity: 1, source: 'server-proto' as const, vnum: resultStone.vnum }];
+    if (item.quantity > 1) return [{ ...item, quantity: item.quantity - 1 }, { ...item, id: crypto.randomUUID(), name: resultStone.name, quantity: 1, source: 'server-proto' as const, vnum: resultStone.vnum, expiresAt: undefined }];
     return [{ ...item, name: resultStone.name, vnum: resultStone.vnum }];
   });
   return { inventory: nextInventory, result: resultStone, yang: yang - material.fee, success, chance, materialVnum };
