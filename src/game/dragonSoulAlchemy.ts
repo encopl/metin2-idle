@@ -90,6 +90,7 @@ export const DRAGON_SOUL_STRENGTH_MATERIALS: readonly DragonSoulStrengthRefineRu
   { vnum: 100400, name: 'Niebieska Smocza Fasola', fee: 20_000, chances: [100, 88, 77, 55, 33, 22] },
   { vnum: 100500, name: 'Różowa Smocza Fasola', fee: 30_000, chances: [100, 90, 80, 60, 40, 30] }
 ];
+export const DRAGON_SOUL_STRENGTH_REFINE_RULES = DRAGON_SOUL_STRENGTH_MATERIALS.map(rule => ({ materialVnum: rule.vnum, materialName: rule.name, fee: rule.fee, chances: rule.chances }));
 
 function rollRefineOutcome(outcomes: readonly number[], random: () => number): number {
   const total = outcomes.reduce((sum, value) => sum + value, 0);
