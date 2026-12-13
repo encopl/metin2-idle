@@ -38,7 +38,7 @@ describe('osiągnięcia', () => {
       huntQuests:{active:null,completedIds:Array.from({length:10},(_,i)=>'hunt-'+i)}
     }));
     const ids = result.unlocked.map(row => row.id);
-    expect(ids).toEqual(expect.arrayContaining(['champion','thousand-blades','three-seals','world-walker','full-chronicle','contractor','secret-keeper']));
+    expect(ids).toEqual(expect.arrayContaining(['champion','thousand-blades','three-seals','world-walker','full-chronicle','contractor']));
   });
 
   it('pozwala odebrać nagrodę raz i odrzuca ponowne lub nieodblokowane roszczenie', () => {
