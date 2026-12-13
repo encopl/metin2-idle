@@ -18,7 +18,8 @@ describe('drop zwojów ulepszania', () => {
   });
 
   it('daje Zwój Błogosławieństwa z bossów od poziomu 50 oraz Memo z każdego bossa', () => {
-    expect(eligibleRefineScrollDrops({ source: 'boss', characterLevel: 1, sourceLevel: 49 })).toEqual(['memo']);
+    expect(eligibleRefineScrollDrops({ source: 'boss', characterLevel: 1, sourceLevel: 49 })).toEqual(expect.arrayContaining(['memo', 'yongsin', 'musin', 'yagong', 'blue-dragon']));
+    expect(eligibleRefineScrollDrops({ source: 'boss', characterLevel: 1, sourceLevel: 49 })).not.toContain('chukbok');
     expect(eligibleRefineScrollDrops({ source: 'boss', characterLevel: 1, sourceLevel: 50 })).toContain('chukbok');
     expect(eligibleRefineScrollDrops({ source: 'boss', characterLevel: 1, sourceLevel: 1 })).toContain('memo');
   });
