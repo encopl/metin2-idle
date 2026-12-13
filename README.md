@@ -420,12 +420,13 @@ Integracja z ekranami NPC i questów pozostaje zależna od dostarczenia zweryfik
 - Testy modułu obejmują poziom, zużycie przedmiotu, niepowodzenie, cooldown i ochronę przed podwójną nagrodą.
 
 
-### Biolog – pierwsze dwa badania (2026-12-13)
+### Biolog – cztery pierwsze badania (2026-12-13)
 
 - Dodano zakładkę Biolog z oddawaniem pojedynczych przedmiotów, licznikiem postępu, szansą przyjęcia, cooldownem, etapem oddania kamienia końcowego i listą ukończonych badań.
 - Badanie 1: poziom 30, 10 × Ząb Orka (VNUM 30006), 60% szansy przyjęcia, 12 h cooldownu po udanej próbie, następnie Kamień Duszy Jinunggyi (VNUM 30220); nagroda: +10% szybkości ruchu.
 - Badanie 2: poziom 40, odblokowuje się po badaniu 1; 15 × Księga Klątw (VNUM 30047), 60% szansy, 12 h cooldownu po udanej próbie, następnie Świątynny Kamień Duszy (VNUM 30221); nagroda: +5% szybkości ataku.
-- Wymagania, szanse przyjęcia i bonusy pochodzą z oficjalnych stron polskiej Metin2 Wiki. Wiki podaje 22 h między próbami, ale w tej wersji Idle zastosowano krótszy, autorski cooldown 12 h po sukcesie; porażka pozwala na natychmiastową kolejną próbę. VNUM-y sprawdzono w dołączonym TMP4 2023 proto_items.json; nazwy prototypów mogą nieznacznie różnić się od nazw opisowych Wiki.
+- Badania 3 i 4 rozszerzają łańcuch: poziom 50, 15 × Pamiątka Po Demonie (30015), Kamień Duszy Sagyi (30222), +60 obrony i Żółta Ebonit. Szkatułka (50111); następnie poziom 60, 20 × Matowy Lód (30050), Kamień Duszy Aurtumryu (30223), +50 ataku i J.Ziel. Ebon. Szkat. (50112). Oba etapy wymagają ukończenia poprzedniego.
+- Wymagania, szanse przyjęcia i bonusy pochodzą z oficjalnych stron polskiej Metin2 Wiki. Pierwsze dwa badania zachowują autorski cooldown 12 h po sukcesie; etapy 3–4 używają wiki-owego cooldownu 22 h. Porażka pozwala na natychmiastową kolejną próbę. VNUM-y sprawdzono w dołączonym TMP4 2023 proto_items.json; nazwy prototypów mogą nieznacznie różnić się od nazw opisowych Wiki.
 - Kamienie końcowe dodano do bonusowej puli wypraw: Jinunggyi do wypraw treningowych, a Świątynny Kamień Duszy do eksploracji. Pula wypraw nadal uruchamia się z istniejącą szansą 20% na nagrodę dodatkową.
 - Szybkość ataku z nagrody biologa wpływa na częstotliwość ataków auto-walki. Szybkość ruchu jest już trwale zapisana i widoczna w premiach; ponieważ gra nie ma jeszcze symulacji przemieszczania postaci, nie zmienia jeszcze czasu walki.
 - Źródła: https://pl-wiki.metin2.gameforge.com/index.php/Badania_Biologa_1 oraz https://pl-wiki.metin2.gameforge.com/index.php/Badania_Biologa_2.
@@ -435,13 +436,14 @@ Integracja z ekranami NPC i questów pozostaje zależna od dostarczenia zweryfik
 
 - Nieudana próba zużywa oddawany przedmiot, ale nie ustawia cooldownu: można natychmiast oddać kolejny przedmiot.
 - Udana próba przyjęcia przedmiotu ustawia 12 godzin cooldownu przed następną próbą w ramach tego badania.
-- Oba pierwsze badania korzystają teraz z 12-godzinnego cooldownu po sukcesie.
+- Badania 1–2 korzystają z 12-godzinnego, a badania 3–4 z 22-godzinnego cooldownu po sukcesie.
 
 
 #### Nagrody przedmiotowe Biologa
 
 - Po oddaniu kamienia końcowego Badania Biologa 1 przyznają 1 × Czerwoną Ebonitową Szkatułę (VNUM 50109).
 - Po oddaniu kamienia końcowego Badania Biologa 2 przyznają 1 × Drogocenną Ebonitową Szkatułkę (VNUM 50110).
+- Badanie 3 przyznaje Żółtą Ebonit. Szkatułkę (VNUM 50111), a badanie 4 — J.Ziel. Ebon. Szkat. (VNUM 50112).
 - Przedmioty są przyznawane tylko przy finalizacji badania, razem ze stałym bonusem. VNUM-y i nazwy prototypów zweryfikowano w `public/data/proto_items.json`; nazwy odpowiadają nagrodom z polskiej Metin2 Wiki.
 
 
