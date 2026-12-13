@@ -305,13 +305,22 @@ export function rankHuntTargets(
     if (required.some(value => !Number.isSafeInteger(value) || (value as number) < 0) || mob.hp! <= 0) continue;
     if (mob.level !== null && mob.level !== undefined && character.level - mob.level >= 16) continue;
     const damagePerHit = Math.max(1, playerAttack - mob.defense!);
-    const estimatedKillSeconds = mob.hp! / (damagePerHit * attacksPerSecond);
+    const damagePerSecond = damagePerHit * attacksPerSecond;
+    const regenPerSecond = Number.isSafeInteger(mob.regenCycle) && mob.regenCycle! > 0 &&
+      Number.isSafeInteger(mob.regenPercent) && mob.regenPercent! > 0
+      ? mob.hp! * mob.regenPercent! / 100 / mob.regenCycle!
+      : 0;
+    const netDamagePerSecond = damagePerSecond - regenPerSecond;
+    const estimatedKillSeconds = netDamagePerSecond > 0
+      ? mob.hp! / netDamagePerSecond
+      : Number.MAX_SAFE_INTEGER;
     const magic = String(mob.battleType ?? '').toUpperCase() === 'MAGIC';
     const incomingDefense = magic ? character.magicDefense + bonuses.magicDefense : character.defense + bonuses.defense;
     const incomingPerHit = Math.max(1, (mob.damageMin! + mob.damageMax!) / 2 - incomingDefense);
     const estimatedSurvivalSeconds = playerHp / (incomingPerHit / 3);
     const sustainable = estimatedKillSeconds <= estimatedSurvivalSeconds;
-    const cycleSeconds = estimatedKillSeconds + IDLE_BALANCE.respawnSeconds;
+    // Ordinary mobs are replaced immediately after a kill; player respawn time is not part of this cycle.
+    const cycleSeconds = estimatedKillSeconds;
     rows.push({
       mob,
       estimatedKillSeconds,
