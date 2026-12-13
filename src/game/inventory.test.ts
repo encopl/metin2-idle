@@ -23,6 +23,16 @@ describe('scalanie stosów ekwipunku', () => {
     expect(next[0]).toMatchObject({ id: 'base', quantity: 8, refineLevel: 0 });
   });
 
+  it('nie scala Smoczych Kamieni z różnymi dodatkowymi bonusami', () => {
+    const diamond = { id: 'diamond-a', name: 'Antyczny Smoczy Diament', quantity: 1, source: 'server-proto' as const, vnum: 113000, dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 10 }] };
+    const different = { ...diamond, id: 'diamond-b', dragonSoulAdditionalApplies: [{ type: 'DODGE', value: 10 }] };
+    const sameInDifferentOrder = { ...diamond, id: 'diamond-c', dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 10 }] };
+    const next = addInventoryItem([diamond, different], sameInDifferentOrder);
+    expect(next).toHaveLength(2);
+    expect(next.find(item => item.id === 'diamond-a')?.quantity).toBe(2);
+    expect(next.find(item => item.id === 'diamond-b')?.quantity).toBe(1);
+  });
+
   it('domyślnie traktuje stare przedmioty bez refineLevel jako +0', () => {
     const legacy = { id: 'legacy', name: 'Miecz', quantity: 1, source: 'server-proto' as const, vnum: 10 };
     expect(addInventoryItem([legacy], { ...base, id: 'new', quantity: 2 })).toEqual([
