@@ -288,7 +288,7 @@ Z prototypu TMP4 po dokładnym VNUM importowane są również enchanty ataków. 
 
 - `public/data/refine_recipes.json` jest jawnym punktem wejścia dla receptur, ale obecnie zawiera pustą listę i status `no_verified_refine_proto`.
 - `src/game/refineRecipes.ts` odwzorowuje strukturę TMP4 `TRefineTable`: `id` mapowane na `refineSet`, `prob` na szansę 1–100, `cost` na Yang oraz `material_count` i pary `vnumN/countN` na maksymalnie pięć materiałów. Receptura jest identyfikowana wyłącznie przez `refineSet`, a nie poziom ulepszenia. Odrzucane są błędne rekordy i powtórzone ID.
-- Zwykła ścieżka `DoRefine` w audytowanym kodzie TMP4 pobiera materiały i Yang, a po niepowodzeniu usuwa przedmiot bazowy. Scrollowe warianty ulepszania mają osobne reguły; nie są jeszcze odwzorowane w Idle.
+- Zwykła ścieżka `DoRefine` w audytowanym kodzie TMP4 pobiera materiały i Yang, a po niepowodzeniu usuwa przedmiot bazowy. Scrollowe warianty mają osobne reguły opisane poniżej.
 - Ten adapter nie aktywuje samodzielnie materiałowych kosztów w rozgrywce. Najpierw należy zaimportować i zweryfikować rzeczywistą tabelę `refine_proto` z kompatybilnego źródła serwera.
 - Dopóki wiarygodna tabela nie jest dostępna, działa wyłącznie jawny, autorski balans Idle opisany wyżej: Yang-only, bez materiałów, a przedmiot pozostaje po porażce. Jest to celowe uproszczenie, nie zachowanie TMP4. Nie przypisujemy losowych VNUM-ów do materiałów.
 
@@ -310,3 +310,18 @@ node scripts/import-refine-proto.mjs ./refine_proto.json
 ```
 
 Importer przyjmuje tablicę rekordów lub obiekt `{ records: [...] }`. Obsługuje kolumny `id, material_count, cost, prob, vnum0/count0 … vnum4/count4` albo znormalizowane `refineSet, successChance, yangCost, materials`. Jeśli wykryje choć jeden błędny rekord lub duplikat ID, przerywa bez zapisu częściowego. Po imporcie aplikacja odczyta receptury z `public/data/refine_recipes.json`.
+
+
+### Źródłowa semantyka TMP4 `DoRefineWithScroll`
+
+Moduł `src/game/refineScrolls.ts` odwzorowuje reguły z `char_item.cpp`, ale celowo nie przypisuje nazwanym rodzajom zwoju VNUM-ów:
+- `value[0]` zwoju jest enumem: CHUKBOK=0, HYUNIRON_CHN=1, YONGSIN=2, MUSIN=3, YAGONG=4, MEMO=5, BDRAGON=6. To nie są VNUM-y przedmiotów.
+- CHUKBOK używa bazowej szansy receptury; przy porażce obniża przedmiot do `GetRefineFromVnum()`, jeśli taki wariant istnieje, w przeciwnym razie zachowuje go.
+- HYUNIRON_CHN używa bazowej szansy i niszczy przedmiot po porażce.
+- YONGSIN używa tabeli szans dla poziomów +0..+8: 100, 75, 65, 55, 45, 40, 35, 25, 20%.
+- YAGONG używa tabeli: 100, 100, 90, 80, 70, 60, 50, 30, 20%.
+- MUSIN ma 100% powodzenia, ale tylko do +3; MEMO ma 100%, jeśli poziom przedmiotu odpowiada wartości `value[1]` zwoju.
+- BDRAGON ma 80% i jest dopuszczony wyłącznie dla kamienia Metin na +4.
+- Warianty bez flagi niszczenia po porażce próbują użyć `GetRefineFromVnum()`; gdy brak niższego VNUM-u, przedmiot zostaje zachowany. Materiały i Yang są pobierane także przy niepowodzeniu; zwój jest zużywany przy wykonaniu próby.
+
+Ważne: w źródłowym kodzie HYUNIRON_CHN ma tablicę prawdopodobieństw zadeklarowaną, ale nie jest nią przypisywana `success_prob`; pozostaje bazowa szansa receptury. Dwie dodatkowe tablice `*_euckr` są w tym fragmencie nieużywane. Reguły są zaimplementowane i przetestowane jako niezależny model; UI nie oferuje jeszcze zwojów, dopóki nie będzie dostępny prawdziwy `item_proto` z ich VNUM-ami i wartościami.
