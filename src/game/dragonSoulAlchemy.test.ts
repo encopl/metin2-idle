@@ -193,4 +193,23 @@ describe('Smocza Alchemia', () => {
     expect(dragonSoulStoneForVnum(junk[0].vnum)).toBeNull();
     expect(dragonSoulStoneForVnum(undefined)).toBeNull();
   });
+
+  it('rejects malformed fractional, zero and negative inventory stack quantities safely', () => {
+    const zeroStone = [{ id: 'zero', name: 'Diament', quantity: 0, source: 'server-proto' as const, vnum: 110000 }];
+    expect(refineDragonSoulGrade(zeroStone, 'zero', 30000, () => 0).reason).toBe('quantity');
+
+    const fractionalStone = [{ id: 'fractional', name: 'Diament', quantity: 1.5, source: 'server-proto' as const, vnum: 110000 }];
+    expect(refineDragonSoulStrength([
+      ...fractionalStone,
+      { id: 'bean', name: 'Fasola', quantity: 1, source: 'server-proto' as const, vnum: 100300 }
+    ], 'fractional', 100300, 10000, () => 0).reason).toBe('quantity');
+
+    const inventory = [
+      { id: 'stone', name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110000 },
+      { id: 'bad-bean', name: 'Fasola', quantity: -2, source: 'server-proto' as const, vnum: 100300 }
+    ];
+    expect(refineDragonSoulStrength(inventory, 'stone', 100300, 10000, () => 0).reason).toBe('missing-material');
+    expect(inventory[1].quantity).toBe(-2);
+  });
+
 });
