@@ -16,6 +16,8 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
 const finite = (value: unknown, fallback: number, min = 0) => typeof value === 'number' && Number.isFinite(value) && value >= min ? value : fallback;
 const safeInteger = (value: unknown, fallback: number, min = 0) =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= min ? value : fallback;
+const safeFinite = (value: unknown, fallback: number, min = 0) =>
+  typeof value === 'number' && Number.isFinite(value) && value >= min && Math.abs(value) <= Number.MAX_SAFE_INTEGER ? value : fallback;
 const requiredText = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
 
 function readStatus(value: unknown, classId: CharacterSave['classId']): CharacterStatus {
@@ -157,13 +159,13 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
   const combat = isRecord(raw.combatState) ? raw.combatState : {};
   const combatState = {
     enemyHp: finite(combat.enemyHp, 47, 1),
-    playerClock: finite(combat.playerClock, 0),
-    enemyClock: finite(combat.enemyClock, 0),
-    skillClock: finite(combat.skillClock, 0),
-    respawn: finite(combat.respawn, 0),
-    mpRegenClock: finite(combat.mpRegenClock, 0),
-    skillClocks: isRecord(combat.skillClocks) ? Object.fromEntries(Object.entries(combat.skillClocks).filter(([,v]) => typeof v === 'number' && Number.isFinite(v) && v >= 0).map(([k,v]) => [k, v as number])) : {},
-    poisonSeconds: finite(combat.poisonSeconds, 0), burnSeconds: finite(combat.burnSeconds, 0), stunSeconds: finite(combat.stunSeconds, 0), effectClock: finite(combat.effectClock, 0), playerPoisonTicksRemaining: Math.min(10, Math.floor(finite(combat.playerPoisonTicksRemaining, 0))), playerPoisonClock: finite(combat.playerPoisonClock, 0), playerStunSeconds: finite(combat.playerStunSeconds, 0)
+    playerClock: safeFinite(combat.playerClock, 0),
+    enemyClock: safeFinite(combat.enemyClock, 0),
+    skillClock: safeFinite(combat.skillClock, 0),
+    respawn: safeInteger(combat.respawn, 0),
+    mpRegenClock: safeFinite(combat.mpRegenClock, 0),
+    skillClocks: isRecord(combat.skillClocks) ? Object.fromEntries(Object.entries(combat.skillClocks).filter(([,v]) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= Number.MAX_SAFE_INTEGER).map(([k,v]) => [k, v as number])) : {},
+    poisonSeconds: safeFinite(combat.poisonSeconds, 0), burnSeconds: safeFinite(combat.burnSeconds, 0), stunSeconds: safeFinite(combat.stunSeconds, 0), effectClock: safeFinite(combat.effectClock, 0), playerPoisonTicksRemaining: Math.min(10, Math.floor(finite(combat.playerPoisonTicksRemaining, 0))), playerPoisonClock: safeFinite(combat.playerPoisonClock, 0), playerStunSeconds: safeFinite(combat.playerStunSeconds, 0)
   };
   const skillProgress: Record<string, SkillProgressSave> = {};
   if (isRecord(raw.skillProgress)) for (const [id, value] of Object.entries(raw.skillProgress)) {
@@ -175,7 +177,7 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     if (mastery === 'basic' && basicPoints >= 17) mastery = 'master';
     if (mastery === 'master' && bookSuccesses >= 55) mastery = 'grand-master';
     if (mastery === 'grand-master' && stoneSuccesses >= 10) mastery = 'perfect';
-    skillProgress[id] = { basicPoints, mastery, bookSuccesses, stoneSuccesses, nextAttemptAt: finite(value.nextAttemptAt, 0) };
+    skillProgress[id] = { basicPoints, mastery, bookSuccesses, stoneSuccesses, nextAttemptAt: safeInteger(value.nextAttemptAt, 0) };
   }
   const maxHp = finite(raw.maxHp, 100, 1);
   const maxMp = finite(raw.maxMp, 100 + level * 5 + status.int * 20, 1);
@@ -198,7 +200,7 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     skillMastery: (['basic', 'master', 'grand-master', 'perfect'].includes(String(raw.skillMastery)) ? raw.skillMastery : (finite(raw.skillLevel, 0) >= 17 ? 'master' : 'basic')) as CharacterSave['skillMastery'],
     skillBookSuccesses: Math.min(55, safeInteger(raw.skillBookSuccesses, 0)),
     skillStoneSuccesses: Math.min(10, safeInteger(raw.skillStoneSuccesses, 0)),
-    skillNextBookAt: finite(raw.skillNextBookAt, 0),
+    skillNextBookAt: safeInteger(raw.skillNextBookAt, 0),
     skillProgress,
     createdAt: requiredText(raw.createdAt) ? raw.createdAt : new Date(now).toISOString(),
     updatedAt: new Date(now).toISOString(),
@@ -233,7 +235,7 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
         : (() => { throw new Error('Plik zawiera nieprawidłową wyprawę.'); })(),
     autoCombat: typeof raw.autoCombat === 'boolean' ? raw.autoCombat : true,
     combatState,
-    bossCooldowns: isRecord(raw.bossCooldowns) ? Object.fromEntries(Object.entries(raw.bossCooldowns).filter(([, timestamp]) => typeof timestamp === 'number' && Number.isFinite(timestamp))) as Record<string, number> : {},
+    bossCooldowns: isRecord(raw.bossCooldowns) ? Object.fromEntries(Object.entries(raw.bossCooldowns).filter(([, timestamp]) => typeof timestamp === 'number' && Number.isSafeInteger(timestamp) && timestamp >= 0)) as Record<string, number> : {},
     activeBossFight: raw.activeBossFight === null || raw.activeBossFight === undefined ? null : isRecord(raw.activeBossFight) &&
       requiredText(raw.activeBossFight.bossId) && typeof raw.activeBossFight.bossHp === 'number' && Number.isFinite(raw.activeBossFight.bossHp) &&
       typeof raw.activeBossFight.playerClock === 'number' && Number.isFinite(raw.activeBossFight.playerClock) &&
