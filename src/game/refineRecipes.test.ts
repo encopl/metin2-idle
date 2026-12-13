@@ -72,6 +72,15 @@ describe('rozliczanie receptury źródłowej', () => {
     ]);
   });
 
+  it('odrzuca nieprawidłowe ilości materiałów i ekwipunku bez modyfikacji danych', () => {
+    const validInventory = [{ id: 'a', vnum: 200, quantity: 2 }];
+    expect(consumeRefineMaterials(validInventory, [{ vnum: 200, quantity: 0 }])).toBeNull();
+    expect(consumeRefineMaterials(validInventory, [{ vnum: -1, quantity: 1 }])).toBeNull();
+    expect(consumeRefineMaterials([{ id: 'a', vnum: 200, quantity: -1 }], [{ vnum: 200, quantity: 1 }])).toBeNull();
+    expect(consumeRefineMaterials([{ id: 'a', vnum: 200, quantity: Number.NaN }], [{ vnum: 200, quantity: 1 }])).toBeNull();
+    expect(validInventory[0].quantity).toBe(2);
+  });
+
   it('nie modyfikuje ekwipunku, gdy brakuje choć jednego materiału', () => {
     const inventory = [{ id: 'a', vnum: 200, quantity: 1 }];
     expect(consumeRefineMaterials(inventory, [{ vnum: 200, quantity: 2 }])).toBeNull();
