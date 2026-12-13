@@ -55,6 +55,17 @@ describe('pełny zestaw umiejętności specjalizacji', () => {
     expect(skillAttributeDamageMultiplier(character)).toBeCloseTo(1.15);
   });
 
+  it('uwzględnia aktywne bonusy Smoczej Alchemii w głównej statystyce skilla', () => {
+    const character = {
+      classId: 'warrior',
+      status: { vit: 4, int: 3, str: 6, dex: 3 },
+      inventory: [{ id: 'ruby', name: 'Surowy Smoczy Rubin', quantity: 1, source: 'server-proto', vnum: 120000 }],
+      alchemy: { dailyResetAt: Date.now() + 60_000, dailyFragmentsExchanged: 0, activeUntil: Date.now() + 60_000, equippedStoneIds: { ruby: 'ruby' } },
+      equipment: {}
+    } as unknown as CharacterSave;
+    expect(skillAttributeDamageMultiplier(character)).toBeCloseTo(1.15);
+  });
+
   it('nie daje dodatkowej premii, gdy klasa nie ma mapowania', () => {
     const character = { classId: 'unknown', status: {}, equipment: {} } as unknown as CharacterSave;
     expect(skillAttributeDamageMultiplier(character)).toBe(1);
