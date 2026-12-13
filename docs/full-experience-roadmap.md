@@ -94,12 +94,12 @@ Wersję można uznać za pełne, spójne doświadczenie single-player Idle RPG, 
 
 „Pełne doświadczenie” w rozumieniu MMORPG z innymi graczami jest osobnym celem i wymaga backendu. Obecna architektura IndexedDB jest lokalnym trybem single-player.
 
-## Najbliższa kolejność prac
+## Zrealizowane elementy kampanii (13.12.2026)\n\n- [x] Dodano autorską, pięciorozdziałową kampanię z wymaganiami poziomu, celami pokonań i nagrodami EXP/Yang.\n- [x] Postęp kampanii zapisuje się w IndexedDB (migracja v20) i jest naliczany w prawdziwej symulacji walki, także podczas postępu offline.\n- [x] Dodano dziennik kampanii w zakładce Questy; rozdziały odblokowują się sekwencyjnie po spełnieniu wymagań poziomu.\n- [x] Logika kampanii ma testy jednostkowe; dane kampanii są jawnie oznaczone jako autorska zawartość Idle, nie jako misje z Wiki.\n\n## Najbliższa kolejność prac
 
 1. Zamknąć niezawodność CI/PWA i testy aktualizacji.
 2. Przeprowadzić audyt całej pętli: postać → polowanie → drop → plecak → ekwipunek → ulepszanie → progres.
 3. Naprawić luki i niespójności w istniejących mechanikach przed dodawaniem nowych.
-4. Zbudować aktywną warstwę świata: progresję lokacji, NPC i misje.
+4. Rozwinąć aktywną warstwę świata: progresję lokacji, NPC i misje.
 5. Zintegrować długoterminowe systemy z nagrodami i ekonomią.
 6. Przeprowadzić testy balansu na kilku profilach postaci od początku do późnej gry.
 7. Dopiero potem oznaczyć wydanie jako pełne doświadczenie single-player.
