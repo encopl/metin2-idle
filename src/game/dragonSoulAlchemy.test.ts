@@ -370,7 +370,7 @@ describe('ochrona materiałów Smoczej Alchemii', () => {
       id: `legacy-grade-${index}`, name: 'Surowy Smoczy Diament', quantity: 1,
       source: 'server-proto' as const, vnum: 110137, expiresAt: now - 1
     }));
-    const grade = refineDragonSoulGrade(gradeInventory, 'legacy-grade-0', 30_000, () => 0);
+    const grade = refineDragonSoulGrade(gradeInventory, 'legacy-grade-0', 30_000, () => 0.75);
     expect(grade.result).toMatchObject({ grade: 1, vnum: 111137 });
     expect(grade.yang).toBe(0);
     expect(grade.inventory).toHaveLength(1);
@@ -380,7 +380,7 @@ describe('ochrona materiałów Smoczej Alchemii', () => {
       id: `legacy-step-${index}`, name: 'Surowy Smoczy Diament', quantity: 1,
       source: 'server-proto' as const, vnum: 110137, expiresAt: now - 1
     }));
-    const step = refineDragonSoulStep(stepInventory, 'legacy-step-0', 20_000, () => 0);
+    const step = refineDragonSoulStep(stepInventory, 'legacy-step-0', 20_000, () => 0.75);
     expect(step.result).toMatchObject({ step: 1, vnum: 110237 });
     expect(step.yang).toBe(0);
     expect(step.inventory).toHaveLength(1);
