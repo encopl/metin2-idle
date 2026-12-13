@@ -376,7 +376,7 @@ describe('ochrona materiałów Smoczej Alchemii', () => {
     expect(grade.inventory).toHaveLength(1);
     expect(grade.inventory[0].expiresAt).toBeUndefined();
 
-    const stepInventory = Array.from({ length: 4 }, (_, index) => ({
+    const stepInventory = Array.from({ length: 3 }, (_, index) => ({
       id: `legacy-step-${index}`, name: 'Surowy Smoczy Diament', quantity: 1,
       source: 'server-proto' as const, vnum: 110137, expiresAt: now - 1
     }));
