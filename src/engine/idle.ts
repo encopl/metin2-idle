@@ -190,7 +190,8 @@ export function characterBonuses(c: CharacterSave) {
     return sum;
   }, { attack: 0, defense: 0, magicDefense: 0, maxHp: 0 });
   const timedHp = (c.timedExpeditionBuffs ?? []).filter(buff => buff.expiresAt > Date.now()).reduce((sum, buff) => sum + buff.maxHp, 0);
-  return { attack: gear.attack + spec.attack + status.attack + passive.attack, defense: gear.defense + spec.defense + status.defense + passive.defense, maxHp: gear.maxHp + spec.maxHp + status.maxHp + passive.maxHp + timedHp, maxMp: gear.maxMp + status.maxMp, magicAttack: gear.magicAttack + status.magicAttack, magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense, dodge: gear.dodge + status.dodge, blockChance: gear.blockChance, stunChance: gear.stunChance, penetrateChance: gear.penetrateChance, criticalChance: gear.criticalChance };
+  const biologist = c.biologist?.permanentBonus ?? { attack: 0, defense: 0, maxHp: 0, maxMp: 0 };
+  return { attack: gear.attack + spec.attack + status.attack + passive.attack + biologist.attack, defense: gear.defense + spec.defense + status.defense + passive.defense + biologist.defense, maxHp: gear.maxHp + spec.maxHp + status.maxHp + passive.maxHp + timedHp + biologist.maxHp, maxMp: gear.maxMp + status.maxMp + biologist.maxMp, magicAttack: gear.magicAttack + status.magicAttack, magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense, dodge: gear.dodge + status.dodge, blockChance: gear.blockChance, stunChance: gear.stunChance, penetrateChance: gear.penetrateChance, criticalChance: gear.criticalChance };
 }
 // Neutral-rate interpretation verified against the source server code:
  // Type=drop: chanceRaw is a percentage scaled by 10,000 and compared with a 4,000,000 range.
