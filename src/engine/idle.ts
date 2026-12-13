@@ -403,6 +403,10 @@ export function applyDragonSoulKillRecovery(c: CharacterSave, at: number, random
 export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup[], characterLevel = 0, random = Math.random): { inventory: InventoryEntry[]; dropped: InventoryEntry[] } {
   const next = inventory.map(item => ({ ...item }));
   const dropped: InventoryEntry[] = [];
+  const nextRoll = (): number | null => {
+    const value = random();
+    return Number.isFinite(value) && value >= 0 && value < 1 ? value : null;
+  };
   const add = (entry: MobDropEntry) => {
     if (!Number.isSafeInteger(entry.itemVnum) || entry.itemVnum <= 0 || !isAvailableItemData({ id: entry.itemVnum, name: entry.itemName }) || !Number.isSafeInteger(entry.quantity) || entry.quantity <= 0) return;
     const name = entry.itemName?.trim() || `Przedmiot VNUM ${entry.itemVnum}`;
@@ -437,23 +441,27 @@ export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup
       for (const entry of group.entries) {
         if (!validEntry(entry)) continue;
         const chance = entry.chanceRaw / 400;
-        if (random() < Math.min(1, chance)) add(entry);
+        const roll = nextRoll();
+        if (roll !== null && roll < Math.min(1, chance)) add(entry);
       }
     } else if (group.type === 'kill' && Number.isSafeInteger(group.killDrop) && (group.killDrop ?? 0) > 0) {
       const entries = group.entries.filter(validEntry);
-      if (entries.length && random() < 1 / group.killDrop!) {
+      const triggerRoll = entries.length ? nextRoll() : null;
+      if (triggerRoll !== null && triggerRoll < 1 / group.killDrop!) {
         const total = entries.reduce((sum, entry) => sum + entry.chanceRaw, 0);
-        if (total > 0 && Number.isFinite(total) && total <= Number.MAX_SAFE_INTEGER) {
-          let roll = random() * total;
-          const selected = entries.find(entry => (roll -= entry.chanceRaw) < 0) ?? entries[entries.length - 1];
-          add(selected);
+        const selectionRoll = total > 0 && Number.isFinite(total) && total <= Number.MAX_SAFE_INTEGER ? nextRoll() : null;
+        if (selectionRoll !== null) {
+          let roll = selectionRoll * total;
+          const selected = entries.find(entry => (roll -= entry.chanceRaw) < 0);
+          if (selected) add(selected);
         }
       }
     } else if (group.type === 'limit' && Number.isSafeInteger(group.levelLimit) && (group.levelLimit ?? -1) >= 0 && characterLevel >= group.levelLimit!) {
       for (const entry of group.entries) {
         if (!validEntry(entry)) continue;
         // Source C++: level-limit groups roll dwPct (raw percentage × 10,000) against 1..1,000,000.
-        if (random() < Math.min(1, entry.chanceRaw / 100)) add(entry);
+        const roll = nextRoll();
+        if (roll !== null && roll < Math.min(1, entry.chanceRaw / 100)) add(entry);
       }
     }
   }
