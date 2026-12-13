@@ -332,7 +332,8 @@ export function rankHuntTargets(
       ? equipmentApplyResistance(character, 'APPLY_RESIST_MAGIC')
       : battleType === 'RANGE' ? equipmentApplyResistance(character, 'APPLY_RESIST_BOW') : 0;
     const attackResistedDamage = applyMobWeaponResistance(rawIncomingPerHit, attackResistance);
-    const elementResistedDamage = applyMobElementResistance(attackResistedDamage, mobElementResistance(character, mob));
+    const mobElement = classifyMobRaceFlags(mob.raceFlags, mob.type).element;
+    const elementResistedDamage = applyMobElementResistance(attackResistedDamage, mobElementResistance(character, { element: mobElement }));
     // Runtime applies these deterministic reductions to ordinary monster hits (capped at 90%).
     const incomingReduction = Math.min(90, bonuses.monsterDamageReductionPercent + bonuses.normalHitDefendBonusPercent);
     const incomingPerHit = elementResistedDamage <= 0 ? 0 : Math.max(1, Math.floor(elementResistedDamage * (1 - incomingReduction / 100)));
