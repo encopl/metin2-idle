@@ -104,7 +104,8 @@ export function consumeRefineMaterials<T extends RefineMaterialInventoryEntry>(
   }
   for (const item of inventory) {
     if (!item || !isNonNegativeInt(item.quantity) ||
-        (item.vnum !== undefined && !isPositiveInt(item.vnum)) ||\n        (item.refineLevel !== undefined && !isNonNegativeInt(item.refineLevel))) return null;
+        (item.vnum !== undefined && !isPositiveInt(item.vnum)) ||
+        (item.refineLevel !== undefined && !isNonNegativeInt(item.refineLevel))) return null;
   }
   for (const [vnum, quantity] of required) {
     const available = inventory.filter(item => item.vnum === vnum && (item.refineLevel ?? 0) === 0).reduce((sum, item) => sum + item.quantity, 0);
