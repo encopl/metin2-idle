@@ -4,6 +4,7 @@ import { isUnavailableItemVnum } from '../game/itemRules';
 import { emptyAlchemySave, normalizeAlchemySave, type AlchemySave, type DragonSoulType } from '../game/alchemy';
 import { dragonSoulStoneForVnum } from '../game/dragonSoulAlchemy';
 import { emptyBiologistSave, type BiologistSave } from '../game/biologist';
+import { companionForId } from '../game/companions';
 
 const equipmentSlots: EquipmentSlot[] = ['weapon', 'body', 'head', 'shield', 'bracelet', 'boots', 'necklace', 'earrings', 'belt'];
 const classSpecs: Record<CharacterSave['classId'], string[]> = {
@@ -104,6 +105,35 @@ function readAlchemy(value: unknown, inventory: InventoryEntry[], now: number): 
     activeUntil: finite(value.activeUntil, 0),
     equippedStoneIds
   }, now);
+}
+
+function readTimedExpeditionBuffs(value: unknown, now: number): NonNullable<CharacterSave['timedExpeditionBuffs']> {
+  if (!Array.isArray(value)) return [];
+  const result = new Map<string, NonNullable<CharacterSave['timedExpeditionBuffs']>[number]>();
+  for (const raw of value) {
+    if (!isRecord(raw) || !requiredText(raw.id) ||
+        !Number.isSafeInteger(raw.expiresAt) || (raw.expiresAt as number) <= now) continue;
+    if (raw.id === 'hunters-appearance') {
+      result.set(raw.id, {
+        id: 'hunters-appearance',
+        name: requiredText(raw.name) ? raw.name : 'Błogosławieństwo Łowcy (7 dni)',
+        expiresAt: raw.expiresAt as number,
+        maxHp: 2000,
+        monsterDamagePercent: 10
+      });
+      continue;
+    }
+    const companion = companionForId(raw.id);
+    if (!companion || raw.maxHp !== companion.maxHp || raw.monsterDamagePercent !== companion.monsterDamagePercent) continue;
+    result.set(raw.id, {
+      id: companion.id,
+      name: requiredText(raw.name) ? raw.name : companion.name,
+      expiresAt: raw.expiresAt as number,
+      maxHp: companion.maxHp,
+      monsterDamagePercent: companion.monsterDamagePercent
+    });
+  }
+  return [...result.values()];
 }
 
 function readBiologist(value: unknown): BiologistSave {
@@ -273,7 +303,7 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     alchemy,
     biologist: readBiologist(raw.biologist),
     equipment,
-    timedExpeditionBuffs: Array.isArray(raw.timedExpeditionBuffs) ? raw.timedExpeditionBuffs.filter((buff): buff is Record<string, unknown> => isRecord(buff) && buff.id === 'hunters-appearance' && typeof buff.expiresAt === 'number' && Number.isSafeInteger(buff.expiresAt) && buff.expiresAt > now).slice(0, 1).map(buff => ({ id: 'hunters-appearance', name: 'Pakiet Łowcy', expiresAt: buff.expiresAt as number, maxHp: 2000, monsterDamagePercent: 10 })) : [],
+    timedExpeditionBuffs: readTimedExpeditionBuffs(raw.timedExpeditionBuffs, now),
     expedition,
     autoCombat: typeof raw.autoCombat === 'boolean' ? raw.autoCombat : true,
     combatState,
