@@ -48,7 +48,7 @@ export function attemptRefinement(
 export type RefinableProtoLink = { id: number; refine: number | null; refineSet: number | null };
 
 /** A real TMP4 refine link must point to another VNUM and use a positive refine_set. */
-export function hasRefinePath(item: RefinableProtoLink | null | undefined): boolean {
+export function hasRefinePath<T extends RefinableProtoLink>(item: T | null | undefined): item is T & { id: number; refine: number; refineSet: number } {
   return Boolean(item &&
     Number.isSafeInteger(item.id) && item.id > 0 &&
     Number.isSafeInteger(item.refine) && (item.refine as number) > 0 &&
