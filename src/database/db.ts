@@ -21,6 +21,7 @@ export interface MobCombatTarget { id: number; name: string; level: number | nul
 export interface CombatState { enemyHp: number; playerClock: number; enemyClock: number; skillClock: number; respawn: number; mpRegenClock?: number; enemyRegenClock?: number; skillClocks?: Record<string, number>; poisonSeconds?: number; burnSeconds?: number; stunSeconds?: number; slowSeconds?: number; effectClock?: number; playerPoisonTicksRemaining?: number; playerPoisonClock?: number; playerStunSeconds?: number }
 export interface CharacterSave {
   biologist?: import('../game/biologist').BiologistSave;
+  huntQuests?: import('../game/huntQuests').HuntQuestSave;
   alchemy?: import('../game/alchemy').AlchemySave;
   id: string; name: string; classId: 'warrior' | 'sura' | 'shaman' | 'ninja'; specializationId: string;
   level: number; exp: number; skillPoints: number; skillLevel: number; skillMastery: 'basic' | 'master' | 'grand-master' | 'perfect'; skillBookSuccesses: number; skillStoneSuccesses: number; skillNextBookAt: number; skillProgress?: Record<string, SkillProgressSave>; createdAt: string; updatedAt: string;
@@ -157,6 +158,11 @@ class GameDatabase extends Dexie {
     this.version(18).stores({ characters: 'id, name, updatedAt' }).upgrade(async tx => {
       await tx.table('characters').toCollection().modify((c: Partial<CharacterSave>) => {
         c.alchemy ??= { dailyResetAt: 0, dailyFragmentsExchanged: 0, activeUntil: 0, equippedStoneIds: {} };
+      });
+    });
+    this.version(19).stores({ characters: 'id, name, updatedAt' }).upgrade(async tx => {
+      await tx.table('characters').toCollection().modify((c: Partial<CharacterSave>) => {
+        c.huntQuests ??= { active: null, completedIds: [] };
       });
     });
   }
