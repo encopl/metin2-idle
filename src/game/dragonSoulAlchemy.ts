@@ -250,7 +250,7 @@ export function refineDragonSoulStrength(
     return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
   });
   const nextInventory = afterMaterial.flatMap(item => {
-    if (item.id !== entryId || item.vnum !== entry.vnum) return [item];
+    if (item !== entry) return [item];
     const completeApplies = dragonSoulAdditionalAppliesForStone(stone.type, stone.grade, item.dragonSoulAdditionalApplies);
     if (!success) return [{ ...item, expiresAt: undefined, dragonSoulAdditionalApplies: completeApplies }];
     if (item.quantity > 1) return [
