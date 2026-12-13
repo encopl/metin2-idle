@@ -3188,3 +3188,21 @@ describe('integracja kontraktów polowania z symulacją walki', () => {
     expect(result.battleLog.some(event => event.text.includes('Ukończono zlecenie'))).toBe(true);
   });
 });
+
+describe('integracja kampanii fabularnej z symulacją walki', () => {
+  it('kończy rozdział i przyznaje nagrody po wymaganej liczbie zwycięstw', () => {
+    const target = mob({ hp: 1, damageMin: 0, damageMax: 0, exp: 30, goldMin: 4, goldMax: 6, drops: [] });
+    const fighter = character({
+      attack: 100,
+      targetMob: target,
+      campaign: { completedChapterIds: [], activeChapterId: 'prologue', progress: 9 },
+      combatState: { enemyHp: 1, playerClock: 1, enemyClock: 0, skillClock: 0, respawn: 0 }
+    });
+    const result = simulate(fighter, 1, 1000);
+    expect(result.kills).toBe(1);
+    expect(result.campaign).toEqual({ completedChapterIds: ['prologue'], activeChapterId: null, progress: 0 });
+    expect(result.exp).toBe(150);
+    expect(result.yang).toBe(106);
+    expect(result.battleLog.some(event => event.text.includes('Ukończono rozdział'))).toBe(true);
+  });
+});
