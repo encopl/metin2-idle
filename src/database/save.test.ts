@@ -61,6 +61,8 @@ describe('import zapisu – integralność progresji i waluty', () => {
     };
     expect(() => normalizeCharacter(validSave({ targetMob: { ...validTarget, exp: 30.5 } }))).toThrow('nieprawidłowy cel polowania');
     expect(() => normalizeCharacter(validSave({ targetMob: { ...validTarget, goldMax: Number.MAX_SAFE_INTEGER + 1 } }))).toThrow('nieprawidłowy cel polowania');
+    expect(() => normalizeCharacter(validSave({ targetMob: { ...validTarget, goldMin: 7, goldMax: 6 } }))).toThrow('nieprawidłowy cel polowania');
+    expect(() => normalizeCharacter(validSave({ targetMob: { ...validTarget, damageMin: 11, damageMax: 10 } }))).toThrow('nieprawidłowy cel polowania');
     expect(normalizeCharacter(validSave({ targetMob: validTarget })).targetMob?.exp).toBe(30);
   });
 });
