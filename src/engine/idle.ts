@@ -183,7 +183,7 @@ export function characterBonuses(c: CharacterSave) {
   const gear = equipmentBonuses(c);
   const spec = specializationBonuses(c);
   const status = statusBonuses(c);
-  const alchemy = activeDragonSoulBonuses(c.alchemy);
+  const alchemy = activeDragonSoulBonuses(c.alchemy, c.inventory);
   const alchemyStatus = statusBonuses({ ...c, status: { vit: c.status.vit + alchemy.vit, int: c.status.int + alchemy.int, str: c.status.str + alchemy.str, dex: c.status.dex + alchemy.dex } });
   const passive = skillsForSpecialization(c.specializationId).filter(skill => skill.role === 'passive' && skill.passiveBonus).reduce((sum, skill) => {
     const progress = skillProgressFor(c, skill);
