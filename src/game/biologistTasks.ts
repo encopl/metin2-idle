@@ -67,7 +67,7 @@ export const BIOLOGIST_TASKS: BiologistTask[] = [
     completionItemName: 'Kamień Duszy Aurtumryu',
     requiresTaskId: 'biologist-research-3',
     reward: { attack: 50 },
-    rewardItems: [{ vnum: 50112, name: 'J.Ziel. Ebon. Szkat.', quantity: 1 }],
+    rewardItems: [{ vnum: 50112, name: 'J.Ziel. Ebonit. Szkat.', quantity: 1 }],
     source: 'wiki',
     sourceUrl: 'https://pl-wiki.metin2.gameforge.com/index.php/Badania_Biologa_4'
   },
