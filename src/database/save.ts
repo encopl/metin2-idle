@@ -208,28 +208,46 @@ function readTargetMob(value: unknown): MobCombatTarget {
 
 export async function getCharacter() { return (await db.characters.toArray())[0] ?? null; }
 
-// Dexie transactions serialize their own writes, but callers can enqueue snapshots
-// from independent UI paths (the one-second simulation timer and user actions).
-// Keep writes for each character in invocation order so a slower earlier write
-// cannot finish after and overwrite a later save.
-const pendingCharacterWrites = new Map<string, Promise<void>>();
+// Serialize every character mutation through one queue. A mutation reads the latest
+// persisted value inside a Dexie read/write transaction, so it cannot apply a
+// stale React closure over a newer inventory/Yang snapshot.
+const pendingCharacterWrites = new Map<string, Promise<unknown>>();
+
+function enqueueCharacterWrite<T>(characterId: string, operation: () => Promise<T>): Promise<T> {
+  const previous = pendingCharacterWrites.get(characterId) ?? Promise.resolve();
+  const write = previous.catch(() => undefined).then(operation);
+  pendingCharacterWrites.set(characterId, write);
+  void write.finally(() => {
+    if (pendingCharacterWrites.get(characterId) === write) pendingCharacterWrites.delete(characterId);
+  }).catch(() => undefined);
+  return write;
+}
 
 export async function flushCharacterWrites() {
   await Promise.all([...pendingCharacterWrites.values()].map(write => write.catch(() => undefined)));
 }
 
+export async function updateCharacter(
+  updater: (current: CharacterSave) => CharacterSave | null
+): Promise<CharacterSave | null> {
+  const current = await getCharacter();
+  if (!current) return null;
+  return enqueueCharacterWrite(current.id, () => db.transaction('rw', db.characters, async () => {
+    const latest = await db.characters.get(current.id);
+    if (!latest) return null;
+    const updated = updater(latest);
+    if (!updated || updated.id !== latest.id) return latest;
+    const snapshot = { ...updated, updatedAt: new Date().toISOString() };
+    await db.characters.put(snapshot);
+    return snapshot;
+  }));
+}
+
 export async function saveCharacter(character: CharacterSave) {
   const snapshot = { ...character, updatedAt: new Date().toISOString() };
-  const previous = pendingCharacterWrites.get(character.id) ?? Promise.resolve();
-  const write = previous.catch(() => undefined).then(async () => {
+  await enqueueCharacterWrite(character.id, async () => {
     await db.characters.put(snapshot);
   });
-  pendingCharacterWrites.set(character.id, write);
-  try {
-    await write;
-  } finally {
-    if (pendingCharacterWrites.get(character.id) === write) pendingCharacterWrites.delete(character.id);
-  }
 }
 export async function exportSave() {
   const payload = { format: 'metin2-idle-save', version: 2, exportedAt: new Date().toISOString(), characters: await db.characters.toArray() };
