@@ -83,6 +83,21 @@ describe('Dragon Soul alchemy', () => {
     expect(activeDragonSoulBonuses(active, inventory, now).int).toBe(16);
   });
 
+  it('applies the elemental resistance paired with each Dragon Soul type', () => {
+    const now = 5000;
+    const inventory: InventoryEntry[] = [
+      { id: 'diamond', name: 'Diament', quantity: 1, source: 'server-proto', vnum: 110000 },
+      { id: 'ruby', name: 'Rubin', quantity: 1, source: 'server-proto', vnum: 120000 },
+      { id: 'jade', name: 'Jadeit', quantity: 1, source: 'server-proto', vnum: 130000 },
+      { id: 'sapphire', name: 'Szafir', quantity: 1, source: 'server-proto', vnum: 140000 },
+      { id: 'garnet', name: 'Granat', quantity: 1, source: 'server-proto', vnum: 150000 },
+      { id: 'onyx', name: 'Onyks', quantity: 1, source: 'server-proto', vnum: 160000 }
+    ];
+    const equipped = inventory.reduce((save, item) => equipDragonSoul(save, inventory, item.id)!, emptyAlchemySave(now));
+    const active = activateDragonSoulSet(equipped, now)!;
+    expect(activeDragonSoulBonuses(active, inventory, now).resistances).toEqual({ ice: 10, fire: 10, wind: 10, earth: 10, lightning: 10, dark: 10 });
+  });
+
   it('applies equipped primary bonuses only while the 24-hour wheel is active', () => {
     const now = 3000;
     const cor: InventoryEntry[] = [{ id: 'cor', name: 'Cor Draconis (surowe)', quantity: 1, source: 'server-proto', vnum: RAW_COR_DRACONIS_VNUM }];
@@ -91,7 +106,7 @@ describe('Dragon Soul alchemy', () => {
     if (!opened.ok) return;
     const stone = opened.inventory.find(item => item.vnum === 110000)!;
     const equipped = equipDragonSoul(opened.alchemy, opened.inventory, stone.id)!;
-    expect(activeDragonSoulBonuses(equipped, opened.inventory, now)).toEqual({ vit: 0, int: 0, str: 0, dex: 0, maxHp: 0, maxMp: 0 });
+    expect(activeDragonSoulBonuses(equipped, opened.inventory, now)).toEqual({ vit: 0, int: 0, str: 0, dex: 0, maxHp: 0, maxMp: 0, resistances: { ice: 0, fire: 0, wind: 0, earth: 0, lightning: 0, dark: 0 } });
     const active = activateDragonSoulSet(equipped, now)!;
     expect(active.activeUntil).toBe(now + 24 * 60 * 60 * 1000);
     expect(activeDragonSoulBonuses(active, opened.inventory, now).int).toBe(10);
