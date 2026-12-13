@@ -191,7 +191,7 @@ export default function App() {
   }, []);
   useEffect(() => { setSpecId(selectedClass.specs[0].id); }, [classId]);
   useEffect(() => {
-    const kinds = tab === 'questy' ? ['quests'] : tab === 'swiat' ? ['maps','npcs','skills'] : tab === 'ekwipunek' ? ['items','weapons','armors'] : tab === 'bestiariusz' ? ['monsters'] : [];
+    const kinds = tab === 'questy' ? ['quests','npcs'] : tab === 'swiat' ? ['maps','npcs','skills'] : tab === 'ekwipunek' ? ['items','weapons','armors'] : tab === 'bestiariusz' ? ['monsters'] : [];
     const missing = kinds.filter(kind => !wikiCatalog[kind]);
     if (!missing.length) return;
     Promise.all(missing.map(async kind => {
