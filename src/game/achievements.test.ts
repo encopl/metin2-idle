@@ -98,6 +98,19 @@ describe('osiągnięcia', () => {
     expect(claimAchievementReward(unlocked,'weapon-30','ninja','not-a-weapon')).toBeNull();
   });
 
+  it('nie myli 13 zwykłych zadań pobocznych z sekretnym epilogiem', () => {
+    const ordinary = evaluateAchievements(player({ sideQuests: { activeQuestId: null, progress: 0, completedIds: Array.from({ length: 13 }, (_, i) => `side-${i + 1}`) } }));
+    expect(ordinary.unlocked.map(row => row.id)).toContain('world-walker');
+    expect(ordinary.unlocked.map(row => row.id)).not.toContain('secret-keeper');
+  });
+
+  it('odblokowuje sekretne osiągnięcie po ukończeniu dowolnego epilogu wybranej ścieżki', () => {
+    for (const questId of ['side-secret-reveal', 'side-secret-protect', 'side-secret-unite']) {
+      const result = evaluateAchievements(player({ sideQuests: { activeQuestId: null, progress: 0, completedIds: [questId] } }));
+      expect(result.unlocked.map(row => row.id)).toContain('secret-keeper');
+    }
+  });
+
   it('inicjalizuje pusty zapis osiągnięć bez naruszania innych danych', () => {
     expect(emptyAchievementSave()).toEqual({ unlockedIds: [], claimedIds: [], claimedItemIds: [] });
   });
