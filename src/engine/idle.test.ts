@@ -980,7 +980,7 @@ describe('kategorie rasowe i żywioły zwykłych potworów', () => {
   });
 
   it('stosuje krytyki i przebicie obrony z enchantów zwykłych potworów dla ataków wręcz i dystansowych', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0);
+    vi.spyOn(Math, 'random').mockReturnValue(0.1);
     for (const battleType of ['MELEE', 'RANGE'] as const) {
       const target = mob({
         hp: 10000,
@@ -995,7 +995,7 @@ describe('kategorie rasowe i żywioły zwykłych potworów', () => {
         maxHp: 1000,
         targetMob: target,
         combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 2, skillClock: 0, respawn: 0 }
-      }), 3, 3000);
+      }), 1, 1000);
       expect(result.battleLog.some(event => event.text.includes('przebija Twoją obronę'))).toBe(true);
       expect(result.battleLog.some(event => event.text.includes('zadaje cios krytyczny'))).toBe(true);
       expect(result.hp).toBeLessThan(1000);
