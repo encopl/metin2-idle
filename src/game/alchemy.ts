@@ -1,5 +1,6 @@
 import type { InventoryEntry } from '../database/db';
 import { dragonSoulStoneForVnum } from './dragonSoulAlchemy';
+import type { DragonSoulType } from './dragonSoulApplies';
 
 /** Idle balance: each stone grade adds 20% to its primary bonus. */
 export function dragonSoulBonusValue(baseValue: number, grade: number): number {
