@@ -262,7 +262,7 @@ const addLog = (log: BattleEvent[], text: string, kind: BattleEvent['kind'], at:
 
 export function simulate(character: CharacterSave, elapsedSeconds: number, now = Date.now()): CharacterSave {
   const seconds = Math.max(0, Math.min(Math.floor(elapsedSeconds), IDLE_BALANCE.offlineCapSeconds));
-  let c: CharacterSave = { ...character, battleLog: [...character.battleLog], inventory: [...character.inventory] };
+  let c: CharacterSave = { ...character, battleLog: [...character.battleLog], inventory: character.inventory.filter(item => item.expiresAt === undefined || item.expiresAt > now) };
   const activeSkill = skillForSpecialization(c.specializationId);
   const activeSkills = skillsForSpecialization(c.specializationId);
   const state = { ...c.combatState, skillClocks: { ...(c.combatState.skillClocks ?? {}) } };
