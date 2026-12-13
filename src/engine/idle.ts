@@ -399,7 +399,7 @@ export function applyDragonSoulKillRecovery(c: CharacterSave, at: number, random
  // Type=drop: chanceRaw is a percentage scaled by 10,000 and compared with a 4,000,000 range.
  // Type=kill: one weighted entry is selected after a 1/killDrop trigger.
  // Level-difference modifiers, premium bonuses and server event rates are intentionally not simulated.
-export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup[], characterLevel = 0): { inventory: InventoryEntry[]; dropped: InventoryEntry[] } {
+export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup[], characterLevel = 0, random = Math.random): { inventory: InventoryEntry[]; dropped: InventoryEntry[] } {
   const next = inventory.map(item => ({ ...item }));
   const dropped: InventoryEntry[] = [];
   const add = (entry: MobDropEntry) => {
@@ -436,14 +436,14 @@ export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup
       for (const entry of group.entries) {
         if (!validEntry(entry)) continue;
         const chance = entry.chanceRaw / 400;
-        if (Math.random() < Math.min(1, chance)) add(entry);
+        if (random() < Math.min(1, chance)) add(entry);
       }
     } else if (group.type === 'kill' && Number.isSafeInteger(group.killDrop) && (group.killDrop ?? 0) > 0) {
       const entries = group.entries.filter(validEntry);
       if (entries.length && Math.random() < 1 / group.killDrop!) {
         const total = entries.reduce((sum, entry) => sum + entry.chanceRaw, 0);
         if (total > 0 && Number.isFinite(total) && total <= Number.MAX_SAFE_INTEGER) {
-          let roll = Math.random() * total;
+          let roll = random() * total;
           const selected = entries.find(entry => (roll -= entry.chanceRaw) < 0) ?? entries[entries.length - 1];
           add(selected);
         }
@@ -452,15 +452,15 @@ export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup
       for (const entry of group.entries) {
         if (!validEntry(entry)) continue;
         // Source C++: level-limit groups roll dwPct (raw percentage × 10,000) against 1..1,000,000.
-        if (Math.random() < Math.min(1, entry.chanceRaw / 100)) add(entry);
+        if (random() < Math.min(1, entry.chanceRaw / 100)) add(entry);
       }
     }
   }
   return { inventory: next, dropped };
 }
 
-export function rollMobDrops(inventory: InventoryEntry[], target: Pick<MobCombatTarget, 'id' | 'drops'>, characterLevel = 0, specialDropRandom: () => number = Math.random, fragmentRandom: () => number = Math.random, now = Date.now(), alchemy?: AlchemySave): { inventory: InventoryEntry[]; dropped: InventoryEntry[]; alchemy?: AlchemySave } {
-  const normal = rollDropGroups(inventory, target.drops ?? [], characterLevel);
+export function rollMobDrops(inventory: InventoryEntry[], target: Pick<MobCombatTarget, 'id' | 'drops'>, characterLevel = 0, specialDropRandom: () => number = Math.random, fragmentRandom: () => number = Math.random, now = Date.now(), alchemy?: AlchemySave, dropRandom: () => number = Math.random): { inventory: InventoryEntry[]; dropped: InventoryEntry[]; alchemy?: AlchemySave } {
+  const normal = rollDropGroups(inventory, target.drops ?? [], characterLevel, dropRandom);
   const special = rollDemonMemorialDrop(normal.inventory, target.id, specialDropRandom);
   let nextInventory = special.inventory;
   const dropped = [...normal.dropped, ...special.dropped];
