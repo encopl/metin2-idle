@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dragonSoulStoneForVnum, DRAGON_SOUL_GRADES, DRAGON_SOUL_TYPES, DRAGON_SOUL_GRADE_REFINE_RULES, DRAGON_SOUL_STEP_REFINE_RULES, DRAGON_SOUL_STRENGTH_MATERIALS, refineDragonSoulGrade, refineDragonSoulStep, refineDragonSoulStrength } from './dragonSoulAlchemy';
+import { combineDragonSoulStones, dragonSoulStoneForVnum, DRAGON_SOUL_GRADES, DRAGON_SOUL_TYPES, DRAGON_SOUL_GRADE_REFINE_RULES, DRAGON_SOUL_STEP_REFINE_RULES, DRAGON_SOUL_STRENGTH_MATERIALS, refineDragonSoulGrade, refineDragonSoulStep, refineDragonSoulStrength } from './dragonSoulAlchemy';
 
 describe('Smocza Alchemia', () => {
   it('maps all six proto stone families and five grades to their real VNUMs', () => {
@@ -15,6 +15,18 @@ describe('Smocza Alchemia', () => {
     expect(dragonSoulStoneForVnum(110499)).toBeNull();
     expect(dragonSoulStoneForVnum(110500)).toBeNull();
     expect(dragonSoulStoneForVnum(30270)).toBeNull();
+  });
+
+  it('keeps the separate guaranteed Idle 3:1 fusion and preserves selected step/strength digits', () => {
+    const inventory = [
+      { id: 'one', name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110137 },
+      { id: 'two', name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110147 },
+      { id: 'three', name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110157 }
+    ];
+    const result = combineDragonSoulStones(inventory, 'one');
+    expect(result.result).toMatchObject({ grade: 1, step: 1, strength: 3, variant: 7, vnum: 111137 });
+    expect(result.inventory).toHaveLength(1);
+    expect(combineDragonSoulStones(inventory, 'one', ['two']).reason).toBe('equipped');
   });
 
   it('imports exact class and step refinement costs, counts and outcome weights', () => {
