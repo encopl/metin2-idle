@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
 import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, startBossFight } from './bosses';
-import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, hydrateMobCombatTarget, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, combatChanceAfterResistance, rollDropGroups, rollMobDrops, rollYangReward, addYangReward, addSafeIntegerCount, simulate, startExpedition, elapsedSimulationSeconds, expeditionRewards, applyExpeditionBonusReward, openPetChest, applyDragonSoulSteal, applyDragonSoulKillRecovery, grantExp, IDLE_BALANCE } from './idle';
+import { rankHuntTargets, characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, hydrateMobCombatTarget, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, combatChanceAfterResistance, rollDropGroups, rollMobDrops, rollYangReward, addYangReward, addSafeIntegerCount, simulate, startExpedition, elapsedSimulationSeconds, expeditionRewards, applyExpeditionBonusReward, openPetChest, applyDragonSoulSteal, applyDragonSoulKillRecovery, grantExp, IDLE_BALANCE } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { emptyBiologistSave } from '../game/biologist';
 import { activeDragonSoulBonuses, emptyAlchemySave, equipDragonSoul, BOSS_COR_DRACONIS_NAME } from '../game/alchemy';
@@ -2703,4 +2703,21 @@ describe('łączenie dropów w ekwipunku', () => {
     expect(nextTick.yang).toBe(completed.yang);
   });
 
+});
+
+describe('hunt target advisor', () => {
+  it('ranks sustainable targets ahead of faster but lethal targets and excludes level-penalty mobs', () => {
+    const player = character({ level: 30, attack: 80, defense: 25, maxHp: 1200, hp: 1200 });
+    const recommendations = rankHuntTargets(player, [
+      { id: 1, name: 'Bezpieczny', level: 30, hp: 300, damageMin: 15, damageMax: 25, defense: 5, exp: 120, goldMin: 10, goldMax: 20 },
+      { id: 2, name: 'Zabójczy', level: 30, hp: 80, damageMin: 900, damageMax: 1000, defense: 0, exp: 500, goldMin: 20, goldMax: 30 },
+      { id: 3, name: 'Za niski poziom', level: 14, hp: 20, damageMin: 1, damageMax: 1, defense: 0, exp: 9999, goldMin: 1, goldMax: 1 },
+      { id: 4, name: 'Niekompletny', level: 30, hp: null, damageMin: 1, damageMax: 1, defense: 0, exp: 1, goldMin: 1, goldMax: 1 }
+    ]);
+    expect(recommendations.map(row => row.mob.id)).toEqual([1, 2]);
+    expect(recommendations[0].sustainable).toBe(true);
+    expect(recommendations[1].sustainable).toBe(false);
+    expect(recommendations[0].estimatedKillSeconds).toBeGreaterThan(0);
+    expect(recommendations[0].expPerMinute).toBeGreaterThan(0);
+  });
 });
