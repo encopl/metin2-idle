@@ -21,7 +21,7 @@ import { BIOLOGIST_TASKS } from './game/biologistTasks';
 import { abandonHuntContract as abandonHuntContractSave, acceptHuntContract as acceptHuntContractSave, buildHuntContracts, type HuntContract } from './game/huntQuests';
 import { CAMPAIGN_CHAPTERS, currentCampaignChapter, emptyCampaignSave } from './game/campaign';
 import { findNpcQuestGiver, npcDestinationFor } from './game/npcInteractions';
-import { acceptStoryQuest as acceptStoryQuestSave, currentStoryQuest, emptyStoryQuestSave, STORY_QUESTS } from './game/storyQuests';
+import { acceptStoryQuest as acceptStoryQuestSave, chooseStoryDecision, currentStoryQuest, emptyStoryQuestSave, endingForDecision, STORY_DECISIONS, STORY_QUESTS } from './game/storyQuests';
 import { dragonSoulAdditionalAppliesForStone } from './game/dragonSoulApplies';
 import { dragonSoulStoneForVnum, refineDragonSoulGrade, refineDragonSoulStep, refineDragonSoulStrength, canRefineDragonSoulStrength, DRAGON_SOUL_GRADE_REFINE_RULES, DRAGON_SOUL_STEP_REFINE_RULES, DRAGON_SOUL_STRENGTH_MATERIALS } from './game/dragonSoulAlchemy';
 
@@ -615,6 +615,18 @@ export default function App() {
     if (next) setCharacter(next);
     if (accepted) setMessage(`Przyjęto zadanie „${quest.title}”. ${questTarget ? `Cel polowania ustawiono na ${questTarget.name}.` : 'Ruszaj w drogę!'}`);
   }
+  async function chooseStoryDecisionFromJournal(decisionId: string, choiceId: string) {
+    if (!character) return;
+    let chosen = false;
+    const next = await updateCharacter(current => {
+      const storyQuests = chooseStoryDecision(current.storyQuests, decisionId, choiceId);
+      if (!storyQuests) return current;
+      chosen = true;
+      return { ...current, storyQuests, lastSimulatedAt: Date.now() };
+    });
+    if (next) setCharacter(next);
+    if (chosen) setMessage('Twoja decyzja została zapisana w kronice. Historia będzie toczyć się dalej jej konsekwencjami.');
+  }
   async function turnInBiologist() {
     if (!character) return;
     const saved = character.biologist ?? emptyBiologistSave();
@@ -934,7 +946,14 @@ export default function App() {
             const next = currentStoryQuest(save, character.level);
             const firstIncomplete = STORY_QUESTS.find(row => !save.completedIds.includes(row.id));
             const locked = !next && firstIncomplete;
+            const pendingDecision = save.pendingDecisionId ? STORY_DECISIONS[save.pendingDecisionId as keyof typeof STORY_DECISIONS] : null;
             return <>
+              {pendingDecision ? <div className="story-card story-decision">
+                <div className="section-kicker">WYBÓR FABULARNY · TWOJA DECYZJA MA ZNACZENIE</div>
+                <h3>{pendingDecision.title}</h3>
+                <p>{pendingDecision.prompt}</p>
+                <div className="story-choices">{pendingDecision.choices.map(choice=><button className="story-choice" key={choice.id} onClick={()=>void chooseStoryDecisionFromJournal(save.pendingDecisionId!,choice.id)}><strong>{choice.title}</strong><span>{choice.description}</span></button>)}</div>
+              </div> : null}
               {active ? <div className="story-card">
                 <div className="section-kicker">ROZDZIAŁ {active.chapter} · {active.chapterTitle}</div>
                 <h3>{active.title}</h3>
@@ -949,7 +968,7 @@ export default function App() {
                 <p>{next.introduction}</p>
                 <div className="story-objective"><strong>Cel zadania</strong><span>{next.objectiveText}</span><small>Nagroda: +{fmt(next.rewardExp)} EXP · +{fmt(next.rewardYang)} Yang</small></div>
                 <button className="primary-button" onClick={()=>void acceptStoryQuestFromJournal(next.id)}>Przyjmij zadanie</button>
-              </div> : locked ? <div className="empty-state"><strong>{locked.title}</strong><p>Osiągnij poziom {locked.levelRequired}, aby odblokować dalszą część opowieści.</p></div> : <div className="empty-state"><strong>Ukończono pierwszą sagę!</strong><p>W kronice zapisano wszystkie 30 zadań. Kolejna opowieść zostanie dodana w następnym rozdziale świata.</p></div>}
+              </div> : locked ? <div className="empty-state"><strong>{locked.title}</strong><p>Osiągnij poziom {locked.levelRequired}, aby odblokować dalszą część opowieści.</p></div> : <div className="empty-state"><strong>Ukończono pierwszą sagę!</strong><p>{endingForDecision(save.decisions?.['three-oaths'])}</p><p>W kronice zapisano wszystkie 30 zadań. Kolejna opowieść zostanie dodana w następnym rozdziale świata.</p></div>}
               <div className="stat-grid"><div><small>WYKONANE ZADANIA</small><strong>{save.completedIds.length}/{STORY_QUESTS.length}</strong></div><div><small>ROZDZIAŁY</small><strong>{new Set(save.completedIds.map(id=>STORY_QUESTS.find(row=>row.id===id)?.chapter).filter(Boolean)).size}/6</strong></div><div><small>AKTYWNE ZADANIE</small><strong>{active ? '1' : '0'}</strong></div></div>
               <div className="section-kicker spaced">DZIENNIK SAGI</div>
               {Array.from({length:6},(_,index)=>index+1).map(chapter=> {
