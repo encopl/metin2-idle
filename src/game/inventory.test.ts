@@ -46,6 +46,22 @@ describe('scalanie stosów ekwipunku', () => {
     expect(next).toHaveLength(2);
   });
 
+  it('preserves malformed legacy stacks instead of merging new items into them', () => {
+    const malformed = [
+      { ...base, id: 'zero', quantity: 0 },
+      { ...base, id: 'fraction', quantity: 1.5 },
+      { ...base, id: 'negative', quantity: -2 },
+      { ...base, id: 'unsafe', quantity: Number.MAX_SAFE_INTEGER + 1 }
+    ];
+    const next = addInventoryItem(malformed, { ...base, id: 'new', quantity: 3 });
+    expect(next).toHaveLength(5);
+    expect(next.find(item => item.id === 'new')?.quantity).toBe(3);
+    expect(next.find(item => item.id === 'zero')?.quantity).toBe(0);
+    expect(next.find(item => item.id === 'fraction')?.quantity).toBe(1.5);
+    expect(next.find(item => item.id === 'negative')?.quantity).toBe(-2);
+    expect(next.find(item => item.id === 'unsafe')?.quantity).toBe(Number.MAX_SAFE_INTEGER + 1);
+  });
+
   it('odrzuca nieprawidłowe ilości, VNUM i poziomy ulepszenia', () => {
     expect(() => addInventoryItem([], { ...base, quantity: 0 })).toThrow();
     expect(() => addInventoryItem([], { ...base, vnum: 0 })).toThrow();
