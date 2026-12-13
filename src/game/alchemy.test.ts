@@ -49,6 +49,22 @@ describe('Dragon Soul alchemy', () => {
     expect(result.inventory).toEqual(fragments(10));
   });
 
+  it('rejects expired fragments and removes expired stacks during a successful exchange', () => {
+    const now = 10_000;
+    const expired: InventoryEntry[] = [{ id: 'expired', name: 'Odłamek', quantity: 10, source: 'server-proto', vnum: DRAGON_SOUL_FRAGMENT_VNUM, expiresAt: now - 1 }];
+    const blocked = exchangeDragonSoulFragments({ level: 30, inventory: expired, now });
+    expect(blocked.ok).toBe(false);
+    if (!blocked.ok) expect(blocked.reason).toBe('missing-fragments');
+
+    const mixed: InventoryEntry[] = [
+      ...expired,
+      { id: 'fresh', name: 'Odłamek', quantity: 10, source: 'server-proto', vnum: DRAGON_SOUL_FRAGMENT_VNUM, expiresAt: now + 60_000 }
+    ];
+    const exchanged = exchangeDragonSoulFragments({ level: 30, inventory: mixed, now });
+    expect(exchanged.ok).toBe(true);
+    if (exchanged.ok) expect(exchanged.inventory.some(item => item.id === 'expired')).toBe(false);
+  });
+
   it('requires level 30 and ten fragments for the daily exchange', () => {
     const now = 1000;
     const lowLevel = exchangeDragonSoulFragments({ level: 29, inventory: fragments(10), now });
