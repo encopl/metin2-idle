@@ -566,7 +566,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
       const rangedEnemy = battleType === 'RANGE';
       const specialEnemy = battleType === 'SPECIAL';
       const defensiveBonuses = characterBonuses(c, t);
-      const blockChance = Math.max(0, Math.min(100, gear.blockChance));
+      const blockChance = Math.max(0, Math.min(100, defensiveBonuses.blockChance));
       const dodgeChance = Math.max(0, Math.min(100, defensiveBonuses.dodge));
       const enchant = c.targetMob?.enchant;
       if (!specialEnemy && enchant) {
