@@ -17,6 +17,22 @@ describe('long-form story quest chain', () => {
     expect(currentStoryQuest({ ...save, completedIds: STORY_QUESTS.slice(0, 5).map(q => q.id) }, 5)?.id).toBe('chronicles-06');
   });
 
+
+  it('assigns real named hunt targets to the majority of combat chapters', () => {
+    const targeted = STORY_QUESTS.filter(quest => quest.targetMobId !== undefined);
+    expect(targeted.length).toBeGreaterThanOrEqual(15);
+    expect(targeted.every(quest => !!quest.targetMobName && quest.objectiveText.includes(quest.targetMobName))).toBe(true);
+    const alphaWolf = STORY_QUESTS.find(quest => quest.id === 'chronicles-03');
+    expect(alphaWolf?.targetMobId).toBe(103);
+    expect(alphaWolf?.targetMobName).toBe('Alfa Wilk');
+  });
+
+  it('counts kills only for the exact story target when a mission names a monster', () => {
+    const accepted = acceptStoryQuest(emptyStoryQuestSave(), 'chronicles-03', 2)!;
+    expect(recordStoryQuestKill(accepted, 2, 109).save.progress).toBe(0);
+    expect(recordStoryQuestKill(accepted, 2, 103).save.progress).toBe(1);
+  });
+
   it('accepts only the next quest and prevents a second active quest', () => {
     const accepted = acceptStoryQuest(emptyStoryQuestSave(), 'chronicles-01', 1);
     expect(accepted?.activeQuestId).toBe('chronicles-01');
