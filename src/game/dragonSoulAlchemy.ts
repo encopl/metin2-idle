@@ -90,7 +90,6 @@ export const DRAGON_SOUL_STRENGTH_MATERIALS: readonly DragonSoulStrengthRefineRu
   { vnum: 100400, name: 'Niebieska Smocza Fasola', fee: 20_000, chances: [100, 88, 77, 55, 33, 22] },
   { vnum: 100500, name: 'Różowa Smocza Fasola', fee: 30_000, chances: [100, 90, 80, 60, 40, 30] }
 ];
-export const DRAGON_SOUL_STRENGTH_REFINE_RULES = DRAGON_SOUL_STRENGTH_MATERIALS.map(rule => ({ materialVnum: rule.vnum, materialName: rule.name, fee: rule.fee, chances: rule.chances }));
 
 function rollRefineOutcome(outcomes: readonly number[], random: () => number): number {
   const total = outcomes.reduce((sum, value) => sum + value, 0);
@@ -235,34 +234,4 @@ export function refineDragonSoulStep(
     (stone, step) => DRAGON_SOUL_TYPES.find(type => type.id === stone.type)!.baseVnum + stone.grade * 1_000 + step * 100 + stone.strength * 10 + stone.variant,
     random
   );
-}
-
-
-/** Idle's guaranteed 3:1 quick-fusion option, separate from the probabilistic proto refinements. */
-export function combineDragonSoulStones(inventory: InventoryEntry[], entryId: string, protectedEntryIds: readonly string[] = []): {
-  inventory: InventoryEntry[];
-  result: DragonSoulStone | null;
-  reason?: 'missing' | 'quantity' | 'max-grade' | 'equipped';
-} {
-  const entry = inventory.find(item => item.id === entryId && item.quantity > 0);
-  const selected = dragonSoulStoneForVnum(entry?.vnum);
-  if (!entry || !selected) return { inventory, result: null, reason: 'missing' };
-  if (selected.grade >= 4) return { inventory, result: null, reason: 'max-grade' };
-  const matching = inventory.filter(item => {
-    const candidate = dragonSoulStoneForVnum(item.vnum);
-    return Boolean(candidate && candidate.type === selected.type && candidate.grade === selected.grade && candidate.step === selected.step);
-  });
-  if (matching.reduce((sum, item) => sum + item.quantity, 0) < 3) return { inventory, result: null, reason: 'quantity' };
-  if (matching.some(item => protectedEntryIds.includes(item.id))) return { inventory, result: null, reason: 'equipped' };
-  const result = dragonSoulStoneForVnum(selected.vnum + 1_000);
-  if (!result) return { inventory, result: null, reason: 'missing' };
-  let remaining = 3;
-  const consumed = inventory.flatMap(item => {
-    const candidate = dragonSoulStoneForVnum(item.vnum);
-    if (!candidate || candidate.type !== selected.type || candidate.grade !== selected.grade || candidate.step !== selected.step || remaining <= 0) return [item];
-    const used = Math.min(item.quantity, remaining);
-    remaining -= used;
-    return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
-  });
-  return { inventory: [...consumed, { id: crypto.randomUUID(), name: result.name, quantity: 1, source: 'server-proto', vnum: result.vnum }], result };
 }
