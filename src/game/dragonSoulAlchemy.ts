@@ -80,15 +80,15 @@ export interface DragonSoulRefineResult {
 }
 
 export interface DragonSoulStrengthRefineRule {
-  materialVnum: number;
-  materialName: string;
+  vnum: number;
+  name: string;
   fee: number;
   chances: readonly number[];
 }
 export const DRAGON_SOUL_STRENGTH_MATERIALS: readonly DragonSoulStrengthRefineRule[] = [
-  { materialVnum: 100300, materialName: 'Zielona Smocza Fasola', fee: 10_000, chances: [100, 80, 70, 50, 30, 20] },
-  { materialVnum: 100400, materialName: 'Niebieska Smocza Fasola', fee: 20_000, chances: [100, 88, 77, 55, 33, 22] },
-  { materialVnum: 100500, materialName: 'Różowa Smocza Fasola', fee: 30_000, chances: [100, 90, 80, 60, 40, 30] }
+  { vnum: 100300, name: 'Zielona Smocza Fasola', fee: 10_000, chances: [100, 80, 70, 50, 30, 20] },
+  { vnum: 100400, name: 'Niebieska Smocza Fasola', fee: 20_000, chances: [100, 88, 77, 55, 33, 22] },
+  { vnum: 100500, name: 'Różowa Smocza Fasola', fee: 30_000, chances: [100, 90, 80, 60, 40, 30] }
 ];
 
 function rollRefineOutcome(outcomes: readonly number[], random: () => number): number {
@@ -264,7 +264,7 @@ export function refineDragonSoulStrength(
   if (!entry || !stone) return { inventory, result: null, yang, reason: 'missing' };
   if (protectedEntryIds.includes(entry.id)) return { inventory, result: null, yang, reason: 'equipped' };
   if (stone.strength >= 5) return { inventory, result: null, yang, reason: 'max-strength' };
-  const strengthRule = DRAGON_SOUL_STRENGTH_MATERIALS.find(rule => rule.materialVnum === materialVnum);
+  const strengthRule = DRAGON_SOUL_STRENGTH_MATERIALS.find(rule => rule.vnum === materialVnum);
   if (!strengthRule) return { inventory, result: null, yang, reason: 'missing-material' };
   if (!Number.isSafeInteger(yang) || yang < strengthRule.fee) return { inventory, result: null, yang, reason: 'yang', strengthRule };
   const material = inventory.find(item => item.vnum === materialVnum && item.quantity > 0 && (item.expiresAt === undefined || item.expiresAt > Date.now()));
