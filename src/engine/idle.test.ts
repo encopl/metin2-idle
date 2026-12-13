@@ -749,6 +749,7 @@ describe('silnik walki i nagród', () => {
     expect(result.dropped).toContainEqual(expect.objectContaining({ vnum: 30270, quantity: 1 }));
     expect(result.dropped).toContainEqual(expect.objectContaining({ vnum: 50255, name: 'Cor Draconis (surowe)', quantity: 1 }));
     expect(result.inventory.filter(item => item.vnum === 30270)).toHaveLength(0);
+    expect(result.alchemy?.dailyFragmentsExchanged).toBe(10);
     expect(result.inventory).toContainEqual(expect.objectContaining({ vnum: 50255, quantity: 1 }));
   });
 
@@ -778,7 +779,7 @@ describe('silnik walki i nagród', () => {
         { itemVnum: 201, itemName: 'Pierwszy', quantity: 1, chanceRaw: 1, extraRaw: [] },
         { itemVnum: 202, itemName: 'Drugi', quantity: 2, chanceRaw: 3, extraRaw: [] }
       ]
-    }] }));
+    }] }), 1, () => 1, () => 1);
     expect(result.dropped).toHaveLength(1);
     expect(result.dropped[0]).toMatchObject({ vnum: 202, quantity: 2 });
   });
@@ -1356,7 +1357,7 @@ describe('łączenie dropów w ekwipunku', () => {
       { id: 'base', name: 'Miecz', quantity: 2, source: 'server-proto' as const, vnum: 10, refineLevel: 0 }
     ];
     const target = mob({ drops: [{ type: 'drop', killDrop: null, entries: [{ itemVnum: 10, itemName: 'Miecz', quantity: 1, chanceRaw: 400, extraRaw: [] }] }] });
-    const result = rollMobDrops(inventory, target);
+    const result = rollMobDrops(inventory, target, 0, () => 1, () => 1);
     expect(result.inventory).toHaveLength(2);
     expect(result.inventory.find(item => item.id === 'refined')).toMatchObject({ quantity: 1, refineLevel: 3 });
     expect(result.inventory.find(item => item.id === 'base')).toMatchObject({ quantity: 3, refineLevel: 0 });
