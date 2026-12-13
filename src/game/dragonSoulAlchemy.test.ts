@@ -6,6 +6,8 @@ describe('Smocza Alchemia', () => {
     expect(DRAGON_SOUL_TYPES.map(type => type.baseVnum)).toEqual([110000, 120000, 130000, 140000, 150000, 160000]);
     expect(DRAGON_SOUL_GRADES.map(grade => grade.vnumOffset)).toEqual([0, 1000, 2000, 3000, 4000]);
     expect(dragonSoulStoneForVnum(110000)).toMatchObject({ type: 'diamond', grade: 0, name: 'Surowy Smoczy Diament', nextVnum: 111000 });
+    expect(dragonSoulStoneForVnum(110099)).toMatchObject({ type: 'diamond', grade: 0, variant: 99 });
+    expect(dragonSoulStoneForVnum(120050)).toMatchObject({ type: 'ruby', grade: 0, variant: 50 });
     expect(dragonSoulStoneForVnum(164000)).toMatchObject({ type: 'onyx', grade: 4, name: 'Legendarny Smoczy Onyks', nextVnum: null });
     expect(dragonSoulStoneForVnum(110037)).toMatchObject({ type: 'diamond', grade: 0, step: 3, variant: 7, nextVnum: 111037 });
     expect(dragonSoulStoneForVnum(30270)).toBeNull();
@@ -18,6 +20,18 @@ describe('Smocza Alchemia', () => {
     expect(result.inventory).toHaveLength(2);
     expect(result.inventory.find(item => item.vnum === 120000)?.quantity).toBe(2);
     expect(result.inventory.find(item => item.vnum === 121000)?.quantity).toBe(1);
+  });
+
+  it('combines three stones from the same real VNUM family even when their variants differ', () => {
+    const inventory = [
+      { id: 'a', name: 'Surowy Smoczy Diament', quantity: 1, source: 'server-proto' as const, vnum: 110001 },
+      { id: 'b', name: 'Surowy Smoczy Diament', quantity: 1, source: 'server-proto' as const, vnum: 110050 },
+      { id: 'c', name: 'Surowy Smoczy Diament', quantity: 1, source: 'server-proto' as const, vnum: 110099 }
+    ];
+    const result = combineDragonSoulStones(inventory, 'a');
+    expect(result.result).toMatchObject({ type: 'diamond', grade: 1, vnum: 111000 });
+    expect(result.inventory).toHaveLength(1);
+    expect(result.inventory[0].vnum).toBe(111000);
   });
 
   it('does not consume stones if fewer than three or at maximum grade', () => {
