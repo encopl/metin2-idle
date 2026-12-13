@@ -75,6 +75,14 @@ describe('używanie zwojów ulepszania', () => {
     const result = attemptScrollRefinement({ inventory: memoInventory, targetEntryId: 'target', scrollEntryId: 'scroll', protoItems, scrollProto: { id: 70027, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [5, 4] }, recipe, roll: 100, yang: 2000 });
     expect(result).toMatchObject({ ok: true, success: true });
   });
+  it('blokuje recepturę, która próbuje zużyć cel lub zwój ponownie jako materiał', () => {
+    const targetCollision = { ...recipe, materials: [{ vnum: 100, quantity: 1 }] };
+    const scrollCollision = { ...recipe, materials: [{ vnum: 25040, quantity: 1 }] };
+    const args = { inventory, targetEntryId: 'target', scrollEntryId: 'scroll', protoItems, scrollProto: { id: 25040, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [0] }, roll: 1, yang: 2000 };
+    expect(attemptScrollRefinement({ ...args, recipe: targetCollision })).toMatchObject({ ok: false, reason: 'Receptura materiałów koliduje z ulepszanym przedmiotem lub zwojem.' });
+    expect(attemptScrollRefinement({ ...args, recipe: scrollCollision })).toMatchObject({ ok: false, reason: 'Receptura materiałów koliduje z ulepszanym przedmiotem lub zwojem.' });
+  });
+
   it('blokuje użycie zwoju na przedmiocie o tym samym VNUM', () => {
     const result = attemptScrollRefinement({ inventory, targetEntryId: 'scroll', scrollEntryId: 'scroll', protoItems, scrollProto: { id: 25040, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [0] }, recipe, roll: 1, yang: 2000 });
     expect(result).toMatchObject({ ok: false, reason: 'Nie można użyć zwoju na nim samym.' });
