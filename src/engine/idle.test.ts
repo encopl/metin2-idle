@@ -2155,6 +2155,14 @@ describe('łączenie dropów w ekwipunku', () => {
     expect(invalidRandom.character.inventory).toEqual(character().inventory);
   });
 
+  it('nie przyznaje czasowych bonusów wyprawy przy nieprawidłowym czasie symulacji', () => {
+    const now = 100_000;
+    const expedition = startExpedition(character(), 'Trening', 1800, now).expedition!;
+    const result = applyExpeditionBonusReward(character(), expedition, Number.NaN, () => 0);
+    expect(result.reward).toBeNull();
+    expect(result.character.timedExpeditionBuffs).toEqual([]);
+  });
+
   it('przyznaje bonusowy przedmiot z szansą 20 procent tylko po ukończeniu wyprawy', () => {
     const now = Date.now();
     const expedition = startExpedition(character(), 'Trening', 1800, now).expedition!;
@@ -2236,6 +2244,8 @@ describe('łączenie dropów w ekwipunku', () => {
     const result = openPetChest(initial, 'invalid-roll-chest', 1_000_000, () => Number.NaN);
     expect(result.reward).toBeNull();
     expect(result.character.inventory).toEqual(initial.inventory);
+    const invalidTime = openPetChest(initial, 'invalid-roll-chest', Number.NaN, () => 0);
+    expect(invalidTime.character.inventory).toEqual(initial.inventory);
   });
 
   it('dodaje Skrzynię Zwierzaka do bonusów każdej wyprawy, a otwarcie ma 10% szansy na Boczusia', () => {
