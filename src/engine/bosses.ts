@@ -1,6 +1,7 @@
 import type { BossFightSave, BossRecord, CharacterSave, MobCombatTarget, MobDropEntry, MobDropGroup } from '../database/db';
 import { applyMobWeaponResistance, characterBonuses, equipmentApplyResistance, IDLE_BALANCE, metin2CombatChance, mobWeaponResistance, POISON_LEVEL_ADJUST, rollDropGroups } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
+import { rollRefineScrollDrop } from '../game/refineScrollDrops';
 
 export const BOSS_MAX_ELEMENTAL_RESISTANCE = 75;
 export const BOSS_MAX_RACE_DAMAGE_BONUS = 100;
@@ -311,8 +312,15 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
       n.bossCooldowns![boss.id] = at + BOSS_RESPAWN_MS; n.activeBossFight = null;
       const loot = rollDropGroups(n.inventory, boss.drops ?? []);
       n.inventory = loot.inventory;
+      const scrollLoot = rollRefineScrollDrop(n.inventory, {
+        source: 'boss',
+        characterLevel: n.level,
+        sourceLevel: boss.level
+      }, Math.random() * 100, Math.random());
+      n.inventory = scrollLoot.inventory;
       n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Pokonano bossa ${boss.name}: +${boss.exp} EXP, +${boss.yang} Yang. Respawn za 30 minut.`, kind: 'reward' as const }].slice(-30);
       if (loot.dropped.length) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🎁 Zdobyto: ${loot.dropped.map(item => `${item.name} ×${item.quantity}`).join(', ')}.`, kind: 'loot' as const }].slice(-30);
+      if (scrollLoot.dropped.length) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `📜 Zdobyto: ${scrollLoot.dropped[0].name} ×1.`, kind: 'loot' as const }].slice(-30);
       break;
     }
     if ((fight.stunSeconds ?? 0) <= 0 && fight.bossClock >= (fight.slowSeconds && fight.slowSeconds > 0 ? BOSS_SLOW_ATTACK_EVERY : BOSS_ATTACK_EVERY)) {
