@@ -527,7 +527,51 @@ export default function App() {
     const result = outcome as ReturnType<typeof combineDragonSoulStones> | null;
     setMessage(result?.result ? 'Alchemia udana: ' + result.result.name + '. Zużyto 3 kamienie.' : result?.reason === 'quantity' ? 'Potrzebujesz 3 identycznych kamieni tego samego rodzaju i stopnia.' : result?.reason === 'max-grade' ? 'Kamień osiągnął maksymalny stopień.' : 'Nie znaleziono prawidłowego kamienia alchemii.');
   }
-  const nav: {id:Tab,label:string,icon:string}[] = [{id:'postac',label:'Postać',icon:'♟'},{id:'wyprawy',label:'Wyprawy',icon:'⚔'},{id:'ekwipunek',label:'Ekwipunek',icon:'▦'},{id:'alchemia',label:'Alchemia',icon:'💎'},{id:'bestiariusz',label:'Bestiariusz',icon:'☠'},{id:'questy',label:'Questy',icon:'📜'},{id:'biolog',label:'Biolog',icon:'🧪'},{id:'alchemia',label:'Alchemia',icon:'💎'},{id:'swiat',label:'Świat',icon:'🌍'},{id:'ustawienia',label:'Opcje',icon:'⚙'}];
+  async function exchangeAlchemyFragments() {
+    if (!character) return;
+    let outcome: ReturnType<typeof exchangeDragonSoulFragments> | null = null;
+    const next = await updateCharacter(current => {
+      outcome = exchangeDragonSoulFragments({ level: current.level, inventory: current.inventory, alchemy: current.alchemy, now });
+      return outcome.ok ? { ...current, inventory: outcome.inventory, alchemy: outcome.alchemy } : { ...current, alchemy: outcome.alchemy };
+    });
+    if (next) setCharacter(next);
+    const result = outcome as ReturnType<typeof exchangeDragonSoulFragments> | null;
+    setMessage(result?.ok ? 'Wymieniono 10 Odłamków Smoczego Kamienia na Cor Draconis (surowe).' : result?.reason === 'level' ? 'Moc Smoczego Oka odblokowuje się od poziomu 30.' : result?.reason === 'daily-limit' ? 'Wykorzystano dzienny limit 50 odłamków.' : 'Potrzebujesz 10 Odłamków Smoczego Kamienia.');
+  }
+  async function openAlchemyCor() {
+    if (!character) return;
+    let outcome: ReturnType<typeof openRawCor> | null = null;
+    const next = await updateCharacter(current => {
+      outcome = openRawCor({ inventory: current.inventory, alchemy: current.alchemy, now });
+      return outcome.ok ? { ...current, inventory: outcome.inventory, alchemy: outcome.alchemy } : current;
+    });
+    if (next) setCharacter(next);
+    const result = outcome as ReturnType<typeof openRawCor> | null;
+    setMessage(result?.ok ? `Cor Draconis otwarte: ${result.stone.name}.` : 'Nie masz Cor Draconis (surowego).');
+  }
+  async function equipAlchemyStone(stoneId: string) {
+    if (!character) return;
+    const next = await updateCharacter(current => {
+      const save = current.alchemy ?? emptyAlchemySave(now);
+      const alchemy = equipDragonSoul(save, current.inventory, stoneId);
+      return alchemy ? { ...current, alchemy } : current;
+    });
+    if (next) { setCharacter(next); setMessage('Kamień przypisany do odpowiedniego miejsca w kole alchemii.'); }
+  }
+  async function unequipAlchemyStone(type: Parameters<typeof unequipDragonSoul>[1]) {
+    if (!character) return;
+    const next = await updateCharacter(current => ({ ...current, alchemy: unequipDragonSoul(current.alchemy ?? emptyAlchemySave(now), type) }));
+    if (next) { setCharacter(next); setMessage('Kamień zdjęty z koła alchemii.'); }
+  }
+  async function activateAlchemyWheel() {
+    if (!character) return;
+    const next = await updateCharacter(current => {
+      const alchemy = activateDragonSoulSet(current.alchemy ?? emptyAlchemySave(now), now);
+      return alchemy ? { ...current, alchemy } : current;
+    });
+    if (next) { setCharacter(next); setMessage(next.alchemy?.activeUntil && next.alchemy.activeUntil > now ? 'Koło Smoczej Alchemii aktywowane na 24 godziny.' : 'Najpierw załóż co najmniej jeden Smoczy Kamień.'); }
+  }
+  const nav: {id:Tab,label:string,icon:string}[] = [{id:'postac',label:'Postać',icon:'♟'},{id:'wyprawy',label:'Wyprawy',icon:'⚔'},{id:'ekwipunek',label:'Ekwipunek',icon:'▦'},{id:'alchemia',label:'Alchemia',icon:'💎'},{id:'bestiariusz',label:'Bestiariusz',icon:'☠'},{id:'questy',label:'Questy',icon:'📜'},{id:'biolog',label:'Biolog',icon:'🧪'},{id:'swiat',label:'Świat',icon:'🌍'},{id:'ustawienia',label:'Opcje',icon:'⚙'}];
   const progress = character ? Math.min(100, character.exp / expNeededFor(character.level) * 100) : 0;
   const effectiveMaxHp = character ? Math.max(1, character.maxHp + characterBonuses(character).maxHp) : 1;
   const effectiveMaxMp = character ? Math.max(1, character.maxMp + characterBonuses(character).maxMp) : 1;
