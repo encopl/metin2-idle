@@ -114,7 +114,7 @@ export function turnInBiologistItem(input: { level: number; inventory: Inventory
   const safeProgress = validProgress(progress);
   const fail = (reason: BiologistTurnInResult['reason']): BiologistTurnInResult => ({
     ok: false, reason,
-    inventory: safeInventory ? input.inventory.map(item => ({ ...item })) : [],
+    inventory: Array.isArray(input.inventory) ? input.inventory.map(item => ({ ...item })) : [],
     progress: safeProgress ? cloneProgress(progress) : emptyBiologistSave(),
     accepted: false, completed: false, chance
   });
