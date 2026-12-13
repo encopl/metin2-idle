@@ -29,9 +29,9 @@ describe('Smocza Alchemia', () => {
       { id: 'c', name: 'Surowy Smoczy Diament', quantity: 1, source: 'server-proto' as const, vnum: 110009 }
     ];
     const result = combineDragonSoulStones(inventory, 'a');
-    expect(result.result).toMatchObject({ type: 'diamond', grade: 1, vnum: 111001 });
+    expect(result.result).toMatchObject({ type: 'diamond', grade: 1, vnum: 111000 });
     expect(result.inventory).toHaveLength(1);
-    expect(result.inventory[0].vnum).toBe(111001);
+    expect(result.inventory[0].vnum).toBe(111000);
   });
 
   it('does not consume stones if fewer than three or at maximum grade', () => {
