@@ -334,7 +334,7 @@ describe('premie specjalizacji w walce', () => {
   it('dodaje premie specjalizacji do statystyk bazowych i ekwipunku', () => {
     const body = character({ specializationId: 'body' });
     const healer = character({ classId: 'shaman', specializationId: 'healer' });
-    expect(characterBonuses(body)).toEqual({ attack: 12, defense: 3, maxHp: 160, maxMp: 60, magicAttack: 6, magicDefense: 4, dodge: 1, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0, moveSpeedPercent: 0, attackSpeedPercent: 0, monsterDamageReductionPercent: 0, playerDamageReductionPercent: 0, playerDamageBonusPercent: 0, skillDamageBonusPercent: 0, normalHitDamageBonusPercent: 0 });
+    expect(characterBonuses(body)).toEqual({ attack: 12, defense: 3, maxHp: 160, maxMp: 60, magicAttack: 6, magicDefense: 4, dodge: 1, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0, moveSpeedPercent: 0, attackSpeedPercent: 0, monsterDamageReductionPercent: 0, playerDamageReductionPercent: 0, playerDamageBonusPercent: 0, skillDamageBonusPercent: 0, normalHitDamageBonusPercent: 0, resistCriticalChance: 0, resistPenetrateChance: 0 });
     expect(characterBonuses(healer)).toEqual({ attack: 8, defense: 5, maxHp: 185, maxMp: 120, magicAttack: 12, magicDefense: 7, dodge: 1, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0, moveSpeedPercent: 0, attackSpeedPercent: 0, monsterDamageReductionPercent: 0, playerDamageReductionPercent: 0, playerDamageBonusPercent: 0, skillDamageBonusPercent: 0, normalHitDamageBonusPercent: 0 });
   });
 
@@ -528,6 +528,26 @@ describe('efekty enchantów potworów', () => {
     expect(result.battleLog.some(event => event.text.includes('przebija Twoją obronę'))).toBe(true);
     expect(result.battleLog.some(event => event.text.includes('cios krytyczny'))).toBe(true);
     expect(result.hp).toBe(860);
+  });
+
+  it('odporności Onyksu zatrzymują krytyk i przebicie magicznego potwora', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.2);
+    const target = mob({ hp: 100000, damageMin: 20, damageMax: 20, defense: 0, level: 1, battleType: 'MAGIC', enchant: { critical: 100, penetrate: 100 }, drops: [] });
+    const inventory = [{
+      id: 'onyx-mob-resist', name: 'Antyczny Smoczy Onyks', quantity: 1, source: 'server-proto' as const, vnum: 163000,
+      dragonSoulAdditionalApplies: [{ type: 'RESIST_CRITICAL', value: 10 }, { type: 'RESIST_PENETRATE', value: 10 }]
+    }];
+    let alchemy = emptyAlchemySave(0);
+    alchemy = equipDragonSoul(alchemy, inventory, 'onyx-mob-resist')!;
+    const active = activateDragonSoulSet(alchemy, 0)!;
+    const result = simulate(character({
+      hp: 1000, maxHp: 1000, defense: 50, magicDefense: 0, status: { vit: 0, int: 0, str: 0, dex: 0 },
+      inventory, alchemy: active, targetMob: target,
+      combatState: { enemyHp: 100000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
+    }), 3, 3000);
+    expect(result.battleLog.some(event => event.text.includes('przebija Twoją obronę'))).toBe(false);
+    expect(result.battleLog.some(event => event.text.includes('cios krytyczny'))).toBe(false);
+    expect(result.hp).toBe(980);
   });
 
   it('stosuje korektę poziomu trucizny z serwera', () => {
@@ -1231,6 +1251,25 @@ describe('walki z bossami', () => {
     expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss przebija Twoją obronę'))).toBe(true);
     expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss zadaje cios krytyczny'))).toBe(true);
     expect(result.hp).toBe(99800);
+  });
+
+  it('odporności Onyksu zatrzymują krytyk i przebicie magicznego bossa', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.2);
+    const magicBoss = { ...boss, hp: 18000, attack_min: 200, attack_max: 200, level: 1, battleType: 'MAGIC', enchant: { critical: 100, penetrate: 100 } };
+    const inventory = [{
+      id: 'onyx-boss-resist', name: 'Antyczny Smoczy Onyks', quantity: 1, source: 'server-proto' as const, vnum: 163000,
+      dragonSoulAdditionalApplies: [{ type: 'RESIST_CRITICAL', value: 10 }, { type: 'RESIST_PENETRATE', value: 10 }]
+    }];
+    let alchemy = emptyAlchemySave(0);
+    alchemy = equipDragonSoul(alchemy, inventory, 'onyx-boss-resist')!;
+    const started = startBossFight(character({
+      hp: 100000, maxHp: 100000, defense: 50, magicDefense: 0, attack: 1,
+      status: { vit: 0, int: 0, str: 0, dex: 0 }, inventory, alchemy: activateDragonSoulSet(alchemy, 0)!
+    }), magicBoss, 1000);
+    const result = simulateBossFight(started, magicBoss, 4, 5000);
+    expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss przebija Twoją obronę'))).toBe(false);
+    expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss zadaje cios krytyczny'))).toBe(false);
+    expect(result.hp).toBe(99950);
   });
 
   it('kończy walkę po śmierci od trucizny bossa i przywraca PŻ postaci', () => {
