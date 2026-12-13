@@ -165,7 +165,7 @@ function readBattleLog(value: unknown): BattleEvent[] {
   if (!Array.isArray(value)) throw new Error('Nieprawidłowy dziennik walki w pliku zapisu.');
   return value.map(event => {
     if (!isRecord(event) || !requiredText(event.at) || typeof event.text !== 'string' ||
-      !['hit', 'reward', 'level', 'death', 'info'].includes(String(event.kind))) {
+      !['hit', 'damage', 'heal', 'critical', 'loot', 'reward', 'level', 'death', 'info'].includes(String(event.kind))) {
       throw new Error('Plik zawiera nieprawidłowy wpis dziennika walki.');
     }
     return { at: event.at, text: event.text, kind: event.kind as BattleEvent['kind'] };
