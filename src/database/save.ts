@@ -1,6 +1,6 @@
 import { db, type CharacterSave, type EquipmentSlot, type EquippedItem, type InventoryEntry, type BattleEvent, type MobCombatTarget, type SkillProgressSave } from './db';
 import { initialStatus, statusPointsForLevel, type CharacterStatus } from '../game/status';
-import { isUnavailableItemVnum } from '../game/itemRules';
+import { isAvailableItemData, isUnavailableItemVnum } from '../game/itemRules';
 import { emptyAlchemySave, normalizeAlchemySave, type AlchemySave, type DragonSoulType } from '../game/alchemy';
 import { dragonSoulStoneForVnum } from '../game/dragonSoulAlchemy';
 import { emptyBiologistSave, type BiologistSave } from '../game/biologist';
@@ -334,7 +334,7 @@ function readMobDrops(value: unknown): NonNullable<MobCombatTarget['drops']> {
       const validExtraRaw = entry.extraRaw === undefined ||
         (Array.isArray(entry.extraRaw) && entry.extraRaw.every(value => Number.isSafeInteger(value)));
       return Number.isSafeInteger(entry.itemVnum) && (entry.itemVnum as number) > 0 &&
-        !isUnavailableItemVnum(entry.itemVnum as number) &&
+        isAvailableItemData({ id: entry.itemVnum as number, name: typeof entry.itemName === 'string' ? entry.itemName : undefined }) &&
         Number.isSafeInteger(entry.quantity) && (entry.quantity as number) > 0 &&
         typeof entry.chanceRaw === 'number' && Number.isFinite(entry.chanceRaw) &&
         entry.chanceRaw >= 0 && entry.chanceRaw <= Number.MAX_SAFE_INTEGER &&
