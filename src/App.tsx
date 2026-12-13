@@ -738,7 +738,13 @@ export default function App() {
   }, [wikiCatalog.monsters, catalogQuery]);
   const filteredWikiItems = useMemo(() => {
     const q = catalogQuery.trim().toLocaleLowerCase('pl-PL');
-    return (wikiCatalog.items ?? []).filter(item => !/^(ksi[eę]ga|opaska) zapomnienia$/i.test(item.name.trim())).filter(row => !q || row.name.toLocaleLowerCase('pl-PL').includes(q) || row.id.toLowerCase().includes(q)).slice(0, 60);
+    const seen = new Set<string>();
+    return (wikiCatalog.items ?? []).filter(item => {
+      if (seen.has(item.id)) return false;
+      seen.add(item.id);
+      if (/^(ksi[eę]ga|opaska) zapomnienia$/i.test(item.name.trim())) return false;
+      return !q || item.name.toLocaleLowerCase('pl-PL').includes(q) || item.id.toLowerCase().includes(q);
+    }).slice(0, 60);
   }, [wikiCatalog.items, catalogQuery]);
   const filteredWikiNpcs = useMemo(() => {
     const q = catalogQuery.trim().toLocaleLowerCase('pl-PL');
