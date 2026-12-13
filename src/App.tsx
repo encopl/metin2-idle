@@ -887,9 +887,9 @@ export default function App() {
         let cursor: ProtoItem | undefined = item;
         let issue: string | null = null;
         while (cursor && hasRefinePath(cursor)) {
-          const current = cursor;
-          if (visited.has(current.refine)) { issue = 'Wykryto cykl w łańcuchu VNUM'; break; }
-          const nextItem = protoItems.find(row => row.id === current.refine && row.type === current.type);
+          const current: ProtoItem = cursor;
+          if (visited.has(current.refine as number)) { issue = 'Wykryto cykl w łańcuchu VNUM'; break; }
+          const nextItem: ProtoItem | undefined = protoItems.find(row => row.id === current.refine && row.type === current.type);
           if (!nextItem) { issue = `Brak zgodnego docelowego VNUM ${current.refine} w prototypie`; break; }
           chain.push(nextItem);
           visited.add(nextItem.id);
