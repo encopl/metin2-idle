@@ -97,3 +97,16 @@
 .side-quest-journal .story-card{border-color:#648b8060;background:linear-gradient(145deg,#315b4a20,#15161d 72%)}
 .side-quest-journal .story-objective>strong{color:#a7c7b5}
 .side-quest-journal .story-note{border-left-color:#6e9a83}
+
+.achievement-journal{margin-top:16px}
+.achievement-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px;margin-top:10px}
+.achievement-card{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--border,rgba(255,255,255,.1));border-radius:12px;background:rgba(255,255,255,.025);min-width:0}
+.achievement-card.is-unlocked{border-color:rgba(105,174,132,.48);background:rgba(65,132,91,.09)}
+.achievement-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.06);font-size:20px}
+.achievement-card.is-unlocked .achievement-icon{background:rgba(105,174,132,.16)}
+.achievement-copy{min-width:0;flex:1}
+.achievement-copy strong{display:block}
+.achievement-copy p{margin:4px 0 8px;color:var(--muted,#999);font-size:13px}
+.achievement-copy small{display:block;color:var(--muted,#999);font-size:11px}
+.achievement-copy .mini-track{margin-top:7px}
+.achievement-category{margin-top:14px}
