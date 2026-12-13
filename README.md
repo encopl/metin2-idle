@@ -465,3 +465,8 @@ Integracja z ekranami NPC i questów pozostaje zależna od dostarczenia zweryfik
 - Mnożnik działa na obrażenia dodatkowe umiejętności fizycznych i magicznych, przed odpornością broni/żywiołu odpowiednią dla danej ścieżki. Nie zwiększa leczenia ani zwykłych ataków bez użycia skilla.
 - Jest to jawny balans gry Idle, a nie deklaracja wzoru obrażeń oficjalnego serwera Metin2.
 - Testy obejmują wszystkie cztery klasy, bonus statystyki z ekwipunku oraz poprawne granice losowania kompanów.
+
+
+### Skalowanie umiejętności w walkach z bossami
+
+Mnożnik głównej statystyki klasy jest stosowany również w osobnym silniku walk bossowych. Dzięki temu SIŁ Wojownika, ZR Ninja oraz INT Szamana i Sury zwiększają dodatkowy składnik obrażeń skilli zarówno podczas zwykłego polowania, jak i walk z bossami. Leczenie nie jest skalowane tym mnożnikiem.
