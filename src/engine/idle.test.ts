@@ -2760,6 +2760,26 @@ describe('hunt target advisor', () => {
     expect(reflector.estimatedSurvivalSeconds).toBe(base.estimatedSurvivalSeconds);
   });
 
+  it('does not apply melee reflect against ranged mobs', () => {
+    const now = Date.now();
+    const target = {
+      id: 29, name: 'Łucznik', level: 30, hp: 1000, damageMin: 100, damageMax: 100,
+      defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null,
+      type: 'MONSTER', battleType: 'RANGE'
+    };
+    const ruby = { id: 'ruby-ranged-reflect', name: 'Szlifowany Smoczy Rubin', quantity: 1, source: 'server-proto' as const, vnum: 121000 };
+    const base = rankHuntTargets(character({
+      level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200
+    }), [target], now)[0];
+    const reflector = rankHuntTargets(character({
+      level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200,
+      inventory: [{ ...ruby, dragonSoulAdditionalApplies: [{ type: 'REFLECT_MELEE', value: 100 }] }],
+      alchemy: { ...emptyAlchemySave(now), equippedStoneIds: { ruby: ruby.id } }
+    }), [target], now)[0];
+
+    expect(reflector.estimatedKillSeconds).toBe(base.estimatedKillSeconds);
+  });
+
   it('accounts for melee block chance in expected hunt survival time', () => {
     const target = {
       id: 26, name: 'Wojownik', level: 30, hp: 1000, damageMin: 100, damageMax: 100,
