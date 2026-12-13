@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { biologistCooldownLeft, emptyBiologistSave, turnInBiologistItem, type BiologistTask } from './biologist';
+import { BIOLOGIST_TASKS } from './biologistTasks';
 const task: BiologistTask = { id: 'idle-test-01', title: 'Próba biologa', levelRequired: 10, itemVnum: 900001, itemName: 'Próbka testowa', requiredCount: 2, acceptanceChance: 50, cooldownMs: 60_000, reward: { attack: 3, maxHp: 50 }, source: 'idle-balance' };
 const inventory = [{ id: 'stack', name: 'Próbka testowa', quantity: 3, source: 'game-balance' as const, vnum: 900001 }];
 describe('biologist turn-in engine', () => {
@@ -35,4 +36,9 @@ it('does not allow a later research stage before its prerequisite', () => {
   const result = turnInBiologistItem({ level: 20, inventory, task: later, now: 1000, random: () => 0 });
   expect(result.reason).toBe('invalid-task');
   expect(result.inventory[0].quantity).toBe(3);
+});
+
+it('configures both shipped research tasks with a 12-hour success cooldown', () => {
+  expect(BIOLOGIST_TASKS).toHaveLength(2);
+  expect(BIOLOGIST_TASKS.every(row => row.cooldownMs === 12 * 60 * 60 * 1000)).toBe(true);
 });
