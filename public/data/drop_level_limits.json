@@ -1,0 +1,294 @@
+{
+  "meta": {
+    "sourceRepository": "https://github.com/giosoares101/metin2-server",
+    "sourceFile": "gamefiles/data/mob_drop_item.txt",
+    "sourceCommit": "a11e343b619ae66c5f9fd8e619458e32e8efea28",
+    "note": "Player level thresholds for Type=limit groups. Source values are preserved verbatim."
+  },
+  "records": [
+    {
+      "mobId": 1068,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 1069,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 1070,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 1071,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 1093,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 1131,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 1132,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 1133,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 1134,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 1135,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 1136,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 1137,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 1401,
+      "levelLimit": 50
+    },
+    {
+      "mobId": 1402,
+      "levelLimit": 50
+    },
+    {
+      "mobId": 1403,
+      "levelLimit": 86
+    },
+    {
+      "mobId": 1501,
+      "levelLimit": 50
+    },
+    {
+      "mobId": 1502,
+      "levelLimit": 50
+    },
+    {
+      "mobId": 1503,
+      "levelLimit": 50
+    },
+    {
+      "mobId": 1601,
+      "levelLimit": 50
+    },
+    {
+      "mobId": 1602,
+      "levelLimit": 50
+    },
+    {
+      "mobId": 1603,
+      "levelLimit": 86
+    },
+    {
+      "mobId": 2061,
+      "levelLimit": 60
+    },
+    {
+      "mobId": 2062,
+      "levelLimit": 60
+    },
+    {
+      "mobId": 2063,
+      "levelLimit": 60
+    },
+    {
+      "mobId": 2064,
+      "levelLimit": 60
+    },
+    {
+      "mobId": 2065,
+      "levelLimit": 60
+    },
+    {
+      "mobId": 2091,
+      "levelLimit": 60
+    },
+    {
+      "mobId": 2094,
+      "levelLimit": 60
+    },
+    {
+      "mobId": 2131,
+      "levelLimit": 60
+    },
+    {
+      "mobId": 2132,
+      "levelLimit": 60
+    },
+    {
+      "mobId": 2133,
+      "levelLimit": 60
+    },
+    {
+      "mobId": 2134,
+      "levelLimit": 60
+    },
+    {
+      "mobId": 2135,
+      "levelLimit": 60
+    },
+    {
+      "mobId": 2313,
+      "levelLimit": 86
+    },
+    {
+      "mobId": 2314,
+      "levelLimit": 86
+    },
+    {
+      "mobId": 2315,
+      "levelLimit": 86
+    },
+    {
+      "mobId": 2401,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 2402,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 2403,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 2404,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 2411,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 2412,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 2413,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 2414,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 2431,
+      "levelLimit": 80
+    },
+    {
+      "mobId": 2432,
+      "levelLimit": 80
+    },
+    {
+      "mobId": 2433,
+      "levelLimit": 80
+    },
+    {
+      "mobId": 2434,
+      "levelLimit": 80
+    },
+    {
+      "mobId": 2451,
+      "levelLimit": 80
+    },
+    {
+      "mobId": 2452,
+      "levelLimit": 80
+    },
+    {
+      "mobId": 2453,
+      "levelLimit": 80
+    },
+    {
+      "mobId": 2454,
+      "levelLimit": 80
+    },
+    {
+      "mobId": 2475,
+      "levelLimit": 85
+    },
+    {
+      "mobId": 2493,
+      "levelLimit": 90
+    },
+    {
+      "mobId": 2501,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 2502,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 2503,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 2504,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 2505,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 2506,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 2507,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 2541,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 2542,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 2543,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 2544,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 2545,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 2546,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 2547,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 2591,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 2597,
+      "levelLimit": 75
+    },
+    {
+      "mobId": 2598,
+      "levelLimit": 75
+    }
+  ]
+}
