@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rollMobDrops } from './idle';
+import { rollDropGroups, rollMobDrops } from './idle';
 
 describe('integracja zwykłego i specjalnego dropu potwora', () => {
   it('zachowuje oba dropy w ekwipunku i podsumowaniu łupu', () => {
@@ -40,5 +40,45 @@ describe('integracja zwykłego i specjalnego dropu potwora', () => {
 
     expect(result.inventory.map(item => item.vnum)).toEqual([30050]);
     expect(result.dropped.map(item => item.vnum)).toEqual([30050]);
+  });
+});
+
+
+describe('deterministyczne losowanie tabel dropu', () => {
+  const entry = (itemVnum: number, itemName: string, chanceRaw: number) => ({
+    itemVnum, itemName, quantity: 1, chanceRaw, extraRaw: []
+  });
+
+  it('interpretuje zwykły drop jako szansę chanceRaw / 400 i respektuje granicę rzutu', () => {
+    const groups = [{ type: 'drop' as const, killDrop: null, entries: [entry(30006, 'Ząb Orka', 20000)] }];
+
+    expect(rollDropGroups([], groups, 1, () => 0.4999).dropped.map(item => item.vnum)).toEqual([30006]);
+    expect(rollDropGroups([], groups, 1, () => 0.5).dropped).toEqual([]);
+  });
+
+  it('wybiera dokładnie jeden wpis z grupy kill według wag chanceRaw po udanym triggerze', () => {
+    const groups = [{
+      type: 'kill' as const,
+      killDrop: 2,
+      entries: [entry(30006, 'Ząb Orka', 1), entry(30050, 'Matowy Lód', 3)]
+    }];
+    const rolls = [0.1, 0.75];
+
+    const result = rollDropGroups([], groups, 1, () => rolls.shift() ?? 0);
+
+    expect(result.dropped).toHaveLength(1);
+    expect(result.dropped[0].vnum).toBe(30050);
+  });
+
+  it('nie wykonuje grupy limit przed osiągnięciem wymaganego poziomu', () => {
+    const groups = [{
+      type: 'limit' as const,
+      killDrop: null,
+      levelLimit: 50,
+      entries: [entry(30006, 'Ząb Orka', 10000)]
+    }];
+
+    expect(rollDropGroups([], groups, 49, () => 0).dropped).toEqual([]);
+    expect(rollDropGroups([], groups, 50, () => 0).dropped.map(item => item.vnum)).toEqual([30006]);
   });
 });
