@@ -7,10 +7,15 @@ const drops = read('../public/data/drop_tables.json');
 const report = read('../public/data/drop_import_report.json');
 const items = read('../public/data/proto_items.json');
 const mobs = read('../public/data/proto_mobs.json');
+const levelLimits = read('../public/data/drop_level_limits.json');
+const levelLimitByMob = new Map(levelLimits.records.map(row => [row.mobId, row.levelLimit]));
 const itemIds = new Set(items.records.map(item => item.id));
 const mobIds = new Set(mobs.records.map(mob => mob.id));
 const activeGroups = drops.records.filter(group =>
   (group.type === 'drop' || group.type === 'kill') && Array.isArray(group.entries) && group.entries.length > 0
+);
+const runtimeGroups = drops.records.filter(group =>
+  (group.type === 'drop' || group.type === 'kill' || group.type === 'limit') && Array.isArray(group.entries) && group.entries.length > 0 && (group.type !== 'limit' || Number.isSafeInteger(levelLimitByMob.get(group.mobId)))
 );
 const countEntries = records => records.reduce((sum, group) => sum + (group.entries?.length ?? 0), 0);
 const sourceMobIds = new Set(drops.records.map(group => group.mobId).filter(Number.isSafeInteger));
@@ -34,8 +39,8 @@ test('drop metadata and import report match the committed source data', () => {
   assert.deepEqual(drops.meta.counts.groupsByType, report.counts.groupsByType);
 });
 
-test('every executable drop/kill entry references a real, available proto item', () => {
-  for (const group of activeGroups) {
+test('every executable drop/kill/limit entry references a real, available proto item', () => {
+  for (const group of runtimeGroups) {
     for (const entry of group.entries) {
       assert.ok(Number.isSafeInteger(entry.itemVnum) && entry.itemVnum > 0, 'positive integer item VNUM');
       assert.ok(itemIds.has(entry.itemVnum), `missing item_proto VNUM ${entry.itemVnum}`);
@@ -46,11 +51,14 @@ test('every executable drop/kill entry references a real, available proto item',
   }
 });
 
-test('executable groups have safe trigger data and known source group types', () => {
+test('executable groups have safe trigger data, level gates and known source group types', () => {
   const allowedTypes = new Set(['drop', 'kill', 'limit', null]);
   for (const group of drops.records) {
     assert.ok(allowedTypes.has(group.type), `unknown drop group type ${group.type}`);
     assert.ok(Array.isArray(group.entries), 'entries must be an array');
+    if (group.type === 'limit' && group.entries.length) {
+      assert.ok(Number.isSafeInteger(levelLimitByMob.get(group.mobId)) && levelLimitByMob.get(group.mobId) >= 0, `limit group ${group.mobId} needs a verified player level threshold`);
+    }
     if (group.type === 'kill' && group.entries.length) {
       assert.ok(Number.isSafeInteger(group.killDrop) && group.killDrop > 0, 'active kill group needs a positive trigger denominator');
       assert.ok(group.entries.reduce((sum, entry) => sum + entry.chanceRaw, 0) > 0, 'kill weights must have a positive sum');
@@ -58,17 +66,20 @@ test('executable groups have safe trigger data and known source group types', ()
   }
 });
 
-test('unresolved and unsupported source rows remain visible but are not executable rewards', () => {
+test('unresolved source rows remain visible while unsupported groups stay non-executable', () => {
   assert.equal(activeGroups.filter(group => !Number.isSafeInteger(group.mobId)).length, 6);
   assert.equal(activeGroups.filter(group => Number.isSafeInteger(group.mobId) && !mobIds.has(group.mobId)).length, 1);
   assert.ok(drops.records.some(group => group.type === 'limit'));
   assert.ok(drops.records.some(group => group.type === null));
+  assert.equal(levelLimits.records.length, 71);
+  assert.equal(drops.records.filter(group => group.type === 'limit' && !levelLimitByMob.has(group.mobId)).length, 0);
 });
 
 const bosses = read('../public/data/bosses.json');
 const bossGroups = new Map();
 for (const group of drops.records) {
-  if (!Number.isSafeInteger(group.mobId) || (group.type !== 'drop' && group.type !== 'kill')) continue;
+  if (!Number.isSafeInteger(group.mobId) || (group.type !== 'drop' && group.type !== 'kill' && group.type !== 'limit')) continue;
+  if (group.type === 'limit' && !levelLimitByMob.has(group.mobId)) continue;
   const list = bossGroups.get(group.mobId) ?? [];
   list.push(group);
   bossGroups.set(group.mobId, list);
@@ -79,10 +90,10 @@ const activeBossGroups = bossRows.flatMap(row => row.groups).filter(group => gro
 
 test('boss drop joins stay exact-VNUM and every reward item exists in item_proto', () => {
   assert.equal(bosses.length, 626);
-  assert.equal(bossRows.reduce((sum, row) => sum + row.groups.length, 0), 54);
-  assert.equal(bossesWithActiveDrops.length, 43);
-  assert.equal(activeBossGroups.length, 54);
-  assert.equal(countEntries(activeBossGroups), 882);
+  assert.equal(bossRows.reduce((sum, row) => sum + row.groups.length, 0), 61);
+  assert.equal(bossesWithActiveDrops.length, 47);
+  assert.equal(activeBossGroups.length, 61);
+  assert.equal(countEntries(activeBossGroups), 942);
   for (const row of bossRows) {
     assert.ok(mobIds.has(Number(row.boss.id)), `boss VNUM missing from mob_proto: ${row.boss.id}`);
     for (const group of row.groups) {
