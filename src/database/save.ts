@@ -207,7 +207,30 @@ function readTargetMob(value: unknown): MobCombatTarget {
 }
 
 export async function getCharacter() { return (await db.characters.toArray())[0] ?? null; }
-export async function saveCharacter(character: CharacterSave) { await db.characters.put({ ...character, updatedAt: new Date().toISOString() }); }
+
+// Dexie transactions serialize their own writes, but callers can enqueue snapshots
+// from independent UI paths (the one-second simulation timer and user actions).
+// Keep writes for each character in invocation order so a slower earlier write
+// cannot finish after and overwrite a later save.
+const pendingCharacterWrites = new Map<string, Promise<void>>();
+
+export async function flushCharacterWrites() {
+  await Promise.all([...pendingCharacterWrites.values()].map(write => write.catch(() => undefined)));
+}
+
+export async function saveCharacter(character: CharacterSave) {
+  const snapshot = { ...character, updatedAt: new Date().toISOString() };
+  const previous = pendingCharacterWrites.get(character.id) ?? Promise.resolve();
+  const write = previous.catch(() => undefined).then(async () => {
+    await db.characters.put(snapshot);
+  });
+  pendingCharacterWrites.set(character.id, write);
+  try {
+    await write;
+  } finally {
+    if (pendingCharacterWrites.get(character.id) === write) pendingCharacterWrites.delete(character.id);
+  }
+}
 export async function exportSave() {
   const payload = { format: 'metin2-idle-save', version: 2, exportedAt: new Date().toISOString(), characters: await db.characters.toArray() };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -219,6 +242,8 @@ export async function importSave(file: File) {
   if (!isRecord(parsed) || parsed.format !== 'metin2-idle-save' || ![1, 2].includes(Number(parsed.version)) || !Array.isArray(parsed.characters)) {
     throw new Error('Nieprawidłowy plik zapisu.');
   }
+  // Wait for pending autosaves before replacing the local records with the imported snapshot.
+  await flushCharacterWrites();
   // Validate every character before opening the transaction so a bad record cannot partially import a save.
   const characters = parsed.characters.map(normalizeCharacter);
   await db.transaction('rw', db.characters, async () => {
