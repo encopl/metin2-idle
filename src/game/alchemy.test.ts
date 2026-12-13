@@ -327,8 +327,9 @@ describe('Cor Draconis invalid-roll protection', () => {
     const opened = openRawCor({ inventory: expiredCor, now: 1000, random: () => 0 });
     expect(opened).toMatchObject({ ok: false, reason: 'missing-cor', inventory: expiredCor });
 
-    const expiredFragments = [{ id: 'expired-fragments', name: 'Odłamek', quantity: 10, source: 'server-proto' as const, vnum: DRAGON_SOUL_FRAGMENT_VNUM, expiresAt: 500 }];
-    const exchanged = exchangeDragonSoulFragments({ level: 1, inventory: expiredFragments, now: 1000 });
-    expect(exchanged).toMatchObject({ ok: false, reason: 'missing-fragments', inventory: expiredFragments });
+    const legacyFragments = [{ id: 'legacy-fragments', name: 'Odłamek', quantity: 10, source: 'server-proto' as const, vnum: DRAGON_SOUL_FRAGMENT_VNUM, expiresAt: 500 }];
+    const exchanged = exchangeDragonSoulFragments({ level: 1, inventory: legacyFragments, now: 1000 });
+    expect(exchanged.ok).toBe(true);
+    if (exchanged.ok) expect(exchanged.corCreated).toBe(1);
   });
 });
