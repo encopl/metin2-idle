@@ -341,6 +341,8 @@ export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup
     const name = entry.itemName?.trim() || `Przedmiot VNUM ${entry.itemVnum}`;
     const matching = next.filter(item =>
       item.vnum === entry.itemVnum &&
+      item.name === name &&
+      item.source === 'server-proto' &&
       (item.refineLevel ?? 0) === 0 &&
       item.expiresAt === undefined &&
       !item.dragonSoulAdditionalApplies?.length &&
@@ -355,7 +357,7 @@ export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup
       // Keep malformed or overflow-prone legacy stacks untouched; new loot starts in a clean stack.
       next.push({ id: crypto.randomUUID(), name, quantity: entry.quantity, source: 'server-proto', vnum: entry.itemVnum });
     }
-    const alreadyDropped = dropped.find(item => item.vnum === entry.itemVnum && Number.isSafeInteger(item.quantity + entry.quantity));
+    const alreadyDropped = dropped.find(item => item.vnum === entry.itemVnum && item.name === name && item.source === 'server-proto' && Number.isSafeInteger(item.quantity + entry.quantity));
     if (alreadyDropped) alreadyDropped.quantity += entry.quantity;
     else dropped.push({ id: crypto.randomUUID(), name, quantity: entry.quantity, source: 'server-proto', vnum: entry.itemVnum });
   };
