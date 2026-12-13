@@ -1328,7 +1328,7 @@ describe('łączenie dropów w ekwipunku', () => {
   it('zużywa skrzynię, gdy nie wypadnie Boczuś, i nie przyznaje bonusu', () => {
     const now = 2_000_000;
     const initial = character({ inventory: [{ id: 'chest-fail', name: 'Skrzynia Zwierzaka', quantity: 1, source: 'game-balance' }] });
-    const opened = openPetChest(initial, 'chest-fail', now, () => 0.1);
+    const opened = openPetChest(initial, 'chest-fail', now, () => 0.16);
     expect(opened.reward).toBeNull();
     expect(opened.character.inventory).toHaveLength(0);
     expect(opened.character.timedExpeditionBuffs ?? []).toHaveLength(0);
