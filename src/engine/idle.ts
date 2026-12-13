@@ -76,10 +76,11 @@ export function mobRaceDamageBonus(c: CharacterSave, target: Pick<MobCombatTarge
 export function mobElementResistance(c: CharacterSave, target: Pick<MobCombatTarget, 'element'>): number {
   const applyType = target.element ? MOB_ELEMENT_RESIST_APPLY[target.element] : undefined;
   if (!applyType) return 0;
-  const total = Object.values(c.equipment ?? {}).reduce((sum, item) =>
+  const equipmentTotal = Object.values(c.equipment ?? {}).reduce((sum, item) =>
     sum + (item?.applies ?? []).reduce((value, apply) =>
       value + (apply.type === applyType && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
-  return Math.max(0, Math.min(MOB_MAX_ELEMENTAL_RESISTANCE, total));
+  const alchemyTotal = activeDragonSoulBonuses(c.alchemy, c.inventory).resistances[target.element!];
+  return Math.max(0, Math.min(MOB_MAX_ELEMENTAL_RESISTANCE, equipmentTotal + alchemyTotal));
 }
 
 const MOB_WEAPON_RESIST_KEY: Record<string, string> = {
