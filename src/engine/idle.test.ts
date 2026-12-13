@@ -1305,7 +1305,7 @@ describe('łączenie dropów w ekwipunku', () => {
     expect(mobRaceDamageBonus(reward.character, { raceBonus: 'APPLY_ATTBONUS_UNDEAD' })).toBe(10);
   });
 
-  it('dodaje Skrzynię Zwierzaka do bonusów każdej wyprawy i po otwarciu daje Boczusia na 7 dni', () => {
+  it('dodaje Skrzynię Zwierzaka do bonusów każdej wyprawy, a otwarcie ma 10% szansy na Boczusia', () => {
     const now = Date.now();
     for (const kind of ['training', 'exploration', 'hunt'] as const) {
       const expedition = startExpedition(character(), 'Wyprawa', 1800, now, kind).expedition!;
@@ -1314,7 +1314,7 @@ describe('łączenie dropów w ekwipunku', () => {
       expect(chestReward.reward).toBe('Skrzynia Zwierzaka');
       const chest = chestReward.character.inventory.find(item => item.name === 'Skrzynia Zwierzaka');
       expect(chest).toBeDefined();
-      const opened = openPetChest(chestReward.character, chest!.id, now);
+      const opened = openPetChest(chestReward.character, chest!.id, now, () => 0.09);
       expect(opened.reward).toBe('Boczuś (7 dni)');
       expect(opened.character.inventory.some(item => item.name === 'Skrzynia Zwierzaka')).toBe(false);
       expect(opened.character.timedExpeditionBuffs?.find(buff => buff.id === 'boczus')).toMatchObject({
@@ -1325,10 +1325,19 @@ describe('łączenie dropów w ekwipunku', () => {
     }
   });
 
-  it('przedłuża aktywnego Boczusia o kolejne siedem dni po ponownym otwarciu skrzyni', () => {
+  it('zużywa skrzynię, gdy nie wypadnie Boczuś, i nie przyznaje bonusu', () => {
     const now = 2_000_000;
-    const first = openPetChest(character({ inventory: [{ id: 'chest-1', name: 'Skrzynia Zwierzaka', quantity: 1, source: 'game-balance' }] }), 'chest-1', now);
-    const second = openPetChest({ ...first.character, inventory: [{ id: 'chest-2', name: 'Skrzynia Zwierzaka', quantity: 1, source: 'game-balance' }] }, 'chest-2', now + 1000);
+    const initial = character({ inventory: [{ id: 'chest-fail', name: 'Skrzynia Zwierzaka', quantity: 1, source: 'game-balance' }] });
+    const opened = openPetChest(initial, 'chest-fail', now, () => 0.1);
+    expect(opened.reward).toBeNull();
+    expect(opened.character.inventory).toHaveLength(0);
+    expect(opened.character.timedExpeditionBuffs ?? []).toHaveLength(0);
+  });
+
+  it('przedłuża aktywnego Boczusia o kolejne siedem dni po ponownym trafieniu', () => {
+    const now = 2_000_000;
+    const first = openPetChest(character({ inventory: [{ id: 'chest-1', name: 'Skrzynia Zwierzaka', quantity: 1, source: 'game-balance' }] }), 'chest-1', now, () => 0);
+    const second = openPetChest({ ...first.character, inventory: [{ id: 'chest-2', name: 'Skrzynia Zwierzaka', quantity: 1, source: 'game-balance' }] }, 'chest-2', now + 1000, () => 0);
     expect(second.character.timedExpeditionBuffs?.filter(buff => buff.id === 'boczus')).toHaveLength(1);
     expect(second.character.timedExpeditionBuffs?.find(buff => buff.id === 'boczus')?.expiresAt).toBe(now + 14 * 24 * 60 * 60 * 1000);
   });
