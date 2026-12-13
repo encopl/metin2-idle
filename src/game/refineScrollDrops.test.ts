@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { eligibleRefineScrollDrops, REFINE_SCROLL_DROP_CHANCE, rollRefineScrollDrop } from './refineScrollDrops';
+
+describe('drop zwojów ulepszania', () => {
+  it('blokuje specjalne dropy z mobów przed osiągnięciem 50 poziomu postaci', () => {
+    expect(eligibleRefineScrollDrops({ source: 'mob', characterLevel: 49, sourceLevel: 90 })).toEqual([]);
+  });
+
+  it('odblokowuje losową pulę mobów po osiągnięciu poziomu 50', () => {
+    expect(eligibleRefineScrollDrops({ source: 'mob', characterLevel: 50, sourceLevel: 20 })).toEqual(
+      expect.arrayContaining(['chukbok', 'yongsin', 'musin', 'yagong', 'blue-dragon'])
+    );
+  });
+
+  it('daje Zwój Błogosławieństwa z Metinów od poziomu 50', () => {
+    expect(eligibleRefineScrollDrops({ source: 'metin', characterLevel: 1, sourceLevel: 49 })).not.toContain('chukbok');
+    expect(eligibleRefineScrollDrops({ source: 'metin', characterLevel: 1, sourceLevel: 50 })).toContain('chukbok');
+  });
+
+  it('daje Zwój Błogosławieństwa z bossów od poziomu 50 oraz Memo z każdego bossa', () => {
+    expect(eligibleRefineScrollDrops({ source: 'boss', characterLevel: 1, sourceLevel: 49 })).toEqual(['memo']);
+    expect(eligibleRefineScrollDrops({ source: 'boss', characterLevel: 1, sourceLevel: 50 })).toContain('chukbok');
+    expect(eligibleRefineScrollDrops({ source: 'boss', characterLevel: 1, sourceLevel: 1 })).toContain('memo');
+  });
+
+  it('wymaga poziomu postaci i Metina/bossa 75 dla Magicznego Żelaza', () => {
+    expect(eligibleRefineScrollDrops({ source: 'metin', characterLevel: 74, sourceLevel: 90 })).not.toContain('hyuniron-china');
+    expect(eligibleRefineScrollDrops({ source: 'metin', characterLevel: 75, sourceLevel: 74 })).not.toContain('hyuniron-china');
+    expect(eligibleRefineScrollDrops({ source: 'metin', characterLevel: 75, sourceLevel: 75 })).toContain('hyuniron-china');
+    expect(eligibleRefineScrollDrops({ source: 'boss', characterLevel: 75, sourceLevel: 75 })).toContain('hyuniron-china');
+  });
+
+  it('losuje jeden przedmiot z puli i scala go w ekwipunku', () => {
+    const context = { source: 'boss' as const, characterLevel: 75, sourceLevel: 80 };
+    const first = rollRefineScrollDrop([], context, 0, 0);
+    expect(first.dropped).toHaveLength(1);
+    expect(first.inventory[0].quantity).toBe(1);
+    const second = rollRefineScrollDrop(first.inventory, context, 0, 0);
+    expect(second.inventory).toHaveLength(1);
+    expect(second.inventory[0].quantity).toBe(2);
+  });
+
+  it('stosuje jawny 5-procentowy autorski rate i nie dropi przy wyniku granicznym', () => {
+    expect(REFINE_SCROLL_DROP_CHANCE).toBe(5);
+    expect(rollRefineScrollDrop([], { source: 'mob', characterLevel: 50, sourceLevel: 50 }, 5, 0).dropped).toHaveLength(0);
+    expect(rollRefineScrollDrop([], { source: 'mob', characterLevel: 50, sourceLevel: 50 }, 4.99, 0).dropped).toHaveLength(1);
+  });
+
+  it('nie daje Magicznego Żelaza z mobów', () => {
+    expect(eligibleRefineScrollDrops({ source: 'mob', characterLevel: 99, sourceLevel: 99 })).not.toContain('hyuniron-china');
+  });
+});
