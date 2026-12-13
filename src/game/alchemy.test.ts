@@ -51,14 +51,12 @@ describe('Dragon Soul alchemy', () => {
     expect(converted.inventory).toContainEqual(expect.objectContaining({ vnum: RAW_COR_DRACONIS_VNUM, quantity: 1 }));
   });
 
-  it('stores fragments below level 30 and converts them after reaching level 30', () => {
+  it('automatically converts every complete bundle even below level 30', () => {
     const now = 12_000;
     const inventory = fragments(20);
-    const lowLevel = autoConvertDragonSoulFragments(inventory, emptyAlchemySave(now), 29, now);
-    expect(lowLevel.corCreated).toBe(0);
-    expect(lowLevel.inventory).toEqual(inventory);
-    const converted = autoConvertDragonSoulFragments(lowLevel.inventory, lowLevel.alchemy, 30, now);
+    const converted = autoConvertDragonSoulFragments(inventory, emptyAlchemySave(now), 1, now);
     expect(converted.corCreated).toBe(2);
+    expect(converted.inventory.filter(item => item.vnum === RAW_COR_DRACONIS_VNUM)).toHaveLength(2);
     expect(converted.inventory.some(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM)).toBe(false);
   });
 
