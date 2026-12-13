@@ -41,9 +41,10 @@ it('does not allow a later research stage before its prerequisite', () => {
   expect(result.inventory[0].quantity).toBe(3);
 });
 
-it('configures both shipped research tasks with a 12-hour success cooldown', () => {
-  expect(BIOLOGIST_TASKS).toHaveLength(2);
-  expect(BIOLOGIST_TASKS.every(row => row.cooldownMs === 12 * 60 * 60 * 1000)).toBe(true);
+it('configures four official research stages with their respective success cooldowns', () => {
+  expect(BIOLOGIST_TASKS).toHaveLength(4);
+  expect(BIOLOGIST_TASKS.slice(0, 2).every(row => row.cooldownMs === 12 * 60 * 60 * 1000)).toBe(true);
+  expect(BIOLOGIST_TASKS.slice(2).every(row => row.cooldownMs === 22 * 60 * 60 * 1000)).toBe(true);
 });
 
 
@@ -80,7 +81,12 @@ describe('official Biologist cooldown rules', () => {
 });
 
 
-it('configures verified ebonite chest rewards for the first two official research tasks', () => {
-  expect(BIOLOGIST_TASKS[0].rewardItems).toEqual([{ vnum: 50109, name: 'Czerw. Ebonit. Szkatuła', quantity: 1 }]);
-  expect(BIOLOGIST_TASKS[1].rewardItems).toEqual([{ vnum: 50110, name: 'Drog. Ebonit. Szkatułka', quantity: 1 }]);
+it('configures verified ebonite chest rewards and exact proto materials for all four stages', () => {
+  expect(BIOLOGIST_TASKS.map(row => row.rewardItems?.[0]?.vnum)).toEqual([50109, 50110, 50111, 50112]);
+  expect(BIOLOGIST_TASKS.slice(2).map(row => ({ item: row.itemVnum, stone: row.completionItemVnum, count: row.requiredCount, level: row.levelRequired, prerequisite: row.requiresTaskId }))).toEqual([
+    { item: 30015, stone: 30222, count: 15, level: 50, prerequisite: 'biologist-research-2' },
+    { item: 30050, stone: 30223, count: 20, level: 60, prerequisite: 'biologist-research-3' }
+  ]);
+  expect(BIOLOGIST_TASKS[2].reward).toEqual({ defense: 60 });
+  expect(BIOLOGIST_TASKS[3].reward).toEqual({ attack: 50 });
 });
