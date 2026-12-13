@@ -2739,6 +2739,31 @@ describe('hunt target advisor', () => {
     expect(killTime(22)).toBeCloseTo(killTime(20) / 1.5);
   });
 
+  it('includes magic attack and elemental resistance in estimated survival time', () => {
+    const mob = {
+      id: 25, name: 'Magiczny wiatr', level: 30, hp: 1000, damageMin: 100, damageMax: 100,
+      defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null,
+      type: 'MONSTER', battleType: 'MAGIC', element: 'wind'
+    };
+    const base = rankHuntTargets(character({
+      level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200
+    }), [mob])[0];
+    const resistant = rankHuntTargets(character({
+      level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200,
+      equipment: {
+        body: {
+          vnum: 13, name: 'Pancerz antymagiczny', slot: 'body',
+          applies: [
+            { type: 'APPLY_RESIST_MAGIC', value: 50 },
+            { type: 'APPLY_RESIST_WIND', value: 50 }
+          ], values: []
+        }
+      }
+    }), [mob])[0];
+
+    expect(resistant.estimatedSurvivalSeconds).toBeCloseTo(base.estimatedSurvivalSeconds * 4);
+  });
+
   it('includes deterministic monster damage reduction in estimated survival time', () => {
     const mob = {
       id: 24, name: 'Silny potwór', level: 30, hp: 1000, damageMin: 100, damageMax: 100,
