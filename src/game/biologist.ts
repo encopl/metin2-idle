@@ -4,14 +4,14 @@ export interface BiologistBonus { attack?: number; defense?: number; maxHp?: num
 export interface BiologistTask {
   id: string; title: string; levelRequired: number; itemVnum: number; itemName: string;
   requiredCount: number; acceptanceChance: number; cooldownMs: number; reward: BiologistBonus;
-  completionItemVnum?: number; completionItemName?: string;
+  completionItemVnum?: number; completionItemName?: string; requiresTaskId?: string;
   source: 'wiki' | 'idle-balance'; sourceUrl?: string;
 }
 export interface BiologistSave { taskId: string | null; acceptedCount: number; nextAttemptAt: number; completedTaskIds: string[]; awaitingCompletionItem?: boolean; permanentBonus: Required<BiologistBonus> }
 export interface BiologistTurnInResult { ok: boolean; reason?: 'invalid-task' | 'level' | 'cooldown' | 'missing-item' | 'missing-completion-item'; inventory: InventoryEntry[]; progress: BiologistSave; accepted: boolean; completed: boolean; chance: number }
 export const emptyBiologistSave = (): BiologistSave => ({ taskId: null, acceptedCount: 0, nextAttemptAt: 0, completedTaskIds: [], permanentBonus: { attack: 0, defense: 0, maxHp: 0, maxMp: 0, moveSpeedPercent: 0, attackSpeedPercent: 0 } });
 function validTask(task: BiologistTask): boolean {
-  return Boolean(task.id.trim() && task.title.trim() && task.itemName.trim()) && Number.isSafeInteger(task.levelRequired) && task.levelRequired >= 1 && Number.isSafeInteger(task.itemVnum) && task.itemVnum > 0 && Number.isSafeInteger(task.requiredCount) && task.requiredCount > 0 && Number.isFinite(task.acceptanceChance) && task.acceptanceChance >= 0 && task.acceptanceChance <= 100 && Number.isSafeInteger(task.cooldownMs) && task.cooldownMs >= 0 && Object.values(task.reward).every(value => value === undefined || (Number.isFinite(value) && value >= 0));
+  return Boolean(task.id.trim() && task.title.trim() && task.itemName.trim() && (!task.requiresTaskId || task.requiresTaskId !== task.id)) && Number.isSafeInteger(task.levelRequired) && task.levelRequired >= 1 && Number.isSafeInteger(task.itemVnum) && task.itemVnum > 0 && Number.isSafeInteger(task.requiredCount) && task.requiredCount > 0 && Number.isFinite(task.acceptanceChance) && task.acceptanceChance >= 0 && task.acceptanceChance <= 100 && Number.isSafeInteger(task.cooldownMs) && task.cooldownMs >= 0 && Object.values(task.reward).every(value => value === undefined || (Number.isFinite(value) && value >= 0));
 }
 function consumeOne(inventory: InventoryEntry[], vnum: number): InventoryEntry[] | null {
   const index = inventory.findIndex(item => item.vnum === vnum && Number.isSafeInteger(item.quantity) && item.quantity > 0);
@@ -27,7 +27,7 @@ export function turnInBiologistItem(input: { level: number; inventory: Inventory
   if (!validTask(task)) return fail('invalid-task');
   if (!Number.isSafeInteger(input.level) || input.level < task.levelRequired) return fail('level');
   if (progress.nextAttemptAt > now) return fail('cooldown');
-  if (progress.completedTaskIds.includes(task.id)) return fail('invalid-task');
+  if (progress.completedTaskIds.includes(task.id) || (task.requiresTaskId && !progress.completedTaskIds.includes(task.requiresTaskId))) return fail('invalid-task');
   if (progress.taskId === task.id && progress.awaitingCompletionItem) {
     if (task.completionItemVnum === undefined) return fail('invalid-task');
     const finalInventory = consumeOne(input.inventory, task.completionItemVnum);
@@ -45,6 +45,6 @@ export function turnInBiologistItem(input: { level: number; inventory: Inventory
   if (completed && task.completionItemVnum !== undefined) { next.awaitingCompletionItem = true; next.nextAttemptAt = 0; }
   else if (completed) { next.completedTaskIds.push(task.id); next.taskId = null; next.acceptedCount = 0; next.nextAttemptAt = 0; for (const key of ['attack', 'defense', 'maxHp', 'maxMp', 'moveSpeedPercent', 'attackSpeedPercent'] as const) next.permanentBonus[key] += task.reward[key] ?? 0; }
   else next.nextAttemptAt = now + task.cooldownMs;
-  return { ok: true, inventory, progress: next, accepted: true, completed, chance };
+  return { ok: true, inventory, progress: next, accepted: true, completed: completed && task.completionItemVnum === undefined, chance };
 }
 export function biologistCooldownLeft(progress: BiologistSave | null | undefined, now = Date.now()): number { return Math.max(0, (progress?.nextAttemptAt ?? 0) - now); }
