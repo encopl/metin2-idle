@@ -572,6 +572,14 @@ export default function App() {
     if (next) { setCharacter(next); setMessage(next.alchemy?.activeUntil && next.alchemy.activeUntil > now ? 'Koło Smoczej Alchemii aktywowane na 24 godziny.' : 'Najpierw załóż co najmniej jeden Smoczy Kamień.'); }
   }
   const nav: {id:Tab,label:string,icon:string}[] = [{id:'postac',label:'Postać',icon:'♟'},{id:'wyprawy',label:'Wyprawy',icon:'⚔'},{id:'ekwipunek',label:'Ekwipunek',icon:'▦'},{id:'alchemia',label:'Alchemia',icon:'💎'},{id:'bestiariusz',label:'Bestiariusz',icon:'☠'},{id:'questy',label:'Questy',icon:'📜'},{id:'biolog',label:'Biolog',icon:'🧪'},{id:'swiat',label:'Świat',icon:'🌍'},{id:'ustawienia',label:'Opcje',icon:'⚙'}];
+  const alchemySave = character?.alchemy ?? emptyAlchemySave(now);
+  const alchemyFragments = character?.inventory.reduce((sum, item) => sum + (item.vnum === DRAGON_SOUL_FRAGMENT_VNUM ? item.quantity : 0), 0) ?? 0;
+  const rawCorCount = character?.inventory.reduce((sum, item) => sum + (item.vnum === RAW_COR_DRACONIS_VNUM ? item.quantity : 0), 0) ?? 0;
+  const alchemyDailyUsed = alchemySave.dailyResetAt > now ? alchemySave.dailyFragmentsExchanged : 0;
+  const equippedAlchemyStone = (type: typeof DRAGON_SOUL_TYPES[number]['type']) => {
+    const id = alchemySave.equippedStoneIds[type];
+    return character?.inventory.find(item => item.id === id);
+  };
   const progress = character ? Math.min(100, character.exp / expNeededFor(character.level) * 100) : 0;
   const effectiveMaxHp = character ? Math.max(1, character.maxHp + characterBonuses(character).maxHp) : 1;
   const effectiveMaxMp = character ? Math.max(1, character.maxMp + characterBonuses(character).maxMp) : 1;
