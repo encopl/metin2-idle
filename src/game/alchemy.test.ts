@@ -84,8 +84,21 @@ describe('Dragon Soul alchemy', () => {
     const inventory: InventoryEntry[] = [{ id: 'fragments', name: 'Odłamek Smocz. Kamienia', quantity: 25, source: 'server-proto', vnum: DRAGON_SOUL_FRAGMENT_VNUM, expiresAt: now + 60_000 }];
     const result = autoConvertDragonSoulFragments(inventory, emptyAlchemySave(now), 30, now);
     expect(result.corCreated).toBe(2);
+    expect(result.alchemy.dailyFragmentsExchanged).toBe(20);
     expect(result.inventory.filter(item => item.vnum === RAW_COR_DRACONIS_VNUM).reduce((sum, item) => sum + item.quantity, 0)).toBe(2);
     expect(result.inventory.find(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM)?.quantity).toBe(5);
+  });
+
+  it('enforces level 30 and the daily fragment cap for automatic conversion', () => {
+    const now = 12_000;
+    const inventory = fragments(20);
+    const lowLevel = autoConvertDragonSoulFragments(inventory, emptyAlchemySave(now), 29, now);
+    expect(lowLevel.corCreated).toBe(0);
+    expect(lowLevel.inventory).toEqual(inventory);
+    const cappedSave = { ...emptyAlchemySave(now), dailyFragmentsExchanged: DRAGON_SOUL_DAILY_FRAGMENT_LIMIT };
+    const capped = autoConvertDragonSoulFragments(inventory, cappedSave, 30, now);
+    expect(capped.corCreated).toBe(0);
+    expect(capped.inventory).toEqual(inventory);
   });
 
   it('opens boss Cor into a legendary-or-better-class stone and consumes one Cor', () => {
