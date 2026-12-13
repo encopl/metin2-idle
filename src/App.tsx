@@ -324,12 +324,12 @@ export default function App() {
       if (!result.ok) { message = result.reason; return current; }
       let inventory = current.inventory.map(item => item.id === entry.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
       if (result.success) {
-        inventory = addSafeInventoryUnit(inventory, {
+        inventory = addInventoryUnitSafely(inventory, {
           id: '', name: nextProto.name ?? `Przedmiot ${nextProto.id}`, quantity: 1,
           source: 'server-proto', vnum: nextProto.id, refineLevel: result.nextLevel
         });
       } else {
-        inventory = addSafeInventoryUnit(inventory, { ...entry, id: '', quantity: 1, refineLevel: level });
+        inventory = addInventoryUnitSafely(inventory, { ...entry, id: '', quantity: 1, refineLevel: level });
       }
       message = result.message;
       return { ...current, inventory, yang: current.yang - result.yangSpent, lastSimulatedAt: Date.now() };
