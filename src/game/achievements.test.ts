@@ -69,6 +69,15 @@ describe('osiągnięcia', () => {
     expect(claim?.save.claimedItemIds).toEqual(['hundred-blades']);
   });
 
+  it('zbiorczo przyznaje nowe przedmioty za stare osiągnięcia bez ponownego EXP/Yang', () => {
+    const legacy = { unlockedIds: ['hundred-blades'], claimedIds: ['hundred-blades'], claimedItemIds: [] };
+    const result = claimAllAchievementRewards(legacy);
+    expect(result?.baseRewardAchievements).toEqual([]);
+    expect(result?.rewardItems).toEqual([{vnum:25040,name:'Zwój Błogosławieństwa',quantity:2}]);
+    expect(result?.save.claimedIds).toEqual(['hundred-blades']);
+    expect(result?.save.claimedItemIds).toEqual(['hundred-blades']);
+  });
+
   it('daje broń do wyboru zgodną z klasą na 30 i 75 poziomie', () => {
     const unlocked = { unlockedIds: ['weapon-30','weapon-75'], claimedIds: [], claimedItemIds: [] };
     const ninja30 = achievementWeaponChoices('weapon-30','ninja');
