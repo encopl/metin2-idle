@@ -36,7 +36,7 @@ export interface HuntQuestSave {
 export interface CampaignSave { completedChapterIds: string[]; activeChapterId: string | null; progress: number }
 export interface StoryQuestSave { activeQuestId: string | null; progress: number; completedIds: string[]; pendingDecisionId?: string | null; decisions?: Record<string, string> }
 export interface SideQuestSave { activeQuestId: string | null; progress: number; completedIds: string[] }
-export interface AchievementSave { unlockedIds: string[]; claimedIds: string[] }
+export interface AchievementSave { unlockedIds: string[]; claimedIds: string[]; claimedItemIds: string[] }
 export interface CharacterSave {
   biologist?: import('../game/biologist').BiologistSave;
   huntQuests?: HuntQuestSave;
@@ -214,6 +214,13 @@ class GameDatabase extends Dexie {
       await tx.table('characters').toCollection().modify((c: Partial<CharacterSave>) => {
         c.achievements ??= { unlockedIds: [], claimedIds: [] };
         c.achievements.claimedIds ??= [];
+      });
+    });
+    this.version(25).stores({ characters: 'id, name, updatedAt' }).upgrade(async tx => {
+      await tx.table('characters').toCollection().modify((c: Partial<CharacterSave>) => {
+        c.achievements ??= { unlockedIds: [], claimedIds: [], claimedItemIds: [] };
+        c.achievements.claimedIds ??= [];
+        c.achievements.claimedItemIds ??= [];
       });
     });
   }
