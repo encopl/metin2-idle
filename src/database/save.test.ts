@@ -28,6 +28,19 @@ describe('import zapisu – Smocza Alchemia', () => {
     expect(character.alchemy?.equippedStoneIds.diamond).toBe('raw-diamond');
   });
 
+  it('zachowuje permanentny kamień z legacy expiresAt i jego założenie po imporcie', () => {
+    const character = normalizeCharacter(validSave({
+      inventory: [{
+        id: 'legacy-diamond', name: 'Surowy Smoczy Diament', quantity: 1,
+        source: 'server-proto', vnum: 110042, expiresAt: Date.now() - 60_000
+      }],
+      alchemy: { equippedStoneIds: { diamond: 'legacy-diamond' } }
+    }));
+    expect(character.inventory[0]).toMatchObject({ id: 'legacy-diamond', vnum: 110042 });
+    expect(character.inventory[0].expiresAt).toBeLessThan(Date.now());
+    expect(character.alchemy?.equippedStoneIds.diamond).toBe('legacy-diamond');
+  });
+
   it('odrzuca referencję koła do przedmiotu, który nie jest kamieniem danego rodzaju', () => {
     const now = Date.now();
     const character = normalizeCharacter(validSave({
