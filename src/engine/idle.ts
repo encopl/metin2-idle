@@ -307,7 +307,9 @@ export function rankHuntTargets(
     if (required.some(value => !Number.isSafeInteger(value) || (value as number) < 0) || mob.hp! <= 0) continue;
     if (mob.level !== null && mob.level !== undefined && character.level - mob.level >= 16) continue;
     const baseDamagePerHit = Math.max(1, playerAttack - mob.defense!);
-    const weaponAdjustedDamage = applyMobWeaponResistance(baseDamagePerHit, mobWeaponResistance(character, mob));
+    // Runtime applies the deterministic normal-hit bonus before weapon resistance.
+    const normalHitAdjustedDamage = Math.floor(baseDamagePerHit * (1 + bonuses.normalHitDamageBonusPercent / 100));
+    const weaponAdjustedDamage = applyMobWeaponResistance(normalHitAdjustedDamage, mobWeaponResistance(character, mob));
     const raceBonus = classifyMobRaceFlags(mob.raceFlags, mob.type).raceBonus;
     const raceAdjustedDamage = Math.floor(weaponAdjustedDamage * (1 + mobRaceDamageBonus(character, { raceBonus }, at) / 100));
     const damagePerSecond = raceAdjustedDamage * attacksPerSecond;
