@@ -36,6 +36,22 @@ const equipmentSlots: { id: EquipmentSlot; label: string; wear: string }[] = [
 ];
 const slotForItem = (item: ProtoItem): EquipmentSlot | null => equipmentSlots.find(slot => item.wear?.split('|').map(v => v.trim()).includes(slot.wear))?.id ?? null;
 const fmt = (n: number) => Math.floor(n).toLocaleString('pl-PL');
+function addSafeInventoryUnit(inventory: CharacterSave['inventory'], template: CharacterSave['inventory'][number]) {
+  const canMerge = template.expiresAt === undefined && !template.dragonSoulAdditionalApplies?.length;
+  const existing = canMerge ? inventory.find(item =>
+    item.vnum === template.vnum &&
+    item.name === template.name &&
+    item.source === template.source &&
+    (item.refineLevel ?? 0) === (template.refineLevel ?? 0) &&
+    item.expiresAt === undefined &&
+    !item.dragonSoulAdditionalApplies?.length &&
+    Number.isSafeInteger(item.quantity) &&
+    item.quantity > 0 &&
+    item.quantity < Number.MAX_SAFE_INTEGER
+  ) : undefined;
+  if (existing) return inventory.map(item => item.id === existing.id ? { ...item, quantity: item.quantity + 1 } : item);
+  return [...inventory, { ...template, id: crypto.randomUUID(), quantity: 1 }];
+}
 const applyLabel = (type: string) => ({
   APPLY_ATTBONUS_UNDEAD: 'Silny przeciwko Nieumarłym',
   APPLY_ATTBONUS_DEVIL: 'Silny przeciwko Diabłom',
@@ -308,9 +324,10 @@ export default function App() {
         if (!result.ok) { message = result.reason; return current; }
         let inventory = afterMaterials.map(item => item.id === entry.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
         if (result.success) {
-          const existing = inventory.find(item => item.vnum === nextProto.id && (item.refineLevel ?? 0) === level + 1);
-          if (existing) inventory = inventory.map(item => item.id === existing.id ? { ...item, quantity: item.quantity + 1 } : item);
-          else inventory.push({ id: crypto.randomUUID(), name: nextProto.name ?? `Przedmiot ${nextProto.id}`, quantity: 1, source: 'server-proto', vnum: nextProto.id, refineLevel: level + 1 });
+          inventory = addSafeInventoryUnit(inventory, {
+            id: '', name: nextProto.name ?? `Przedmiot ${nextProto.id}`, quantity: 1,
+            source: 'server-proto', vnum: nextProto.id, refineLevel: level + 1
+          });
         }
         message = result.success
           ? `Ulepszanie udane: ${nextProto.name ?? 'przedmiot'} +${level + 1}. Zużyto materiały i ${fmt(result.yangSpent)} Yang.`
@@ -323,13 +340,12 @@ export default function App() {
       if (!result.ok) { message = result.reason; return current; }
       let inventory = current.inventory.map(item => item.id === entry.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
       if (result.success) {
-        const existing = inventory.find(item => item.vnum === nextProto.id && (item.refineLevel ?? 0) === result.nextLevel);
-        if (existing) inventory = inventory.map(item => item.id === existing.id ? { ...item, quantity: item.quantity + 1 } : item);
-        else inventory.push({ id: crypto.randomUUID(), name: nextProto.name ?? `Przedmiot ${nextProto.id}`, quantity: 1, source: 'server-proto', vnum: nextProto.id, refineLevel: result.nextLevel });
+        inventory = addSafeInventoryUnit(inventory, {
+          id: '', name: nextProto.name ?? `Przedmiot ${nextProto.id}`, quantity: 1,
+          source: 'server-proto', vnum: nextProto.id, refineLevel: result.nextLevel
+        });
       } else {
-        const existing = inventory.find(item => item.vnum === entry.vnum && (item.refineLevel ?? 0) === level);
-        if (existing) inventory = inventory.map(item => item.id === existing.id ? { ...item, quantity: item.quantity + 1 } : item);
-        else inventory.push({ ...entry, id: crypto.randomUUID(), quantity: 1, refineLevel: level });
+        inventory = addSafeInventoryUnit(inventory, { ...entry, id: '', quantity: 1, refineLevel: level });
       }
       message = result.message;
       return { ...current, inventory, yang: current.yang - result.yangSpent, lastSimulatedAt: Date.now() };
