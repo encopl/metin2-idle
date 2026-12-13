@@ -327,9 +327,15 @@ export function rankHuntTargets(
     const magic = battleType === 'MAGIC';
     const incomingDefense = magic ? character.magicDefense + bonuses.magicDefense : character.defense + bonuses.defense;
     const rawIncomingPerHit = specialEnemy ? 0 : Math.max(1, (mob.damageMin! + mob.damageMax!) / 2 - incomingDefense);
+    // Match runtime's deterministic resistance order: attack type, element, then flat hit reduction.
+    const attackResistance = magic
+      ? equipmentApplyResistance(character, 'APPLY_RESIST_MAGIC')
+      : battleType === 'RANGE' ? equipmentApplyResistance(character, 'APPLY_RESIST_BOW') : 0;
+    const attackResistedDamage = applyMobWeaponResistance(rawIncomingPerHit, attackResistance);
+    const elementResistedDamage = applyMobElementResistance(attackResistedDamage, mobElementResistance(character, mob));
     // Runtime applies these deterministic reductions to ordinary monster hits (capped at 90%).
     const incomingReduction = Math.min(90, bonuses.monsterDamageReductionPercent + bonuses.normalHitDefendBonusPercent);
-    const incomingPerHit = rawIncomingPerHit <= 0 ? 0 : Math.max(1, Math.floor(rawIncomingPerHit * (1 - incomingReduction / 100)));
+    const incomingPerHit = elementResistedDamage <= 0 ? 0 : Math.max(1, Math.floor(elementResistedDamage * (1 - incomingReduction / 100)));
     const incomingPerSecond = incomingPerHit / IDLE_BALANCE.enemyAttackEvery;
     const estimatedSurvivalSeconds = incomingPerSecond > 0 ? playerHp / incomingPerSecond : Number.MAX_SAFE_INTEGER;
     const sustainable = Number.isFinite(estimatedKillSeconds) && estimatedKillSeconds < Number.MAX_SAFE_INTEGER && estimatedKillSeconds <= estimatedSurvivalSeconds;
