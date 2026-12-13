@@ -516,6 +516,16 @@ export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup
   const add = (entry: MobDropEntry) => {
     if (!Number.isSafeInteger(entry.itemVnum) || entry.itemVnum <= 0 || !isAvailableItemData({ id: entry.itemVnum, name: entry.itemName }) || !Number.isSafeInteger(entry.quantity) || entry.quantity <= 0) return;
     const name = entry.itemName?.trim() || `Przedmiot VNUM ${entry.itemVnum}`;
+    if (entry.stackable === false) {
+      // Weapons and other equipment are unique units even when their proto row
+      // does not explicitly carry ANTI_STACK.
+      for (let unit = 0; unit < entry.quantity; unit += 1) {
+        const item = { id: crypto.randomUUID(), name, quantity: 1, source: 'server-proto' as const, vnum: entry.itemVnum };
+        next.push(item);
+        dropped.push({ ...item });
+      }
+      return;
+    }
     const matching = next.filter(item =>
       item.vnum === entry.itemVnum &&
       item.name === name &&
