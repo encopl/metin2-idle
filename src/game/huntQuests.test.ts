@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acceptHuntContract, buildHuntContracts, emptyHuntQuestSave, recordHuntQuestKill } from './huntQuests';
+import { abandonHuntContract, acceptHuntContract, buildHuntContracts, emptyHuntQuestSave, recordHuntQuestKill } from './huntQuests';
 const mob = { id: 101, name: 'Dziki Pies', rank: 'PAWN', level: 1, hp: 126, damageMin: 20, damageMax: 24, defense: 4, exp: 15, goldMin: 18, goldMax: 27 };
 describe('active hunting contracts', () => {
   it('builds level-appropriate contracts with deterministic IDs and balanced rewards', () => {
@@ -32,4 +32,13 @@ describe('active hunting contracts', () => {
     expect(final.save.completedIds).toEqual([contract.id]);
     expect(recordHuntQuestKill(final.save, 101).completed).toBeNull();
   });
+});
+
+it('allows abandoning an active contract without marking it completed', () => {
+  const contract = buildHuntContracts(1, [mob])[0];
+  const active = acceptHuntContract(emptyHuntQuestSave(), contract)!;
+  const abandoned = abandonHuntContract(active);
+  expect(abandoned.active).toBeNull();
+  expect(abandoned.completedIds).toEqual([]);
+  expect(buildHuntContracts(1, [mob], abandoned.completedIds)).toHaveLength(1);
 });
