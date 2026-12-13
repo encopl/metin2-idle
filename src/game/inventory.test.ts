@@ -154,3 +154,20 @@ it('preserves malformed duplicate stacks when a separate valid stack is merged',
   expect(result.slice(1).map(item => item.id)).toEqual(['zero', 'fraction', 'negative', 'unsafe']);
   expect(result.slice(1).map(item => item.quantity)).toEqual([0, 1.5, -2, Number.MAX_SAFE_INTEGER + 1]);
 });
+
+
+it('does not expand a corrupt enormous legacy stack when granting a non-stackable item', () => {
+  const legacy = { id: 'legacy-huge', name: 'Unikalna broń', quantity: Number.MAX_SAFE_INTEGER, source: 'server-proto' as const, vnum: 990001 };
+  const result = addInventoryItem([legacy], {
+    id: '', name: 'Unikalna broń', quantity: 1, source: 'server-proto', vnum: 990001
+  }, { stackable: false });
+  expect(result).toHaveLength(2);
+  expect(result[0]).toEqual(legacy);
+  expect(result[1]).toMatchObject({ vnum: 990001, quantity: 1 });
+});
+
+it('rejects unreasonable non-stackable reward quantities instead of allocating an enormous array', () => {
+  expect(() => addInventoryItem([], {
+    id: '', name: 'Unikalny przedmiot', quantity: 10_001, source: 'server-proto', vnum: 990002
+  }, { stackable: false })).toThrow(RangeError);
+});
