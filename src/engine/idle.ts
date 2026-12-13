@@ -420,6 +420,7 @@ function resolveMobDefeat(
   }
   state.enemyHp = enemyFor(c.level, c.targetMob).hp;
   state.enemyClock = 0;
+  state.enemyRegenClock = 0;
   // Enemy-bound effects must not carry over to the next mob after a kill.
   state.effectClock = 0;
   state.poisonSeconds = 0;
@@ -493,6 +494,20 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
       }
     }
     const enemy = enemyFor(c.level, c.targetMob); const gear = characterBonuses(c, t); state.enemyHp = Math.min(state.enemyHp, enemy.hp);
+    if (c.targetMob && state.enemyHp < enemy.hp) {
+      const regenCycle = Number.isSafeInteger(c.targetMob.regenCycle) ? Math.max(1, c.targetMob.regenCycle!) : 0;
+      const regenPercent = Number.isSafeInteger(c.targetMob.regenPercent) ? Math.max(0, c.targetMob.regenPercent!) : 0;
+      if (regenCycle > 0) {
+        state.enemyRegenClock = (state.enemyRegenClock ?? 0) + 1;
+        if (state.enemyRegenClock >= regenCycle) {
+          state.enemyRegenClock = 0;
+          const restoredHp = Math.max(1, Math.floor(enemy.hp * regenPercent / 100));
+          state.enemyHp = Math.min(enemy.hp, state.enemyHp + restoredHp);
+        }
+      }
+    } else {
+      state.enemyRegenClock = 0;
+    }
     state.playerClock += (100 + gear.attackSpeedPercent) / 100; state.enemyClock++; state.skillClock++;
     state.effectClock = (state.effectClock ?? 0) + 1;
     if (state.stunSeconds && state.stunSeconds > 0) state.stunSeconds--;
