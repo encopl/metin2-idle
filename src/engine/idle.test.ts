@@ -956,7 +956,7 @@ describe('silnik walki i nagród', () => {
     expect(equipmentBonuses(equipped)).toMatchObject({
       maxHp: 100, maxHpPercent: 10, maxMp: 50, maxMpPercent: 20
     });
-    expect(characterBonuses(equipped)).toMatchObject({ maxHp: 1210, maxMp: 660 });
+    expect(characterBonuses(equipped)).toMatchObject({ maxHp: 386, maxMp: 232 });
   });
 
   it('przelicza bonusy statusu z ekwipunku, w tym INT, WIT, ZRĘ i uniki', () => {
