@@ -430,7 +430,7 @@ Integracja z ekranami NPC i questów pozostaje zależna od dostarczenia zweryfik
 - Badanie 6: poziom 80, 30 × Certyfikat Tugyisa (30166), Kamień Duszy Tugyi (30225), +6% szybkości ataku i +10% ataku; nagroda Niebieska Ebonitowa Szkatułka (50114).
 - Wymagania, szanse przyjęcia i bonusy pochodzą z oficjalnych stron polskiej Metin2 Wiki. Pierwsze dwa badania zachowują autorski cooldown 12 h po sukcesie; etapy 3–6 używają wiki-owego cooldownu 22 h. Porażka pozwala na natychmiastową kolejną próbę. VNUM-y sprawdzono w dołączonym TMP4 2023 proto_items.json; nazwy prototypów mogą nieznacznie różnić się od nazw opisowych Wiki.
 - Kamienie końcowe dodano do bonusowej puli wypraw: Jinunggyi do wypraw treningowych, a Świątynny Kamień Duszy do eksploracji. Pula wypraw nadal uruchamia się z istniejącą szansą 20% na nagrodę dodatkową.
-- Szybkość ataku z nagrody biologa wpływa na częstotliwość ataków auto-walki. Szybkość ruchu jest już trwale zapisana i widoczna w premiach; ponieważ gra nie ma jeszcze symulacji przemieszczania postaci, nie zmienia jeszcze czasu walki.
+- Szybkość ataku z nagrody biologa wpływa na częstotliwość ataków auto-walki. +10% ataku z badania 6 zwiększa bazowy atak postaci, a +10% odporności z badania 5 redukuje obrażenia zadawane przez potwory zarówno w zwykłej walce, jak i walce z bossami. Szybkość ruchu jest trwale zapisana i widoczna w premiach; ponieważ gra nie ma jeszcze symulacji przemieszczania postaci, nie zmienia jeszcze czasu walki.
 - Źródła: https://pl-wiki.metin2.gameforge.com/index.php/Badania_Biologa_1 oraz https://pl-wiki.metin2.gameforge.com/index.php/Badania_Biologa_2.
 
 
