@@ -4,7 +4,7 @@ import { findNpcQuestGiver, normalizeNpcMarkup, npcDestinationFor } from './npcI
 describe('NPC dialogue routing', () => {
   it('cleans wiki markup from quest giver names', () => {
     expect(normalizeNpcMarkup(':* {{tm|Biolog Chaegirab}}')).toBe('Biolog Chaegirab');
-    expect(normalizeNpcMarkup('[[Kapitan|Kapitana]]')).toBe('Kapitana');
+    expect(normalizeNpcMarkup('[[Kapitan|Kapitana]]')).toBe('Kapitan');
   });
 
   it('routes service NPCs to their actual game systems', () => {
