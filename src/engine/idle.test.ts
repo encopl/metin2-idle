@@ -1956,6 +1956,15 @@ describe('walki z bossami', () => {
     expect(result.inventory[1]).toMatchObject({ name: BOSS_COR_DRACONIS_NAME, quantity: 1, source: 'game-balance' });
   });
 
+  it('nie scala gwarantowanego bossowego Cor z ulepszonym stosem o tym samym ID przedmiotu', () => {
+    const noDropBoss = { ...boss, hp: 1, drops: [] };
+    const upgraded = { id: 'upgraded-boss-cor', name: BOSS_COR_DRACONIS_NAME, quantity: 3, source: 'game-balance' as const, refineLevel: 1 };
+    const result = simulateBossFight(startBossFight(character({ inventory: [upgraded] }), noDropBoss, 1000), noDropBoss, 2, 3000);
+    expect(result.inventory.find(item => item.id === 'upgraded-boss-cor')?.quantity).toBe(3);
+    expect(result.inventory.filter(item => item.name === BOSS_COR_DRACONIS_NAME)).toHaveLength(2);
+    expect(result.inventory.find(item => item.id !== 'upgraded-boss-cor' && item.name === BOSS_COR_DRACONIS_NAME)).toMatchObject({ quantity: 1, refineLevel: 0 });
+  });
+
   it('odrzuca nieprawidłowe VNUM, ilości, szanse i killDrop w tabelach dropu', () => {
     const result = rollDropGroups([], [
       { type: 'drop', killDrop: null, entries: [
