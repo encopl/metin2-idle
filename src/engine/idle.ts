@@ -247,9 +247,9 @@ export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup
   return { inventory: next, dropped };
 }
 
-export function rollMobDrops(inventory: InventoryEntry[], target: Pick<MobCombatTarget, 'id' | 'drops'>, characterLevel = 0): { inventory: InventoryEntry[]; dropped: InventoryEntry[] } {
+export function rollMobDrops(inventory: InventoryEntry[], target: Pick<MobCombatTarget, 'id' | 'drops'>, characterLevel = 0, specialDropRandom: () => number = Math.random): { inventory: InventoryEntry[]; dropped: InventoryEntry[] } {
   const normal = rollDropGroups(inventory, target.drops ?? [], characterLevel);
-  const special = rollDemonMemorialDrop(normal.inventory, target.id);
+  const special = rollDemonMemorialDrop(normal.inventory, target.id, specialDropRandom);
   return { inventory: special.inventory, dropped: [...normal.dropped, ...special.dropped] };
 }
 
