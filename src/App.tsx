@@ -18,7 +18,7 @@ import { addInventoryItem } from './game/inventory';
 import { biologistCooldownLeft, emptyBiologistSave, turnInBiologistItem } from './game/biologist';
 import { activateDragonSoulSet, dragonSoulBonusValue, DRAGON_SOUL_FRAGMENT_VNUM, DRAGON_SOUL_TYPES, emptyAlchemySave, equipDragonSoul, openRawCor, openBossCor, BOSS_COR_DRACONIS_NAME, RAW_COR_DRACONIS_VNUM, normalizeAlchemySave, unequipDragonSoul } from './game/alchemy';
 import { BIOLOGIST_TASKS } from './game/biologistTasks';
-import { dragonSoulStoneForVnum, refineDragonSoulGrade, refineDragonSoulStep, refineDragonSoulStrength, DRAGON_SOUL_GRADE_REFINE_RULES, DRAGON_SOUL_STEP_REFINE_RULES, DRAGON_SOUL_STRENGTH_MATERIALS } from './game/dragonSoulAlchemy';
+import { dragonSoulStoneForVnum, refineDragonSoulGrade, refineDragonSoulStep, refineDragonSoulStrength, canRefineDragonSoulStrength, DRAGON_SOUL_GRADE_REFINE_RULES, DRAGON_SOUL_STEP_REFINE_RULES, DRAGON_SOUL_STRENGTH_MATERIALS } from './game/dragonSoulAlchemy';
 
 type Tab = 'postac' | 'wyprawy' | 'ekwipunek' | 'alchemia' | 'bestiariusz' | 'questy' | 'biolog' | 'swiat' | 'ustawienia';
 type ProtoItem = { id:number; name:string|null; type:string; subtype:string; antiFlag?:string; wear?:string; size:number|null; refine:number|null; refineSet:number|null; values:(number|string|null)[]; applies:{type:string;value:number|string|null}[]; limits:{type:string;value:number|string|null}[] };
