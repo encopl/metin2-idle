@@ -1,12 +1,12 @@
-im
+import type { InventoryEntry } from '../database/db';
+import { addInventoryItem } from './inventory';
+import { dragonSoulStoneForVnum } from './dragonSoulAlchemy';
 
 /** Idle balance: each stone grade adds 20% to its primary bonus. */
 export function dragonSoulBonusValue(baseValue: number, grade: number): number {
   const safeGrade = Math.max(0, Math.min(4, Math.floor(Number.isFinite(grade) ? grade : 0)));
   return Math.round(baseValue * (1 + safeGrade * 0.2));
-}port type { InventoryEntry } from '../database/db';
-import { addInventoryItem } from './inventory';
-import { dragonSoulStoneForVnum } from './dragonSoulAlchemy';
+}
 
 export const DRAGON_SOUL_FRAGMENT_VNUM = 30270;
 export const RAW_COR_DRACONIS_VNUM = 50255;
