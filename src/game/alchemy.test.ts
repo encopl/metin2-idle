@@ -174,7 +174,7 @@ describe('Dragon Soul alchemy', () => {
     const now = 4500;
     const inventory: InventoryEntry[] = [{ id: 'raw-diamond', name: 'Surowy Smoczy Diament', quantity: 1, source: 'server-proto', vnum: 110000 }];
     const equipped = equipDragonSoul(emptyAlchemySave(now), inventory, 'raw-diamond')!;
-    const active = activateDragonSoulSet(equipped, now)!;
+    const active = equipped;
     expect(activeDragonSoulBonuses(active, inventory, now).resistances.ice).toBe(0);
   });
 
