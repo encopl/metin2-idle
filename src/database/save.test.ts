@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+import { normalizeCharacter } from './save';
+
+const validSave = (overrides: Record<string, unknown> = {}) => ({
+  id: 'character-1',
+  name: 'Tester',
+  classId: 'warrior',
+  specializationId: 'body',
+  level: 20,
+  inventory: [
+    { id: 'weapon-plus-seven', name: 'Miecz +7', quantity: 1, source: 'server-proto', vnum: 10, refineLevel: 7 },
+    { id: 'scroll', name: 'Zwój', quantity: 4, source: 'server-proto', vnum: 25040 }
+  ],
+  equipment: {
+    weapon: { vnum: 20, name: 'Miecz +8', slot: 'weapon', refineLevel: 8, applies: [], values: [] }
+  },
+  ...overrides
+});
+
+describe('import zapisu – poziomy ulepszenia', () => {
+  it('zachowuje refineLevel przedmiotów w plecaku i wyposażeniu', () => {
+    const character = normalizeCharacter(validSave());
+    expect(character.inventory).toEqual([
+      { id: 'weapon-plus-seven', name: 'Miecz +7', quantity: 1, source: 'server-proto', vnum: 10, refineLevel: 7 },
+      { id: 'scroll', name: 'Zwój', quantity: 4, source: 'server-proto', vnum: 25040, refineLevel: 0 }
+    ]);
+    expect(character.equipment?.weapon).toMatchObject({ vnum: 20, refineLevel: 8, slot: 'weapon' });
+  });
+
+  it('zachowuje stare zapisy bez pola refineLevel jako +0', () => {
+    const legacy = validSave({
+      inventory: [{ id: 'old', name: 'Stary miecz', quantity: 1, source: 'server-proto', vnum: 10 }],
+      equipment: { weapon: { vnum: 20, name: 'Stary miecz', slot: 'weapon', applies: [], values: [] } }
+    });
+    const character = normalizeCharacter(legacy);
+    expect(character.inventory[0].refineLevel).toBe(0);
+    expect(character.equipment?.weapon?.refineLevel).toBe(0);
+  });
+
+  it('odrzuca poziomy ulepszenia poza zakresem +0 do +9', () => {
+    expect(() => normalizeCharacter(validSave({
+      inventory: [{ id: 'bad', name: 'Miecz', quantity: 1, source: 'server-proto', vnum: 10, refineLevel: 10 }]
+    }))).toThrow('nieprawidłowy przedmiot');
+    expect(() => normalizeCharacter(validSave({
+      equipment: { weapon: { vnum: 20, name: 'Miecz', slot: 'weapon', refineLevel: -1, applies: [], values: [] } }
+    }))).toThrow('nieprawidłowy założony przedmiot');
+  });
+});
