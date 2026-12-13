@@ -166,6 +166,22 @@ describe('Dragon Soul alchemy', () => {
     expect(result.inventory).toContainEqual(expect.objectContaining({ vnum: 124005, quantity: 1 }));
   });
 
+  it('does not mutate the source inventory when opening one boss Cor from a stack', () => {
+    const inventory: InventoryEntry[] = [
+      { id: 'boss-cor', name: BOSS_COR_DRACONIS_NAME, quantity: 3, source: 'game-balance' },
+      { id: 'unrelated', name: 'Mikstura', quantity: 4, source: 'server-proto', vnum: 27001 }
+    ];
+    const snapshot = structuredClone(inventory);
+    const rolls = [0.2, 0.1, 0.1, 0, 0];
+    const result = openBossCor(inventory, () => rolls.shift() ?? 0);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(inventory).toEqual(snapshot);
+    expect(result.inventory.find(item => item.id === 'boss-cor')?.quantity).toBe(2);
+    expect(result.inventory.find(item => item.id === 'unrelated')).toEqual(snapshot[1]);
+    expect(result.inventory).toHaveLength(3);
+  });
+
   it('does not open a boss Cor when none is owned', () => {
     expect(openBossCor([]).ok).toBe(false);
   });
