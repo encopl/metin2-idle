@@ -307,15 +307,17 @@ describe('Dragon Soul material stack integrity', () => {
     expect(result.inventory).toEqual([target, ...modified]);
   });
 
-  it('does not consume future-expiring beans or timed Dragon Soul stones for strength refinement', () => {
+  it('allows unexpired beans and treats Dragon Soul stones as permanent despite legacy expiry fields', () => {
     const stone = { id: 'stone', name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110000 };
-    const timedBean = { id: 'bean', name: 'Zielona Smocza Fasola', quantity: 1, source: 'server-proto' as const, vnum: 100300, expiresAt: 50_000 };
-    const noBean = refineDragonSoulStrength([stone, timedBean], 'stone', 100300, 10_000, () => 0, [], 1000);
+    const expiredBean = { id: 'bean', name: 'Zielona Smocza Fasola', quantity: 1, source: 'server-proto' as const, vnum: 100300, expiresAt: 500 };
+    const noBean = refineDragonSoulStrength([stone, expiredBean], 'stone', 100300, 10_000, () => 0, [], 1000);
     expect(noBean.reason).toBe('missing-material');
-    expect(noBean.inventory).toEqual([stone, timedBean]);
+    expect(noBean.inventory).toEqual([stone, expiredBean]);
 
-    const timedStone = { ...stone, expiresAt: 50_000 };
-    const noStone = refineDragonSoulStrength([timedStone, { ...timedBean, expiresAt: undefined }], 'stone', 100300, 10_000, () => 0, [], 1000);
-    expect(noStone.reason).toBe('quantity');
+    const timedStone = { ...stone, expiresAt: 500 };
+    const validBean = { ...expiredBean, expiresAt: 50_000 };
+    const permanentStone = refineDragonSoulStrength([timedStone, validBean], 'stone', 100300, 10_000, () => 0, [], 1000);
+    expect(permanentStone.success).toBe(true);
+    expect(permanentStone.inventory.find(item => item.vnum === 110010)?.expiresAt).toBeUndefined();
   });
 });
