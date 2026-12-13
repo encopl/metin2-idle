@@ -42,6 +42,23 @@ describe('używanie zwojów ulepszania', () => {
     if (result.ok) expect(result.inventory.some(item => item.vnum === 99 && item.refineLevel === 0)).toBe(true);
   });
 
+  it('akceptuje prawidłowy łańcuch TMP4, w którym każdy poziom ma inny refineSet', () => {
+    const tmp4Chain = [
+      { id: 99, name: 'Miecz +0', type: 'ITEM_WEAPON', refine: 100, refineSet: 1 },
+      { id: 100, name: 'Miecz +1', type: 'ITEM_WEAPON', refine: 101, refineSet: 2 },
+      { id: 101, name: 'Miecz +2', type: 'ITEM_WEAPON', refine: 102, refineSet: 3 },
+      { id: 102, name: 'Miecz +3', type: 'ITEM_WEAPON', refine: 0, refineSet: 4 }
+    ];
+    const result = attemptScrollRefinement({
+      inventory, targetEntryId: 'target', scrollEntryId: 'scroll',
+      protoItems: tmp4Chain,
+      scrollProto: { id: 25040, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [0] },
+      recipe, roll: 1, yang: 2_000
+    });
+    expect(result).toMatchObject({ ok: true, success: true });
+    if (result.ok) expect(result.inventory.some(item => item.vnum === 101 && item.refineLevel === 2)).toBe(true);
+  });
+
   it('blokuje ulepszenie, gdy docelowy VNUM należy do innej rodziny lub typu', () => {
     const mixedProto = protoItems.map(item => item.id === 101
       ? { ...item, type: 'ITEM_ARMOR', refineSet: 999 }
