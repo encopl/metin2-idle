@@ -43,6 +43,20 @@ describe('Dragon Soul alchemy', () => {
     expect(converted.alchemy.dailyFragmentsExchanged).toBe(50);
   });
 
+  it('merges converted Cor into a safe stack and avoids overflow', () => {
+    const now = 10_000;
+    const existing = { id: 'existing-cor', name: 'Cor Draconis (surowe)', quantity: 3, source: 'server-proto' as const, vnum: RAW_COR_DRACONIS_VNUM };
+    const merged = autoConvertDragonSoulFragments([...fragments(20), existing], emptyAlchemySave(now), 1, now);
+    expect(merged.inventory.filter(item => item.vnum === RAW_COR_DRACONIS_VNUM)).toHaveLength(1);
+    expect(merged.inventory.find(item => item.vnum === RAW_COR_DRACONIS_VNUM)?.quantity).toBe(5);
+
+    const full = { ...existing, id: 'full-cor', quantity: Number.MAX_SAFE_INTEGER };
+    const overflow = autoConvertDragonSoulFragments([...fragments(10), full], emptyAlchemySave(now), 1, now);
+    expect(overflow.inventory.filter(item => item.vnum === RAW_COR_DRACONIS_VNUM)).toHaveLength(2);
+    expect(overflow.inventory.find(item => item.id === 'full-cor')?.quantity).toBe(Number.MAX_SAFE_INTEGER);
+    expect(overflow.inventory.find(item => item.id !== 'full-cor' && item.vnum === RAW_COR_DRACONIS_VNUM)?.quantity).toBe(1);
+  });
+
   it('converts enormous fragment stacks without creating one inventory entry per Cor', () => {
     const now = 10_000;
     const converted = autoConvertDragonSoulFragments(fragments(Number.MAX_SAFE_INTEGER), emptyAlchemySave(now), 1, now);
