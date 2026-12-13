@@ -9,6 +9,7 @@ const proto = readJson('../public/data/proto_mobs.json');
 const bosses = readJson('../public/data/bosses.json');
 const wikiMonsters = readJson('../public/data/wiki/monsters.json');
 const wikiMonsterIndex = readJson('../public/data/monster_catalog.json');
+const wikiQuests = readJson('../public/data/wiki/quests.json');
 
 const raceFlags = new Set([
   'ANIMAL', 'HUMAN', 'UNDEAD', 'DESERT', 'MILGYO', 'INSECT', 'ORC', 'DEVIL',
@@ -22,6 +23,18 @@ const raceBonuses = new Set([
   'APPLY_ATTBONUS_ORC', 'APPLY_ATTBONUS_DEVIL', 'APPLY_ATTBONUS_MONSTER'
 ]);
 const elements = new Set(['neutral', 'fire', 'wind', 'lightning', 'ice', 'earth', 'dark']);
+
+test('katalog zadań Wiki ma unikalne identyfikatory i poprawne źródła', () => {
+  const seen = new Set();
+  for (const quest of wikiQuests) {
+    assert.ok(typeof quest.id === 'string' && quest.id.trim(), 'Zadanie Wiki bez ID');
+    assert.ok(!seen.has(quest.id), `Powielone ID zadania Wiki: ${quest.id}`);
+    seen.add(quest.id);
+    assert.ok(typeof quest.name === 'string' && quest.name.trim(), `Zadanie Wiki bez nazwy: ${quest.id}`);
+    assert.ok(typeof quest.source_url === 'string' && quest.source_url.startsWith('https://pl-wiki.metin2.gameforge.com/'),
+      `Nieprawidłowe źródło zadania Wiki: ${quest.id}`);
+  }
+});
 
 test('indeks nazw potworów Wiki ma unikalne identyfikatory rekordów', () => {
   const seen = new Set();
