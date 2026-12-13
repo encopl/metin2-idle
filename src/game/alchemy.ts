@@ -54,11 +54,12 @@ export function normalizeAlchemySave(save: AlchemySave | undefined, now: number)
     equippedStoneIds: current.equippedStoneIds ?? {}
   };
 }
-const consumeVnum = (inventory: InventoryEntry[], vnum: number, quantity: number): InventoryEntry[] | null => {
-  const available = inventory.reduce((sum, item) => sum + (item.vnum === vnum ? item.quantity : 0), 0);
+const consumeVnum = (inventory: InventoryEntry[], vnum: number, quantity: number, now: number): InventoryEntry[] | null => {
+  const validInventory = inventory.filter(item => item.expiresAt === undefined || item.expiresAt > now);
+  const available = validInventory.reduce((sum, item) => sum + (item.vnum === vnum ? item.quantity : 0), 0);
   if (available < quantity) return null;
   let remaining = quantity;
-  return inventory.flatMap(item => {
+  return validInventory.flatMap(item => {
     if (item.vnum !== vnum || remaining <= 0) return [item];
     const used = Math.min(item.quantity, remaining);
     remaining -= used;
@@ -72,7 +73,7 @@ export function exchangeDragonSoulFragments(input: { level: number; inventory: I
   const alchemy = normalizeAlchemySave(input.alchemy, input.now);
   if (input.level < 30) return { ok: false, reason: 'level', inventory: input.inventory, alchemy, corCreated: 0 };
   if (alchemy.dailyFragmentsExchanged + DRAGON_SOUL_FRAGMENTS_PER_COR > DRAGON_SOUL_DAILY_FRAGMENT_LIMIT) return { ok: false, reason: 'daily-limit', inventory: input.inventory, alchemy, corCreated: 0 };
-  const inventory = consumeVnum(input.inventory, DRAGON_SOUL_FRAGMENT_VNUM, DRAGON_SOUL_FRAGMENTS_PER_COR);
+  const inventory = consumeVnum(input.inventory, DRAGON_SOUL_FRAGMENT_VNUM, DRAGON_SOUL_FRAGMENTS_PER_COR, input.now);
   if (!inventory) return { ok: false, reason: 'missing-fragments', inventory: input.inventory, alchemy, corCreated: 0 };
   return {
     ok: true,
@@ -86,7 +87,7 @@ export type OpenCorResult =
   | { ok: false; reason: 'missing-cor'; inventory: InventoryEntry[]; alchemy: AlchemySave };
 export function openRawCor(input: { inventory: InventoryEntry[]; alchemy?: AlchemySave; now: number; random?: () => number }): OpenCorResult {
   const alchemy = normalizeAlchemySave(input.alchemy, input.now);
-  const inventory = consumeVnum(input.inventory, RAW_COR_DRACONIS_VNUM, 1);
+  const inventory = consumeVnum(input.inventory, RAW_COR_DRACONIS_VNUM, 1, input.now);
   if (!inventory) return { ok: false, reason: 'missing-cor', inventory: input.inventory, alchemy };
   const random = input.random ?? Math.random;
   const safeRoll = () => {
