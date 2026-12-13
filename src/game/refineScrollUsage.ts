@@ -1,6 +1,7 @@
 import type { InventoryEntry } from '../database/db';
 import type { RefineRecipe } from './refineRecipes';
 import { consumeRefineMaterials } from './refineRecipes';
+import { addInventoryUnitSafely } from './inventory';
 import { resolveRefineScrollRule, resolveScrollAttempt, type RefineScrollKind } from './refineScrolls';
 
 export type ProtoScrollItem = { id: number; type: string; subtype: string; values: (number | string | null)[] };
@@ -36,8 +37,10 @@ export function attemptScrollRefinement(input: {
   recipe: RefineRecipe;
   roll: number;
   yang: number;
+  now?: number;
 }): ScrollRefineResult {
   const { inventory, targetEntryId, scrollEntryId, protoItems, scrollProto, recipe, roll, yang } = input;
+  const now = input.now ?? Date.now();
   if (!Array.isArray(inventory) || !Array.isArray(protoItems) ||
       !Number.isSafeInteger(yang) || yang < 0 ||
       !recipe || !Number.isSafeInteger(recipe.refineSet) || recipe.refineSet <= 0 ||
@@ -48,15 +51,24 @@ export function attemptScrollRefinement(input: {
   }
   if (inventory.some(item => !item || typeof item.id !== 'string' || !item.id.trim() || !Number.isSafeInteger(item.quantity) || item.quantity < 0 ||
       (item.vnum !== undefined && (!Number.isSafeInteger(item.vnum) || item.vnum <= 0)) ||
-      (item.refineLevel !== undefined && (!Number.isSafeInteger(item.refineLevel) || item.refineLevel < 0)))) {
+      (item.refineLevel !== undefined && (!Number.isSafeInteger(item.refineLevel) || item.refineLevel < 0 || item.refineLevel > 9)) ||
+      (item.expiresAt !== undefined && (!Number.isSafeInteger(item.expiresAt) || item.expiresAt <= 0)) ||
+      (item.dragonSoulAdditionalApplies !== undefined && (!Array.isArray(item.dragonSoulAdditionalApplies) ||
+        !item.dragonSoulAdditionalApplies.every(apply => Boolean(apply && typeof apply.type === 'string' && Number.isFinite(apply.value)))))) {
     return { ok: false, reason: 'Ekwipunek zawiera nieprawidłową ilość, identyfikator lub poziom ulepszenia.' };
   }
   if (new Set(inventory.map(item => item.id)).size !== inventory.length) {
     return { ok: false, reason: 'Ekwipunek zawiera powtórzone identyfikatory przedmiotów.' };
   }
+  if (!Number.isSafeInteger(now) || now < 0 ||
+      !recipe.materials.every(material => material && Number.isSafeInteger(material.vnum) && material.vnum > 0 && Number.isSafeInteger(material.quantity) && material.quantity > 0)) {
+    return { ok: false, reason: 'Nieprawidłowe materiały lub czas próby ulepszania.' };
+  }
   const target = inventory.find(entry => entry.id === targetEntryId && entry.quantity > 0);
   const scroll = inventory.find(entry => entry.id === scrollEntryId && entry.quantity > 0);
   if (!target?.vnum || !scroll?.vnum || !Number.isSafeInteger(target.vnum) || !Number.isSafeInteger(scroll.vnum)) return { ok: false, reason: 'Nie znaleziono przedmiotu lub zwoju w plecaku.' };
+  if ((target.expiresAt !== undefined && target.expiresAt <= now) ||
+      (scroll.expiresAt !== undefined && scroll.expiresAt <= now)) return { ok: false, reason: 'Przedmiot lub zwój wygasł.' };
   if (target.id === scroll.id || target.vnum === scroll.vnum) return { ok: false, reason: 'Nie można użyć zwoju na nim samym.' };
   const kind = refineScrollKindFromProto(scrollProto);
   if (!kind || scrollProto.id !== scroll.vnum) return { ok: false, reason: 'Ten przedmiot nie jest obsługiwanym zwojem ulepszania.' };
@@ -108,23 +120,15 @@ export function attemptScrollRefinement(input: {
   const resultProto = attempt.success ? nextProto : rule.failure === 'downgrade' ? lowerProto : rule.failure === 'preserve' ? proto : null;
   if (resultProto) {
     const nextLevel = attempt.success ? level + 1 : rule.failure === 'downgrade' ? Math.max(0, level - 1) : level;
-    const existing = nextInventory.find(entry =>
-      entry.vnum === resultProto.id &&
-      (entry.refineLevel ?? 0) === nextLevel &&
-      Number.isSafeInteger(entry.quantity) &&
-      entry.quantity > 0 &&
-      entry.quantity < Number.MAX_SAFE_INTEGER &&
-      entry.expiresAt === undefined &&
-      !entry.dragonSoulAdditionalApplies?.length
-    );
-    if (existing) existing.quantity += 1;
-    else nextInventory.push({
-      id: `refined:${resultProto.id}:${nextLevel}:${Date.now()}:${Math.random().toString(36).slice(2)}`,
+    nextInventory = addInventoryUnitSafely(nextInventory, {
+      id: '',
       name: resultProto.name ?? `Przedmiot ${resultProto.id}`,
       quantity: 1,
       source: 'server-proto',
       vnum: resultProto.id,
-      refineLevel: nextLevel
+      refineLevel: nextLevel,
+      ...(target.expiresAt !== undefined ? { expiresAt: target.expiresAt } : {}),
+      ...(target.dragonSoulAdditionalApplies?.length ? { dragonSoulAdditionalApplies: target.dragonSoulAdditionalApplies.map(apply => ({ ...apply })) } : {})
     });
   }
   return {
