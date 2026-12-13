@@ -1,6 +1,8 @@
 import { db, type CharacterSave, type EquipmentSlot, type EquippedItem, type InventoryEntry, type BattleEvent, type MobCombatTarget, type SkillProgressSave } from './db';
 import { initialStatus, statusPointsForLevel, type CharacterStatus } from '../game/status';
 import { isUnavailableItemVnum } from '../game/itemRules';
+import { emptyAlchemySave, normalizeAlchemySave, type AlchemySave, type DragonSoulType } from '../game/alchemy';
+import { dragonSoulStoneForVnum } from '../game/dragonSoulAlchemy';
 
 const equipmentSlots: EquipmentSlot[] = ['weapon', 'body', 'head', 'shield', 'bracelet', 'boots', 'necklace', 'earrings', 'belt'];
 const classSpecs: Record<CharacterSave['classId'], string[]> = {
@@ -65,6 +67,26 @@ function readEquipment(value: unknown): CharacterSave['equipment'] {
   return result;
 }
 
+function readAlchemy(value: unknown, inventory: InventoryEntry[], now: number): AlchemySave {
+  if (value === undefined) return emptyAlchemySave(now);
+  if (!isRecord(value)) throw new Error('Plik zawiera nieprawidłowy zapis alchemii.');
+  const equippedStoneIds: Partial<Record<DragonSoulType, string>> = {};
+  if (isRecord(value.equippedStoneIds)) {
+    for (const type of ['diamond', 'ruby', 'jade', 'sapphire', 'garnet', 'onyx'] as const) {
+      const id = value.equippedStoneIds[type];
+      if (typeof id !== 'string') continue;
+      const item = inventory.find(entry => entry.id === id && entry.quantity > 0);
+      if (dragonSoulStoneForVnum(item?.vnum)?.type === type) equippedStoneIds[type] = id;
+    }
+  }
+  return normalizeAlchemySave({
+    dailyResetAt: finite(value.dailyResetAt, 0),
+    dailyFragmentsExchanged: finite(value.dailyFragmentsExchanged, 0),
+    activeUntil: finite(value.activeUntil, 0),
+    equippedStoneIds
+  }, now);
+}
+
 function readBattleLog(value: unknown): BattleEvent[] {
   if (value === undefined) return [];
   if (!Array.isArray(value)) throw new Error('Nieprawidłowy dziennik walki w pliku zapisu.');
@@ -117,6 +139,8 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
   const maxHp = finite(raw.maxHp, 100, 1);
   const maxMp = finite(raw.maxMp, 100 + level * 5 + status.int * 20, 1);
   const equipment = readEquipment(raw.equipment);
+  const inventory = readInventory(raw.inventory);
+  const alchemy = readAlchemy(raw.alchemy, inventory, now);
   const gearHpBonus = equipmentSlots.reduce((sum, slot) => {
     const equipped = equipment?.[slot];
     return sum + (equipped?.applies.reduce((total, apply) => total + (apply.type === 'APPLY_MAX_HP' ? apply.value : 0), 0) ?? 0);
@@ -152,7 +176,8 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     lastSimulatedAt: now,
     totalOfflineSeconds: finite(raw.totalOfflineSeconds, 0),
     battleLog: readBattleLog(raw.battleLog),
-    inventory: readInventory(raw.inventory),
+    inventory,
+    alchemy,
     equipment,
     timedExpeditionBuffs: Array.isArray(raw.timedExpeditionBuffs) ? raw.timedExpeditionBuffs.filter((buff): buff is Record<string, unknown> => isRecord(buff) && buff.id === 'hunters-appearance' && typeof buff.expiresAt === 'number' && Number.isSafeInteger(buff.expiresAt) && buff.expiresAt > now).slice(0, 1).map(buff => ({ id: 'hunters-appearance', name: 'Pakiet Łowcy', expiresAt: buff.expiresAt as number, maxHp: 2000, monsterDamagePercent: 10 })) : [],
     expedition: raw.expedition === null || raw.expedition === undefined ? null : isRecord(raw.expedition) &&
