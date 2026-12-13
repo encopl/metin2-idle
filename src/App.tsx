@@ -4,7 +4,7 @@ import { canClassUseItem, canEquipItemData, compareItemBonuses, formatBlockedCla
 import { exportSave, flushCharacterWrites, getCharacter, importSave, saveCharacter, updateCharacter } from './database/save';
 import type { BossRecord, CharacterSave, EquipmentSlot, EquippedItem, MobCombatTarget } from './database/db';
 import { bossCooldownLeft, isBossCombatDataValid, bossElementResistance, bossRaceDamageBonus, canFightBoss, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, formatCooldown, simulateBossFight, startBossFight } from './engine/bosses';
-import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, equipmentApplyResistance, metin2CombatChance, classifyMobRaceFlags, hydrateMobCombatTarget, mobElementResistance, mobRaceDamageBonus, mobWeaponResistance, mobDropChancePercent, rankHuntTargets, expNeededFor, formatDuration, elapsedSimulationSeconds, simulate, startExpedition as createExpedition, expeditionRewards, openPetChest, EXPEDITION_DIFFICULTIES, EXPEDITION_KINDS } from './engine/idle';
+import { characterBonuses, grantExp, addYangReward, clampVitalsToEquipment, equipmentBonuses, equipmentApplyResistance, metin2CombatChance, classifyMobRaceFlags, hydrateMobCombatTarget, mobElementResistance, mobRaceDamageBonus, mobWeaponResistance, mobDropChancePercent, rankHuntTargets, expNeededFor, formatDuration, elapsedSimulationSeconds, simulate, startExpedition as createExpedition, expeditionRewards, openPetChest, EXPEDITION_DIFFICULTIES, EXPEDITION_KINDS } from './engine/idle';
 import { specializationBonuses } from './game/specializationRules';
 import { skillForSpecialization, skillsForSpecialization, skillProgressFor } from './game/classSkills';
 import { masteryFromBookSuccesses, masteryFromSpiritStoneSuccesses, SKILL_BOOK_SUCCESS_CHANCE, SKILL_BOOK_VNUM, SKILL_BOOKS_TO_GRAND_MASTER, SPIRIT_STONE_SUCCESS_CHANCE, SPIRIT_STONE_VNUM, SPIRIT_STONES_TO_PERFECT, skillItemCooldownMs, BASIC_SKILL_POINT_CAP } from './game/skillProgression';
@@ -617,6 +617,27 @@ export default function App() {
     if (next) setCharacter(next);
     if (accepted) setMessage(`Przyjęto zadanie „${quest.title}”. ${questTarget ? `Cel polowania ustawiono na ${questTarget.name}.` : 'Ruszaj w drogę!'}`);
   }
+  async function claimAchievementReward(achievementId: string) {
+    if (!character) return;
+    const achievement = ACHIEVEMENTS.find(row => row.id === achievementId);
+    if (!achievement) return;
+    let claimed = false;
+    const at = Date.now();
+    const next = await updateCharacter(current => {
+      const save = current.achievements ?? emptyAchievementSave();
+      if (!save.unlockedIds.includes(achievementId) || save.claimedIds.includes(achievementId)) return current;
+      claimed = true;
+      const rewarded = grantExp(current, achievement.rewardExp, at);
+      return {
+        ...rewarded,
+        yang: addYangReward(rewarded.yang, achievement.rewardYang),
+        achievements: { ...save, claimedIds: [...save.claimedIds, achievementId] },
+        lastSimulatedAt: at
+      };
+    });
+    if (next) setCharacter(next);
+    if (claimed) setMessage(`Odebrano nagrodę za „${achievement.title}”: +${fmt(achievement.rewardExp)} EXP i +${fmt(achievement.rewardYang)} Yang.`);
+  }
   async function acceptSideQuestFromJournal(questId: string) {
     if (!character) return;
     const quest = SIDE_QUESTS.find(row => row.id === questId);
@@ -1061,9 +1082,10 @@ export default function App() {
           {(() => {
             const save = character.achievements ?? emptyAchievementSave();
             const unlocked = new Set(save.unlockedIds);
+            const claimed = new Set(save.claimedIds ?? []);
             const categories = ['Walka','Postęp','Odkrywanie','Łowca'] as const;
             return <>
-              <div className="stat-grid"><div><small>ODKRYTE</small><strong>{save.unlockedIds.length}/{ACHIEVEMENTS.length}</strong></div><div><small>DO ODKRYCIA</small><strong>{ACHIEVEMENTS.length-save.unlockedIds.length}</strong></div><div><small>NAGRODY</small><strong>{fmt(ACHIEVEMENTS.filter(row=>unlocked.has(row.id)).reduce((sum,row)=>sum+row.rewardYang,0))} Yang</strong></div></div>
+              <div className="stat-grid"><div><small>ODKRYTE</small><strong>{save.unlockedIds.length}/{ACHIEVEMENTS.length}</strong></div><div><small>DO ODKRYCIA</small><strong>{ACHIEVEMENTS.length-save.unlockedIds.length}</strong></div><div><small>NAGRODY</small><strong>{fmt(ACHIEVEMENTS.filter(row=>claimed.has(row.id)).reduce((sum,row)=>sum+row.rewardYang,0))} Yang</strong></div></div>
               {categories.map(category => {
                 const rows = ACHIEVEMENTS.filter(row=>row.category===category);
                 return <div className="achievement-category" key={category}>
@@ -1075,7 +1097,7 @@ export default function App() {
                       const target = row.rule.value;
                       return <div className={`achievement-card ${done?'is-unlocked':''}`} key={row.id}>
                         <div className="achievement-icon">{done?'🏆':row.secret?'❔':'◇'}</div>
-                        <div className="achievement-copy"><strong>{row.secret && !done ? 'Sekretne osiągnięcie' : row.title}</strong><p>{row.secret && !done ? 'Odkryj ukryty epilog jednej z głównych decyzji.' : row.description}</p><small>{done?'ODKRYTO':`${fmt(Math.min(progress,target))} / ${fmt(target)}`} · nagroda: +{fmt(row.rewardExp)} EXP · +{fmt(row.rewardYang)} Yang</small>{!done ? <div className="mini-track"><i style={{width:`${Math.min(100,progress/target*100)}%`}} /></div> : null}</div>
+                        <div className="achievement-copy"><strong>{row.secret && !done ? 'Sekretne osiągnięcie' : row.title}</strong><p>{row.secret && !done ? 'Odkryj ukryty epilog jednej z głównych decyzji.' : row.description}</p><small>{done?(claimed.has(row.id)?'NAGRODA ODEBRANA':'ODKRYTO'): `${fmt(Math.min(progress,target))} / ${fmt(target)}`} · nagroda: +{fmt(row.rewardExp)} EXP · +{fmt(row.rewardYang)} Yang</small>{!done ? <div className="mini-track"><i style={{width:`${Math.min(100,progress/target*100)}%`}} /></div> : !claimed.has(row.id) ? <button className="primary-button achievement-claim" onClick={()=>void claimAchievementReward(row.id)}>Odbierz nagrodę</button> : null}</div>
                       </div>;
                     })}
                   </div>
