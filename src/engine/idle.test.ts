@@ -1597,6 +1597,15 @@ describe('walki z bossami', () => {
     expect(result.inventory.find(item => item.id !== 'bad-boss-cor' && item.name === BOSS_COR_DRACONIS_NAME)).toMatchObject({ quantity: 1, source: 'game-balance' });
   });
 
+  it('tworzy nowy stos bossowego Cor, gdy istniejący osiągnął maksymalną bezpieczną ilość', () => {
+    const noDropBoss = { ...boss, hp: 1, drops: [] };
+    const fullStack = { id: 'full-boss-cor', name: BOSS_COR_DRACONIS_NAME, quantity: Number.MAX_SAFE_INTEGER, source: 'game-balance' as const };
+    const result = simulateBossFight(startBossFight(character({ inventory: [fullStack] }), noDropBoss, 1000), noDropBoss, 2, 3000);
+    expect(result.inventory).toHaveLength(2);
+    expect(result.inventory[0]).toMatchObject({ id: 'full-boss-cor', quantity: Number.MAX_SAFE_INTEGER });
+    expect(result.inventory[1]).toMatchObject({ name: BOSS_COR_DRACONIS_NAME, quantity: 1, source: 'game-balance' });
+  });
+
   it('odrzuca nieprawidłowe VNUM, ilości, szanse i killDrop w tabelach dropu', () => {
     const result = rollDropGroups([], [
       { type: 'drop', killDrop: null, entries: [
