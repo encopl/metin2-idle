@@ -1219,6 +1219,21 @@ describe('walki z bossami', () => {
     expect(damageText(gearedResult)).toContain('168 obrażeń');
   });
 
+  it('rozlicza czasowy bonus obrażeń bossa według chwili każdego ataku offline', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    const target = { ...boss, hp: 18_000, attack_min: 0, attack_max: 0, raceBonus: undefined };
+    const fighter = character({
+      attack: 100,
+      timedExpeditionBuffs: [{ id: 'hunter', name: 'Błogosławieństwo Łowcy', expiresAt: 4_000, maxHp: 0, monsterDamagePercent: 10 }]
+    });
+    const started = startBossFight(fighter, target, 1_000);
+    const result = simulateBossFight(started, target, 4, 5_000);
+    const attacks = result.battleLog.map(event => event.text).filter(text => text.includes('Zadajesz bossowi'));
+    expect(attacks).toHaveLength(2);
+    expect(attacks[0]).toContain('123 obrażeń');
+    expect(attacks[1]).toContain('112 obrażeń');
+  });
+
   it('skaluje obrażenia umiejętności także podczas walki z bossem statystyką główną klasy', () => {
     const target = { ...boss, hp: 1000, attack_min: 0, attack_max: 0, defense: 0 };
     const skillProgress = {
