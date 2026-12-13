@@ -117,7 +117,7 @@ export function openBossCor(inventory: InventoryEntry[], random = Math.random): 
   const corIndex = inventory.findIndex(item => item.name === BOSS_COR_DRACONIS_NAME && item.source === 'game-balance' && item.quantity > 0);
   if (corIndex < 0) return { ok: false, inventory, reason: 'missing-cor' };
   const nextInventory = inventory.flatMap((item, index) => index !== corIndex ? [item] : item.quantity > 1 ? [{ ...item, quantity: item.quantity - 1 }] : []);
-  const roll = () => Math.max(0, Math.min(0.999999, Number.isFinite(random()) ? randomValue(random) : 0));
+  const roll = () => { const value = random(); return Math.max(0, Math.min(0.999999, Number.isFinite(value) ? value : 0)); };
   const gradeRoll = roll();
   const grade = gradeRoll < 0.60 ? 1 : gradeRoll < 0.90 ? 2 : gradeRoll < 0.99 ? 3 : 4;
   const type = DRAGON_SOUL_TYPES[Math.floor(roll() * DRAGON_SOUL_TYPES.length)];
@@ -127,8 +127,6 @@ export function openBossCor(inventory: InventoryEntry[], random = Math.random): 
   if (!stone) return { ok: false, inventory, reason: 'missing-cor' };
   return { ok: true, inventory: [...nextInventory, { id: crypto.randomUUID(), name: stone.name, quantity: 1, source: 'server-proto', vnum }], stone };
 }
-function randomValue(random: () => number): number { return random(); }
-
 export function equipDragonSoul(save: AlchemySave, inventory: InventoryEntry[], stoneId: string): AlchemySave | null {
   const entry = inventory.find(item => item.id === stoneId && item.quantity > 0);
   const stone = dragonSoulStoneForVnum(entry?.vnum);
