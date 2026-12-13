@@ -20,6 +20,7 @@ export interface MobDropGroup { type: 'drop' | 'kill'; killDrop: number | null; 
 export interface MobCombatTarget { id: number; name: string; level: number | null; hp: number; damageMin: number; damageMax: number; defense: number; exp: number; goldMin: number; goldMax: number; battleType?: string; raceBonus?: BossRaceBonus | null; element?: BossElement | null; resistances?: Record<string, number | null>; enchant?: Partial<Record<'curse' | 'slow' | 'poison' | 'stun' | 'critical' | 'penetrate', number>> | null; drops?: MobDropGroup[]; }
 export interface CombatState { enemyHp: number; playerClock: number; enemyClock: number; skillClock: number; respawn: number; mpRegenClock?: number; skillClocks?: Record<string, number>; poisonSeconds?: number; burnSeconds?: number; stunSeconds?: number; slowSeconds?: number; effectClock?: number; playerPoisonTicksRemaining?: number; playerPoisonClock?: number; playerStunSeconds?: number }
 export interface CharacterSave {
+  biologist?: import('../game/biologist').BiologistSave;
   id: string; name: string; classId: 'warrior' | 'sura' | 'shaman' | 'ninja'; specializationId: string;
   level: number; exp: number; skillPoints: number; skillLevel: number; skillMastery: 'basic' | 'master' | 'grand-master' | 'perfect'; skillBookSuccesses: number; skillStoneSuccesses: number; skillNextBookAt: number; skillProgress?: Record<string, SkillProgressSave>; createdAt: string; updatedAt: string;
   hp: number; maxHp: number; mp: number; maxMp: number; status: CharacterStatus; statusPoints: number; attack: number; defense: number; magicAttack: number; magicDefense: number; yang: number; kills: number;
@@ -105,6 +106,11 @@ class GameDatabase extends Dexie {
         c.inventory ??= [];
         c.inventory.forEach(item => { item.refineLevel ??= 0; });
         Object.values(c.equipment ?? {}).forEach(item => { if (item) item.refineLevel ??= 0; });
+      });
+    });
+    this.version(13).stores({ characters: 'id, name, updatedAt' }).upgrade(async tx => {
+      await tx.table('characters').toCollection().modify((c: Partial<CharacterSave>) => {
+        c.biologist ??= { taskId: null, acceptedCount: 0, nextAttemptAt: 0, completedTaskIds: [], permanentBonus: { attack: 0, defense: 0, maxHp: 0, maxMp: 0 } };
       });
     });
   }
