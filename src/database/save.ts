@@ -195,14 +195,14 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     respawn: safeInteger(combat.respawn, 0),
     mpRegenClock: safeFinite(combat.mpRegenClock, 0),
     skillClocks: isRecord(combat.skillClocks) ? Object.fromEntries(Object.entries(combat.skillClocks).filter(([,v]) => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0).map(([k,v]) => [k, v as number])) : {},
-    poisonSeconds: safeFinite(combat.poisonSeconds, 0), burnSeconds: safeFinite(combat.burnSeconds, 0), stunSeconds: safeFinite(combat.stunSeconds, 0), slowSeconds: safeFinite(combat.slowSeconds, 0), effectClock: safeFinite(combat.effectClock, 0), playerPoisonTicksRemaining: Math.min(10, Math.floor(finite(combat.playerPoisonTicksRemaining, 0))), playerPoisonClock: safeFinite(combat.playerPoisonClock, 0), playerStunSeconds: safeFinite(combat.playerStunSeconds, 0)
+    poisonSeconds: safeFinite(combat.poisonSeconds, 0), burnSeconds: safeFinite(combat.burnSeconds, 0), stunSeconds: safeFinite(combat.stunSeconds, 0), slowSeconds: safeFinite(combat.slowSeconds, 0), effectClock: safeFinite(combat.effectClock, 0), playerPoisonTicksRemaining: Math.max(0, Math.min(10, Math.floor(finite(combat.playerPoisonTicksRemaining, 0)))), playerPoisonClock: safeFinite(combat.playerPoisonClock, 0), playerStunSeconds: safeFinite(combat.playerStunSeconds, 0)
   };
   const skillProgress: Record<string, SkillProgressSave> = {};
   if (isRecord(raw.skillProgress)) for (const [id, value] of Object.entries(raw.skillProgress)) {
     if (!isRecord(value)) continue;
-    const basicPoints = Math.min(17, Math.floor(finite(value.basicPoints, 0)));
-    const bookSuccesses = Math.min(55, Math.floor(finite(value.bookSuccesses, 0)));
-    const stoneSuccesses = Math.min(10, Math.floor(finite(value.stoneSuccesses, 0)));
+    const basicPoints = Math.max(0, Math.min(17, Math.floor(finite(value.basicPoints, 0))));
+    const bookSuccesses = Math.max(0, Math.min(55, Math.floor(finite(value.bookSuccesses, 0))));
+    const stoneSuccesses = Math.max(0, Math.min(10, Math.floor(finite(value.stoneSuccesses, 0))));
     let mastery = ['basic','master','grand-master','perfect'].includes(String(value.mastery)) ? value.mastery as SkillProgressSave['mastery'] : 'basic';
     if (mastery === 'basic' && basicPoints >= 17) mastery = 'master';
     if (mastery === 'master' && bookSuccesses >= 55) mastery = 'grand-master';
@@ -263,7 +263,7 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
       stunSeconds: safeFinite(value.stunSeconds, 0),
       slowSeconds: safeFinite(value.slowSeconds, 0),
       effectClock: safeFinite(value.effectClock, 0),
-      playerPoisonTicksRemaining: Math.min(10, Math.floor(finite(value.playerPoisonTicksRemaining, 0))),
+      playerPoisonTicksRemaining: Math.max(0, Math.min(10, Math.floor(finite(value.playerPoisonTicksRemaining, 0)))),
       playerPoisonClock: safeFinite(value.playerPoisonClock, 0),
       playerStunSeconds: safeFinite(value.playerStunSeconds, 0)
     };
