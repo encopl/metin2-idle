@@ -393,3 +393,17 @@ Audyt jest tylko do odczytu. Wypisuje brakujące receptury, dodatkowe/osierocone
 - Ułamkowe/ujemne ilości, ujemne poziomy ulepszenia, niecałkowity stan Yang i szanse spoza zakresu 0–100 blokują próbę bez pobierania przedmiotów.
 - Materiały są pobierane wyłącznie ze stosów +0, także gdy wymaganej ilości nie ma w jednym stosie. Stosy +N pozostają nietknięte.
 - Koszt Yang jest zwracany przez jedną funkcję rozliczającą; UI nie odejmuje go ponownie. Szansa wynikająca z rodzaju zwoju jest pokazywana przed próbą.
+
+
+### Atomowe rozliczanie alternatywnych usług ulepszania
+
+`src/game/refinementQuote.ts` udostępnia teraz `executeRefinementService` jako wspólny silnik rozliczający wycenione usługi:
+- Kowal gildyjny może używać jawnie podanej szansy, kosztu Yang i materiałów.
+- Usługa Yang-only musi mieć pustą listę materiałów.
+- Darmowa usługa questowa musi mieć zerowy koszt Yang i materiałów.
+- Przed próbą sprawdzany jest aktualny przedmiot, jego poziom, stan Yang, materiały i wynik losowania.
+- Materiały są pobierane tylko ze stosów +0, a przedmiot ulepszany nie może być ponownie materiałem.
+- Wynik może jawnie niszczyć, zachowywać lub obniżać przedmiot; downgrade wymaga wskazania prawidłowego niższego VNUM i poziomu co najmniej +1.
+- Funkcja zwraca nowy ekwipunek i nowy stan Yang w jednym wyniku, dzięki czemu UI nie powinno odejmować kosztów drugi raz.
+
+Integracja z ekranami NPC i questów pozostaje zależna od dostarczenia zweryfikowanych receptur, warunków dostępu i wartości szans/kosztów. Nie są one zgadywane ani aktywowane automatycznie.
