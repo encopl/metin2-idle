@@ -273,11 +273,12 @@ export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup
   const add = (entry: MobDropEntry) => {
     if (!Number.isSafeInteger(entry.itemVnum) || entry.itemVnum <= 0 || isUnavailableItemVnum(entry.itemVnum) || !Number.isSafeInteger(entry.quantity) || entry.quantity <= 0) return;
     const name = entry.itemName?.trim() || `Przedmiot VNUM ${entry.itemVnum}`;
-    const matching = next.filter(item => item.vnum === entry.itemVnum && (item.refineLevel ?? 0) === 0);
+    const matching = next.filter(item => item.vnum === entry.itemVnum && (item.refineLevel ?? 0) === 0 && Number.isSafeInteger(item.quantity) && item.quantity > 0);
     if (matching.length) {
       matching[0].quantity += entry.quantity + matching.slice(1).reduce((sum, item) => sum + item.quantity, 0);
       for (const duplicate of matching.slice(1)) next.splice(next.indexOf(duplicate), 1);
     } else {
+      // Keep malformed legacy stacks untouched; new loot starts in a clean stack.
       next.push({ id: crypto.randomUUID(), name, quantity: entry.quantity, source: 'server-proto', vnum: entry.itemVnum });
     }
     const alreadyDropped = dropped.find(item => item.vnum === entry.itemVnum);
