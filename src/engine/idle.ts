@@ -2,7 +2,7 @@ import type { BattleEvent, CharacterSave, ExpeditionSave, InventoryEntry, MobCom
 import { specializationBonuses } from '../game/specializationRules';
 import { dragonSoulStoneForVnum } from '../game/dragonSoulAlchemy';
 import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
-import { statusBonuses } from '../game/status';
+import { statusBonuses, statusPointsForLevel } from '../game/status';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
 import { isUnavailableItemVnum } from '../game/itemRules';
 import { rollDemonMemorialDrop } from '../game/specialMaterialDrops';
@@ -652,13 +652,13 @@ export function grantExp(c: CharacterSave, amount: number, at: number): Characte
   const spentExp = BigInt(levelsGained) * (80n + 45n * BigInt(safeLevel)) +
     45n * BigInt(levelsGained) * BigInt(levelsGained - 1) / 2n;
   const remainingExp = Number(BigInt(availableExp) - spentExp);
-  const levelsWithStatusPoints = Math.max(0, Math.min(91, safeLevel + levelsGained) - safeLevel);
+  const earnedStatusPoints = Math.max(0, statusPointsForLevel(safeLevel + levelsGained) - statusPointsForLevel(safeLevel));
   const next: CharacterSave = {
     ...c,
     level: safeLevel + levelsGained,
     exp: remainingExp,
     skillPoints: Math.min(119, (Number.isSafeInteger(c.skillPoints) ? Math.max(0, c.skillPoints) : 0) + levelsGained),
-    statusPoints: Math.min(270, (Number.isSafeInteger(c.statusPoints) ? Math.max(0, c.statusPoints) : 0) + levelsWithStatusPoints * 3),
+    statusPoints: Math.min(270, (Number.isSafeInteger(c.statusPoints) ? Math.max(0, c.statusPoints) : 0) + earnedStatusPoints),
     maxHp: c.maxHp + levelsGained * 12,
     maxMp: c.maxMp + levelsGained * IDLE_BALANCE.mpPerLevel,
     attack: c.attack + levelsGained * 2,
