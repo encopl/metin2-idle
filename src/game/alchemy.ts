@@ -142,7 +142,7 @@ export function autoConvertDragonSoulFragments(
   now: number
 ): { inventory: InventoryEntry[]; alchemy: AlchemySave; corCreated: number } {
   const alchemy = normalizeAlchemySave(alchemyInput, now);
-  const valid = inventory.filter(item => item.expiresAt === undefined || item.expiresAt > now);
+  const valid = inventory.filter(item => item.expiresAt === undefined || item.expiresAt > now || dragonSoulStoneForVnum(item.vnum) !== null);
   if (level < 30) return { inventory: valid, alchemy, corCreated: 0 };
   const count = valid.reduce((sum, item) => sum + (item.vnum === DRAGON_SOUL_FRAGMENT_VNUM ? item.quantity : 0), 0);
   const dailyRoom = Math.max(0, DRAGON_SOUL_DAILY_FRAGMENT_LIMIT - alchemy.dailyFragmentsExchanged);
