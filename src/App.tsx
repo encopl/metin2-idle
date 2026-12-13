@@ -18,6 +18,7 @@ import { addInventoryItem, addInventoryUnitSafely } from './game/inventory';
 import { biologistCooldownLeft, emptyBiologistSave, turnInBiologistItem } from './game/biologist';
 import { dragonSoulBonusValue, DRAGON_SOUL_FRAGMENT_VNUM, DRAGON_SOUL_TYPES, emptyAlchemySave, equipDragonSoul, openRawCor, openBossCor, BOSS_COR_DRACONIS_NAME, RAW_COR_DRACONIS_VNUM, normalizeAlchemySave, unequipDragonSoul } from './game/alchemy';
 import { BIOLOGIST_TASKS } from './game/biologistTasks';
+import { acceptHuntContract as acceptHuntContractSave, buildHuntContracts, type HuntContract } from './game/huntQuests';
 import { dragonSoulAdditionalAppliesForStone } from './game/dragonSoulApplies';
 import { dragonSoulStoneForVnum, refineDragonSoulGrade, refineDragonSoulStep, refineDragonSoulStrength, canRefineDragonSoulStrength, DRAGON_SOUL_GRADE_REFINE_RULES, DRAGON_SOUL_STEP_REFINE_RULES, DRAGON_SOUL_STRENGTH_MATERIALS } from './game/dragonSoulAlchemy';
 
@@ -537,6 +538,34 @@ export default function App() {
       setMessage(error instanceof Error ? error.message : 'Nie udało się rozpocząć wyprawy.');
     }
   }
+  async function acceptHuntContractFromBoard(contract: HuntContract) {
+    if (!character || character.huntQuests?.active) return;
+    const mob = protoMobs.find(row => row.id === contract.mobId);
+    if (!mob || mob.hp === null || mob.damageMin === null || mob.damageMax === null || mob.defense === null || mob.exp === null || mob.goldMin === null || mob.goldMax === null) {
+      setMessage('Nie można przyjąć zlecenia: dane potwora są niekompletne.');
+      return;
+    }
+    const target = hydrateMobCombatTarget({
+      id: mob.id, name: mob.name ?? contract.mobName, level: mob.level, hp: mob.hp,
+      damageMin: mob.damageMin, damageMax: mob.damageMax, defense: mob.defense,
+      exp: mob.exp, goldMin: mob.goldMin, goldMax: mob.goldMax
+    }, mob);
+    let accepted = false;
+    const next = await updateCharacter(current => {
+      const huntQuests = acceptHuntContractSave(current.huntQuests, contract);
+      if (!huntQuests) return current;
+      accepted = true;
+      return {
+        ...current,
+        huntQuests,
+        targetMob: target,
+        combatState: { ...current.combatState, enemyHp: target.hp, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 0 },
+        lastSimulatedAt: Date.now()
+      };
+    });
+    if (next) setCharacter(next);
+    if (accepted) setMessage(`Przyjęto zlecenie „Polowanie: ${contract.mobName}”. Postać rozpoczyna polowanie na wybrany cel.`);
+  }
   async function turnInBiologist() {
     if (!character) return;
     const saved = character.biologist ?? emptyBiologistSave();
@@ -729,6 +758,9 @@ export default function App() {
       return searchable.includes(q);
     }).slice(0, 100);
   }, [protoMobs, catalogQuery]);
+  const huntContracts = useMemo(() => character
+    ? buildHuntContracts(character.level, protoMobs, character.huntQuests?.completedIds ?? [])
+    : [], [character?.level, character?.huntQuests?.completedIds, protoMobs]);
   const filteredWikiQuests = useMemo(() => {
     const q = catalogQuery.trim().toLocaleLowerCase('pl-PL');
     return (wikiCatalog.quests ?? []).filter(row => !q || row.name.toLocaleLowerCase('pl-PL').includes(q) || row.id.toLowerCase().includes(q)).slice(0, 60);
@@ -842,7 +874,18 @@ export default function App() {
           <div className="section-kicker spaced">UKOŃCZONE BADANIA</div>{saved.completedTaskIds.length ? saved.completedTaskIds.map(id=><div className="log-entry reward" key={id}>✓ {BIOLOGIST_TASKS.find(row=>row.id===id)?.title ?? id}</div>) : <p className="muted tiny">Nie ukończono jeszcze żadnego badania.</p>}
         </section>;
       })()}
-      {tab==='questy' && <section className="panel"><div className="section-kicker">ARCHIWUM MISJI · {(wikiCatalog.quests ?? []).length.toLocaleString('pl-PL')}</div><h2>Questy z Wiki</h2><p className="muted">To katalog zadań, nie lista aktywnych zadań postaci. Wymagania i nagrody pokazujemy jako dane źródłowe Wiki.</p><input aria-label="Szukaj questa" value={catalogQuery} onChange={e=>setCatalogQuery(e.target.value)} placeholder="Szukaj misji lub ID..." />{filteredWikiQuests.length ? <div className="boss-list">{filteredWikiQuests.map(q=>{const n=q.normalized ?? {}; return <div className="boss-row wiki-row" key={q.id}><div><strong>{q.name}</strong><small>{n.level ? 'Poziom '+n.level : 'Poziom niepodany'} · {q.id}</small><p>{String(n.short_description_raw ?? 'Brak krótkiego opisu w szablonie Wiki.')}</p><small>Wymagane: {String(n.required_items_raw ?? '—')}</small><small>Nagroda: {String(n.rewards_raw ?? '—')}</small>{q.source_url && <a href={q.source_url} target="_blank" rel="noreferrer">Otwórz źródło Wiki ↗</a>}</div></div>})}</div> : <div className="empty-state"><strong>Nie znaleziono misji.</strong></div>}</section>}
+      {tab==='questy' && <>
+        <section className="panel">
+          <div className="section-kicker">TABLICA ZLECEŃ · AUTORSKI SYSTEM IDLE</div><h2>Polowania</h2>
+          <p className="muted">Przyjmuj kontrakty na potwory z aktualnego prototypu. Postać automatycznie poluje na wskazany cel, a każde zwycięstwo nad właściwym potworem zwiększa postęp. Nagroda EXP i Yang jest przyznawana automatycznie po wykonaniu zlecenia.</p>
+          {character.huntQuests?.active ? (() => { const active = character.huntQuests.active!; return <div className="boss-row"><div><strong>⚔ {active.mobName}</strong><small>Cel: VNUM {active.mobId} · poziom {active.mobLevel}</small><small>Postęp: {active.progress} / {active.requiredKills} pokonanych</small><div className="mini-track"><i style={{width:`${Math.min(100,active.progress/active.requiredKills*100)}%`}} /></div><small>Nagroda po ukończeniu: +{fmt(active.rewardExp)} EXP · +{fmt(active.rewardYang)} Yang</small><small>{character.targetMob?.id === active.mobId ? 'Ten potwór jest aktualnym celem auto walki.' : 'Kontrakt nadal liczy zabójstwa tego potwora, nawet jeśli zmienisz cel polowania.'}</small></div><span className="status-pill live">AKTYWNE</span></div>; })()
+          : huntContracts.length ? <div className="boss-list">{huntContracts.map(contract => <div className="boss-row" key={contract.id}><div><strong>⚔ Polowanie: {contract.mobName}</strong><small>Potwór poziomu {contract.mobLevel} · VNUM {contract.mobId}</small><small>Cel: pokonaj {contract.requiredKills} potworów</small><small>Nagroda: +{fmt(contract.rewardExp)} EXP · +{fmt(contract.rewardYang)} Yang</small></div><button className="primary-button" onClick={()=>void acceptHuntContractFromBoard(contract)}>Przyjmij</button></div>)}</div>
+          : <div className="empty-state"><strong>Brak dostępnych kontraktów na tym poziomie.</strong><p>Rozwiń postać lub sprawdź tablicę po awansie do kolejnego poziomu.</p></div>}
+          <div className="section-kicker spaced">POSTĘP ZLECEŃ</div>
+          <div className="stat-grid"><div><small>UKOŃCZONE KONTRAKTY</small><strong>{character.huntQuests?.completedIds.length ?? 0}</strong></div><div><small>AKTYWNE ZLECENIE</small><strong>{character.huntQuests?.active ? '1 / 1' : 'BRAK'}</strong></div><div><small>CEL POLowania</small><strong>{character.targetMob?.name ?? 'Brak'}</strong></div></div>
+        </section>
+        <section className="panel"><div className="section-kicker">ARCHIWUM MISJI · {(wikiCatalog.quests ?? []).length.toLocaleString('pl-PL')}</div><h2>Questy z Wiki</h2><p className="muted">Katalog źródłowych misji z polskiej Wiki. Dane historyczne są oddzielone od aktywnych kontraktów, które faktycznie wpływają na postęp postaci.</p><input aria-label="Szukaj questa" value={catalogQuery} onChange={e=>setCatalogQuery(e.target.value)} placeholder="Szukaj misji lub ID..." />{filteredWikiQuests.length ? <div className="boss-list">{filteredWikiQuests.map(q=>{const n=q.normalized ?? {}; return <div className="boss-row wiki-row" key={q.id}><div><strong>{q.name}</strong><small>{n.level ? 'Poziom '+n.level : 'Poziom niepodany'} · {q.id}</small><p>{String(n.short_description_raw ?? 'Brak krótkiego opisu w szablonie Wiki.')}</p><small>Wymagane: {String(n.required_items_raw ?? '—')}</small><small>Nagroda: {String(n.rewards_raw ?? '—')}</small>{q.source_url && <a href={q.source_url} target="_blank" rel="noreferrer">Otwórz źródło Wiki ↗</a>}</div></div>})}</div> : <div className="empty-state"><strong>Nie znaleziono misji.</strong></div>}</section>
+      </>}
       {tab==='swiat' && <section className="panel"><div className="section-kicker">ATLAS ŚWIATA · {(wikiCatalog.maps ?? []).length.toLocaleString('pl-PL')} MAP</div><h2>Mapy i lokacje</h2><p className="muted">Informacje, teleporty, metiny, NPC i potwory pochodzą z polskiej Wiki. Dane map nie zmieniają mechaniki walki.</p><input aria-label="Szukaj mapy" value={catalogQuery} onChange={e=>setCatalogQuery(e.target.value)} placeholder="Szukaj mapy, imperium lub ID..." />{filteredWikiMaps.length ? <div className="boss-list">{filteredWikiMaps.map(m=>{const n=m.normalized ?? {}; return <div className="boss-row wiki-row" key={m.id}><div><strong>{m.name}</strong><small>{String(n.empire ?? 'Imperium niepodane')} · {m.id}</small><p>{String(n.information_raw ?? 'Brak opisu mapy.')}</p><small>Teleporty: {String(n.teleports_raw ?? '—')}</small><small>Metiny: {String(n.metins_raw ?? '—')}</small><small>NPC: {String(n.npcs_raw ?? '—')}</small><small>Potwory: {String(n.monsters_raw ?? '—')}</small>{m.source_url && <a href={m.source_url} target="_blank" rel="noreferrer">Otwórz źródło Wiki ↗</a>}</div></div>})}</div> : <div className="empty-state"><strong>Nie znaleziono map.</strong></div>}
         <div className="section-kicker spaced">UMIEJĘTNOŚCI · {(wikiCatalog.skills ?? []).length}</div>{filteredWikiSkills.length ? <div className="boss-list">{filteredWikiSkills.map(skill=>{const n=skill.normalized ?? {}; return <div className="boss-row wiki-row" key={skill.id}><div><strong>{skill.name}</strong><small>{String(n.class ?? 'Klasa niepodana')} · {String(n.type ?? '—')} · cooldown {String(n.cooldown_seconds ?? '—')} s · koszt PE {String(n.mana_cost ?? '—')}</small><p>{String(n.effect ?? n.description_raw ?? 'Brak opisu.')}</p>{skill.source_url && <a href={skill.source_url} target="_blank" rel="noreferrer">Otwórz źródło Wiki ↗</a>}</div></div>})}</div> : <p className="muted tiny">Brak wyników umiejętności.</p>}
         <div className="section-kicker spaced">NPC · {(wikiCatalog.npcs ?? []).length}</div>{filteredWikiNpcs.length ? <div className="boss-list">{filteredWikiNpcs.map(npc=>{const n=npc.normalized ?? {}; return <div className="boss-row wiki-row" key={npc.id}><div><strong>{npc.name}</strong><small>{npc.id} · {String(n.type ?? 'Typ niepodany')}</small><p>Funkcja: {String(n.function_raw ?? '—')}</p><small>Misje: {String(n.quests_raw ?? '—')}</small><small>Lokalizacje: {n.locations_raw && typeof n.locations_raw==='object' ? Object.entries(n.locations_raw as Record<string,unknown>).map(([k,v])=>k+': '+String(v)).join(' · ') : '—'}</small>{npc.source_url && <a href={npc.source_url} target="_blank" rel="noreferrer">Otwórz źródło Wiki ↗</a>}</div></div>})}</div> : <p className="muted tiny">Brak wyników NPC.</p>}</section>}
