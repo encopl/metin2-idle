@@ -224,7 +224,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
   const resolveBossVictory = (at: number) => {
     n.kills++;
     n = applyDragonSoulKillRecovery(n, at);
-    n.yang = Math.max(0, n.yang + boss.yang!);
+    n.yang = addYangReward(n.yang, boss.yang!);
     n = grantBossExp(n, boss.exp!, at);
     n.bossCooldowns![boss.id] = at + BOSS_RESPAWN_MS;
     n.activeBossFight = null;
