@@ -1287,6 +1287,25 @@ describe('walki z bossami', () => {
     expect(defended.hp - baseline.hp).toBe(3);
   });
 
+  it('przyznaje nagrody i nie atakuje nowego potwora, gdy trucizna dobija cel', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    const target = mob({ hp: 1, damageMin: 1, damageMax: 1, drops: [] });
+    const fighter = character({
+      targetMob: target,
+      combatState: { enemyHp: 1, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, poisonSeconds: 3, effectClock: 2 }
+    });
+
+    const result = simulate(fighter, 1, 1000);
+
+    expect(result.kills).toBe(1);
+    expect(result.exp).toBe(30);
+    expect(result.yang).toBe(6);
+    expect(result.combatState.enemyHp).toBe(1);
+    expect(result.battleLog.some(event => event.text.includes('Trucizna zadaje 1 obrażeń'))).toBe(true);
+    expect(result.battleLog.some(event => event.text.includes('Pokonano Testowy potwór'))).toBe(true);
+    expect(result.battleLog.some(event => event.text.includes('zadaje Ci'))).toBe(false);
+  });
+
   it('przyznaje nagrody, EXP i Yang, gdy odbicie zabije zwykłego potwora', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.99);
     const now = Date.now();
