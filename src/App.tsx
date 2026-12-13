@@ -702,7 +702,12 @@ export default function App() {
     : [];
   const filteredMobs = useMemo(() => {
     const q = catalogQuery.trim().toLocaleLowerCase('pl-PL');
-    return protoMobs.filter(mob => !q || mob.name?.toLocaleLowerCase('pl-PL').includes(q) || String(mob.id).includes(q) || mob.rank.toLowerCase().includes(q)).slice(0, 100);
+    return protoMobs.filter(mob => {
+      if (!q) return true;
+      const searchable = [mob.name ?? '', mob.id, mob.rank ?? '', mob.type ?? '', mob.battleType ?? '', mob.level ?? '']
+        .join(' ').toLocaleLowerCase('pl-PL');
+      return searchable.includes(q);
+    }).slice(0, 100);
   }, [protoMobs, catalogQuery]);
   const filteredWikiQuests = useMemo(() => {
     const q = catalogQuery.trim().toLocaleLowerCase('pl-PL');
@@ -714,7 +719,12 @@ export default function App() {
   }, [wikiCatalog.maps, catalogQuery]);
   const filteredWikiMonsters = useMemo(() => {
     const q = catalogQuery.trim().toLocaleLowerCase('pl-PL');
-    return (wikiCatalog.monsters ?? []).filter(row => !q || row.name.toLocaleLowerCase('pl-PL').includes(q) || row.id.toLowerCase().includes(q)).slice(0, 60);
+    return (wikiCatalog.monsters ?? []).filter(row => {
+      if (!q) return true;
+      const searchable = [row.name, row.id, JSON.stringify(row.normalized ?? {})]
+        .join(' ').toLocaleLowerCase('pl-PL');
+      return searchable.includes(q);
+    }).slice(0, 60);
   }, [wikiCatalog.monsters, catalogQuery]);
   const filteredWikiItems = useMemo(() => {
     const q = catalogQuery.trim().toLocaleLowerCase('pl-PL');
