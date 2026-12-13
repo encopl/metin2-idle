@@ -2115,6 +2115,19 @@ describe('łączenie dropów w ekwipunku', () => {
     expect(reward.character.inventory.filter(item => item.vnum === 71094)).toHaveLength(2);
   });
 
+  it('bezpiecznie obsługuje uszkodzony typ wyprawy i niefinitywne losowanie bonusu', () => {
+    const now = 100_000;
+    const valid = startExpedition(character(), 'Trening', 1800, now).expedition!;
+    const malformed = { ...valid, kind: 'toString' } as unknown as typeof valid;
+    const result = applyExpeditionBonusReward(character(), malformed, now, () => 0);
+    expect(result.character.inventory.length).toBeGreaterThan(0);
+    expect(result.reward).not.toBeNull();
+
+    const invalidRandom = applyExpeditionBonusReward(character(), valid, now, () => Number.NaN);
+    expect(invalidRandom.reward).not.toBeNull();
+    expect(invalidRandom.character.inventory.length).toBeGreaterThan(0);
+  });
+
   it('przyznaje bonusowy przedmiot z szansą 20 procent tylko po ukończeniu wyprawy', () => {
     const now = Date.now();
     const expedition = startExpedition(character(), 'Trening', 1800, now).expedition!;
