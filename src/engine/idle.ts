@@ -449,14 +449,18 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
     if (state.burnSeconds && state.burnSeconds > 0) state.burnSeconds--;
     if (state.stunSeconds && state.stunSeconds > 0) state.stunSeconds--;
     if (state.slowSeconds && state.slowSeconds > 0) state.slowSeconds--;
+    let enemyDefeated = false;
     if (state.effectClock >= 3) {
       state.effectClock = 0;
       if ((state.poisonSeconds ?? 0) > 0) { const dot = Math.max(1, Math.floor(enemy.hp * 0.015)); state.enemyHp -= dot; c.battleLog = addLog(c.battleLog, `☠️ Trucizna zadaje ${dot} obrażeń.`, 'hit', t); }
       if ((state.burnSeconds ?? 0) > 0) { const dot = Math.max(1, Math.floor(enemy.hp * 0.02)); state.enemyHp -= dot; c.battleLog = addLog(c.battleLog, `🔥 Ogień zadaje ${dot} obrażeń.`, 'hit', t); }
+      if (state.enemyHp <= 0) {
+        enemyDefeated = true;
+        c = resolveMobDefeat(c, state, enemy, t);
+      }
     }
     for (const candidate of activeSkills) if (candidate.role !== 'passive' && candidate.cooldownSeconds !== null && skillProgressFor(c, candidate).basicPoints > 0) state.skillClocks![candidate.id] = (state.skillClocks![candidate.id] ?? 0) + 1;
-    let enemyDefeated = false;
-    if (state.playerClock >= IDLE_BALANCE.playerAttackEvery && (state.playerStunSeconds ?? 0) <= 0) {
+    if (!enemyDefeated && state.playerClock >= IDLE_BALANCE.playerAttackEvery && (state.playerStunSeconds ?? 0) <= 0) {
       state.playerClock = 0;
       const skill = activeSkills.find(candidate => {
         if (candidate.role === 'passive' || candidate.cooldownSeconds === null) return false;
