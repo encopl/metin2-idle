@@ -24,14 +24,17 @@ function readStatus(value: unknown, classId: CharacterSave['classId']): Characte
 function readInventory(value: unknown): InventoryEntry[] {
   if (value === undefined) return [];
   if (!Array.isArray(value)) throw new Error('Nieprawidłowy plecak w pliku zapisu.');
+  const ids = new Set<string>();
   return value.map((entry): InventoryEntry => {
     if (!isRecord(entry) || !requiredText(entry.id) || !requiredText(entry.name) ||
-      typeof entry.quantity !== 'number' || !Number.isInteger(entry.quantity) || entry.quantity < 1 ||
+      typeof entry.quantity !== 'number' || !Number.isSafeInteger(entry.quantity) || entry.quantity < 1 ||
       (entry.source !== 'game-balance' && entry.source !== 'wiki' && entry.source !== 'server-proto') ||
-      (entry.vnum !== undefined && (typeof entry.vnum !== 'number' || !Number.isInteger(entry.vnum) || entry.vnum <= 0)) ||
+      (entry.vnum !== undefined && (typeof entry.vnum !== 'number' || !Number.isSafeInteger(entry.vnum) || entry.vnum <= 0)) ||
       (entry.refineLevel !== undefined && (typeof entry.refineLevel !== 'number' || !Number.isInteger(entry.refineLevel) || entry.refineLevel < 0 || entry.refineLevel > 9))) {
       throw new Error('Plik zawiera nieprawidłowy przedmiot w plecaku.');
     }
+    if (ids.has(entry.id)) throw new Error('Plik zawiera powtórzony identyfikator przedmiotu w plecaku.');
+    ids.add(entry.id);
     return { id: entry.id, name: entry.name, quantity: entry.quantity, source: entry.source, ...(typeof entry.vnum === 'number' ? { vnum: entry.vnum } : {}), refineLevel: typeof entry.refineLevel === 'number' ? entry.refineLevel : 0 };
   }).filter(entry => !isUnavailableItemVnum(entry.vnum) && !/^(ksi[eę]ga|opaska) zapomnienia$/i.test(entry.name.trim()));
 }
@@ -43,7 +46,7 @@ function readEquipment(value: unknown): CharacterSave['equipment'] {
   for (const slot of equipmentSlots) {
     const raw = value[slot];
     if (raw === undefined || raw === null) continue;
-    if (!isRecord(raw) || !Number.isInteger(raw.vnum) || (raw.vnum as number) < 0 ||
+    if (!isRecord(raw) || !Number.isSafeInteger(raw.vnum) || (raw.vnum as number) <= 0 ||
       !requiredText(raw.name) || raw.slot !== slot || !Array.isArray(raw.applies) || !Array.isArray(raw.values) ||
       (raw.refineLevel !== undefined && (typeof raw.refineLevel !== 'number' || !Number.isInteger(raw.refineLevel) || raw.refineLevel < 0 || raw.refineLevel > 9))) {
       throw new Error('Plik zawiera nieprawidłowy założony przedmiot.');
