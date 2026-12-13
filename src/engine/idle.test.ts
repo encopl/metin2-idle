@@ -116,6 +116,23 @@ describe('regeneracja przez dodatkowe APPLY Smoczej Alchemii', () => {
     expect(applyDragonSoulSteal(fighter, 500, now, () => 0.5)).toEqual(fighter);
   });
 
+  it('liczy regenerację po zabiciu z czasowego maksimum PŻ aktywnego w chwili zdarzenia', () => {
+    const now = 2_000;
+    const jade = {
+      id: 'timed-jade', name: 'Legendarny Smoczy Jadeit', quantity: 1,
+      source: 'server-proto' as const, vnum: 134000,
+      dragonSoulAdditionalApplies: [{ type: 'KILL_HP_RECOVER', value: 50 }]
+    };
+    const fighter = character({
+      hp: 50, maxHp: 100,
+      inventory: [jade],
+      alchemy: { ...emptyAlchemySave(now), equippedStoneIds: { jade: jade.id } },
+      timedExpeditionBuffs: [{ id: 'timed-hp', name: 'Tymczasowe PŻ', expiresAt: 3_000, maxHp: 100, monsterDamagePercent: 0 }]
+    });
+    const recovered = applyDragonSoulKillRecovery(fighter, now, () => 0);
+    expect(recovered.hp).toBe(150);
+  });
+
   it('odzyskuje procent maksymalnych zasobów po jednym wspólnym 10% procencie na zabicie', () => {
     const fighter = character({
       hp: 50, maxHp: 100, mp: 10, maxMp: 100,
