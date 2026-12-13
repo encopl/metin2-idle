@@ -142,7 +142,7 @@ function readStringIds(value: unknown): string[] {
 }
 
 function readStoryQuests(value: unknown): NonNullable<CharacterSave['storyQuests']> {
-  if (!isRecord(value)) return { activeQuestId: null, progress: 0, completedIds: [] };
+  if (!isRecord(value)) return { activeQuestId: null, progress: 0, completedIds: [], pendingDecisionId: null, decisions: {} };
   const decisions: Record<string, string> = {};
   if (isRecord(value.decisions)) {
     for (const [id, choice] of Object.entries(value.decisions)) {
