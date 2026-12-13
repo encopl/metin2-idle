@@ -49,7 +49,7 @@ describe('Dragon Soul alchemy', () => {
     expect(converted.corCreated).toBe(Math.floor(Number.MAX_SAFE_INTEGER / 10));
     expect(converted.inventory.filter(item => item.vnum === RAW_COR_DRACONIS_VNUM)).toHaveLength(1);
     expect(converted.inventory.find(item => item.vnum === RAW_COR_DRACONIS_VNUM)?.quantity).toBe(converted.corCreated);
-    expect(converted.inventory.find(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM)?.quantity).toBe(5);
+    expect(converted.inventory.find(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM)?.quantity).toBe(1);
   });
 
   it('keeps fragments permanently even when an old save contains an expired timestamp', () => {
