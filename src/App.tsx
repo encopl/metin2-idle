@@ -14,7 +14,7 @@ import { attemptRefinement, refineStep } from './game/refinement';
 import { attemptImportedRefinement, consumeRefineMaterials, findRefineRecipe, loadRefineRecipes, type RefineRecipe } from './game/refineRecipes';
 import { attemptScrollRefinement, refineScrollKindFromProto } from './game/refineScrollUsage';
 import { resolveRefineScrollRule } from './game/refineScrolls';
-import { addInventoryItem } from './game/inventory';
+import { addInventoryItem, addInventoryUnitSafely } from './game/inventory';
 import { biologistCooldownLeft, emptyBiologistSave, turnInBiologistItem } from './game/biologist';
 import { dragonSoulBonusValue, DRAGON_SOUL_FRAGMENT_VNUM, DRAGON_SOUL_TYPES, emptyAlchemySave, equipDragonSoul, openRawCor, openBossCor, BOSS_COR_DRACONIS_NAME, RAW_COR_DRACONIS_VNUM, normalizeAlchemySave, unequipDragonSoul } from './game/alchemy';
 import { BIOLOGIST_TASKS } from './game/biologistTasks';
@@ -36,22 +36,6 @@ const equipmentSlots: { id: EquipmentSlot; label: string; wear: string }[] = [
 ];
 const slotForItem = (item: ProtoItem): EquipmentSlot | null => equipmentSlots.find(slot => item.wear?.split('|').map(v => v.trim()).includes(slot.wear))?.id ?? null;
 const fmt = (n: number) => Math.floor(n).toLocaleString('pl-PL');
-function addSafeInventoryUnit(inventory: CharacterSave['inventory'], template: CharacterSave['inventory'][number]) {
-  const canMerge = template.expiresAt === undefined && !template.dragonSoulAdditionalApplies?.length;
-  const existing = canMerge ? inventory.find(item =>
-    item.vnum === template.vnum &&
-    item.name === template.name &&
-    item.source === template.source &&
-    (item.refineLevel ?? 0) === (template.refineLevel ?? 0) &&
-    item.expiresAt === undefined &&
-    !item.dragonSoulAdditionalApplies?.length &&
-    Number.isSafeInteger(item.quantity) &&
-    item.quantity > 0 &&
-    item.quantity < Number.MAX_SAFE_INTEGER
-  ) : undefined;
-  if (existing) return inventory.map(item => item.id === existing.id ? { ...item, quantity: item.quantity + 1 } : item);
-  return [...inventory, { ...template, id: crypto.randomUUID(), quantity: 1 }];
-}
 const applyLabel = (type: string) => ({
   APPLY_ATTBONUS_UNDEAD: 'Silny przeciwko Nieumarłym',
   APPLY_ATTBONUS_DEVIL: 'Silny przeciwko Diabłom',
@@ -324,7 +308,7 @@ export default function App() {
         if (!result.ok) { message = result.reason; return current; }
         let inventory = afterMaterials.map(item => item.id === entry.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
         if (result.success) {
-          inventory = addSafeInventoryUnit(inventory, {
+          inventory = addInventoryUnitSafely(inventory, {
             id: '', name: nextProto.name ?? `Przedmiot ${nextProto.id}`, quantity: 1,
             source: 'server-proto', vnum: nextProto.id, refineLevel: level + 1
           });
