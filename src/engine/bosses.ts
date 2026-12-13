@@ -1,6 +1,6 @@
 import type { BossFightSave, BossRecord, CharacterSave, MobCombatTarget, MobDropEntry, MobDropGroup } from '../database/db';
 import { applyMobWeaponResistance, characterBonuses, equipmentApplyResistance, IDLE_BALANCE, metin2CombatChance, mobWeaponResistance, POISON_LEVEL_ADJUST, rollDropGroups } from './idle';
-import { activeDragonSoulBonuses } from '../game/alchemy';
+import { activeDragonSoulBonuses, BOSS_COR_DRACONIS_NAME, BOSS_COR_DRACONIS_DROP_CHANCE } from '../game/alchemy';
 import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
 import { isUnavailableItemVnum } from '../game/itemRules';
@@ -319,6 +319,12 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
       n.bossCooldowns![boss.id] = at + BOSS_RESPAWN_MS; n.activeBossFight = null;
       const loot = rollDropGroups(n.inventory, boss.drops ?? [], n.level);
       n.inventory = loot.inventory;
+      if (Math.random() < BOSS_COR_DRACONIS_DROP_CHANCE) {
+        const existingBossCor = n.inventory.find(item => item.name === BOSS_COR_DRACONIS_NAME && item.source === 'game-balance');
+        if (existingBossCor) existingBossCor.quantity += 1;
+        else n.inventory.push({ id: crypto.randomUUID(), name: BOSS_COR_DRACONIS_NAME, quantity: 1, source: 'game-balance' });
+        loot.dropped.push({ id: crypto.randomUUID(), name: BOSS_COR_DRACONIS_NAME, quantity: 1, source: 'game-balance' });
+      }
       const scrollLoot = rollRefineScrollDrop(n.inventory, {
         source: 'boss',
         characterLevel: n.level,
