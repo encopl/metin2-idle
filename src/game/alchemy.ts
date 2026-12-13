@@ -58,13 +58,13 @@ const consumeVnum = (inventory: InventoryEntry[], vnum: number, quantity: number
   // Consuming one item family must never delete unrelated expired inventory entries.
   // Dragon Soul fragments are permanent, including legacy saves with old expiry fields.
   const available = inventory.reduce((sum, item) => {
-    if (item.vnum !== vnum || !Number.isSafeInteger(item.quantity) || item.quantity <= 0) return sum;
+    if (item.vnum !== vnum || item.dragonSoulAdditionalApplies?.length || !Number.isSafeInteger(item.quantity) || item.quantity <= 0) return sum;
     return Math.min(quantity, sum + item.quantity);
   }, 0);
   if (available < quantity) return null;
   let remaining = quantity;
   return inventory.flatMap(item => {
-    if (item.vnum !== vnum || !Number.isSafeInteger(item.quantity) || item.quantity <= 0 || remaining <= 0) return [item];
+    if (item.vnum !== vnum || item.dragonSoulAdditionalApplies?.length || !Number.isSafeInteger(item.quantity) || item.quantity <= 0 || remaining <= 0) return [item];
     const used = Math.min(item.quantity, remaining);
     remaining -= used;
     return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
@@ -108,7 +108,14 @@ export function autoConvertDragonSoulFragments(
     toRemove -= used;
     return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
   });
-  const existingCor = next.find(item => item.vnum === RAW_COR_DRACONIS_VNUM && Number.isSafeInteger(item.quantity) && item.quantity > 0 && Number.isSafeInteger(item.quantity + bundles));
+  const existingCor = next.find(item =>
+    item.vnum === RAW_COR_DRACONIS_VNUM &&
+    item.expiresAt === undefined &&
+    !item.dragonSoulAdditionalApplies?.length &&
+    Number.isSafeInteger(item.quantity) &&
+    item.quantity > 0 &&
+    Number.isSafeInteger(item.quantity + bundles)
+  );
   if (existingCor) existingCor.quantity += bundles;
   else next.push({ id: crypto.randomUUID(), name: 'Cor Draconis (surowe)', quantity: bundles, source: 'server-proto', vnum: RAW_COR_DRACONIS_VNUM });
   return {
