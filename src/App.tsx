@@ -149,7 +149,7 @@ export default function App() {
       const dropIndex = new Map<number, ProtoDropGroup[]>();
       for (const group of (Array.isArray(dropsData?.records) ? dropsData.records : [])) {
         const list = dropIndex.get(group.mobId) ?? [];
-        list.push({ type: group.type, killDrop: group.killDrop ?? null, levelLimit: group.type === 'limit' ? levelLimitIndex.get(group.mobId) : undefined, entries: (group.entries ?? []).filter((entry: ProtoDropEntry) => !isUnavailableItemVnum(entry.itemVnum)) });
+        list.push({ type: group.type, killDrop: group.killDrop ?? null, levelLimit: group.type === 'limit' ? levelLimitIndex.get(group.mobId) : undefined, entries: (group.entries ?? []).filter((entry: ProtoDropEntry) => isAvailableItemData({ id: entry.itemVnum, name: entry.itemName })) });
         dropIndex.set(group.mobId, list);
       }
       setProtoMobs(Array.isArray(mobsData?.records) ? mobsData.records.map((mob: ProtoMob) => ({ ...mob, drops: dropIndex.get(mob.id) ?? [] })) : []);
