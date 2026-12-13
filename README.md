@@ -302,3 +302,11 @@ W repozytorium `giosoares101/metin2-server`:
 - Ulepszanie ze zwojem ma oddzielną ścieżkę, scroll może chronić przed zniszczeniem lub zmieniać rezultat; nie należy utożsamiać jej z `DoRefine`.
 
 Źródła audytu: `src/common/tables.h` (`TRefineTable`), `src/game/src/char_item.cpp` (`DoRefine` i `DoRefineWithScroll`), `src/game/src/refine.cpp` (`CRefineManager`).
+
+Import receptur (po uzyskaniu eksportu SQL `refine_proto` do JSON):
+
+```bash
+node scripts/import-refine-proto.mjs ./refine_proto.json
+```
+
+Importer przyjmuje tablicę rekordów lub obiekt `{ records: [...] }`. Obsługuje kolumny `id, material_count, cost, prob, vnum0/count0 … vnum4/count4` albo znormalizowane `refineSet, successChance, yangCost, materials`. Jeśli wykryje choć jeden błędny rekord lub duplikat ID, przerywa bez zapisu częściowego. Po imporcie aplikacja odczyta receptury z `public/data/refine_recipes.json`.
