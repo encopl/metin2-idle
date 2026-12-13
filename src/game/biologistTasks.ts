@@ -104,5 +104,39 @@ export const BIOLOGIST_TASKS: BiologistTask[] = [
     rewardItems: [{ vnum: 50114, name: 'Nieb. Ebon. Szkatułka', quantity: 1 }],
     source: 'wiki',
     sourceUrl: 'https://pl-wiki.metin2.gameforge.com/index.php/Badania_Biologa_6'
+  },
+  {
+    id: 'biologist-research-7',
+    title: 'Badania Biologa 7 – Czerwone Konary Duchodrzewa',
+    levelRequired: 85,
+    itemVnum: 30167,
+    itemName: 'Czerw. Konar Duchodrzewa',
+    requiredCount: 40,
+    acceptanceChance: 60,
+    cooldownMs: 22 * 60 * 60 * 1000,
+    completionItemVnum: 30226,
+    completionItemName: 'Kamień Duszy Lasu',
+    requiresTaskId: 'biologist-research-6',
+    reward: { playerDamageReductionPercent: 10 },
+    rewardItems: [{ vnum: 50115, name: 'Fiol. Ebonit. Szkatułka', quantity: 1 }],
+    source: 'wiki',
+    sourceUrl: 'https://pl-wiki.metin2.gameforge.com/index.php/Badania_Biologa_7'
+  },
+  {
+    id: 'biologist-research-8',
+    title: 'Badania Biologa 8 – Notatki Przywódcy',
+    levelRequired: 90,
+    itemVnum: 30168,
+    itemName: 'Notatka Przywódcy',
+    requiredCount: 50,
+    acceptanceChance: 60,
+    cooldownMs: 22 * 60 * 60 * 1000,
+    completionItemVnum: 30227,
+    completionItemName: 'Kamień Liderów',
+    requiresTaskId: 'biologist-research-7',
+    reward: { playerDamageBonusPercent: 8 },
+    rewardItems: [{ vnum: 50114, name: 'Nieb. Ebon. Szkatułka', quantity: 1 }],
+    source: 'wiki',
+    sourceUrl: 'https://pl-wiki.metin2.gameforge.com/index.php/Badania_Biologa_8'
   }
 ];
