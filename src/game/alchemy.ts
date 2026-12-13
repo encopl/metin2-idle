@@ -58,7 +58,7 @@ const consumeVnum = (inventory: InventoryEntry[], vnum: number, quantity: number
   // Consuming one item family must never delete unrelated expired inventory entries.
   // Dragon Soul fragments are permanent, including legacy saves with old expiry fields.
   const available = inventory.reduce((sum, item) => {
-    if (item.vnum !== vnum || item.expiresAt !== undefined || item.dragonSoulAdditionalApplies?.length || !Number.isSafeInteger(item.quantity) || item.quantity <= 0) return sum;
+    if (item.vnum !== vnum || (vnum !== DRAGON_SOUL_FRAGMENT_VNUM && item.expiresAt !== undefined) || item.dragonSoulAdditionalApplies?.length || !Number.isSafeInteger(item.quantity) || item.quantity <= 0) return sum;
     return Math.min(quantity, sum + item.quantity);
   }, 0);
   if (available < quantity) return null;
