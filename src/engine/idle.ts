@@ -496,6 +496,7 @@ const EXPEDITION_BONUS_ITEMS: Record<keyof typeof EXPEDITION_KINDS, { vnum?: num
     { vnum: 71001, name: 'Zwój Egzorcyzmu' },
     { vnum: 30006, name: 'Ząb Orka' },
     { vnum: 30047, name: 'Księga Klątw' },
+    { vnum: 30220, name: 'Kamień Duszy Jinunggyi' },
     { name: 'Skrzynia Zwierzaka', source: 'game-balance' }
   ],
   exploration: [
@@ -503,6 +504,7 @@ const EXPEDITION_BONUS_ITEMS: Record<keyof typeof EXPEDITION_KINDS, { vnum?: num
     { vnum: 30060, name: 'Język Żaby' },
     { vnum: 30165, name: 'Konar Zelkova' },
     { vnum: 71026, name: 'Magiczny Metal' },
+    { vnum: 30221, name: 'Świątynny Kamień Duszy' },
     { name: 'Skrzynia Zwierzaka', source: 'game-balance' }
   ],
   hunt: [
