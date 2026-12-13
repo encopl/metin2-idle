@@ -2235,10 +2235,11 @@ describe('łączenie dropów w ekwipunku', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const result = rollDropGroups([], [{ type: 'drop', killDrop: null, entries: [
       { itemVnum: 70037, itemName: 'Księga Zapomnienia', quantity: 1, chanceRaw: 400, extraRaw: [] },
+      { itemVnum: 70039, itemName: 'Opaska Zapomnienia', quantity: 1, chanceRaw: 400, extraRaw: [] },
       { itemVnum: 500, itemName: 'Zwykły przedmiot', quantity: 1, chanceRaw: 400, extraRaw: [] }
     ] }]);
     expect(result.dropped.map(item => item.vnum)).toEqual([500]);
-    expect(result.inventory.some(item => item.vnum === 70037)).toBe(false);
+    expect(result.inventory.some(item => item.vnum === 70037 || item.vnum === 70039)).toBe(false);
   });
 
   it('nie scala dropu +0 z tym samym VNUM ulepszonym przedmiotem', () => {
