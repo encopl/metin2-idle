@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { classes } from './game/classes';
-import { canClassUseItem, canEquipItemData, compareItemBonuses, formatBlockedClasses, isAvailableItemData } from './game/itemRules';
+import { canClassUseItem, canEquipItemData, compareItemBonuses, formatBlockedClasses, isAvailableItemData, isStackableItem } from './game/itemRules';
 import { exportSave, flushCharacterWrites, getCharacter, importSave, saveCharacter, updateCharacter } from './database/save';
 import type { BossRecord, CharacterSave, EquipmentSlot, EquippedItem, MobCombatTarget } from './database/db';
 import { bossCooldownLeft, isBossCombatDataValid, bossElementResistance, bossRaceDamageBonus, canFightBoss, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, formatCooldown, simulateBossFight, startBossFight } from './engine/bosses';
@@ -628,8 +628,7 @@ export default function App() {
       const rewarded = result.grantBaseReward ? grantExp(current, result.achievement.rewardExp, at) : current;
       const inventory = result.rewardItems.reduce((items,item)=> {
         const protoItem = protoItems.find(proto => proto.id === item.vnum);
-        const antiFlags = (protoItem?.antiFlag ?? '').split('|').map(flag => flag.trim());
-        const stackable = Boolean(protoItem) && !antiFlags.includes('ANTI_STACK');
+        const stackable = Boolean(protoItem) && isStackableItem(protoItem.antiFlag);
         return addInventoryItem(items, {
           id: crypto.randomUUID(), name: item.name, quantity: item.quantity, source: 'server-proto', vnum: item.vnum
         }, { stackable });
@@ -665,8 +664,7 @@ export default function App() {
       const rewarded = totalExp > 0 ? grantExp(current, totalExp, at) : current;
       const inventory = result.rewardItems.reduce((items,item)=> {
         const protoItem = protoItems.find(proto => proto.id === item.vnum);
-        const antiFlags = (protoItem?.antiFlag ?? '').split('|').map(flag => flag.trim());
-        const stackable = Boolean(protoItem) && !antiFlags.includes('ANTI_STACK');
+        const stackable = Boolean(protoItem) && isStackableItem(protoItem.antiFlag);
         return addInventoryItem(items, {
           id: crypto.randomUUID(), name: item.name, quantity: item.quantity, source: 'server-proto', vnum: item.vnum
         }, { stackable });
