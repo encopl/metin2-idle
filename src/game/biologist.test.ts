@@ -175,6 +175,8 @@ describe('Biologist inventory and reward integrity', () => {
     expect(turnInBiologistItem({ level: 10, inventory, progress: active, task: other, now: 1000, random: () => 0 }).reason).toBe('invalid-task');
     const exhausted = { ...active, acceptedCount: task.requiredCount };
     expect(turnInBiologistItem({ level: 10, inventory, progress: exhausted, task, now: 1000, random: () => 0 }).reason).toBe('invalid-task');
+    const rejectedOnly = { ...emptyBiologistSave(), taskId: task.id, acceptedCount: 0 };
+    expect(turnInBiologistItem({ level: 10, inventory, progress: rejectedOnly, task: other, now: 1000, random: () => 0 }).ok).toBe(true);
   });
 });
 
