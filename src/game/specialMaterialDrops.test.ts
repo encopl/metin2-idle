@@ -47,3 +47,15 @@ describe('drop Pamiątki Po Demonie', () => {
     expect(result.inventory.find(item => item.id === 'upgraded')?.quantity).toBe(3);
   });
 });
+
+
+it('nie łączy Pamiątki z przedmiotami czasowymi ani indywidualnie zmodyfikowanymi', () => {
+  const protectedStacks = [
+    { id: 'timed', name: 'Pamiątka Po Demonie', quantity: 2, source: 'server-proto' as const, vnum: DEMON_MEMORIAL_VNUM, expiresAt: 50_000 },
+    { id: 'modified', name: 'Pamiątka Po Demonie', quantity: 3, source: 'server-proto' as const, vnum: DEMON_MEMORIAL_VNUM, dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 5 }] }
+  ];
+  const result = rollDemonMemorialDrop(protectedStacks, 1001, () => 0);
+  expect(result.inventory.find(item => item.id === 'timed')?.quantity).toBe(2);
+  expect(result.inventory.find(item => item.id === 'modified')?.quantity).toBe(3);
+  expect(result.inventory).toHaveLength(3);
+});
