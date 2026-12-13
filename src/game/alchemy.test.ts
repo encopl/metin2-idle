@@ -113,7 +113,7 @@ describe('Dragon Soul alchemy', () => {
     if (!result.ok) return;
     expect(result.stone.grade).toBe(4);
     expect(result.stone.vnum).toBe(124005);
-    expect(result.inventory.find(item => item.vnum === 124005)?.dragonSoulAdditionalApplies).toEqual((await import('./dragonSoulApplies')).DRAGON_SOUL_ADDITIONAL_APPLIES.onyx);
+    expect(result.inventory.find(item => item.vnum === 124005)?.dragonSoulAdditionalApplies).toEqual((await import('./dragonSoulApplies')).DRAGON_SOUL_ADDITIONAL_APPLIES.ruby);
     expect(result.inventory.find(item => item.name === BOSS_COR_DRACONIS_NAME)?.quantity).toBe(1);
     expect(result.inventory).toContainEqual(expect.objectContaining({ vnum: 124005, quantity: 1 }));
   });
