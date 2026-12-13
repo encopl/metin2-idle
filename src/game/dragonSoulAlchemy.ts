@@ -26,20 +26,15 @@ export interface DragonSoulStone {
 
 /** Decodes the real TMP4 ITEM_DS VNUM ranges: type, grade, step, refine and variant digits. */
 export function dragonSoulStoneForVnum(vnum: number | undefined): DragonSoulStone | null {
-  if (!Number.isSafeInteger(vnum) || (vnum as number) < 110_000 || (vnum as number) > 164_499) return null;
+  if (!Number.isSafeInteger(vnum)) return null;
   for (const type of DRAGON_SOUL_TYPES) {
-    const prefix = Math.floor((vnum as number) / 10_000);
-    if (prefix !== Math.floor(type.baseVnum / 10_000)) continue;
-    const remainder = (vnum as number) % 10_000;
-    const grade = Math.floor(remainder / 1_000);
-    const step = Math.floor((remainder % 1_000) / 100);
-    const variant = remainder % 100;
-    const gradeDefinition = DRAGON_SOUL_GRADES[grade];
-    if (!gradeDefinition || step > 6) return null;
-    const nextGrade = DRAGON_SOUL_GRADES[grade + 1];
-    const nextVnum = nextGrade ? type.baseVnum + nextGrade.vnumOffset + step * 100 : null;
-    const name = `${gradeDefinition.name} Smoczy ${type.name}${step ? ` +${step}` : ''}`;
-    return { type: type.id, typeName: type.name, grade, gradeName: gradeDefinition.name, vnum: vnum as number, name, nextVnum, variant, step };
+    for (const grade of DRAGON_SOUL_GRADES) {
+      const firstVnum = type.baseVnum + grade.vnumOffset;
+      if (vnum >= firstVnum && vnum <= firstVnum + 99) {
+        const name = `${grade.name} Smoczy ${type.name}`;
+        return { type: type.id, typeName: type.name, grade: grade.id, gradeName: grade.name, vnum, name, nextVnum: grade.id < 4 ? vnum + 1_000 : null };
+      }
+    }
   }
   return null;
 }
