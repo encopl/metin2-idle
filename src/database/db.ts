@@ -9,6 +9,7 @@ export type EquipmentSave = Partial<Record<EquipmentSlot, EquippedItem | null>>;
 export type ExpeditionKind = 'training' | 'exploration' | 'hunt';
 export type ExpeditionDifficulty = 'normal' | 'hard' | 'elite';
 export interface ExpeditionSave { id: string; name: string; kind: ExpeditionKind; difficulty: ExpeditionDifficulty; startedAt: number; endsAt: number; durationSeconds: number }
+export interface TimedExpeditionBuff { id: string; name: string; expiresAt: number; maxHp: number; monsterDamagePercent: number }
 export interface BossFightSave { bossId: string; bossHp: number; playerClock: number; bossClock: number; skillClock?: number; skillClocks?: Record<string, number>; poisonSeconds?: number; burnSeconds?: number; stunSeconds?: number; slowSeconds?: number; effectClock?: number; playerPoisonTicksRemaining?: number; playerPoisonClock?: number; playerStunSeconds?: number }
 export interface SkillProgressSave { basicPoints: number; mastery: 'basic' | 'master' | 'grand-master' | 'perfect'; bookSuccesses: number; stoneSuccesses: number; nextAttemptAt: number }
 export type BossRaceBonus = 'APPLY_ATTBONUS_UNDEAD' | 'APPLY_ATTBONUS_DEVIL' | 'APPLY_ATTBONUS_ANIMAL' | 'APPLY_ATTBONUS_ORC' | 'APPLY_ATTBONUS_MILGYO' | 'APPLY_ATTBONUS_INSECT' | 'APPLY_ATTBONUS_DESERT' | 'APPLY_ATTBONUS_HUMAN' | 'APPLY_ATTBONUS_MONSTER';
@@ -24,7 +25,7 @@ export interface CharacterSave {
   hp: number; maxHp: number; mp: number; maxMp: number; status: CharacterStatus; statusPoints: number; attack: number; defense: number; magicAttack: number; magicDefense: number; yang: number; kills: number;
   lastSimulatedAt: number; totalOfflineSeconds: number; battleLog: BattleEvent[];
   inventory: InventoryEntry[]; equipment?: EquipmentSave; expedition: ExpeditionSave | null; autoCombat: boolean; combatState: CombatState;
-  bossCooldowns?: Record<string, number>; activeBossFight?: BossFightSave | null; targetMob?: MobCombatTarget | null;
+  bossCooldowns?: Record<string, number>; activeBossFight?: BossFightSave | null; targetMob?: MobCombatTarget | null; timedExpeditionBuffs?: TimedExpeditionBuff[];
 }
 class GameDatabase extends Dexie {
   characters!: Table<CharacterSave, string>;
