@@ -4,6 +4,12 @@ import type { InventoryEntry } from '../database/db';
  * Adds one item and stacks it only with the same proto VNUM and refinement level.
  * A refined item must never be merged into a +0 stack (or another + level).
  */
+function sameDragonSoulApplies(a: InventoryEntry['dragonSoulAdditionalApplies'], b: InventoryEntry['dragonSoulAdditionalApplies']): boolean {
+  const left = [...(a ?? [])].sort((x, y) => x.type.localeCompare(y.type) || x.value - y.value);
+  const right = [...(b ?? [])].sort((x, y) => x.type.localeCompare(y.type) || x.value - y.value);
+  return left.length === right.length && left.every((apply, index) => apply.type === right[index].type && apply.value === right[index].value);
+}
+
 export function addInventoryItem(inventory: InventoryEntry[], item: InventoryEntry): InventoryEntry[] {
   if (!Number.isSafeInteger(item.quantity) || item.quantity <= 0) {
     throw new RangeError('Inventory quantity must be a positive safe integer.');
@@ -20,14 +26,14 @@ export function addInventoryItem(inventory: InventoryEntry[], item: InventoryEnt
   }
   const next = inventory.map(entry => ({ ...entry, refineLevel: entry.refineLevel ?? 0 }));
   if (item.vnum === undefined) return [...next, { ...item, refineLevel: level }];
-  const matches = next.filter(entry => entry.vnum === item.vnum && (entry.refineLevel ?? 0) === level && entry.expiresAt === item.expiresAt);
+  const matches = next.filter(entry => entry.vnum === item.vnum && (entry.refineLevel ?? 0) === level && entry.expiresAt === item.expiresAt && sameDragonSoulApplies(entry.dragonSoulAdditionalApplies, item.dragonSoulAdditionalApplies));
   const total = matches.reduce((sum, entry) => sum + entry.quantity, item.quantity);
   if (!Number.isSafeInteger(total)) throw new RangeError('Inventory stack quantity exceeds the safe integer range.');
   if (!matches.length) return [...next, { ...item, refineLevel: level }];
   const first = matches[0];
   let merged = false;
   return next.flatMap(entry => {
-    if (entry.vnum !== item.vnum || (entry.refineLevel ?? 0) !== level || entry.expiresAt !== item.expiresAt) return [entry];
+    if (entry.vnum !== item.vnum || (entry.refineLevel ?? 0) !== level || entry.expiresAt !== item.expiresAt || !sameDragonSoulApplies(entry.dragonSoulAdditionalApplies, item.dragonSoulAdditionalApplies)) return [entry];
     if (entry.id === first.id && !merged) {
       merged = true;
       return [{ ...entry, quantity: total }];
