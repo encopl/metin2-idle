@@ -142,12 +142,13 @@ function refineDragonSoul(
   nextVnum: (selected: DragonSoulStone, outcome: number) => number,
   random: () => number
 ): DragonSoulRefineResult {
-  const entry = inventory.find(item => item.id === entryId && item.quantity > 0);
+  const entry = inventory.find(item => item.id === entryId);
   const selected = dragonSoulStoneForVnum(entry?.vnum);
   if (!entry || !selected) return { inventory, result: null, yang, reason: 'missing' };
+  if (!Number.isSafeInteger(entry.quantity) || entry.quantity <= 0) return { inventory, result: null, yang, reason: 'quantity' };
   const matching = inventory.filter(item => {
     const candidate = dragonSoulStoneForVnum(item.vnum);
-    return Boolean(candidate && match(candidate, selected));
+    return Boolean(candidate && Number.isSafeInteger(item.quantity) && item.quantity > 0 && match(candidate, selected));
   });
   if (matching.reduce((sum, item) => sum + item.quantity, 0) < rule.needCount) {
     return { inventory, result: null, yang, reason: 'quantity', rule };
@@ -204,7 +205,7 @@ export interface DragonSoulStrengthResult {
   success: boolean;
   chance: number;
   materialVnum: number;
-  reason?: 'missing' | 'missing-material' | 'max-strength' | 'equipped' | 'yang';
+  reason?: 'missing' | 'quantity' | 'missing-material' | 'max-strength' | 'equipped' | 'yang';
 }
 
 export function refineDragonSoulStrength(
@@ -215,15 +216,16 @@ export function refineDragonSoulStrength(
   random = Math.random,
   protectedEntryIds: readonly string[] = []
 ): DragonSoulStrengthResult {
-  const entry = inventory.find(item => item.id === entryId && item.quantity > 0);
+  const entry = inventory.find(item => item.id === entryId);
   const stone = dragonSoulStoneForVnum(entry?.vnum);
   const material = DRAGON_SOUL_STRENGTH_MATERIALS.find(item => item.vnum === materialVnum);
   if (!entry || !stone) return { inventory, result: null, yang, success: false, chance: 0, materialVnum, reason: 'missing' };
+  if (!Number.isSafeInteger(entry.quantity) || entry.quantity <= 0) return { inventory, result: stone, yang, success: false, chance: 0, materialVnum, reason: 'quantity' };
   if (!canRefineDragonSoulStrength(stone)) return { inventory, result: stone, yang, success: false, chance: 0, materialVnum, reason: 'max-strength' };
   if (protectedEntryIds.includes(entryId)) {
     return { inventory, result: stone, yang, success: false, chance: material?.chances[stone.strength] ?? 0, materialVnum, reason: 'equipped' };
   }
-  const materialEntry = inventory.find(item => item.vnum === materialVnum && item.quantity > 0 && (item.expiresAt === undefined || item.expiresAt > Date.now()));
+  const materialEntry = inventory.find(item => item.vnum === materialVnum && Number.isSafeInteger(item.quantity) && item.quantity > 0 && (item.expiresAt === undefined || item.expiresAt > Date.now()));
   if (!material || !materialEntry) {
     return { inventory, result: stone, yang, success: false, chance: 0, materialVnum, reason: 'missing-material' };
   }
