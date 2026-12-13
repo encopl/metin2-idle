@@ -1048,6 +1048,15 @@ describe('walki z bossami', () => {
   });
 
 
+  it('zachowuje nierozliczony czas, gdy dane aktywnego bossa nie są dostępne', () => {
+    const started = startBossFight(character(), boss, 1000);
+    const withoutBoss = simulate(started, 20, 21000);
+    expect(withoutBoss.lastSimulatedAt).toBe(1000);
+    const stillWaiting = simulateBossFight(withoutBoss, undefined, 20, 21000);
+    expect(stillWaiting.lastSimulatedAt).toBe(1000);
+    expect(stillWaiting.activeBossFight?.bossId).toBe(boss.id);
+  });
+
   it('nie rozlicza walki ani nagród, gdy przekazany boss nie pasuje do ID aktywnej walki', () => {
     const otherBoss = { ...boss, id: 'other-boss', hp: 1, exp: 999, yang: 999 };
     const started = startBossFight(character(), boss, 1000);
