@@ -95,7 +95,7 @@ export function openRawCor(input: { inventory: InventoryEntry[]; alchemy?: Alche
     return Math.max(0, Math.min(0.999999999, Number.isFinite(value) ? value : 0));
   };
   const definition = DRAGON_SOUL_TYPES[Math.floor(safeRoll() * DRAGON_SOUL_TYPES.length)];
-  const vnum = definition.vnumPrefix * 10_000 + Math.floor(safeRoll() * 100);
+  const vnum = definition.vnumPrefix * 10_000 + Math.floor(safeRoll() * 10);
   const stone = dragonSoulStoneForVnum(vnum);
   if (!stone) return { ok: false, reason: 'missing-cor', inventory: input.inventory, alchemy };
   return {
