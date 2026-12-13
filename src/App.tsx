@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { classes } from './game/classes';
 import { canClassUseItem, canEquipItemData, compareItemBonuses, formatBlockedClasses, isAvailableItemData } from './game/itemRules';
 import { exportSave, flushCharacterWrites, getCharacter, importSave, saveCharacter, updateCharacter } from './database/save';
-import type { BossRecord, CharacterSave, EquipmentSlot, EquippedItem } from './database/db';
+import type { BossRecord, CharacterSave, EquipmentSlot, EquippedItem, MobCombatTarget } from './database/db';
 import { bossCooldownLeft, isBossCombatDataValid, bossElementResistance, bossRaceDamageBonus, canFightBoss, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, formatCooldown, simulateBossFight, startBossFight } from './engine/bosses';
 import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, equipmentApplyResistance, metin2CombatChance, classifyMobRaceFlags, hydrateMobCombatTarget, mobElementResistance, mobRaceDamageBonus, mobWeaponResistance, mobDropChancePercent, rankHuntTargets, expNeededFor, formatDuration, elapsedSimulationSeconds, simulate, startExpedition as createExpedition, expeditionRewards, openPetChest, EXPEDITION_DIFFICULTIES, EXPEDITION_KINDS } from './engine/idle';
 import { specializationBonuses } from './game/specializationRules';
