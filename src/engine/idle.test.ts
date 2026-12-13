@@ -2739,6 +2739,51 @@ describe('hunt target advisor', () => {
     expect(killTime(22)).toBeCloseTo(killTime(20) / 1.5);
   });
 
+  it('accounts for melee block chance in expected hunt survival time', () => {
+    const target = {
+      id: 26, name: 'Wojownik', level: 30, hp: 1000, damageMin: 100, damageMax: 100,
+      defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null,
+      type: 'MONSTER', battleType: 'MELEE'
+    };
+    const base = rankHuntTargets(character({
+      level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200
+    }), [target])[0];
+    const blocker = rankHuntTargets(character({
+      level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200,
+      equipment: {
+        shield: {
+          vnum: 14, name: 'Tarcza', slot: 'shield',
+          applies: [{ type: 'APPLY_BLOCK', value: 50 }], values: []
+        }
+      }
+    }), [target])[0];
+
+    expect(blocker.estimatedSurvivalSeconds).toBeCloseTo(base.estimatedSurvivalSeconds * 2);
+    expect(blocker.estimatedKillSeconds).toBe(base.estimatedKillSeconds);
+  });
+
+  it('uses dodge rather than block chance against ranged mobs', () => {
+    const target = {
+      id: 27, name: 'Łucznik', level: 30, hp: 1000, damageMin: 100, damageMax: 100,
+      defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null,
+      type: 'MONSTER', battleType: 'RANGE'
+    };
+    const base = rankHuntTargets(character({
+      level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200
+    }), [target])[0];
+    const dodger = rankHuntTargets(character({
+      level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200,
+      equipment: {
+        boots: {
+          vnum: 15, name: 'Buty', slot: 'boots',
+          applies: [{ type: 'APPLY_DODGE', value: 50 }], values: []
+        }
+      }
+    }), [target])[0];
+
+    expect(dodger.estimatedSurvivalSeconds).toBeCloseTo(base.estimatedSurvivalSeconds * 2);
+  });
+
   it('includes magic attack and elemental resistance in estimated survival time', () => {
     const mob = {
       id: 25, name: 'Magiczny wiatr', level: 30, hp: 1000, damageMin: 100, damageMax: 100,
