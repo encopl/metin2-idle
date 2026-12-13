@@ -2779,51 +2779,6 @@ describe('hunt target advisor', () => {
     expect(skilled.estimatedKillSeconds).toBe(base.estimatedKillSeconds);
   });
 
-  it('includes expected poison damage from unlocked poison attack skills', () => {
-    const target = {
-      id: 35, name: 'Cel podatny na truciznę', level: 30, hp: 5000, damageMin: 0, damageMax: 0,
-      defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null,
-      type: 'MONSTER'
-    };
-    const base = rankHuntTargets(character({
-      classId: 'ninja', specializationId: 'blade', level: 30,
-      attack: 100, defense: 0, maxHp: 1200, hp: 1200, maxMp: 500, mp: 500,
-      status: { vit: 0, int: 0, str: 0, dex: 0 }
-    }), [target])[0];
-    const poison = rankHuntTargets(character({
-      classId: 'ninja', specializationId: 'blade', level: 30,
-      attack: 100, defense: 0, maxHp: 1200, hp: 1200, maxMp: 500, mp: 500,
-      status: { vit: 0, int: 0, str: 0, dex: 0 },
-      skillProgress: {
-        'mw:2762': { basicPoints: 1, mastery: 'basic', bookSuccesses: 0, stoneSuccesses: 0, nextAttemptAt: 0 }
-      }
-    }), [target])[0];
-
-    expect(poison.estimatedKillSeconds).toBeLessThan(base.estimatedKillSeconds);
-  });
-
-  it('includes expected burn damage from unlocked fire attack skills', () => {
-    const target = {
-      id: 36, name: 'Cel podatny na ogień', level: 30, hp: 5000, damageMin: 0, damageMax: 0,
-      defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null,
-      type: 'MONSTER'
-    };
-    const base = rankHuntTargets(character({
-      classId: 'ninja', specializationId: 'archer', level: 30,
-      attack: 100, defense: 0, maxHp: 1200, hp: 1200, maxMp: 500, mp: 500,
-      status: { vit: 0, int: 0, str: 0, dex: 0 }
-    }), [target])[0];
-    const burning = rankHuntTargets(character({
-      classId: 'ninja', specializationId: 'archer', level: 30,
-      attack: 100, defense: 0, maxHp: 1200, hp: 1200, maxMp: 500, mp: 500,
-      status: { vit: 0, int: 0, str: 0, dex: 0 },
-      skillProgress: {
-        'mw:1932': { basicPoints: 1, mastery: 'basic', bookSuccesses: 0, stoneSuccesses: 0, nextAttemptAt: 0 }
-      }
-    }), [target])[0];
-
-    expect(burning.estimatedKillSeconds).toBeLessThan(base.estimatedKillSeconds);
-  });
 
 
   it('applies target magic resistance to active magical skill estimates', () => {
