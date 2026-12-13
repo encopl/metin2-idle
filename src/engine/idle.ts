@@ -242,10 +242,12 @@ export function characterBonuses(c: CharacterSave, at = Date.now()) {
 /** Metin2 combat semantics: each steal apply has a 10% proc chance and restores its percentage of actual damage dealt. */
 export function applyDragonSoulSteal(c: CharacterSave, actualDamage: number, at: number, random = Math.random): CharacterSave {
   const applies = activeDragonSoulBonuses(c.alchemy, c.inventory).additionalApplies;
+  const equipmentApply = (type: string) => Object.values(c.equipment ?? {}).reduce((sum, item) =>
+    sum + (item?.applies ?? []).reduce((value, apply) => value + (apply.type === `APPLY_${type}` && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
   const damage = Math.max(0, Math.floor(Number.isFinite(actualDamage) ? actualDamage : 0));
   if (!damage) return c;
   let next = c;
-  const hpPercent = Math.max(0, Math.min(50, applies.STEAL_HP ?? 0));
+  const hpPercent = Math.max(0, Math.min(50, (applies.STEAL_HP ?? 0) + equipmentApply('STEAL_HP')));
   const succeeds = () => {
     const roll = random();
     return Number.isFinite(roll) && roll >= 0 && roll < 0.1;
@@ -258,7 +260,7 @@ export function applyDragonSoulSteal(c: CharacterSave, actualDamage: number, at:
       next = { ...next, hp: next.hp + healed, battleLog: addLog(next.battleLog, `✚ Smocza Alchemia: absorpcja ${healed} PŻ.`, 'heal', at) };
     }
   }
-  const spPercent = Math.max(0, Math.min(50, applies.STEAL_SP ?? 0));
+  const spPercent = Math.max(0, Math.min(50, (applies.STEAL_SP ?? 0) + equipmentApply('STEAL_SP')));
   if (spPercent > 0 && succeeds()) {
     const amount = Math.floor(damage * spPercent / 100);
     const maximum = c.maxMp + characterBonuses(c, at).maxMp;
@@ -273,8 +275,10 @@ export function applyDragonSoulSteal(c: CharacterSave, actualDamage: number, at:
 /** Metin2 kill recovery: one shared 10% proc restores the configured percentage of maximum HP and SP. */
 export function applyDragonSoulKillRecovery(c: CharacterSave, at: number, random = Math.random): CharacterSave {
   const applies = activeDragonSoulBonuses(c.alchemy, c.inventory).additionalApplies;
-  const hpPercent = Math.max(0, Math.min(100, applies.KILL_HP_RECOVER ?? 0));
-  const spPercent = Math.max(0, Math.min(100, applies.KILL_SP_RECOVER ?? 0));
+  const equipmentApply = (type: string) => Object.values(c.equipment ?? {}).reduce((sum, item) =>
+    sum + (item?.applies ?? []).reduce((value, apply) => value + (apply.type === `APPLY_${type}` && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
+  const hpPercent = Math.max(0, Math.min(100, (applies.KILL_HP_RECOVER ?? 0) + equipmentApply('KILL_HP_RECOVER')));
+  const spPercent = Math.max(0, Math.min(100, (applies.KILL_SP_RECOVER ?? 0) + equipmentApply('KILL_SP_RECOVER')));
   if (!hpPercent && !spPercent) return c;
   const roll = random();
   if (!Number.isFinite(roll) || roll < 0 || roll >= 0.1) return c;
