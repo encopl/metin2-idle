@@ -325,3 +325,14 @@ Moduł `src/game/refineScrolls.ts` odwzorowuje reguły z `char_item.cpp`, ale ce
 - Warianty bez flagi niszczenia po porażce próbują użyć `GetRefineFromVnum()`; gdy brak niższego VNUM-u, przedmiot zostaje zachowany. Materiały i Yang są pobierane także przy niepowodzeniu; zwój jest zużywany przy wykonaniu próby.
 
 Ważne: w źródłowym kodzie HYUNIRON_CHN ma tablicę prawdopodobieństw zadeklarowaną, ale nie jest nią przypisywana `success_prob`; pozostaje bazowa szansa receptury. Dwie dodatkowe tablice `*_euckr` są w tym fragmencie nieużywane. Reguły są zaimplementowane i przetestowane jako niezależny model; UI nie oferuje jeszcze zwojów, dopóki nie będzie dostępny prawdziwy `item_proto` z ich VNUM-ami i wartościami.
+
+
+### Drop zwojów ulepszania – zasady gry Idle
+
+Reguły znajdują się w `src/game/refineScrollDrops.ts` i są podłączone do nagród za pokonanie zwykłych mobów, Metinów oraz bossów:
+- **Zwój Błogosławieństwa:** zwykłe moby po osiągnięciu przez postać poziomu 50; Metiny od poziomu 50 Metina; bossowie od poziomu 50 bossa.
+- **Magiczne Żelazo:** Metiny i bossowie od poziomu 75, pod warunkiem że postać również osiągnęła poziom 75. Nie wypada ze zwykłych mobów.
+- **Memo:** pula dropu każdego bossa, bez ograniczenia poziomu bossa.
+- **Pozostałe zwoje** (Yongin, Musina, Yagong i Błękitnego Smoka): losowa pula ze zwykłych mobów po osiągnięciu przez postać poziomu 50, a także z Metinów i bossów.
+
+Ponieważ nie podałeś jeszcze indywidualnych szans, na start przyjęto jawny, autorski rate Idle: 5% na jeden losowy zwój z puli danego źródła przy kwalifikującym się zabiciu. W obrębie puli każdy typ ma równą szansę wyboru. Wartość jest skoncentrowana w jednej stałej `REFINE_SCROLL_DROP_CHANCE`, aby późniejszy balans był prosty. To nie jest twierdzenie o oficjalnym dropie TMP4. Przedmioty są na razie zapisywane jako wewnętrzne przedmioty gry bez fikcyjnych VNUM-ów; po imporcie item_proto będzie można połączyć je z prawdziwymi rekordami.
