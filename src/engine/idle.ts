@@ -281,6 +281,7 @@ export interface HuntRecommendation {
   estimatedSurvivalSeconds: number;
   expPerMinute: number;
   yangPerMinute: number;
+  expectedDropUnitsPerMinute: number;
   sustainable: boolean;
 }
 
@@ -325,12 +326,22 @@ export function rankHuntTargets(
     const sustainable = estimatedKillSeconds <= estimatedSurvivalSeconds;
     // Ordinary mobs are replaced immediately after a kill; player respawn time is not part of this cycle.
     const cycleSeconds = estimatedKillSeconds;
+    const expectedDropUnitsPerKill = (mob.drops ?? []).reduce((total, group) => {
+      if (group.type === 'limit' && (!Number.isSafeInteger(group.levelLimit) || character.level < group.levelLimit!)) return total;
+      return total + group.entries.reduce((groupTotal, entry) => {
+        const chancePercent = mobDropChancePercent(group, entry);
+        return chancePercent !== null && Number.isSafeInteger(entry.quantity) && entry.quantity > 0
+          ? groupTotal + chancePercent / 100 * entry.quantity
+          : groupTotal;
+      }, 0);
+    }, 0);
     rows.push({
       mob,
       estimatedKillSeconds,
       estimatedSurvivalSeconds,
       expPerMinute: mob.exp! * 60 / cycleSeconds,
       yangPerMinute: ((mob.goldMin! + mob.goldMax!) / 2) * 60 / cycleSeconds,
+      expectedDropUnitsPerMinute: Number.isFinite(expectedDropUnitsPerKill) ? expectedDropUnitsPerKill * 60 / cycleSeconds : 0,
       sustainable
     });
   }
