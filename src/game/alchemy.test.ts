@@ -189,7 +189,7 @@ describe('Dragon Soul alchemy', () => {
       { id: 'onyx', name: 'Onyks', quantity: 1, source: 'server-proto', vnum: 163000 }
     ];
     const equipped = inventory.reduce((save, item) => equipDragonSoul(save, inventory, item.id)!, emptyAlchemySave(now));
-    const active = activateDragonSoulSet(equipped, now)!;
+    const active = equipped;
     expect(activeDragonSoulBonuses(active, inventory, now).resistances).toEqual({ ice: 16, fire: 16, wind: 16, earth: 16, lightning: 16, dark: 16 });
   });
 
