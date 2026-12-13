@@ -121,9 +121,10 @@ export function claimAllAchievementRewards(
 export function evaluateAchievements(character: CharacterSave): { save: AchievementSave; unlocked: Achievement[] } {
   const previous = character.achievements ?? emptyAchievementSave();
   const unlockedIds = new Set(previous.unlockedIds.filter(id => ACHIEVEMENTS.some(row => row.id === id)));
-  const unlocked = ACHIEVEMENTS.filter(row =>
-    !unlockedIds.has(row.id) && progressFor(row.rule, character) >= row.rule.value
-  );
+  const unlocked = ACHIEVEMENTS.filter(row => {
+    const target = row.rule.kind === 'sideQuest' ? 1 : row.rule.value;
+    return !unlockedIds.has(row.id) && progressFor(row.rule, character) >= target;
+  });
   for (const row of unlocked) unlockedIds.add(row.id);
   return { save: { unlockedIds: [...unlockedIds], claimedIds: [...new Set(previous.claimedIds ?? [])], claimedItemIds: [...new Set(previous.claimedItemIds ?? [])] }, unlocked };
 }
