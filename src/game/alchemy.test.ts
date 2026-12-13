@@ -105,7 +105,7 @@ describe('Dragon Soul alchemy', () => {
     expect(capped.inventory).toEqual(inventory);
   });
 
-  it('opens boss Cor into a legendary-or-better-class stone and consumes one Cor', () => {
+  it('opens boss Cor into a legendary-or-better-class stone and consumes one Cor', async () => {
     const inventory: InventoryEntry[] = [{ id: 'boss-cor', name: BOSS_COR_DRACONIS_NAME, quantity: 2, source: 'game-balance' }];
     const rolls = [0.995, 0.2, 0.5];
     const result = openBossCor(inventory, () => rolls.shift() ?? 0);
