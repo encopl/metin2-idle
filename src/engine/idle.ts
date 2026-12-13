@@ -506,6 +506,8 @@ export function mobDropChancePercent(group: MobDropGroup, entry: MobDropEntry): 
   return Math.min(100, (100 / group.killDrop!) * (entry.chanceRaw / totalWeight));
 }
 
+const MAX_NON_STACKABLE_DROP_UNITS = 10_000;
+
 export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup[], characterLevel = 0, random = Math.random): { inventory: InventoryEntry[]; dropped: InventoryEntry[] } {
   const next = inventory.map(item => ({ ...item }));
   const dropped: InventoryEntry[] = [];
@@ -517,6 +519,9 @@ export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup
     if (!Number.isSafeInteger(entry.itemVnum) || entry.itemVnum <= 0 || !isAvailableItemData({ id: entry.itemVnum, name: entry.itemName }) || !Number.isSafeInteger(entry.quantity) || entry.quantity <= 0) return;
     const name = entry.itemName?.trim() || `Przedmiot VNUM ${entry.itemVnum}`;
     if (entry.stackable === false) {
+      // Reject unreasonable legacy/source quantities before allocating one object per unit.
+      // This keeps malformed drop tables from freezing the client during a kill reward.
+      if (entry.quantity > MAX_NON_STACKABLE_DROP_UNITS) return;
       // Weapons and other equipment are unique units even when their proto row
       // does not explicitly carry ANTI_STACK.
       for (let unit = 0; unit < entry.quantity; unit += 1) {
