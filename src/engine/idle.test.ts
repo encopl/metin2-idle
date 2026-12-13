@@ -203,6 +203,20 @@ describe('bony przebicia, bloku i uniku', () => {
 });
 
 describe('aktywna Smocza Alchemia', () => {
+  it('aktywuje bonusy blokowania i uniku z dodatkowych atrybutów Onyksu', () => {
+    const inventory = [{
+      id: 'onyx', name: 'Antyczny Smoczy Onyks', quantity: 1, source: 'server-proto' as const, vnum: 163000,
+      dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 10 }, { type: 'DODGE', value: 10 }]
+    }];
+    const now = Date.now();
+    let alchemy = emptyAlchemySave(now);
+    alchemy = equipDragonSoul(alchemy, inventory, 'onyx')!;
+    const inactive = character({ inventory, alchemy });
+    const active = character({ inventory, alchemy: activateDragonSoulSet(alchemy, now)! });
+    expect(characterBonuses(active).blockChance).toBe(characterBonuses(inactive).blockChance + 10);
+    expect(characterBonuses(active).dodge).toBe(characterBonuses(inactive).dodge + 10);
+  });
+
   it('dodaje podstawowe bonusy założonych kamieni do statystyk postaci', () => {
     const inventory = [
       { id: 'ruby', name: 'Surowy Smoczy Rubin', quantity: 1, source: 'server-proto' as const, vnum: 120050 },
