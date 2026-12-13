@@ -259,6 +259,17 @@ export async function exportSave() {
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'metin2-idle-save.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+export function normalizeImportedCharacters(values: unknown[]): CharacterSave[] {
+  if (!values.length) throw new Error('Plik zapisu nie zawiera żadnej postaci.');
+  const characters = values.map(normalizeCharacter);
+  const ids = new Set<string>();
+  for (const character of characters) {
+    if (ids.has(character.id)) throw new Error('Plik zapisu zawiera powtórzoną postać.');
+    ids.add(character.id);
+  }
+  return characters;
+}
+
 export async function importSave(file: File) {
   let parsed: unknown;
   try { parsed = JSON.parse(await file.text()); } catch { throw new Error('Plik zapisu nie zawiera prawidłowego JSON.'); }
@@ -268,8 +279,9 @@ export async function importSave(file: File) {
   // Wait for pending autosaves before replacing the local records with the imported snapshot.
   await flushCharacterWrites();
   // Validate every character before opening the transaction so a bad record cannot partially import a save.
-  const characters = parsed.characters.map(normalizeCharacter);
+  const characters = normalizeImportedCharacters(parsed.characters);
   await db.transaction('rw', db.characters, async () => {
+    await db.characters.clear();
     for (const character of characters) await db.characters.put(character);
   });
 }
