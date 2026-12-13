@@ -1816,6 +1816,24 @@ describe('walki z bossami', () => {
     expect(result.hp).toBe(99800);
   });
 
+  it('stosuje krytyki i przebicia enchantów również przy atakach melee i dystansowych bossów', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.2);
+    for (const battleType of ['MELEE', 'RANGE'] as const) {
+      const enchantedBoss = {
+        ...boss, hp: 18000, attack_min: 200, attack_max: 200, level: 1,
+        battleType, enchant: { critical: 100, penetrate: 100 }
+      };
+      const started = startBossFight(character({
+        hp: 100000, maxHp: 100000, defense: 50, magicDefense: 0, attack: 1,
+        status: { vit: 0, int: 0, str: 0, dex: 0 }
+      }), enchantedBoss, 1000);
+      const result = simulateBossFight(started, enchantedBoss, 4, 5000);
+      expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss przebija Twoją obronę'))).toBe(true);
+      expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss zadaje cios krytyczny'))).toBe(true);
+      expect(result.hp).toBeLessThan(100000);
+    }
+  });
+
   it('odporności Onyksu zatrzymują krytyk i przebicie magicznego bossa', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.2);
     const magicBoss = { ...boss, hp: 18000, attack_min: 200, attack_max: 200, level: 1, battleType: 'MAGIC', enchant: { critical: 100, penetrate: 100 } };
