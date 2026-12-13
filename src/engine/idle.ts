@@ -79,7 +79,7 @@ export function mobElementResistance(c: CharacterSave, target: Pick<MobCombatTar
   const equipmentTotal = Object.values(c.equipment ?? {}).reduce((sum, item) =>
     sum + (item?.applies ?? []).reduce((value, apply) =>
       value + (apply.type === applyType && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
-  const alchemyTotal = activeDragonSoulBonuses(c.alchemy, c.inventory).resistances[target.element!];
+  const alchemyTotal = (activeDragonSoulBonuses(c.alchemy, c.inventory).resistances as Record<string, number>)[target.element!] ?? 0;
   return Math.max(0, Math.min(MOB_MAX_ELEMENTAL_RESISTANCE, equipmentTotal + alchemyTotal));
 }
 
