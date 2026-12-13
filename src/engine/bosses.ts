@@ -282,7 +282,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
         }
       }
     }
-    if (fight.bossHp < boss.hp!) {
+    if (fight.bossHp < boss.hp! && (fight.poisonSeconds ?? 0) <= 0) {
       const regenCycle = Number.isSafeInteger(boss.regenCycle) ? Math.max(1, boss.regenCycle!) : 0;
       const regenPercent = Number.isSafeInteger(boss.regenPercent) ? Math.max(0, boss.regenPercent!) : 0;
       if (regenCycle > 0) {
