@@ -717,9 +717,9 @@ export default function App() {
       incomplete: protoMobs.filter(mob => mob.rank !== 'BOSS' && mob.rank !== 'KING' && !isComplete(mob)).length
     };
   }, [protoMobs]);
-  const recommendedHunts = useMemo(() => character
+  const recommendedHunts = useMemo(() => tab === 'bestiariusz' && character
     ? rankHuntTargets(character, protoMobs.filter(mob => mob.rank !== 'BOSS' && mob.rank !== 'KING')).slice(0, 5)
-    : [], [character, protoMobs]);
+    : [], [tab, character, protoMobs]);
   const filteredMobs = useMemo(() => {
     const q = catalogQuery.trim().toLocaleLowerCase('pl-PL');
     return protoMobs.filter(mob => {
