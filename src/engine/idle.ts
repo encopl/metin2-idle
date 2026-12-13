@@ -6,6 +6,7 @@ import { rollRefineScrollDrop } from '../game/refineScrollDrops';
 import { isUnavailableItemVnum } from '../game/itemRules';
 import { isDemonTowerMob, rollDemonMemorialDrop } from '../game/specialMaterialDrops';
 import { rollCompanion, PET_CHEST_TOTAL_DROP_CHANCE } from '../game/companions';
+import { activeDragonSoulBonuses } from '../game/alchemy';
 
 // To są jawnie oznaczone parametry autorskiego balansu Idle, a nie statystyki z Wiki Metin2.
 export const IDLE_BALANCE = { offlineCapSeconds: 8 * 60 * 60, playerAttackEvery: 2, enemyAttackEvery: 3, respawnSeconds: 5, skillEvery: 12, mpRegenEvery: 5, mpPerLevel: 5 } as const;
@@ -182,6 +183,8 @@ export function characterBonuses(c: CharacterSave) {
   const gear = equipmentBonuses(c);
   const spec = specializationBonuses(c);
   const status = statusBonuses(c);
+  const alchemy = activeDragonSoulBonuses(c.alchemy);
+  const alchemyStatus = statusBonuses({ ...c, status: { vit: c.status.vit + alchemy.vit, int: c.status.int + alchemy.int, str: c.status.str + alchemy.str, dex: c.status.dex + alchemy.dex } });
   const passive = skillsForSpecialization(c.specializationId).filter(skill => skill.role === 'passive' && skill.passiveBonus).reduce((sum, skill) => {
     const progress = skillProgressFor(c, skill);
     const ratio = Math.min(1, progress.basicPoints / 17);
@@ -193,7 +196,7 @@ export function characterBonuses(c: CharacterSave) {
   }, { attack: 0, defense: 0, magicDefense: 0, maxHp: 0 });
   const timedHp = (c.timedExpeditionBuffs ?? []).filter(buff => buff.expiresAt > Date.now()).reduce((sum, buff) => sum + buff.maxHp, 0);
   const biologist = c.biologist?.permanentBonus ?? { attack: 0, attackPercent: 0, defense: 0, maxHp: 0, maxMp: 0, moveSpeedPercent: 0, attackSpeedPercent: 0, monsterDamageReductionPercent: 0, playerDamageReductionPercent: 0, playerDamageBonusPercent: 0 };
-  return { attack: gear.attack + spec.attack + status.attack + passive.attack + biologist.attack + Math.floor(c.attack * (biologist.attackPercent ?? 0) / 100), defense: gear.defense + spec.defense + status.defense + passive.defense + biologist.defense, maxHp: gear.maxHp + spec.maxHp + status.maxHp + passive.maxHp + timedHp + biologist.maxHp, maxMp: gear.maxMp + status.maxMp + biologist.maxMp, magicAttack: gear.magicAttack + status.magicAttack, magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense, dodge: gear.dodge + status.dodge, blockChance: gear.blockChance, stunChance: gear.stunChance, penetrateChance: gear.penetrateChance, criticalChance: gear.criticalChance, moveSpeedPercent: biologist.moveSpeedPercent ?? 0, attackSpeedPercent: biologist.attackSpeedPercent ?? 0, monsterDamageReductionPercent: Math.max(0, Math.min(90, biologist.monsterDamageReductionPercent ?? 0)), playerDamageReductionPercent: biologist.playerDamageReductionPercent ?? 0, playerDamageBonusPercent: biologist.playerDamageBonusPercent ?? 0 };
+  return { attack: gear.attack + spec.attack + status.attack + passive.attack + biologist.attack + (alchemyStatus.attack - status.attack) + Math.floor(c.attack * (biologist.attackPercent ?? 0) / 100), defense: gear.defense + spec.defense + status.defense + passive.defense + biologist.defense + (alchemyStatus.defense - status.defense), maxHp: gear.maxHp + spec.maxHp + status.maxHp + passive.maxHp + timedHp + biologist.maxHp + alchemy.maxHp + (alchemyStatus.maxHp - status.maxHp), maxMp: gear.maxMp + status.maxMp + biologist.maxMp + alchemy.maxMp + (alchemyStatus.maxMp - status.maxMp), magicAttack: gear.magicAttack + status.magicAttack + (alchemyStatus.magicAttack - status.magicAttack), magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense + (alchemyStatus.magicDefense - status.magicDefense), dodge: gear.dodge + status.dodge, blockChance: gear.blockChance, stunChance: gear.stunChance, penetrateChance: gear.penetrateChance, criticalChance: gear.criticalChance, moveSpeedPercent: biologist.moveSpeedPercent ?? 0, attackSpeedPercent: biologist.attackSpeedPercent ?? 0, monsterDamageReductionPercent: Math.max(0, Math.min(90, biologist.monsterDamageReductionPercent ?? 0)), playerDamageReductionPercent: biologist.playerDamageReductionPercent ?? 0, playerDamageBonusPercent: biologist.playerDamageBonusPercent ?? 0 };
 }
 // Neutral-rate interpretation verified against the source server code:
  // Type=drop: chanceRaw is a percentage scaled by 10,000 and compared with a 4,000,000 range.
