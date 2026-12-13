@@ -13,6 +13,8 @@ const classSpecs: Record<CharacterSave['classId'], string[]> = {
 };
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const finite = (value: unknown, fallback: number, min = 0) => typeof value === 'number' && Number.isFinite(value) && value >= min ? value : fallback;
+const safeInteger = (value: unknown, fallback: number, min = 0) =>
+  typeof value === 'number' && Number.isSafeInteger(value) && value >= min ? value : fallback;
 const requiredText = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
 
 function readStatus(value: unknown, classId: CharacterSave['classId']): CharacterStatus {
@@ -109,7 +111,7 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
   }
   const now = Date.now();
   const classId = raw.classId as CharacterSave['classId'];
-  const level = Math.max(1, Math.floor(finite(raw.level, 1, 1)));
+  const level = safeInteger(raw.level, 1, 1);
   const status = readStatus(raw.status, classId);
   const statusHpBonus = status.vit * 40;
   const statusPoints = typeof raw.statusPoints === 'number' && Number.isInteger(raw.statusPoints) && raw.statusPoints >= 0 && raw.statusPoints <= 270
@@ -152,12 +154,12 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     classId,
     specializationId: raw.specializationId,
     level,
-    exp: finite(raw.exp, 0),
-    skillPoints: Math.min(119, Math.floor(finite(raw.skillPoints, Math.max(0, level - 1)))),
-    skillLevel: Math.min(17, Math.floor(finite(raw.skillLevel, 0))),
+    exp: safeInteger(raw.exp, 0),
+    skillPoints: Math.min(119, safeInteger(raw.skillPoints, Math.max(0, level - 1))),
+    skillLevel: Math.min(17, safeInteger(raw.skillLevel, 0)),
     skillMastery: (['basic', 'master', 'grand-master', 'perfect'].includes(String(raw.skillMastery)) ? raw.skillMastery : (finite(raw.skillLevel, 0) >= 17 ? 'master' : 'basic')) as CharacterSave['skillMastery'],
-    skillBookSuccesses: Math.min(55, Math.floor(finite(raw.skillBookSuccesses, 0))),
-    skillStoneSuccesses: Math.min(10, Math.floor(finite(raw.skillStoneSuccesses, 0))),
+    skillBookSuccesses: Math.min(55, safeInteger(raw.skillBookSuccesses, 0)),
+    skillStoneSuccesses: Math.min(10, safeInteger(raw.skillStoneSuccesses, 0)),
     skillNextBookAt: finite(raw.skillNextBookAt, 0),
     skillProgress,
     createdAt: requiredText(raw.createdAt) ? raw.createdAt : new Date(now).toISOString(),
@@ -172,10 +174,10 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     defense: finite(raw.defense, 2),
     magicAttack: finite(raw.magicAttack, level * 2, 0),
     magicDefense: finite(raw.magicDefense, level, 0),
-    yang: finite(raw.yang, 0),
-    kills: finite(raw.kills, 0),
+    yang: safeInteger(raw.yang, 0),
+    kills: safeInteger(raw.kills, 0),
     lastSimulatedAt: now,
-    totalOfflineSeconds: finite(raw.totalOfflineSeconds, 0),
+    totalOfflineSeconds: safeInteger(raw.totalOfflineSeconds, 0),
     battleLog: readBattleLog(raw.battleLog),
     inventory,
     alchemy,
@@ -217,14 +219,15 @@ function readMobEnchant(value: unknown): MobCombatTarget['enchant'] {
 }
 
 function readTargetMob(value: unknown): MobCombatTarget {
-  if (!isRecord(value) || !Number.isInteger(value.id) || !requiredText(value.name) ||
-    !Number.isFinite(value.hp) || typeof value.hp !== 'number' || value.hp < 1 ||
-    !Number.isFinite(value.damageMin) || typeof value.damageMin !== 'number' ||
-    !Number.isFinite(value.damageMax) || typeof value.damageMax !== 'number' ||
-    !Number.isFinite(value.defense) || typeof value.defense !== 'number' ||
-    !Number.isFinite(value.exp) || typeof value.exp !== 'number' ||
-    !Number.isFinite(value.goldMin) || typeof value.goldMin !== 'number' ||
-    !Number.isFinite(value.goldMax) || typeof value.goldMax !== 'number') {
+  if (!isRecord(value) || !Number.isSafeInteger(value.id) || !requiredText(value.name) ||
+    !Number.isSafeInteger(value.hp) || (value.hp as number) < 1 ||
+    !Number.isSafeInteger(value.damageMin) || (value.damageMin as number) < 0 ||
+    !Number.isSafeInteger(value.damageMax) || (value.damageMax as number) < 0 ||
+    !Number.isSafeInteger(value.defense) || (value.defense as number) < 0 ||
+    !Number.isSafeInteger(value.exp) || (value.exp as number) < 0 ||
+    !Number.isSafeInteger(value.goldMin) || (value.goldMin as number) < 0 ||
+    !Number.isSafeInteger(value.goldMax) || (value.goldMax as number) < 0 ||
+    (value.level !== null && value.level !== undefined && (!Number.isSafeInteger(value.level) || (value.level as number) < 0))) {
     throw new Error('Plik zawiera nieprawidłowy cel polowania.');
   }
   const rawResistances = isRecord(value.resistances) ? value.resistances : {};
