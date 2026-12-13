@@ -84,6 +84,20 @@ describe('Dragon Soul alchemy', () => {
     expect(overflow.inventory.find(item => item.id !== 'full-cor' && item.vnum === RAW_COR_DRACONIS_VNUM)?.quantity).toBe(1);
   });
 
+  it('does not merge generated Cor into a modified legacy Cor stack', () => {
+    const now = 15_000;
+    const modifiedCor: InventoryEntry = {
+      id: 'modified-cor', name: 'Cor Draconis (surowe)', quantity: 2,
+      source: 'server-proto', vnum: RAW_COR_DRACONIS_VNUM,
+      dragonSoulAdditionalApplies: [{ type: 'MAGIC_ATT_GRADE', value: 15 }]
+    };
+    const result = autoConvertDragonSoulFragments([...fragments(10), modifiedCor], emptyAlchemySave(now), 1, now);
+    expect(result.corCreated).toBe(1);
+    expect(result.inventory.find(item => item.id === 'modified-cor')?.quantity).toBe(2);
+    expect(result.inventory.filter(item => item.vnum === RAW_COR_DRACONIS_VNUM)).toHaveLength(2);
+    expect(result.inventory.find(item => item.id !== 'modified-cor' && item.vnum === RAW_COR_DRACONIS_VNUM)?.quantity).toBe(1);
+  });
+
   it('converts enormous fragment stacks without creating one inventory entry per Cor', () => {
     const now = 10_000;
     const converted = autoConvertDragonSoulFragments(fragments(Number.MAX_SAFE_INTEGER), emptyAlchemySave(now), 1, now);
