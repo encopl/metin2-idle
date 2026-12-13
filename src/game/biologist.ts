@@ -1,0 +1,40 @@
+import type { InventoryEntry } from '../database/db';
+
+export interface BiologistBonus { attack?: number; defense?: number; maxHp?: number; maxMp?: number }
+export interface BiologistTask {
+  id: string; title: string; levelRequired: number; itemVnum: number; itemName: string;
+  requiredCount: number; acceptanceChance: number; cooldownMs: number; reward: BiologistBonus;
+  source: 'wiki' | 'idle-balance'; sourceUrl?: string;
+}
+export interface BiologistSave { taskId: string | null; acceptedCount: number; nextAttemptAt: number; completedTaskIds: string[]; permanentBonus: Required<BiologistBonus> }
+export interface BiologistTurnInResult { ok: boolean; reason?: 'invalid-task' | 'level' | 'cooldown' | 'missing-item'; inventory: InventoryEntry[]; progress: BiologistSave; accepted: boolean; completed: boolean; chance: number }
+export const emptyBiologistSave = (): BiologistSave => ({ taskId: null, acceptedCount: 0, nextAttemptAt: 0, completedTaskIds: [], permanentBonus: { attack: 0, defense: 0, maxHp: 0, maxMp: 0 } });
+function validTask(task: BiologistTask): boolean {
+  return Boolean(task.id.trim() && task.title.trim() && task.itemName.trim()) && Number.isSafeInteger(task.levelRequired) && task.levelRequired >= 1 && Number.isSafeInteger(task.itemVnum) && task.itemVnum > 0 && Number.isSafeInteger(task.requiredCount) && task.requiredCount > 0 && Number.isFinite(task.acceptanceChance) && task.acceptanceChance >= 0 && task.acceptanceChance <= 100 && Number.isSafeInteger(task.cooldownMs) && task.cooldownMs >= 0 && Object.values(task.reward).every(value => value === undefined || (Number.isFinite(value) && value >= 0));
+}
+function consumeOne(inventory: InventoryEntry[], vnum: number): InventoryEntry[] | null {
+  const index = inventory.findIndex(item => item.vnum === vnum && Number.isSafeInteger(item.quantity) && item.quantity > 0);
+  if (index < 0) return null;
+  const next = inventory.map(item => ({ ...item })); next[index].quantity -= 1;
+  if (next[index].quantity === 0) next.splice(index, 1); return next;
+}
+/** One attempt consumes exactly one quest item, whether accepted or rejected. */
+export function turnInBiologistItem(input: { level: number; inventory: InventoryEntry[]; progress?: BiologistSave | null; task: BiologistTask; now?: number; random?: () => number }): BiologistTurnInResult {
+  const { task } = input; const now = input.now ?? Date.now(); const progress = input.progress ?? emptyBiologistSave();
+  const chance = validTask(task) ? task.acceptanceChance : 0;
+  const fail = (reason: BiologistTurnInResult['reason']): BiologistTurnInResult => ({ ok: false, reason, inventory: input.inventory.map(item => ({ ...item })), progress: { ...progress, completedTaskIds: [...progress.completedTaskIds], permanentBonus: { ...progress.permanentBonus } }, accepted: false, completed: false, chance });
+  if (!validTask(task)) return fail('invalid-task');
+  if (!Number.isSafeInteger(input.level) || input.level < task.levelRequired) return fail('level');
+  if (progress.nextAttemptAt > now) return fail('cooldown');
+  if (progress.completedTaskIds.includes(task.id)) return fail('invalid-task');
+  const inventory = consumeOne(input.inventory, task.itemVnum); if (!inventory) return fail('missing-item');
+  const roll = input.random?.() ?? Math.random(); if (!Number.isFinite(roll) || roll < 0 || roll >= 1) return fail('invalid-task');
+  const accepted = roll < task.acceptanceChance / 100;
+  const next: BiologistSave = { ...progress, taskId: task.id, acceptedCount: progress.taskId === task.id ? progress.acceptedCount : 0, completedTaskIds: [...progress.completedTaskIds], permanentBonus: { ...progress.permanentBonus } };
+  if (!accepted) { next.nextAttemptAt = now + task.cooldownMs; return { ok: true, inventory, progress: next, accepted: false, completed: false, chance }; }
+  next.acceptedCount += 1; const completed = next.acceptedCount >= task.requiredCount;
+  if (completed) { next.completedTaskIds.push(task.id); next.taskId = null; next.acceptedCount = 0; next.nextAttemptAt = 0; for (const key of ['attack', 'defense', 'maxHp', 'maxMp'] as const) next.permanentBonus[key] += task.reward[key] ?? 0; }
+  else next.nextAttemptAt = now + task.cooldownMs;
+  return { ok: true, inventory, progress: next, accepted: true, completed, chance };
+}
+export function biologistCooldownLeft(progress: BiologistSave | null | undefined, now = Date.now()): number { return Math.max(0, (progress?.nextAttemptAt ?? 0) - now); }
