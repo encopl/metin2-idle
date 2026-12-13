@@ -1182,6 +1182,17 @@ describe('walki z bossami', () => {
     expect(bossElementResistance(geared, { ...boss, element: 'wind' })).toBe(75);
   });
 
+  it('rozlicza czasowy bonus maksymalnych PŻ według chwili symulacji offline', () => {
+    const fighter = character({
+      timedExpeditionBuffs: [
+        { id: 'active', name: 'Aktywny', expiresAt: 3_000, maxHp: 2_000, monsterDamagePercent: 0 },
+        { id: 'expired', name: 'Wygasły', expiresAt: 1_000, maxHp: 5_000, monsterDamagePercent: 0 }
+      ]
+    });
+    expect(characterBonuses(fighter, 2_000).maxHp).toBe(characterBonuses(character(), 2_000).maxHp + 2_000);
+    expect(characterBonuses(fighter, 4_000).maxHp).toBe(characterBonuses(character(), 4_000).maxHp);
+  });
+
   it('uwzględnia czas trwania bonusów wypraw i zwierzaków według czasu symulacji', () => {
     const activeAt = 2_000;
     const buffs = [
