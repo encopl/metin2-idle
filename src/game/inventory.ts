@@ -30,7 +30,19 @@ export function addInventoryItem(
   }
   const next = inventory.map(entry => ({ ...entry, refineLevel: entry.refineLevel ?? 0 }));
   if (options.stackable === false) {
-    return [...next, ...Array.from({ length: item.quantity }, (_, index) => ({
+    // Normalize any legacy stack of this non-stackable proto item before
+    // granting more units. Old saves may contain stacks created before the
+    // ANTI_STACK flag was imported.
+    const normalized = next.flatMap(entry => {
+      if (entry.vnum !== item.vnum || entry.name !== item.name || entry.source !== item.source ||
+          !Number.isSafeInteger(entry.quantity) || entry.quantity <= 1) return [entry];
+      return Array.from({ length: entry.quantity }, (_, index) => ({
+        ...entry,
+        id: index === 0 ? entry.id : crypto.randomUUID(),
+        quantity: 1
+      }));
+    });
+    return [...normalized, ...Array.from({ length: item.quantity }, (_, index) => ({
       ...item,
       id: index === 0 ? item.id : crypto.randomUUID(),
       quantity: 1,
