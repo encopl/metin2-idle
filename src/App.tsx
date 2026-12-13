@@ -11,7 +11,7 @@ import { masteryFromBookSuccesses, masteryFromSpiritStoneSuccesses, SKILL_BOOK_S
 import { initialStatus, type StatusKey, STATUS_LIMIT } from './game/status';
 import { companionForId, COMPANIONS, PET_CHEST_TOTAL_DROP_CHANCE } from './game/companions';
 import { hasRefinePath, refineStep } from './game/refinement';
-import { attemptImportedRefinement, consumeRefineMaterials, copyRefinementMetadata, findRefineRecipe, hasUniqueInventoryIds, loadRefineRecipes, type RefineRecipe } from './game/refineRecipes';
+import { attemptImportedRefinement, consumeRefineMaterials, copyRefinementMetadata, findRefineRecipe, hasUniqueInventoryIds, isVerifiedRefineRecipeSource, loadRefineRecipes, type RefineRecipe } from './game/refineRecipes';
 import { attemptScrollRefinement, refineScrollKindFromProto } from './game/refineScrollUsage';
 import { resolveRefineScrollRule } from './game/refineScrolls';
 import { addInventoryItem, addInventoryUnitSafely } from './game/inventory';
@@ -97,6 +97,11 @@ export default function App() {
   const selectedClass = classes.find(c => c.id === classId)!;
   useEffect(() => {
     fetch('./data/refine_recipes.json').then(response => response.ok ? response.json() : null).then(data => {
+      if (!isVerifiedRefineRecipeSource(data)) {
+        setRefineRecipes([]);
+        setRefineRecipeRejected(0);
+        return;
+      }
       const loaded = loadRefineRecipes(data);
       setRefineRecipes(loaded.recipes);
       setRefineRecipeRejected(loaded.rejected.length);
