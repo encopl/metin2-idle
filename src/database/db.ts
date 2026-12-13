@@ -113,6 +113,11 @@ class GameDatabase extends Dexie {
         c.biologist ??= { taskId: null, acceptedCount: 0, nextAttemptAt: 0, completedTaskIds: [], permanentBonus: { attack: 0, defense: 0, maxHp: 0, maxMp: 0 } };
       });
     });
+    this.version(14).stores({ characters: 'id, name, updatedAt' }).upgrade(async tx => {
+      await tx.table('characters').toCollection().modify((c: Partial<CharacterSave>) => {
+        if (c.biologist) c.biologist.permanentBonus = { attack: 0, defense: 0, maxHp: 0, maxMp: 0, moveSpeedPercent: 0, attackSpeedPercent: 0, ...c.biologist.permanentBonus };
+      });
+    });
   }
 }
 export const db = new GameDatabase();
