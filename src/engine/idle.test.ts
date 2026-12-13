@@ -1158,6 +1158,32 @@ describe('walki z bossami', () => {
     expect(damageValue(boosted)).toBeGreaterThan(damageValue(base));
   });
 
+
+  it('odbija część obrażeń ataków wręcz potworów i bossów dzięki Smoczej Alchemii', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    const now = Date.now();
+    const ruby = { id: 'ruby', name: 'Szlifowany Smoczy Rubin', quantity: 1, source: 'server-proto' as const, vnum: 121000 };
+    const alchemy = { dailyResetAt: now + 60_000, dailyFragmentsExchanged: 0, activeUntil: now + 60_000, equippedStoneIds: { ruby: 'ruby' } };
+    const target = mob({ hp: 10000, damageMin: 20, damageMax: 20, battleType: 'MELEE', drops: [] });
+    const makeMobFighter = (withReflect: boolean) => character({
+      hp: 1000, maxHp: 1000, attack: 0, targetMob: target,
+      inventory: [withReflect ? { ...ruby, dragonSoulAdditionalApplies: [{ type: 'REFLECT_MELEE', value: 50 }] } : ruby],
+      alchemy,
+      combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
+    });
+    const mobBase = simulate(makeMobFighter(false), 2, now + 2000);
+    const mobReflected = simulate(makeMobFighter(true), 2, now + 2000);
+    expect(mobReflected.combatState.enemyHp).toBeLessThan(mobBase.combatState.enemyHp);
+
+    const targetBoss = { ...boss, hp: 18000, attack_min: 20, attack_max: 20, defense: 0, battleType: 'MELEE' };
+    const makeBossFighter = (withReflect: boolean) => startBossFight(character({
+      hp: 1000, maxHp: 1000, attack: 0, inventory: [withReflect ? { ...ruby, dragonSoulAdditionalApplies: [{ type: 'REFLECT_MELEE', value: 50 }] } : ruby], alchemy
+    }), targetBoss, now);
+    const bossBase = simulateBossFight(makeBossFighter(false), targetBoss, 2, now + 2000);
+    const bossReflected = simulateBossFight(makeBossFighter(true), targetBoss, 2, now + 2000);
+    expect(bossReflected.activeBossFight?.bossHp).toBeLessThan(bossBase.activeBossFight?.bossHp ?? Infinity);
+  });
+
   it('stosuje bonus zwykłych ciosów z Smoczego Rubinu także przeciw bossom', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.99);
     const now = Date.now();
