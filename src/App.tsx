@@ -3,7 +3,7 @@ import { classes } from './game/classes';
 import { canClassUseItem, canEquipItemData, compareItemBonuses, formatBlockedClasses, isAvailableItemData } from './game/itemRules';
 import { exportSave, flushCharacterWrites, getCharacter, importSave, saveCharacter, updateCharacter } from './database/save';
 import type { BossRecord, CharacterSave, EquipmentSlot, EquippedItem } from './database/db';
-import { bossCooldownLeft, bossElementResistance, bossRaceDamageBonus, canFightBoss, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, formatCooldown, simulateBossFight, startBossFight } from './engine/bosses';
+import { bossCooldownLeft, isBossCombatDataValid, bossElementResistance, bossRaceDamageBonus, canFightBoss, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, formatCooldown, simulateBossFight, startBossFight } from './engine/bosses';
 import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, equipmentApplyResistance, metin2CombatChance, classifyMobRaceFlags, hydrateMobCombatTarget, mobElementResistance, mobRaceDamageBonus, mobWeaponResistance, expNeededFor, formatDuration, elapsedSimulationSeconds, simulate, startExpedition as createExpedition, expeditionRewards, openPetChest, EXPEDITION_DIFFICULTIES, EXPEDITION_KINDS } from './engine/idle';
 import { specializationBonuses } from './game/specializationRules';
 import { skillForSpecialization, skillsForSpecialization, skillProgressFor } from './game/classSkills';
@@ -214,9 +214,16 @@ export default function App() {
       void updateCharacter(current => {
         // Use the persisted simulation watermark rather than assuming every interval fires exactly once per second.
         const elapsed = elapsedSimulationSeconds(current.lastSimulatedAt || nowMs, nowMs);
+        // Do not replay up to eight hours of normal simulation while boss data is still loading
+        // (or invalid). Preserve the watermark so the pending boss interval is processed once
+        // authoritative boss data becomes available.
+        if (current.activeBossFight) {
+          const activeBoss = bosses.find(b => b.id === current.activeBossFight?.bossId);
+          if (!activeBoss || !isBossCombatDataValid(activeBoss)) return current;
+          return simulateBossFight(current, activeBoss, elapsed, nowMs);
+        }
         const trained = simulate(current, elapsed, nowMs);
-        const activeBoss = bosses.find(b => b.id === trained.activeBossFight?.bossId);
-        return simulateBossFight(trained, activeBoss, elapsed, nowMs);
+        return simulateBossFight(trained, undefined, elapsed, nowMs);
       }).then(next => {
         if (active && next) setCharacter(next);
       }).catch(() => {
