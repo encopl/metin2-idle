@@ -216,6 +216,51 @@ export function characterBonuses(c: CharacterSave) {
   const maxMp = maxMpBase + maxMpFlat + Math.floor((maxMpBase + maxMpFlat) * Math.max(0, additional.MAX_SP_PCT ?? 0) / 100);
   return { attack, defense, maxHp, maxMp, magicAttack: gear.magicAttack + status.magicAttack + (alchemyStatus.magicAttack - status.magicAttack) + (additional.MAGIC_ATT_GRADE ?? 0), magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense + (alchemyStatus.magicDefense - status.magicDefense) + (additional.MAGIC_DEF_GRADE ?? 0), skillDamageBonusPercent: Math.max(0, additional.SKILL_DAMAGE_BONUS ?? 0), normalHitDamageBonusPercent: Math.max(0, additional.NORMAL_HIT_DAMAGE_BONUS ?? 0), resistCriticalChance: Math.max(0, additional.RESIST_CRITICAL ?? 0), resistPenetrateChance: Math.max(0, additional.RESIST_PENETRATE ?? 0), reflectMeleePercent: Math.max(0, additional.REFLECT_MELEE ?? 0), dodge: gear.dodge + status.dodge + alchemy.dodge, blockChance: gear.blockChance + alchemy.blockChance, stunChance: gear.stunChance, penetrateChance: gear.penetrateChance, criticalChance: gear.criticalChance, moveSpeedPercent: biologist.moveSpeedPercent ?? 0, attackSpeedPercent: biologist.attackSpeedPercent ?? 0, monsterDamageReductionPercent: Math.max(0, Math.min(90, biologist.monsterDamageReductionPercent ?? 0)), playerDamageReductionPercent: biologist.playerDamageReductionPercent ?? 0, playerDamageBonusPercent: biologist.playerDamageBonusPercent ?? 0 };
 }
+
+/** Metin2 combat semantics: each steal apply has a 10% proc chance and restores its percentage of actual damage dealt. */
+export function applyDragonSoulSteal(c: CharacterSave, actualDamage: number, at: number, random = Math.random): CharacterSave {
+  const applies = activeDragonSoulBonuses(c.alchemy, c.inventory).additionalApplies;
+  const damage = Math.max(0, Math.floor(Number.isFinite(actualDamage) ? actualDamage : 0));
+  if (!damage) return c;
+  let next = c;
+  const hpPercent = Math.max(0, Math.min(50, applies.STEAL_HP ?? 0));
+  if (hpPercent > 0 && random() < 0.1) {
+    const amount = Math.floor(damage * hpPercent / 100);
+    const maximum = c.maxHp + characterBonuses(c).maxHp;
+    const healed = Math.min(amount, Math.max(0, maximum - next.hp));
+    if (healed > 0) {
+      next = { ...next, hp: next.hp + healed, battleLog: addLog(next.battleLog, `✚ Smocza Alchemia: absorpcja ${healed} PŻ.`, 'heal', at) };
+    }
+  }
+  const spPercent = Math.max(0, Math.min(50, applies.STEAL_SP ?? 0));
+  if (spPercent > 0 && random() < 0.1) {
+    const amount = Math.floor(damage * spPercent / 100);
+    const maximum = c.maxMp + characterBonuses(c).maxMp;
+    const healed = Math.min(amount, Math.max(0, maximum - next.mp));
+    if (healed > 0) {
+      next = { ...next, mp: next.mp + healed, battleLog: addLog(next.battleLog, `✚ Smocza Alchemia: absorpcja ${healed} PE.`, 'heal', at) };
+    }
+  }
+  return next;
+}
+
+/** Metin2 kill recovery: one shared 10% proc restores the configured percentage of maximum HP and SP. */
+export function applyDragonSoulKillRecovery(c: CharacterSave, at: number, random = Math.random): CharacterSave {
+  const applies = activeDragonSoulBonuses(c.alchemy, c.inventory).additionalApplies;
+  const hpPercent = Math.max(0, Math.min(100, applies.KILL_HP_RECOVER ?? 0));
+  const spPercent = Math.max(0, Math.min(100, applies.KILL_SP_RECOVER ?? 0));
+  if ((!hpPercent && !spPercent) || random() >= 0.1) return c;
+  const bonuses = characterBonuses(c);
+  const hpAmount = Math.floor((c.maxHp + bonuses.maxHp) * hpPercent / 100);
+  const spAmount = Math.floor((c.maxMp + bonuses.maxMp) * spPercent / 100);
+  const hp = Math.min(c.maxHp + bonuses.maxHp, c.hp + hpAmount);
+  const mp = Math.min(c.maxMp + bonuses.maxMp, c.mp + spAmount);
+  const events: string[] = [];
+  if (hp > c.hp) events.push(`${hp - c.hp} PŻ`);
+  if (mp > c.mp) events.push(`${mp - c.mp} PE`);
+  return events.length ? { ...c, hp, mp, battleLog: addLog(c.battleLog, `✚ Smocza Alchemia po zabiciu: odzyskano ${events.join(' i ')}.`, 'heal', at) } : c;
+}
+
 // Neutral-rate interpretation verified against the source server code:
  // Type=drop: chanceRaw is a percentage scaled by 10,000 and compared with a 4,000,000 range.
  // Type=kill: one weighted entry is selected after a 1/killDrop trigger.
@@ -411,9 +456,10 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
       const critical = Math.random() < criticalChance;
       if (critical) { damage = Math.floor(damage * 2); c.battleLog = addLog(c.battleLog, `💥 CIOS KRYTYCZNY: ${damage} obrażeń przeciwnikowi.`, 'critical', t); }
       else c.battleLog = addLog(c.battleLog, `⚔️ Zadajesz ${damage} obrażeń przeciwnikowi.`, 'damage', t);
+      c = applyDragonSoulSteal(c, Math.min(damage, Math.max(0, state.enemyHp)), t);
       state.enemyHp -= damage;
       if (state.enemyHp <= 0) {
-        enemyDefeated = true; c.kills++; const yangReward = rollYangReward(enemy.yangMin, enemy.yangMax); c.yang = Math.max(0, c.yang + yangReward);
+        enemyDefeated = true; c.kills++; c = applyDragonSoulKillRecovery(c, t); const yangReward = rollYangReward(enemy.yangMin, enemy.yangMax); c.yang = Math.max(0, c.yang + yangReward);
         const levelGap = c.targetMob?.level == null ? null : c.level - c.targetMob.level;
         const overleveled = levelGap !== null && levelGap >= 16;
         if (overleveled) {
