@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { acceptSideQuest, currentSideQuest, emptySideQuestSave, recordSideQuestKill, SIDE_QUESTS } from './sideQuests';
 
 describe('narracyjne łańcuchy zadań pobocznych', () => {
-  it('zawiera dwanaście autorskich misji w czterech niezależnych wątkach', () => {
+  it('zawiera piętnaście autorskich misji w pięciu niezależnych wątkach', () => {
     expect(SIDE_QUESTS).toHaveLength(15);
-    expect(new Set(SIDE_QUESTS.map(row => row.id)).size).toBe(12);
+    expect(new Set(SIDE_QUESTS.map(row => row.id)).size).toBe(15);
     expect(new Set(SIDE_QUESTS.map(row => row.chain))).toEqual(new Set(['frontier','mine','shrine','deep-roads','three-oaths']));
     expect(SIDE_QUESTS.every(row => row.introduction.length > 100 && row.conclusion.length > 60)).toBe(true);
   });
