@@ -246,9 +246,13 @@ export function refineDragonSoulStrength(
   });
   const nextInventory = afterMaterial.flatMap(item => {
     if (item.id !== entryId) return [item];
-    if (!success) return [{ ...item, expiresAt: undefined }];
-    if (item.quantity > 1) return [{ ...item, quantity: item.quantity - 1 }, { ...item, id: crypto.randomUUID(), name: resultStone.name, quantity: 1, source: 'server-proto' as const, vnum: resultStone.vnum, expiresAt: undefined }];
-    return [{ ...item, name: resultStone.name, vnum: resultStone.vnum }];
+    const completeApplies = dragonSoulAdditionalAppliesForStone(stone.type, stone.grade, item.dragonSoulAdditionalApplies);
+    if (!success) return [{ ...item, expiresAt: undefined, dragonSoulAdditionalApplies: completeApplies }];
+    if (item.quantity > 1) return [
+      { ...item, quantity: item.quantity - 1, dragonSoulAdditionalApplies: completeApplies },
+      { ...item, id: crypto.randomUUID(), name: resultStone.name, quantity: 1, source: 'server-proto' as const, vnum: resultStone.vnum, expiresAt: undefined, dragonSoulAdditionalApplies: completeApplies }
+    ];
+    return [{ ...item, name: resultStone.name, vnum: resultStone.vnum, dragonSoulAdditionalApplies: completeApplies }];
   });
   return { inventory: nextInventory, result: resultStone, yang: yang - material.fee, success, chance, materialVnum };
 }
