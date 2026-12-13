@@ -3,6 +3,21 @@ import { addInventoryItem, addInventoryUnitSafely } from './inventory';
 
 describe('scalanie stosów ekwipunku', () => {
   const base = { id: 'base', name: 'Miecz', quantity: 2, source: 'server-proto' as const, vnum: 10, refineLevel: 0 };
+  it('zachowuje przedmioty ANTI_STACK jako osobne sztuki', () => {
+    const nonStackable = { ...base, id: 'marmur', name: 'Marmur Błogosławieństwa', vnum: 39004, quantity: 3 };
+    const next = addInventoryItem([nonStackable], { ...nonStackable, id: 'reward', quantity: 2 }, { stackable: false });
+    expect(next).toHaveLength(6);
+    expect(next.filter(item => item.vnum === 39004).map(item => item.quantity)).toEqual([3, 1, 1]);
+    expect(new Set(next.filter(item => item.id !== 'marmur').map(item => item.id)).size).toBe(2);
+  });
+
+  it('nadal scala przedmioty oznaczone jako stackable', () => {
+    const scroll = { ...base, id: 'scroll', name: 'Zwój Błogosławieństwa', vnum: 25040, quantity: 2 };
+    const next = addInventoryItem([scroll], { ...scroll, id: 'reward', quantity: 3 }, { stackable: true });
+    expect(next).toHaveLength(1);
+    expect(next[0]).toMatchObject({ id: 'scroll', quantity: 5 });
+  });
+
   it('scala wyłącznie ten sam VNUM i poziom ulepszenia', () => {
     const inventory = [
       base,
