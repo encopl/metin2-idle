@@ -92,7 +92,7 @@ describe('Smocza Alchemia', () => {
     expect(refineDragonSoulStrength(inventory, 'stone', 100300, 10000, () => 0).reason).toBe('max-strength');
     const lower = [{ ...inventory[0], vnum: 110137 }];
     expect(refineDragonSoulStrength([...lower, inventory[1]], 'stone', 100300, 10000, () => 0, ['stone']).reason).toBe('equipped');
-    expect(refineDragonSoulStrength(lower, 'stone', 100300, 9999, () => 0).reason).toBe('yang');
+    expect(refineDragonSoulStrength([...lower, inventory[1]], 'stone', 100300, 9999, () => 0).reason).toBe('yang');
     expect(refineDragonSoulStrength([lower[0]], 'stone', 100300, 10000, () => 0).reason).toBe('missing-material');
   });
 
