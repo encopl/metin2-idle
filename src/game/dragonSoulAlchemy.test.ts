@@ -59,15 +59,16 @@ describe('Smocza Alchemia', () => {
     expect(result.inventory.filter(item => item.vnum === 111000 || item.vnum === 111001).every(item => item.quantity === 1)).toBe(true);
   });
 
-  it('combines same-type same-grade stones even when their proto steps differ', () => {
+  it('does not combine same-type same-grade stones when their proto steps differ', () => {
     const inventory = [
       { id: 'step-0', name: 'Surowy Smoczy Diament', quantity: 1, source: 'server-proto' as const, vnum: 110001 },
       { id: 'step-1', name: 'Surowy Smoczy Diament', quantity: 1, source: 'server-proto' as const, vnum: 110101 },
       { id: 'step-2', name: 'Surowy Smoczy Diament', quantity: 1, source: 'server-proto' as const, vnum: 110201 }
     ];
     const result = combineDragonSoulStones(inventory, 'step-0');
-    expect(result.result).toMatchObject({ type: 'diamond', grade: 1, vnum: 111000 });
-    expect(result.inventory).toHaveLength(1);
+    expect(result.result).toBeNull();
+    expect(result.reason).toBe('quantity');
+    expect(result.inventory).toEqual(inventory);
   });
 
   it('does not consume stones if fewer than three or at maximum grade', () => {
