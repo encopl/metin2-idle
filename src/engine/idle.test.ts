@@ -1724,6 +1724,18 @@ describe('łączenie dropów w ekwipunku', () => {
     expect(result.dropped).toHaveLength(1);
     expect(result.dropped[0].quantity).toBe(3);
   });
+  it('nie przepełnia stosu ekwipunku przy łączeniu bardzo dużych ilości dropu', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const inventory = [{ id: 'near-limit', name: 'Mikstura', quantity: Number.MAX_SAFE_INTEGER, source: 'server-proto' as const, vnum: 27001 }];
+    const result = rollDropGroups(inventory, [{ type: 'drop', killDrop: null, entries: [
+      { itemVnum: 27001, itemName: 'Mikstura', quantity: 1, chanceRaw: 400, extraRaw: [] }
+    ] }]);
+    expect(result.inventory).toHaveLength(2);
+    expect(result.inventory[0]).toMatchObject({ id: 'near-limit', quantity: Number.MAX_SAFE_INTEGER });
+    expect(result.inventory[1]).toMatchObject({ quantity: 1, vnum: 27001 });
+    expect(result.inventory.every(item => Number.isSafeInteger(item.quantity) && item.quantity > 0)).toBe(true);
+  });
+
   it('automatycznie zamienia odłamek z wyprawy na Cor bez limitu i terminu ważności', () => {
     const now = 80_000;
     const inventory = Array.from({ length: 9 }, (_, index) => ({ id: `exp-fragment-${index}`, name: 'Odłamek Smocz. Kamienia', quantity: 1, source: 'server-proto' as const, vnum: 30270 }));
