@@ -34,6 +34,7 @@ export function dragonSoulStoneForVnum(vnum: number | undefined): DragonSoulSton
         const step = Math.floor(suffix / 100);
         const strength = Math.floor((suffix % 100) / 10);
         const variant = suffix % 10;
+        if (strength > 5) continue;
         const name = `${grade.name} Smoczy ${type.name}`;
         return { type: type.id, typeName: type.name, grade: grade.id, gradeName: grade.name, vnum, name, nextVnum: grade.id < 4 ? vnum + 1_000 : null, step, strength, variant };
       }
