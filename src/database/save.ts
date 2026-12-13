@@ -347,9 +347,17 @@ function readTargetMob(value: unknown): MobCombatTarget {
     key,
     typeof resistance === 'number' && Number.isFinite(resistance) ? Math.max(-100, Math.min(100, resistance)) : null
   ])) as Record<string, number | null>;
+  const raceBonuses: NonNullable<MobCombatTarget['raceBonus']>[] = [
+    'APPLY_ATTBONUS_UNDEAD', 'APPLY_ATTBONUS_DEVIL', 'APPLY_ATTBONUS_ANIMAL',
+    'APPLY_ATTBONUS_ORC', 'APPLY_ATTBONUS_MILGYO', 'APPLY_ATTBONUS_INSECT',
+    'APPLY_ATTBONUS_DESERT', 'APPLY_ATTBONUS_HUMAN', 'APPLY_ATTBONUS_MONSTER'
+  ];
+  const elements: NonNullable<MobCombatTarget['element']>[] = ['fire', 'wind', 'lightning', 'ice', 'earth', 'dark', 'neutral'];
   return {
     ...(value as unknown as MobCombatTarget),
     battleType: requiredText(value.battleType) ? value.battleType : 'MELEE',
+    raceBonus: raceBonuses.includes(value.raceBonus as NonNullable<MobCombatTarget['raceBonus']>) ? value.raceBonus as NonNullable<MobCombatTarget['raceBonus']> : null,
+    element: elements.includes(value.element as NonNullable<MobCombatTarget['element']>) ? value.element as NonNullable<MobCombatTarget['element']> : 'neutral',
     resistances,
     enchant: readMobEnchant(value.enchant),
     drops: readMobDrops(value.drops)
