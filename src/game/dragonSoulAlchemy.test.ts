@@ -130,6 +130,34 @@ describe('Smocza Alchemia', () => {
     expect(result.inventory.find(item => item.id !== 'stone-stack' && item.vnum === 113147)).toMatchObject({ quantity: 1, dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 10 }] });
   });
 
+  it('uses the supplied timestamp to reject expired or malformed strength materials', () => {
+    const stone = { id: 'stone', name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110127 };
+    const now = 5_000;
+    for (const expiresAt of [4_999, Number.NaN, Number.POSITIVE_INFINITY]) {
+      const result = refineDragonSoulStrength([
+        stone,
+        { id: 'bean', name: 'Fasola', quantity: 1, source: 'server-proto', vnum: 100300, expiresAt }
+      ], 'stone', 100300, 10_000, () => 0, [], now);
+      expect(result.reason).toBe('missing-material');
+      expect(result.yang).toBe(10_000);
+    }
+    const active = refineDragonSoulStrength([
+      stone,
+      { id: 'bean', name: 'Fasola', quantity: 1, source: 'server-proto', vnum: 100300, expiresAt: 5_001 }
+    ], 'stone', 100300, 10_000, () => 0, [], now);
+    expect(active.success).toBe(true);
+  });
+
+  it('refines only the exact selected stone entry when legacy IDs are duplicated', () => {
+    const selected = { id: 'duplicate', name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110127 };
+    const duplicate = { ...selected, name: 'Inny kamień', vnum: 120127 };
+    const bean = { id: 'bean', name: 'Fasola', quantity: 1, source: 'server-proto' as const, vnum: 100300 };
+    const result = refineDragonSoulStrength([selected, duplicate, bean], 'duplicate', 100300, 10_000, () => 0, [], 5_000);
+    expect(result.success).toBe(true);
+    expect(result.inventory.find(item => item.name === 'Inny kamień')).toMatchObject({ vnum: 120127, quantity: 1 });
+    expect(result.inventory.find(item => item.vnum === 110137)).toBeDefined();
+  });
+
   it('checks material, Yang, equipped protection and maximum strength before refining', () => {
     const inventory = [
       { id: 'stone', name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110167 },
