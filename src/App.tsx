@@ -131,8 +131,9 @@ export default function App() {
     }).then(next => { if (next) setCharacter(next); });
   }, [character, protoItems]);
   useEffect(() => {
-    Promise.all([getCharacter(), fetch('./data/bosses.json').then(r => r.ok ? r.json() : []).catch(() => []), fetch('./data/wiki/monsters.json').then(r => r.ok ? r.json() : []).catch(() => []), fetch('./data/drop_tables.json').then(r => r.ok ? r.json() : null).catch(() => null), fetch('./data/drop_level_limits.json').then(r => r.ok ? r.json() : null).catch(() => null)]).then(async ([saved, bossRows, wikiMonsterRows, dropData, levelLimitsData]) => {
-      const enrichedBosses = enrichBossesFromWiki(Array.isArray(bossRows) ? bossRows : [], Array.isArray(wikiMonsterRows) ? wikiMonsterRows : []);
+    Promise.all([getCharacter(), fetch('./data/bosses.json').then(r => r.ok ? r.json() : []).catch(() => []), fetch('./data/wiki/monsters.json').then(r => r.ok ? r.json() : []).catch(() => []), fetch('./data/drop_tables.json').then(r => r.ok ? r.json() : null).catch(() => null), fetch('./data/drop_level_limits.json').then(r => r.ok ? r.json() : null).catch(() => null), fetch('./data/proto_mobs.json').then(r => r.ok ? r.json() : null).catch(() => null)]).then(async ([saved, bossRows, wikiMonsterRows, dropData, levelLimitsData, protoMobData]) => {
+      const wikiEnrichedBosses = enrichBossesFromWiki(Array.isArray(bossRows) ? bossRows : [], Array.isArray(wikiMonsterRows) ? wikiMonsterRows : []);
+      const enrichedBosses = enrichBossesWithProto(wikiEnrichedBosses, Array.isArray(protoMobData?.records) ? protoMobData.records : []);
       const bossLevelLimits = new Map<number, number>((Array.isArray(levelLimitsData?.records) ? levelLimitsData.records : []).map((row: {mobId:number;levelLimit:number}) => [row.mobId, row.levelLimit]));
       const bossDropRows = (Array.isArray(dropData?.records) ? dropData.records : []).map((group: {mobId:number;type:string}) => ({ ...group, levelLimit: group.type === 'limit' ? bossLevelLimits.get(group.mobId) : undefined }));
       const bossesWithDrops = enrichBossesWithDropTables(enrichedBosses, bossDropRows);
