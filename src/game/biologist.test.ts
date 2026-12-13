@@ -49,7 +49,7 @@ it('does not allow a later research stage before its prerequisite', () => {
   expect(result.inventory[0].quantity).toBe(3);
 });
 
-it('configures four official research stages with their respective success cooldowns', () => {
+it('configures eight official research stages with their respective success cooldowns', () => {
   expect(BIOLOGIST_TASKS).toHaveLength(8);
   expect(BIOLOGIST_TASKS.slice(0, 2).every(row => row.cooldownMs === 12 * 60 * 60 * 1000)).toBe(true);
   expect(BIOLOGIST_TASKS.slice(2).every(row => row.cooldownMs === 22 * 60 * 60 * 1000)).toBe(true);
@@ -89,7 +89,7 @@ describe('official Biologist cooldown rules', () => {
 });
 
 
-it('configures verified ebonite chest rewards and exact proto materials for all four stages', () => {
+it('configures verified ebonite chest rewards and exact proto materials for all eight stages', () => {
   expect(BIOLOGIST_TASKS.map(row => row.rewardItems?.[0]?.vnum)).toEqual([50109, 50110, 50111, 50112, 50113, 50114, 50115, 50114]);
   expect(BIOLOGIST_TASKS.slice(2).map(row => ({ item: row.itemVnum, stone: row.completionItemVnum, count: row.requiredCount, level: row.levelRequired, prerequisite: row.requiresTaskId }))).toEqual([
     { item: 30015, stone: 30222, count: 15, level: 50, prerequisite: 'biologist-research-2' },
@@ -107,6 +107,8 @@ it('configures verified ebonite chest rewards and exact proto materials for all 
   expect(BIOLOGIST_TASKS[7].reward).toEqual({ playerDamageBonusPercent: 8 });
   expect(BIOLOGIST_TASKS.slice(4).map(row => ({ item: row.itemVnum, stone: row.completionItemVnum, count: row.requiredCount, level: row.levelRequired }))).toEqual([
     { item: 30165, stone: 30224, count: 25, level: 70 },
-    { item: 30166, stone: 30225, count: 30, level: 80 }
+    { item: 30166, stone: 30225, count: 30, level: 80 },
+    { item: 30167, stone: 30226, count: 40, level: 85 },
+    { item: 30168, stone: 30227, count: 50, level: 90 }
   ]);
 });
