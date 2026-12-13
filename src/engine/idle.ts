@@ -337,7 +337,11 @@ export function rankHuntTargets(
         ? Math.max(1, character.magicAttack + bonuses.magicAttack)
         : Math.max(1, playerAttack - mob.defense!);
       const skillDamage = entry.candidate.damageType === 'magical'
-        ? skillBase + Math.floor(skillBase * entry.ratio)
+        ? (() => {
+          const resistance = Math.max(0, Math.min(100, mob.resistances?.magic ?? 0));
+          const resisted = Math.max(1, skillBase - Math.floor(skillBase * resistance / 100));
+          return resisted + Math.floor(resisted * entry.ratio);
+        })()
         : applyMobWeaponResistance(skillBase + Math.floor(playerAttack * entry.ratio), mobWeaponResistance(character, mob));
       const skillRaceDamage = Math.floor(skillDamage * (1 + raceBonusPercent / 100));
       skillDamagePerSecond += skillRaceDamage * castRate;
