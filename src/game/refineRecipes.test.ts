@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { attemptImportedRefinement, consumeRefineMaterials, findRefineRecipe, hasUniqueInventoryIds, loadRefineRecipes, validateRefineRecipe } from './refineRecipes';
+import { attemptImportedRefinement, consumeRefineMaterials, copyRefinementMetadata, findRefineRecipe, hasUniqueInventoryIds, loadRefineRecipes, validateRefineRecipe } from './refineRecipes';
 
 const sqlRow = {
   id: 12, material_count: 2, cost: 1000, prob: 75,
@@ -138,5 +138,20 @@ describe('integralność identyfikatorów ekwipunku przy ulepszaniu', () => {
     expect(hasUniqueInventoryIds([{ id: '' }])).toBe(false);
     expect(hasUniqueInventoryIds([{}])).toBe(false);
     expect(hasUniqueInventoryIds(null)).toBe(false);
+  });
+});
+
+
+describe('zachowanie metadanych ulepszanego przedmiotu', () => {
+  it('przenosi termin ważności i kopiuje dodatkowe bonusy bez współdzielenia tablicy', () => {
+    const source = {
+      expiresAt: 123_456,
+      dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 5 }]
+    };
+    const metadata = copyRefinementMetadata(source);
+    expect(metadata).toEqual(source);
+    expect(metadata.dragonSoulAdditionalApplies).not.toBe(source.dragonSoulAdditionalApplies);
+    expect(metadata.dragonSoulAdditionalApplies?.[0]).not.toBe(source.dragonSoulAdditionalApplies[0]);
+    expect(copyRefinementMetadata({})).toEqual({});
   });
 });
