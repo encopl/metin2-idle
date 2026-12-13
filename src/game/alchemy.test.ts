@@ -100,6 +100,14 @@ describe('Dragon Soul alchemy', () => {
     expect(activeDragonSoulBonuses(active, inventory, now).resistances.ice).toBe(16);
   });
 
+  it('does not grant the second basic resistance before ancient class', () => {
+    const now = 4500;
+    const inventory: InventoryEntry[] = [{ id: 'raw-diamond', name: 'Surowy Smoczy Diament', quantity: 1, source: 'server-proto', vnum: 110000 }];
+    const equipped = equipDragonSoul(emptyAlchemySave(now), inventory, 'raw-diamond')!;
+    const active = activateDragonSoulSet(equipped, now)!;
+    expect(activeDragonSoulBonuses(active, inventory, now).resistances.ice).toBe(0);
+  });
+
   it('applies the elemental resistance paired with each Dragon Soul type', () => {
     const now = 5000;
     const inventory: InventoryEntry[] = [
