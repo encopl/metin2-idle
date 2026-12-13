@@ -209,7 +209,7 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
       startedAt: value.startedAt,
       endsAt: value.endsAt,
       durationSeconds: value.durationSeconds
-    };
+    } as NonNullable<CharacterSave['expedition']>;
   })();
   const activeBossFight = (() => {
     if (raw.activeBossFight === null || raw.activeBossFight === undefined) return null;
