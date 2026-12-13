@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { combineDragonSoulStones, dragonSoulStoneForVnum, DRAGON_SOUL_GRADES, DRAGON_SOUL_TYPES, DRAGON_SOUL_GRADE_REFINE_RULES, DRAGON_SOUL_STEP_REFINE_RULES, refineDragonSoulGrade, refineDragonSoulStep } from './dragonSoulAlchemy';
+import { combineDragonSoulStones, dragonSoulStoneForVnum, DRAGON_SOUL_GRADES, DRAGON_SOUL_TYPES, DRAGON_SOUL_GRADE_REFINE_RULES, DRAGON_SOUL_STEP_REFINE_RULES, DRAGON_SOUL_STRENGTH_MATERIALS, refineDragonSoulGrade, refineDragonSoulStep, refineDragonSoulStrength } from './dragonSoulAlchemy';
 
 describe('Smocza Alchemia', () => {
   it('maps all six proto stone families and five grades to their real VNUMs', () => {
@@ -108,6 +108,46 @@ describe('Smocza Alchemia', () => {
     expect(result.result).toMatchObject({ type: 'diamond', grade: 0, step: 2, strength: 3, variant: 7, vnum: 110237 });
     expect(result.yang).toBe(0);
     expect(result.inventory).toHaveLength(1);
+  });
+
+  it('uses the three real MATERIAL_DS_REFINE items and their exact strength chances', () => {
+    expect(DRAGON_SOUL_STRENGTH_MATERIALS).toEqual([
+      { vnum: 100300, name: 'Zielona Smocza Fasola', fee: 10000, chances: [100, 80, 70, 50, 30, 20] },
+      { vnum: 100400, name: 'Niebieska Smocza Fasola', fee: 20000, chances: [100, 88, 77, 55, 33, 22] },
+      { vnum: 100500, name: 'Różowa Smocza Fasola', fee: 30000, chances: [100, 90, 80, 60, 40, 30] }
+    ]);
+  });
+
+  it('upgrades Dragon Stone strength on success and preserves the stone on failure', () => {
+    const inventory = [
+      { id: 'stone', name: 'Antyczny Smoczy Diament', quantity: 1, source: 'server-proto' as const, vnum: 113137 },
+      { id: 'bean', name: 'Zielona Smocza Fasola', quantity: 2, source: 'server-proto' as const, vnum: 100300 }
+    ];
+    const success = refineDragonSoulStrength(inventory, 'stone', 100300, 10000, () => 0.49);
+    expect(success.success).toBe(true);
+    expect(success.chance).toBe(50);
+    expect(success.result).toMatchObject({ grade: 3, step: 1, strength: 4, variant: 7, vnum: 113147 });
+    expect(success.yang).toBe(0);
+    expect(success.inventory.find(item => item.id === 'stone')?.vnum).toBe(113147);
+    expect(success.inventory.find(item => item.id === 'bean')?.quantity).toBe(1);
+
+    const failure = refineDragonSoulStrength(inventory, 'stone', 100300, 10000, () => 0.99);
+    expect(failure.success).toBe(false);
+    expect(failure.result).toMatchObject({ strength: 3, vnum: 113137 });
+    expect(failure.inventory.find(item => item.id === 'stone')?.vnum).toBe(113137);
+    expect(failure.inventory.find(item => item.id === 'bean')?.quantity).toBe(1);
+  });
+
+  it('checks material, Yang, equipped protection and maximum strength before refining', () => {
+    const inventory = [
+      { id: 'stone', name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110157 },
+      { id: 'bean', name: 'Zielona Smocza Fasola', quantity: 1, source: 'server-proto' as const, vnum: 100300 }
+    ];
+    expect(refineDragonSoulStrength(inventory, 'stone', 100300, 10000, () => 0).reason).toBe('max-strength');
+    const lower = [{ ...inventory[0], vnum: 110137 }];
+    expect(refineDragonSoulStrength(lower, 'stone', 100300, 10000, () => 0, ['stone']).reason).toBe('equipped');
+    expect(refineDragonSoulStrength(lower, 'stone', 100300, 9999, () => 0).reason).toBe('yang');
+    expect(refineDragonSoulStrength([lower[0]], 'stone', 100300, 10000, () => 0).reason).toBe('missing-material');
   });
 
   it('protects equipped stones and checks Yang and required counts before refinement', () => {
