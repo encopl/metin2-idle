@@ -8,6 +8,7 @@ const readJson = (relativePath) => JSON.parse(readFileSync(fileURLToPath(new URL
 const proto = readJson('../public/data/proto_mobs.json');
 const bosses = readJson('../public/data/bosses.json');
 const wikiMonsters = readJson('../public/data/wiki/monsters.json');
+const wikiMonsterIndex = readJson('../public/data/monster_catalog.json');
 
 const raceFlags = new Set([
   'ANIMAL', 'HUMAN', 'UNDEAD', 'DESERT', 'MILGYO', 'INSECT', 'ORC', 'DEVIL',
@@ -21,6 +22,16 @@ const raceBonuses = new Set([
   'APPLY_ATTBONUS_ORC', 'APPLY_ATTBONUS_DEVIL', 'APPLY_ATTBONUS_MONSTER'
 ]);
 const elements = new Set(['neutral', 'fire', 'wind', 'lightning', 'ice', 'earth', 'dark']);
+
+test('indeks nazw potworów Wiki ma unikalne identyfikatory rekordów', () => {
+  const seen = new Set();
+  for (const monster of wikiMonsterIndex) {
+    assert.ok(typeof monster.id === 'string' && monster.id.trim(), 'Wpis indeksu Wiki bez ID');
+    assert.ok(!seen.has(monster.id), `Powielone ID indeksu potworów Wiki: ${monster.id}`);
+    seen.add(monster.id);
+    assert.ok(typeof monster.name === 'string' && monster.name.trim(), `Wpis indeksu Wiki bez nazwy: ${monster.id}`);
+  }
+});
 
 test('katalog potworów Wiki ma unikalne ID i poprawne podstawowe dane źródłowe', () => {
   const seen = new Set();
