@@ -2181,6 +2181,14 @@ describe('łączenie dropów w ekwipunku', () => {
     expect(expeditionRewards(40, 3600, 'elite')).toEqual({ exp: 7920, yang: 3870 });
   });
 
+  it('normalizes malformed expedition reward inputs and rejects inherited enum keys', () => {
+    expect(expeditionRewards(20, 3600, 'toString' as keyof typeof import('./idle').EXPEDITION_DIFFICULTIES)).toEqual({ exp: 240, yang: 138 });
+    expect(expeditionRewards(Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER, 'elite').exp).toBe(Number.MAX_SAFE_INTEGER);
+    expect(expeditionRewards(Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER, 'elite').yang).toBe(Number.MAX_SAFE_INTEGER);
+    expect(() => startExpedition(character({ level: 50 }), 'Nieprawidłowa', 3600, 1000, 'toString' as keyof typeof import('./idle').EXPEDITION_KINDS)).toThrow('Nieprawidłowy typ');
+    expect(() => startExpedition(character({ level: 50 }), 'Nieprawidłowa', 3600, 1000, 'hunt', 'toString' as keyof typeof import('./idle').EXPEDITION_DIFFICULTIES)).toThrow('Nieprawidłowy typ');
+  });
+
   it('wyprawa ma poprawny czas, nazwę i nie może nakładać się na inną aktywność', () => {
     const started = startExpedition(character({ autoCombat: false }), '  Ruiny  ', 60, 1000);
     expect(started.expedition).toMatchObject({ name: 'Ruiny', startedAt: 1000, endsAt: 61000, durationSeconds: 60 });
