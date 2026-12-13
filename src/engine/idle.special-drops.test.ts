@@ -49,11 +49,11 @@ describe('deterministyczne losowanie tabel dropu', () => {
     itemVnum, itemName, quantity: 1, chanceRaw, extraRaw: []
   });
 
-  it('interpretuje zwykły drop jako szansę chanceRaw / 400 i respektuje granicę rzutu', () => {
+  it('interpretuje zwykły drop jako szansę chanceRaw / 4 000 000 i respektuje granicę rzutu', () => {
     const groups = [{ type: 'drop' as const, killDrop: null, entries: [entry(30006, 'Ząb Orka', 20000)] }];
 
-    expect(rollDropGroups([], groups, 1, () => 0.4999).dropped.map(item => item.vnum)).toEqual([30006]);
-    expect(rollDropGroups([], groups, 1, () => 0.5).dropped).toEqual([]);
+    expect(rollDropGroups([], groups, 1, () => 0.0049999).dropped.map(item => item.vnum)).toEqual([30006]);
+    expect(rollDropGroups([], groups, 1, () => 0.005).dropped).toEqual([]);
   });
 
   it('wybiera dokładnie jeden wpis z grupy kill według wag chanceRaw po udanym triggerze', () => {
