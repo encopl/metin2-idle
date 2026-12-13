@@ -1389,7 +1389,7 @@ describe('łączenie dropów w ekwipunku', () => {
     const inventory = Array.from({ length: 9 }, (_, index) => ({ id: `exp-fragment-${index}`, name: 'Odłamek Smocz. Kamienia', quantity: 1, source: 'server-proto' as const, vnum: 30270, expiresAt: now + 60_000 }));
     const c = character({ level: 30, inventory, alchemy: emptyAlchemySave(now) });
     const expedition = startExpedition(c, 'Eksploracja', 1800, now, 'exploration').expedition!;
-    const rolls = [0, 0.5];
+    const rolls = [0, 0.45];
     const result = applyExpeditionBonusReward(c, expedition, now, () => rolls.shift() ?? 0.99);
     expect(result.reward).toContain('Cor Draconis (surowe) ×1');
     expect(result.character.inventory.some(item => item.vnum === 30270)).toBe(false);
