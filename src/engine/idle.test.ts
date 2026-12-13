@@ -2886,6 +2886,27 @@ describe('hunt target advisor', () => {
     expect(locked.estimatedKillSeconds).toBe(base.estimatedKillSeconds);
   });
 
+  it('reserves attack actions and mana for an unlocked healing skill', () => {
+    const target = {
+      id: 34, name: 'Cel treningowy', level: 30, hp: 1000, damageMin: 0, damageMax: 0,
+      defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null,
+      type: 'MONSTER'
+    };
+    const base = rankHuntTargets(character({
+      classId: 'shaman', specializationId: 'healer', level: 30, attack: 100,
+      magicAttack: 100, defense: 25, maxHp: 1200, hp: 1200, maxMp: 100, mp: 100
+    }), [target])[0];
+    const healer = rankHuntTargets(character({
+      classId: 'shaman', specializationId: 'healer', level: 30, attack: 100,
+      magicAttack: 100, defense: 25, maxHp: 1200, hp: 1200, maxMp: 100, mp: 100,
+      skillProgress: {
+        'mw:145': { basicPoints: 1, mastery: 'basic', bookSuccesses: 0, stoneSuccesses: 0, nextAttemptAt: 0 }
+      }
+    }), [target])[0];
+
+    expect(healer.estimatedKillSeconds).toBeGreaterThan(base.estimatedKillSeconds);
+  });
+
   it('includes melee reflect as expected damage in hunt kill time', () => {
     const target = {
       id: 28, name: 'Wojownik odbijający', level: 30, hp: 1000, damageMin: 100, damageMax: 100,
