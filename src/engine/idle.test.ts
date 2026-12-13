@@ -2758,7 +2758,7 @@ describe('hunt target advisor', () => {
     }), [mob])[0];
 
     expect(reduced.estimatedSurvivalSeconds).toBeGreaterThan(base.estimatedSurvivalSeconds);
-    expect(reduced.estimatedSurvivalSeconds).toBeCloseTo(base.estimatedSurvivalSeconds * 2, 0);
+    expect(reduced.estimatedSurvivalSeconds).toBeCloseTo(base.estimatedSurvivalSeconds * 75 / 37);
   });
 
   it('includes deterministic normal-hit damage bonuses in estimated kill time', () => {
