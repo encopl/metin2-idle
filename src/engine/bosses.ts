@@ -158,7 +158,7 @@ export function bossElementResistance(c: CharacterSave, boss: BossRecord): numbe
   const equipmentTotal = Object.values(c.equipment ?? {}).reduce((sum, item) =>
     sum + (item?.applies ?? []).reduce((value, apply) =>
       value + (apply.type === applyType && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
-  const alchemyTotal = activeDragonSoulBonuses(c.alchemy, c.inventory).resistances[boss.element];
+  const alchemyTotal = (activeDragonSoulBonuses(c.alchemy, c.inventory).resistances as Record<string, number>)[boss.element] ?? 0;
   return Math.max(0, Math.min(BOSS_MAX_ELEMENTAL_RESISTANCE, equipmentTotal + alchemyTotal));
 }
 
