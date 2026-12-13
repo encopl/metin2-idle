@@ -1287,6 +1287,29 @@ describe('walki z bossami', () => {
     expect(defended.hp - baseline.hp).toBe(3);
   });
 
+  it('przyznaje nagrody, EXP i Yang, gdy odbicie zabije zwykłego potwora', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    const now = Date.now();
+    const ruby = { id: 'ruby-reflect-kill', name: 'Szlifowany Smoczy Rubin', quantity: 1, source: 'server-proto' as const, vnum: 121000 };
+    const alchemy = { ...emptyAlchemySave(now), equippedStoneIds: { ruby: ruby.id } };
+    const target = mob({ hp: 10, damageMin: 20, damageMax: 20, battleType: 'MELEE', drops: [] });
+    const fighter = character({
+      hp: 100, maxHp: 100, attack: 0, targetMob: target,
+      inventory: [{ ...ruby, dragonSoulAdditionalApplies: [{ type: 'REFLECT_MELEE', value: 50 }] }],
+      alchemy,
+      combatState: { enemyHp: 10, playerClock: 0, enemyClock: 2, skillClock: 0, respawn: 0 }
+    });
+
+    const result = simulate(fighter, 1, now + 1000);
+
+    expect(result.kills).toBe(1);
+    expect(result.exp).toBe(30);
+    expect(result.yang).toBe(6);
+    expect(result.combatState.enemyHp).toBe(10);
+    expect(result.battleLog.some(event => event.text.includes('Pokonano Testowy potwór'))).toBe(true);
+    expect(result.battleLog.some(event => event.text.includes('Odbijasz 10 obrażeń'))).toBe(true);
+  });
+
   it('odbija część obrażeń ataków wręcz potworów i bossów dzięki Smoczej Alchemii', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.99);
     const now = Date.now();
