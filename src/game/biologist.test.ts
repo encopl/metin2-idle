@@ -112,3 +112,68 @@ it('configures verified ebonite chest rewards and exact proto materials for all 
     { item: 30168, stone: 30227, count: 50, level: 90 }
   ]);
 });
+
+
+describe('Biologist inventory and reward integrity', () => {
+  it('applies every configured permanent bonus when a stage completes without a final stone', () => {
+    const rewardTask: BiologistTask = {
+      ...task, requiredCount: 1,
+      reward: { attack: 2, attackPercent: 3, defense: 4, maxHp: 5, maxMp: 6,
+        moveSpeedPercent: 7, attackSpeedPercent: 8, monsterDamageReductionPercent: 9,
+        playerDamageReductionPercent: 10, playerDamageBonusPercent: 11 }
+    };
+    const result = turnInBiologistItem({ level: 10, inventory, task: rewardTask, now: 1000, random: () => 0 });
+    expect(result.completed).toBe(true);
+    expect(result.progress.permanentBonus).toEqual({
+      attack: 2, attackPercent: 3, defense: 4, maxHp: 5, maxMp: 6,
+      moveSpeedPercent: 7, attackSpeedPercent: 8, monsterDamageReductionPercent: 9,
+      playerDamageReductionPercent: 10, playerDamageBonusPercent: 11
+    });
+  });
+
+  it('does not consume timed or individually modified research items', () => {
+    const timed = { ...inventory[0], id: 'timed', expiresAt: 50_000 };
+    const modified = { ...inventory[0], id: 'modified', dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 5 }] };
+    const result = turnInBiologistItem({ level: 10, inventory: [timed, modified], task, now: 1000, random: () => 0 });
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe('missing-item');
+    expect(result.inventory).toEqual([timed, modified]);
+  });
+
+  it('rejects duplicate inventory IDs and malformed progress without consuming anything', () => {
+    const duplicate = [inventory[0], { ...inventory[0], quantity: 2 }];
+    const duplicateResult = turnInBiologistItem({ level: 10, inventory: duplicate, task, now: 1000, random: () => 0 });
+    expect(duplicateResult.ok).toBe(false);
+    expect(duplicateResult.inventory).toEqual(duplicate);
+
+    const malformedProgress = { ...emptyBiologistSave(), acceptedCount: Number.MAX_SAFE_INTEGER + 1 };
+    const progressResult = turnInBiologistItem({ level: 10, inventory, progress: malformedProgress, task, now: 1000, random: () => 0 });
+    expect(progressResult.ok).toBe(false);
+    expect(progressResult.inventory).toEqual(inventory);
+    expect(progressResult.progress).toEqual(emptyBiologistSave());
+  });
+
+  it('keeps reward stacks safe and never merges into timed or bonus-modified entries', () => {
+    const rewardTask: BiologistTask = {
+      ...task, requiredCount: 1, reward: {},
+      rewardItems: [{ vnum: 50109, name: 'Szkatułka testowa', quantity: 2 }]
+    };
+    const full = { id: 'full', name: 'Szkatułka testowa', quantity: Number.MAX_SAFE_INTEGER, source: 'server-proto' as const, vnum: 50109 };
+    const timed = { id: 'timed-reward', name: 'Szkatułka testowa', quantity: 3, source: 'server-proto' as const, vnum: 50109, expiresAt: 90_000 };
+    const modified = { id: 'modified-reward', name: 'Szkatułka testowa', quantity: 4, source: 'server-proto' as const, vnum: 50109, dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 5 }] };
+    const result = turnInBiologistItem({ level: 10, inventory: [...inventory, full, timed, modified], task: rewardTask, now: 1000, random: () => 0 });
+    expect(result.completed).toBe(true);
+    expect(result.inventory.find(item => item.id === 'full')?.quantity).toBe(Number.MAX_SAFE_INTEGER);
+    expect(result.inventory.find(item => item.id === 'timed-reward')?.quantity).toBe(3);
+    expect(result.inventory.find(item => item.id === 'modified-reward')?.quantity).toBe(4);
+    expect(result.inventory.filter(item => item.vnum === 50109).map(item => item.quantity)).toEqual([Number.MAX_SAFE_INTEGER, 3, 4, 2]);
+  });
+
+  it('does not permit switching active research stages or repeating an exhausted accepted count', () => {
+    const active = { ...emptyBiologistSave(), taskId: task.id, acceptedCount: 1, nextAttemptAt: 0 };
+    const other = { ...task, id: 'another-task' };
+    expect(turnInBiologistItem({ level: 10, inventory, progress: active, task: other, now: 1000, random: () => 0 }).reason).toBe('invalid-task');
+    const exhausted = { ...active, acceptedCount: task.requiredCount };
+    expect(turnInBiologistItem({ level: 10, inventory, progress: exhausted, task, now: 1000, random: () => 0 }).reason).toBe('invalid-task');
+  });
+});
