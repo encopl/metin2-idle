@@ -110,3 +110,5 @@ Wersję można uznać za pełne, spójne doświadczenie single-player Idle RPG, 
 5. Zintegrować długoterminowe systemy z nagrodami i ekonomią.
 6. Przeprowadzić testy balansu na kilku profilach postaci od początku do późnej gry.
 7. Dopiero potem oznaczyć wydanie jako pełne doświadczenie single-player.
+
+- [x] Trwały system osiągnięć (13 celów) z automatycznym odblokowaniem, paskami postępu, sekretami i jednorazowymi nagrodami EXP/Yang. Zapis osiągnięć migruje do schematu bazy v24.
