@@ -148,10 +148,12 @@ describe('Dragon Soul alchemy', () => {
       { type: 'SKILL_DAMAGE_BONUS', value: 15 }, { type: 'SKILL_DEFEND_BONUS', value: 15 }
     ]);
     expect(rollDragonSoulAdditionalApplies('ruby', 0, () => 0.99)).toEqual([]);
-    const one = rollDragonSoulAdditionalApplies('ruby', 1, () => 0.99);
+    const oneRolls = [0.99, 0];
+    const one = rollDragonSoulAdditionalApplies('ruby', 1, () => oneRolls.shift() ?? 0);
     expect(one).toHaveLength(1);
     expect(one[0]).toEqual({ type: 'ATT_BONUS', value: 300 });
-    const two = rollDragonSoulAdditionalApplies('onyx', 4, () => 0.99);
+    const manyRolls = [0.99, 0, 0, 0];
+    const two = rollDragonSoulAdditionalApplies('onyx', 4, () => manyRolls.shift() ?? 0);
     expect(two).toHaveLength(3);
     expect(new Set(two.map(apply => apply.type)).size).toBe(3);
   });
