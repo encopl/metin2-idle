@@ -293,3 +293,29 @@ describe('Dragon Soul invalid refinement rolls', () => {
     expect(result).toMatchObject({ reason: 'invalid-roll', inventory, yang: 10_000, success: false });
   });
 });
+
+
+describe('Dragon Soul material stack integrity', () => {
+  it('does not consume modified or timed stones as class/step refinement materials', () => {
+    const target = { id: 'target', name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110000, dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 10 }] };
+    const modified = Array.from({ length: 14 }, (_, index) => ({
+      id: 'modified-' + index, name: 'Diament', quantity: 1, source: 'server-proto' as const,
+      vnum: 110000, dragonSoulAdditionalApplies: [{ type: 'DODGE', value: 5 }]
+    }));
+    const result = refineDragonSoulGrade([target, ...modified], 'target', 30_000, () => 0);
+    expect(result.reason).toBe('quantity');
+    expect(result.inventory).toEqual([target, ...modified]);
+  });
+
+  it('does not consume future-expiring beans or timed Dragon Soul stones for strength refinement', () => {
+    const stone = { id: 'stone', name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110000 };
+    const timedBean = { id: 'bean', name: 'Zielona Smocza Fasola', quantity: 1, source: 'server-proto' as const, vnum: 100300, expiresAt: 50_000 };
+    const noBean = refineDragonSoulStrength([stone, timedBean], 'stone', 100300, 10_000, () => 0, [], 1000);
+    expect(noBean.reason).toBe('missing-material');
+    expect(noBean.inventory).toEqual([stone, timedBean]);
+
+    const timedStone = { ...stone, expiresAt: 50_000 };
+    const noStone = refineDragonSoulStrength([timedStone, { ...timedBean, expiresAt: undefined }], 'stone', 100300, 10_000, () => 0, [], 1000);
+    expect(noStone.reason).toBe('quantity');
+  });
+});
