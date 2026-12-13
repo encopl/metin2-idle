@@ -6,6 +6,17 @@ describe('biologist turn-in engine', () => {
  it('rejects invalid level without consuming inventory', () => { const r = turnInBiologistItem({ level: 9, inventory, task, now: 1000, random: () => 0 }); expect(r.reason).toBe('level'); expect(r.inventory[0].quantity).toBe(3); });
  it('consumes an item on failed acceptance and applies cooldown', () => { const r = turnInBiologistItem({ level: 10, inventory, task, now: 1000, random: () => 0.9 }); expect(r.accepted).toBe(false); expect(r.inventory[0].quantity).toBe(2); expect(r.progress.nextAttemptAt).toBe(61_000); });
  it('blocks another attempt during cooldown', () => { const p = { ...emptyBiologistSave(), taskId: task.id, nextAttemptAt: 2000 }; const r = turnInBiologistItem({ level: 10, inventory, progress: p, task, now: 1999, random: () => 0 }); expect(r.reason).toBe('cooldown'); expect(r.inventory[0].quantity).toBe(3); });
- it('awards permanent bonuses exactly once after required accepted items', () => { const a = turnInBiologistItem({ level: 10, inventory, task, now: 1000, random: () => 0 }); const b = turnInBiologistItem({ level: 10, inventory: a.inventory, progress: { ...a.progress, nextAttemptAt: 0 }, task, now: 2000, random: () => 0 }); expect(b.completed).toBe(true); expect(b.progress.permanentBonus).toEqual({ attack: 3, defense: 0, maxHp: 50, maxMp: 0 }); const c = turnInBiologistItem({ level: 10, inventory: b.inventory, progress: b.progress, task, now: 3000, random: () => 0 }); expect(c.reason).toBe('invalid-task'); expect(c.progress.permanentBonus.attack).toBe(3); });
+ it('awards permanent bonuses exactly once after required accepted items', () => { const a = turnInBiologistItem({ level: 10, inventory, task, now: 1000, random: () => 0 }); const b = turnInBiologistItem({ level: 10, inventory: a.inventory, progress: { ...a.progress, nextAttemptAt: 0 }, task, now: 2000, random: () => 0 }); expect(b.completed).toBe(true); expect(b.progress.permanentBonus).toEqual({ attack: 3, defense: 0, maxHp: 50, maxMp: 0, moveSpeedPercent: 0, attackSpeedPercent: 0 }); const c = turnInBiologistItem({ level: 10, inventory: b.inventory, progress: b.progress, task, now: 3000, random: () => 0 }); expect(c.reason).toBe('invalid-task'); expect(c.progress.permanentBonus.attack).toBe(3); });
  it('reports cooldown remaining without negative values', () => { expect(biologistCooldownLeft({ ...emptyBiologistSave(), nextAttemptAt: 5000 }, 4000)).toBe(1000); expect(biologistCooldownLeft(emptyBiologistSave(), 9000)).toBe(0); });
+});
+it('requires and consumes the final spirit stone before granting the reward', () => {
+  const withStone: BiologistTask = { ...task, completionItemVnum: 900002, completionItemName: 'Kamień końcowy', reward: { moveSpeedPercent: 10 } };
+  const first = turnInBiologistItem({ level: 10, inventory: [...inventory, { id: 'stone', name: 'Kamień końcowy', quantity: 1, source: 'game-balance', vnum: 900002 }], task: withStone, now: 1000, random: () => 0 });
+  const second = turnInBiologistItem({ level: 10, inventory: first.inventory, progress: { ...first.progress, acceptedCount: 1, nextAttemptAt: 0 }, task: withStone, now: 2000, random: () => 0 });
+  expect(second.completed).toBe(false);
+  expect(second.progress.awaitingCompletionItem).toBe(true);
+  const final = turnInBiologistItem({ level: 10, inventory: second.inventory, progress: second.progress, task: withStone, now: 3000, random: () => 0 });
+  expect(final.completed).toBe(true);
+  expect(final.progress.permanentBonus.moveSpeedPercent).toBe(10);
+  expect(final.inventory.some(item => item.vnum === 900002)).toBe(false);
 });
