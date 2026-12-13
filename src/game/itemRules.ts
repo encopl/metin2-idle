@@ -1,5 +1,17 @@
 import type { CharacterSave } from '../database/db';
 
+// Przedmioty celowo wyłączone z ekonomii i rozgrywki Metin2 Idle.
+export const UNAVAILABLE_ITEM_VNUMS = new Set<number>([70037]);
+
+export function isUnavailableItemVnum(vnum: number | null | undefined): boolean {
+  return typeof vnum === 'number' && UNAVAILABLE_ITEM_VNUMS.has(vnum);
+}
+
+export function isAvailableItemData(item: { id?: number; type?: string; name?: string | null }): boolean {
+  if (isUnavailableItemVnum(item.id) || item.type === 'ITEM_SKILLFORGET') return false;
+  return !/^(ksi[eę]ga|opaska) zapomnienia$/i.test(item.name?.trim() ?? '');
+}
+
 const CLASS_ANTI_FLAGS: Record<CharacterSave['classId'], string> = {
   warrior: 'ANTI_MUSA',
   ninja: 'ANTI_ASSASSIN',
