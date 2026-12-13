@@ -254,14 +254,14 @@ it('zachowuje czas spowolnienia w zapisie zwykłej walki i walki z bossem', () =
 it('zachowuje wszystkie aktywne zwierzaki i Błogosławieństwo Łowcy przy imporcie', () => {
   const character = normalizeCharacter(validSave({
     timedExpeditionBuffs: [
-      { id: 'boczus', name: 'Boczuś (7 dni)', expiresAt: 50_000, maxHp: 1500, monsterDamagePercent: 10 },
-      { id: 'fenek', name: 'Fenek (7 dni)', expiresAt: 60_000, maxHp: 800, monsterDamagePercent: 15 },
-      { id: 'hunters-appearance', name: 'Błogosławieństwo Łowcy (7 dni)', expiresAt: 70_000, maxHp: 2000, monsterDamagePercent: 10 },
-      { id: 'unknown-pet', name: 'Nieznany', expiresAt: 80_000, maxHp: 999_999, monsterDamagePercent: 99 },
-      { id: 'mini-azrael', name: 'Wygasły', expiresAt: 500, maxHp: 500, monsterDamagePercent: 20 },
-      { id: 'fenek', name: 'Fenek (nieprawidłowy)', expiresAt: 90_000, maxHp: 999, monsterDamagePercent: 15 }
+      { id: 'boczus', name: 'Boczuś (7 dni)', expiresAt: Date.now() + 50_000, maxHp: 1500, monsterDamagePercent: 10 },
+      { id: 'fenek', name: 'Fenek (7 dni)', expiresAt: Date.now() + 60_000, maxHp: 800, monsterDamagePercent: 15 },
+      { id: 'hunters-appearance', name: 'Błogosławieństwo Łowcy (7 dni)', expiresAt: Date.now() + 70_000, maxHp: 2000, monsterDamagePercent: 10 },
+      { id: 'unknown-pet', name: 'Nieznany', expiresAt: Date.now() + 80_000, maxHp: 999_999, monsterDamagePercent: 99 },
+      { id: 'mini-azrael', name: 'Wygasły', expiresAt: Date.now() - 1, maxHp: 500, monsterDamagePercent: 20 },
+      { id: 'fenek', name: 'Fenek (nieprawidłowy)', expiresAt: Date.now() + 90_000, maxHp: 999, monsterDamagePercent: 15 }
     ]
-  }), 1_000);
+  }));
   expect(character.timedExpeditionBuffs?.map(buff => buff.id)).toEqual(['boczus', 'fenek', 'hunters-appearance']);
   expect(character.timedExpeditionBuffs?.find(buff => buff.id === 'fenek')).toMatchObject({ maxHp: 800, monsterDamagePercent: 15 });
 });
