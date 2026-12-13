@@ -2739,6 +2739,24 @@ describe('hunt target advisor', () => {
     expect(killTime(22)).toBeCloseTo(killTime(20) / 1.5);
   });
 
+  it('includes melee reflect as expected damage in hunt kill time', () => {
+    const target = {
+      id: 28, name: 'Wojownik odbijający', level: 30, hp: 1000, damageMin: 100, damageMax: 100,
+      defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null,
+      type: 'MONSTER', battleType: 'MELEE'
+    };
+    const base = rankHuntTargets(character({
+      level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200
+    }), [target])[0];
+    const reflector = rankHuntTargets(character({
+      level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200,
+      alchemy: { additionalApplies: { REFLECT_MELEE: 100 } }
+    }), [target])[0];
+
+    expect(reflector.estimatedKillSeconds).toBeLessThan(base.estimatedKillSeconds);
+    expect(reflector.estimatedSurvivalSeconds).toBe(base.estimatedSurvivalSeconds);
+  });
+
   it('accounts for melee block chance in expected hunt survival time', () => {
     const target = {
       id: 26, name: 'Wojownik', level: 30, hp: 1000, damageMin: 100, damageMax: 100,
