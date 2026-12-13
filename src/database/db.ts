@@ -156,7 +156,7 @@ class GameDatabase extends Dexie {
     });
     this.version(18).stores({ characters: 'id, name, updatedAt' }).upgrade(async tx => {
       await tx.table('characters').toCollection().modify((c: Partial<CharacterSave>) => {
-        c.alchemy ??= { dailyResetAt: 0, dailyFragmentsExchanged: 0, activeUntil: 0, stones: [], equippedStoneIds: {} };
+        c.alchemy ??= { dailyResetAt: 0, dailyFragmentsExchanged: 0, activeUntil: 0, equippedStoneIds: {} };
       });
     });
   }
