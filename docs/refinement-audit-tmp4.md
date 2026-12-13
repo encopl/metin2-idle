@@ -33,3 +33,13 @@ W snapshotcie upstream nie ma eksportu tabeli SQL `refine_proto` ani kompletnego
 - [CRefineManager](https://github.com/giosoares101/metin2-server/blob/main/src/game/src/refine.cpp)
 
 To źródło TMP4 nie jest oficjalnym dumpem Gameforge PL.
+
+
+## Aktualizacja implementacyjna Idle
+
+Powyższy audyt opisuje stan danych źródłowych z 2026-12-12. W późniejszej implementacji dodano:
+- jawny autorski fallback Idle oparty na Yang, który zachowuje przedmiot po porażce; nie jest to wierna symulacja standardowego TMP4 `DoRefine`;
+- adapter `src/game/refineRecipes.ts` odwzorowujący `TRefineTable`: `id` → `refineSet`, `prob`, `cost` i maksymalnie pięć par VNUM/ilość;
+- importer JSON `scripts/import-refine-proto.mjs`, który zapisuje kanoniczny `public/data/refine_recipes.json` i przerywa import, jeśli choć jeden rekord jest niepoprawny lub zduplikowany.
+
+Kod TMP4 `CHARACTER::DoRefine` potwierdza standardową porażkę jako zniszczenie przedmiotu bazowego po wcześniejszym zużyciu materiałów oraz pobranie Yang. Wartość `prob` jest porównywana z losowaniem 1–100. Ulepszanie ze zwojem (`DoRefineWithScroll`) to odrębna ścieżka. Dopóki nie zostanie dostarczony eksport tabeli SQL `refine_proto` z kompatybilnego snapshotu, gra nie pobiera materiałów na podstawie zgadywanych receptur.
