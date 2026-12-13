@@ -626,9 +626,13 @@ export default function App() {
       if (!result) return current;
       claimed = true;
       const rewarded = result.grantBaseReward ? grantExp(current, result.achievement.rewardExp, at) : current;
-      const inventory = result.rewardItems.reduce((items,item)=>addInventoryItem(items,{
-        id: crypto.randomUUID(), name: item.name, quantity: item.quantity, source: 'server-proto', vnum: item.vnum
-      }), rewarded.inventory);
+      const inventory = result.rewardItems.reduce((items,item)=> {
+        const protoItem = protoItems.find(proto => proto.id === item.vnum);
+        const stackable = Boolean(protoItem) && !protoItem.antiFlag.split('|').map(flag => flag.trim()).includes('ANTI_STACK');
+        return addInventoryItem(items, {
+          id: crypto.randomUUID(), name: item.name, quantity: item.quantity, source: 'server-proto', vnum: item.vnum
+        }, { stackable });
+      }, rewarded.inventory);
       return {
         ...rewarded,
         yang: result.grantBaseReward ? addYangReward(rewarded.yang, result.achievement.rewardYang) : rewarded.yang,
@@ -658,9 +662,13 @@ export default function App() {
       totalYang = result.baseRewardAchievements.reduce((sum,row)=>sum+row.rewardYang,0);
       itemCount = result.rewardItems.reduce((sum,item)=>sum+item.quantity,0);
       const rewarded = totalExp > 0 ? grantExp(current, totalExp, at) : current;
-      const inventory = result.rewardItems.reduce((items,item)=>addInventoryItem(items,{
-        id: crypto.randomUUID(), name: item.name, quantity: item.quantity, source: 'server-proto', vnum: item.vnum
-      }), rewarded.inventory);
+      const inventory = result.rewardItems.reduce((items,item)=> {
+        const protoItem = protoItems.find(proto => proto.id === item.vnum);
+        const stackable = Boolean(protoItem) && !protoItem.antiFlag.split('|').map(flag => flag.trim()).includes('ANTI_STACK');
+        return addInventoryItem(items, {
+          id: crypto.randomUUID(), name: item.name, quantity: item.quantity, source: 'server-proto', vnum: item.vnum
+        }, { stackable });
+      }, rewarded.inventory);
       return {
         ...rewarded,
         yang: totalYang > 0 ? addYangReward(rewarded.yang, totalYang) : rewarded.yang,
