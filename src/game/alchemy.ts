@@ -55,15 +55,12 @@ export function normalizeAlchemySave(save: AlchemySave | undefined, now: number)
   return { ...current, equippedStoneIds: current.equippedStoneIds ?? {} };
 }
 const consumeVnum = (inventory: InventoryEntry[], vnum: number, quantity: number, now: number): InventoryEntry[] | null => {
-  const validInventory = inventory.filter(item =>
-    Number.isSafeInteger(item.quantity) && item.quantity > 0 &&
-    (item.vnum === DRAGON_SOUL_FRAGMENT_VNUM || item.expiresAt === undefined || item.expiresAt > now || dragonSoulStoneForVnum(item.vnum) !== null)
-  );
-  const available = validInventory.reduce((sum, item) => sum + (item.vnum === vnum ? item.quantity : 0), 0);
+  const validInventory = inventory.filter(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM || item.expiresAt === undefined || item.expiresAt > now || dragonSoulStoneForVnum(item.vnum) !== null);
+  const available = validInventory.reduce((sum, item) => sum + (item.vnum === vnum && Number.isSafeInteger(item.quantity) && item.quantity > 0 ? item.quantity : 0), 0);
   if (available < quantity) return null;
   let remaining = quantity;
   return validInventory.flatMap(item => {
-    if (item.vnum !== vnum || remaining <= 0) return [item];
+    if (item.vnum !== vnum || !Number.isSafeInteger(item.quantity) || item.quantity <= 0 || remaining <= 0) return [item];
     const used = Math.min(item.quantity, remaining);
     remaining -= used;
     return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
@@ -99,7 +96,7 @@ export function autoConvertDragonSoulFragments(
   const consumed = bundles * DRAGON_SOUL_FRAGMENTS_PER_COR;
   let toRemove = consumed;
   const next = valid.flatMap(item => {
-    if (item.vnum !== DRAGON_SOUL_FRAGMENT_VNUM || toRemove <= 0) return [item];
+    if (item.vnum !== DRAGON_SOUL_FRAGMENT_VNUM || !Number.isSafeInteger(item.quantity) || item.quantity <= 0 || toRemove <= 0) return [item];
     const used = Math.min(item.quantity, toRemove);
     toRemove -= used;
     return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
