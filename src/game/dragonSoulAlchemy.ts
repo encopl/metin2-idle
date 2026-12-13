@@ -163,7 +163,7 @@ function refineDragonSoul(
   let remaining = rule.needCount;
   const consumed = inventory.flatMap(item => {
     const candidate = dragonSoulStoneForVnum(item.vnum);
-    if (!candidate || !match(candidate, selected) || false || remaining <= 0) return [item];
+    if (!candidate || !match(candidate, selected) || remaining <= 0) return [item];
     const used = Math.min(item.quantity, remaining);
     remaining -= used;
     return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
