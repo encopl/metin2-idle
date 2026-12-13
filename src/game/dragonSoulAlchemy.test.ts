@@ -34,6 +34,18 @@ describe('Smocza Alchemia', () => {
     expect(result.inventory[0].vnum).toBe(111000);
   });
 
+  it('keeps upgraded Dragon Stones as separate non-stackable inventory entries', () => {
+    const inventory = [
+      { id: 'rough-a', name: 'Surowy Smoczy Diament', quantity: 1, source: 'server-proto' as const, vnum: 110001 },
+      { id: 'rough-b', name: 'Surowy Smoczy Diament', quantity: 1, source: 'server-proto' as const, vnum: 110002 },
+      { id: 'rough-c', name: 'Surowy Smoczy Diament', quantity: 1, source: 'server-proto' as const, vnum: 110003 },
+      { id: 'cut-existing', name: 'Szlifowany Smoczy Diament', quantity: 1, source: 'server-proto' as const, vnum: 111000 }
+    ];
+    const result = combineDragonSoulStones(inventory, 'rough-a');
+    expect(result.inventory.filter(item => item.vnum === 111000)).toHaveLength(2);
+    expect(result.inventory.filter(item => item.vnum === 111000).every(item => item.quantity === 1)).toBe(true);
+  });
+
   it('does not consume stones if fewer than three or at maximum grade', () => {
     const few = [{ id: 'few', name: 'Surowy Smoczy Rubin', quantity: 2, source: 'server-proto' as const, vnum: 120000 }];
     expect(combineDragonSoulStones(few, 'few')).toMatchObject({ inventory: few, result: null, reason: 'quantity' });
