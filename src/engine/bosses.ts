@@ -19,7 +19,7 @@ export interface BossDropTableRow {
 
 export function enrichBossesWithProto<T extends BossRecord>(
   bosses: T[],
-  mobs: Pick<MobCombatTarget, 'id' | 'battleType' | 'resistances' | 'enchant' | 'regenCycle' | 'regenPercent'>[]
+  mobs: (Omit<Pick<MobCombatTarget, 'id' | 'battleType' | 'resistances' | 'enchant' | 'regenCycle' | 'regenPercent'>, 'regenCycle' | 'regenPercent'> & { regenCycle?: number | null; regenPercent?: number | null })[]
 ): T[] {
   const byId = new Map(mobs.map(mob => [mob.id, mob]));
   return bosses.map(boss => {
