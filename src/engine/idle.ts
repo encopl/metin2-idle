@@ -251,7 +251,7 @@ export function applyDragonSoulKillRecovery(c: CharacterSave, at: number, random
   const hpPercent = Math.max(0, Math.min(100, applies.KILL_HP_RECOVER ?? 0));
   const spPercent = Math.max(0, Math.min(100, applies.KILL_SP_RECOVER ?? 0));
   if ((!hpPercent && !spPercent) || random() >= 0.1) return c;
-  const bonuses = characterBonuses(c);
+  const bonuses = characterBonuses(c, at);
   const hpAmount = Math.floor((c.maxHp + bonuses.maxHp) * hpPercent / 100);
   const spAmount = Math.floor((c.maxMp + bonuses.maxMp) * spPercent / 100);
   const hp = Math.min(c.maxHp + bonuses.maxHp, c.hp + hpAmount);
