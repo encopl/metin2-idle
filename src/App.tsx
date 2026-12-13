@@ -499,12 +499,13 @@ export default function App() {
         return outcome.ok ? { ...current, inventory: outcome.inventory, biologist: outcome.progress } : current;
       });
       if (next) setCharacter(next);
-      if (!outcome?.ok) {
-        setMessage(outcome?.reason === 'level' ? `Wymagany poziom: ${task.levelRequired}.` : outcome?.reason === 'cooldown' ? 'Biolog nie jest jeszcze gotowy na kolejną próbę.' : outcome?.reason === 'missing-completion-item' ? `Brakuje: ${task.completionItemName}.` : outcome?.reason === 'missing-item' ? `Brakuje przedmiotu: ${task.itemName}.` : 'Nie można wykonać tej próby.');
-      } else if (outcome.completed) setMessage(`Badanie ukończone: ${task.title}. Stały bonus został przyznany.`);
-      else if (outcome.progress.awaitingCompletionItem) setMessage(`Przyjęto wymagane przedmioty. Teraz oddaj: ${task.completionItemName}.`);
-      else if (outcome.accepted) setMessage(`Biolog przyjął przedmiot. Postęp: ${outcome.progress.acceptedCount}/${task.requiredCount}. Szansa: ${outcome.chance}%.`);
-      else setMessage(`Biolog odrzucił przedmiot. Został zużyty. Szansa przyjęcia: ${outcome.chance}%.`);
+      const result = outcome as ReturnType<typeof turnInBiologistItem> | null;
+      if (!result?.ok) {
+        setMessage(result?.reason === 'level' ? `Wymagany poziom: ${task.levelRequired}.` : result?.reason === 'cooldown' ? 'Biolog nie jest jeszcze gotowy na kolejną próbę.' : result?.reason === 'missing-completion-item' ? `Brakuje: ${task.completionItemName}.` : result?.reason === 'missing-item' ? `Brakuje przedmiotu: ${task.itemName}.` : 'Nie można wykonać tej próby.');
+      } else if (result.completed) setMessage(`Badanie ukończone: ${task.title}. Stały bonus został przyznany.`);
+      else if (result.progress.awaitingCompletionItem) setMessage(`Przyjęto wymagane przedmioty. Teraz oddaj: ${task.completionItemName}.`);
+      else if (result.accepted) setMessage(`Biolog przyjął przedmiot. Postęp: ${result.progress.acceptedCount}/${task.requiredCount}. Szansa: ${result.chance}%.`);
+      else setMessage(`Biolog odrzucił przedmiot. Został zużyty. Szansa przyjęcia: ${result.chance}%.`);
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Nie udało się zapisać postępu Biologa.'); }
   }
   const nav: {id:Tab,label:string,icon:string}[] = [{id:'postac',label:'Postać',icon:'♟'},{id:'wyprawy',label:'Wyprawy',icon:'⚔'},{id:'ekwipunek',label:'Ekwipunek',icon:'▦'},{id:'bestiariusz',label:'Bestiariusz',icon:'☠'},{id:'questy',label:'Questy',icon:'📜'},{id:'biolog',label:'Biolog',icon:'🧪'},{id:'swiat',label:'Świat',icon:'🌍'},{id:'ustawienia',label:'Opcje',icon:'⚙'}];
