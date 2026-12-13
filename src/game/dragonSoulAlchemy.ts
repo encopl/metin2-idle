@@ -244,7 +244,8 @@ export function refineDragonSoulStrength(
     return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
   });
   const nextInventory = afterMaterial.flatMap(item => {
-    if (item.id !== entryId || !success) return [item];
+    if (item.id !== entryId) return [item];
+    if (!success) return [{ ...item, expiresAt: undefined }];
     if (item.quantity > 1) return [{ ...item, quantity: item.quantity - 1 }, { ...item, id: crypto.randomUUID(), name: resultStone.name, quantity: 1, source: 'server-proto' as const, vnum: resultStone.vnum, expiresAt: undefined }];
     return [{ ...item, name: resultStone.name, vnum: resultStone.vnum }];
   });
