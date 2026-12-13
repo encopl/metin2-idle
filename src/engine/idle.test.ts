@@ -2722,4 +2722,13 @@ describe('hunt target advisor', () => {
     const wounded = rankHuntTargets({ ...player, hp: 1 }, [recommendations[0].mob]);
     expect(wounded[0].sustainable).toBe(false);
   });
+  it('accounts for monster HP regeneration when estimating kill time', () => {
+    const player = character({ level: 30, attack: 80, defense: 25, maxHp: 1200, hp: 1200 });
+    const [target] = rankHuntTargets(player, [
+      { id: 5, name: 'Regenerujący', level: 30, hp: 100, damageMin: 1, damageMax: 1, defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: 1, regenPercent: 50 }
+    ]);
+    expect(target.estimatedKillSeconds).toBe(Number.MAX_SAFE_INTEGER);
+    expect(target.sustainable).toBe(false);
+  });
+
 });
