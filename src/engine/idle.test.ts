@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
 import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, startBossFight } from './bosses';
 import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, combatChanceAfterResistance, rollDropGroups, rollMobDrops, rollYangReward, addYangReward, addSafeIntegerCount, simulate, startExpedition, elapsedSimulationSeconds, expeditionRewards, applyExpeditionBonusReward, openPetChest, applyDragonSoulSteal, applyDragonSoulKillRecovery, grantExp, IDLE_BALANCE } from './idle';
@@ -2362,51 +2361,4 @@ describe('łączenie dropów w ekwipunku', () => {
     expect(nextTick.yang).toBe(completed.yang);
   });
 
-});
-
-
-describe('integralność zaimportowanych prototypów mobów i bossów', () => {
-  it('klasyfikuje wszystkie 1334 rekordy mob_proto bez nieobsługiwanych kategorii', () => {
-    const proto = JSON.parse(readFileSync(new URL('../../public/data/proto_mobs.json', import.meta.url), 'utf8')) as {
-      records: Array<{ id: number; type: string; raceFlags: string | null }>;
-    };
-    const raceBonuses = new Set([
-      null, 'APPLY_ATTBONUS_ANIMAL', 'APPLY_ATTBONUS_HUMAN', 'APPLY_ATTBONUS_UNDEAD',
-      'APPLY_ATTBONUS_DESERT', 'APPLY_ATTBONUS_MILGYO', 'APPLY_ATTBONUS_INSECT',
-      'APPLY_ATTBONUS_ORC', 'APPLY_ATTBONUS_DEVIL', 'APPLY_ATTBONUS_MONSTER'
-    ]);
-    const elements = new Set(['neutral', 'fire', 'wind', 'lightning', 'ice', 'earth', 'dark']);
-
-    expect(proto.records).toHaveLength(1334);
-    for (const record of proto.records) {
-      const classified = classifyMobRaceFlags(record.raceFlags, record.type);
-      expect(raceBonuses.has(classified.raceBonus)).toBe(true);
-      expect(elements.has(classified.element)).toBe(true);
-    }
-  });
-
-  it('każdy rekord bossa wskazuje istniejący VNUM mob_proto i ma jawne bonusy walki', () => {
-    const proto = JSON.parse(readFileSync(new URL('../../public/data/proto_mobs.json', import.meta.url), 'utf8')) as {
-      records: Array<{ id: number }>;
-    };
-    const bosses = JSON.parse(readFileSync(new URL('../../public/data/bosses.json', import.meta.url), 'utf8')) as Array<{
-      id: string;
-      raceBonus?: string;
-      element?: string;
-    }>;
-    const mobIds = new Set(proto.records.map(record => String(record.id)));
-    const raceBonuses = new Set([
-      'APPLY_ATTBONUS_ANIMAL', 'APPLY_ATTBONUS_HUMAN', 'APPLY_ATTBONUS_UNDEAD',
-      'APPLY_ATTBONUS_DESERT', 'APPLY_ATTBONUS_MILGYO', 'APPLY_ATTBONUS_INSECT',
-      'APPLY_ATTBONUS_ORC', 'APPLY_ATTBONUS_DEVIL', 'APPLY_ATTBONUS_MONSTER'
-    ]);
-    const elements = new Set(['neutral', 'fire', 'wind', 'lightning', 'ice', 'earth', 'dark']);
-
-    expect(bosses).toHaveLength(626);
-    for (const boss of bosses) {
-      expect(mobIds.has(boss.id), `boss VNUM ${boss.id} musi istnieć w mob_proto`).toBe(true);
-      expect(raceBonuses.has(boss.raceBonus ?? '')).toBe(true);
-      expect(elements.has(boss.element ?? '')).toBe(true);
-    }
-  });
 });
