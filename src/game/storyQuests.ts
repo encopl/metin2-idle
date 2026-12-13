@@ -1,0 +1,121 @@
+import type { StoryQuestSave } from '../database/db';
+
+export interface StoryQuest {
+  id: string;
+  chapter: number;
+  chapterTitle: string;
+  title: string;
+  giver: string;
+  levelRequired: number;
+  requiredKills: number;
+  rewardExp: number;
+  rewardYang: number;
+  introduction: string;
+  objectiveText: string;
+  conclusion: string;
+}
+
+const chapterTitles = [
+  'Popiół na granicy',
+  'Szepty spod starej kopalni',
+  'Pieczęć trzech imperiów',
+  'Cień nad Doliną',
+  'Serce przeklętej świątyni',
+  'Ostatni płomień'
+] as const;
+
+const chapters: Omit<StoryQuest, 'chapterTitle'>[][] = [
+  [
+    { id:'chronicles-01', chapter:1, title:'List, którego nikt nie chciał wysłać', giver:'Mira, posłanka z pogranicza', levelRequired:1, requiredKills:5, rewardExp:90, rewardYang:80, introduction:'Mira znajduje przy trakcie list zapisany atramentem zmieszanym z popiołem. Nadawca ostrzega, że nocą ktoś podpala opuszczone posterunki. Prosi cię, byś sprawdził, czy droga do osady jest bezpieczna.', objectiveText:'Pokonaj 5 przeciwników na pograniczu.', conclusion:'Wróciłeś żywy. Mira rozpoznaje na twoim ekwipunku czarny pył. „To nie zwykły popiół. Ktoś znaczy nim drogę”.' },
+    { id:'chronicles-02', chapter:1, title:'Ślady przy spalonym wozie', giver:'Mira, posłanka z pogranicza', levelRequired:1, requiredKills:7, rewardExp:120, rewardYang:100, introduction:'Przy spalonym wozie znaleziono ślady prowadzące w stronę wzgórz. Woźnica zniknął, a jego ładunek miał trafić do trzech miast. Mira obawia się, że napad nie był przypadkowy.', objectiveText:'Oczyść szlak i pokonaj 7 przeciwników.', conclusion:'Wśród śladów walki znajdujesz znak wyryty w drewnie: trzy kręgi przecięte jedną linią. Mira nigdy wcześniej go nie widziała.' },
+    { id:'chronicles-03', chapter:1, title:'Dług strażnika', giver:'Strażnik Dohan', levelRequired:2, requiredKills:8, rewardExp:150, rewardYang:130, introduction:'Strażnik Dohan przyznaje, że kilka patroli nie wróciło z obchodu. Ukrył raport, bo dowódca obarczyłby winą jego oddział. Teraz chce naprawić swój błąd.', objectiveText:'Pokonaj 8 przeciwników i zabezpiecz patrolowy szlak.', conclusion:'Dohan odzyskuje odwagę, by złożyć raport. Wspomina o nocnych światłach na wzgórzu, choć nikt nie powinien tam przebywać.' },
+    { id:'chronicles-04', chapter:1, title:'Światła, których nie gasi wiatr', giver:'Kartograf Iseul', levelRequired:3, requiredKills:9, rewardExp:190, rewardYang:160, introduction:'Kartograf Iseul naniósł na mapę światła widywane po zmroku. Nie są to ogniska: pojawiają się w równych odstępach, jak sygnały. Potrzebuje czasu, by odczytać ich wzór.', objectiveText:'Pokonaj 9 przeciwników, by umożliwić kartografowi spokojną pracę.', conclusion:'Wzór wskazuje trzy miejsca, w których zniknęli kurierzy. Wszystkie leżą przy starych kamieniach granicznych.' },
+    { id:'chronicles-05', chapter:1, title:'Kamień bez herbu', giver:'Mira, posłanka z pogranicza', levelRequired:4, requiredKills:10, rewardExp:240, rewardYang:210, introduction:'Na jednym z kamieni granicznych ktoś skuł herby imperiów. Pod warstwą sadzy widać świeże nacięcia. Mira prosi, byś sprawdził okolicę, zanim napięcie przerodzi się w otwarty konflikt.', objectiveText:'Pokonaj 10 przeciwników wokół kamienia granicznego.', conclusion:'Pod kamieniem odkrywasz pustą skrytkę i fragment mapy. Na odwrocie zapisano: „Kopalnia pamięta”.' }
+  ],
+  [
+    { id:'chronicles-06', chapter:2, title:'Głos spod ziemi', giver:'Górnik Borum', levelRequired:5, requiredKills:10, rewardExp:330, rewardYang:260, introduction:'Górnik Borum słyszy pod starą kopalnią rytmiczne uderzenia. Nie brzmią jak praca kilofów. Ostatniej ekipie nakazał uciekać, lecz jeden z górników pozostał na dole.', objectiveText:'Pokonaj 10 przeciwników w drodze do wejścia kopalni.', conclusion:'Uderzenia cichną, ale w skale pojawia się szczelina. Z jej wnętrza wydobywa się chłód i zapach mokrego żelaza.' },
+    { id:'chronicles-07', chapter:2, title:'Zmiana, która nie wróciła', giver:'Górnik Borum', levelRequired:6, requiredKills:12, rewardExp:390, rewardYang:310, introduction:'Borum rozpoznaje znak z mapy na starym hełmie zaginionego górnika. Chce odnaleźć pozostałych członków zmiany. Nie prosi o bohaterstwo — tylko o pewność, że nie zostali porzuceni żywcem.', objectiveText:'Pokonaj 12 przeciwników i przeszukaj bezpiecznie okolice kopalni.', conclusion:'Nie znajdujesz zaginionych, ale odnajdujesz ich dziennik. Ostatni wpis wspomina o „głosie, który zna nasze imiona”.' },
+    { id:'chronicles-08', chapter:2, title:'Dziennik z mokrymi stronami', giver:'Uczona Nari', levelRequired:7, requiredKills:12, rewardExp:450, rewardYang:350, introduction:'Uczona Nari odczytuje dziennik. Autor opisuje kamienną komnatę i trzy pieczęcie. Każda miała być związana z innym imperium, lecz ktoś próbował je połączyć.', objectiveText:'Pokonaj 12 przeciwników, aby Nari mogła dokończyć tłumaczenie.', conclusion:'Na ostatniej stronie znajduje się szkic trzech pieczęci. Jedna została złamana od środka.' },
+    { id:'chronicles-09', chapter:2, title:'Kowal i pęknięta pieczęć', giver:'Kowal Mun', levelRequired:8, requiredKills:14, rewardExp:520, rewardYang:420, introduction:'Kowal Mun ogląda odłamek pieczęci. Metal nie przypomina żadnego stopu z miejscowych kuźni. Twierdzi, że narzędzie, które ją rozbiło, musiało być wykute z tego samego materiału.', objectiveText:'Pokonaj 14 przeciwników, by zabezpieczyć kuźnię i warsztat Muna.', conclusion:'Mun obiecuje odtworzyć znak z odłamka. Zauważa, że nacięcia przypominają ostrze używane w dawnych rytuałach.' },
+    { id:'chronicles-10', chapter:2, title:'Trzy imiona w kamieniu', giver:'Uczona Nari', levelRequired:9, requiredKills:15, rewardExp:600, rewardYang:480, introduction:'Nari odczytuje imiona dawnych strażników pieczęci. Każdy pochodził z innego imperium. Ich wspólny grób znajduje się w miejscu, które na mapach oznaczono jako pustkowie.', objectiveText:'Pokonaj 15 przeciwników i przygotuj drogę do zapomnianego grobu.', conclusion:'Na kamieniu grobowym widnieje ostrzeżenie: pieczęci nie stworzono, by zamknąć potwora. Miały powstrzymać coś, co potrafi przybrać ludzką twarz.' }
+  ],
+  [
+    { id:'chronicles-11', chapter:3, title:'Posłaniec trzech barw', giver:'Kapitan Jang', levelRequired:10, requiredKills:15, rewardExp:760, rewardYang:600, introduction:'Kapitan Jang otrzymuje trzy rozkazy, każdy z inną pieczęcią imperium. Wszystkie nakazują mu zatrzymać poszukiwania. Jang podejrzewa, że ktoś manipuluje dowództwem.', objectiveText:'Pokonaj 15 przeciwników i zabezpiecz drogę dla posłańców.', conclusion:'Jang postanawia wysłać kopie rozkazów do wszystkich trzech stolic. Ktoś jednak znał ich treść, zanim dotarły do adresatów.' },
+    { id:'chronicles-12', chapter:3, title:'Cena milczenia', giver:'Mira, posłanka z pogranicza', levelRequired:12, requiredKills:17, rewardExp:900, rewardYang:720, introduction:'Mira przyznaje, że jej rodzina od pokoleń pilnowała jednego z kamieni granicznych. Jej matka kazała jej milczeć, nawet jeśli znikną całe osady. Teraz Mira chce przerwać ten łańcuch.', objectiveText:'Pokonaj 17 przeciwników, by ochronić Mirę podczas przygotowań do ujawnienia prawdy.', conclusion:'Mira pokazuje rodzinny sygnet. W jego wnętrzu ukryto fragment tej samej mapy, którą znaleziono przy spalonym wozie.' },
+    { id:'chronicles-13', chapter:3, title:'Archiwum bez drzwi', giver:'Uczona Nari', levelRequired:14, requiredKills:18, rewardExp:1100, rewardYang:850, introduction:'Nari odkrywa, że fragmenty mapy prowadzą do archiwum, którego nie ma na żadnym planie. Wejście ma otworzyć dopiero połączenie trzech znaków. Każdy z nich znajduje się w innym miejscu pogranicza.', objectiveText:'Pokonaj 18 przeciwników, aby zabezpieczyć wyprawę do archiwum.', conclusion:'W archiwum nie ma ksiąg. Są tylko ściany pokryte imionami ludzi, którzy przez stulecia próbowali ostrzec świat.' },
+    { id:'chronicles-14', chapter:3, title:'Prawda o trzech pieczęciach', giver:'Kartograf Iseul', levelRequired:16, requiredKills:20, rewardExp:1350, rewardYang:1050, introduction:'Iseul odczytuje mapę i rozumie, że trzy pieczęcie nie należały do imperiów. Imperia powstały później, wokół miejsc, które miały pozostać zapomniane.', objectiveText:'Pokonaj 20 przeciwników, by umożliwić Iseulowi dokończenie odczytu mapy.', conclusion:'Mapa wskazuje Dolinę Cichych Dzwonów. Według zapisków żaden dzwon nie może tam zabrzmieć po zachodzie słońca.' },
+    { id:'chronicles-15', chapter:3, title:'Przysięga bez sztandaru', giver:'Kapitan Jang', levelRequired:18, requiredKills:22, rewardExp:1600, rewardYang:1250, introduction:'Jang proponuje zawieszenie sporów między oddziałami. Nie ma zgody dowództwa, więc zbiera ochotników bez sztandarów. To ryzykowna decyzja, która może kosztować go stopień.', objectiveText:'Pokonaj 22 przeciwników, by osłonić spotkanie ochotników.', conclusion:'Pierwszy raz od wielu lat żołnierze trzech imperiów stoją obok siebie. W oddali rozlega się pojedynczy dźwięk dzwonu.' }
+  ],
+  [
+    { id:'chronicles-16', chapter:4, title:'Dolina, która nie odbija echa', giver:'Wędrowczyni Sora', levelRequired:20, requiredKills:22, rewardExp:2100, rewardYang:1600, introduction:'Wędrowczyni Sora twierdzi, że w dolinie jej własny głos wracał do niej z opóźnieniem, wypowiadając inne słowa. Zna bezpieczną ścieżkę, ale nie pójdzie nią ponownie bez ochrony.', objectiveText:'Pokonaj 22 przeciwników i oczyść wejście do doliny.', conclusion:'W dolinie nie słychać ptaków ani wiatru. Na ziemi leżą dzwonki z wyciętymi językami.' },
+    { id:'chronicles-17', chapter:4, title:'Dzwonnik bez cienia', giver:'Wędrowczyni Sora', levelRequired:22, requiredKills:24, rewardExp:2450, rewardYang:1900, introduction:'Sora widziała postać niosącą dzwon, lecz nie rzucała ona cienia. Postać nie atakowała. Zapytała tylko, czy pamiętasz swoje pierwsze imię.', objectiveText:'Pokonaj 24 przeciwników w dolinie, zanim zapadnie kolejna noc.', conclusion:'Na kamieniu zostaje ślad dłoni. Jest identyczny z odciskiem znalezionym w archiwum.' },
+    { id:'chronicles-18', chapter:4, title:'Imię wymazane z kronik', giver:'Uczona Nari', levelRequired:24, requiredKills:26, rewardExp:2850, rewardYang:2200, introduction:'Nari odnajduje w archiwum miejsce po wyrwanej stronie. Zna tylko początek imienia: Ahn. Reszta została celowo usunięta z każdej kopii kronik.', objectiveText:'Pokonaj 26 przeciwników, by ochronić Nari podczas odczytu zakazanych zapisków.', conclusion:'Pełne imię brzmi Ahn-Ryong. Był strażnikiem, który dobrowolnie przeszedł na drugą stronę pieczęci.' },
+    { id:'chronicles-19', chapter:4, title:'Zdrada strażnika', giver:'Kapitan Jang', levelRequired:26, requiredKills:28, rewardExp:3300, rewardYang:2500, introduction:'Jang uważa, że Ahn-Ryong nie był zdrajcą. Według niego strażnik poświęcił się, by zamknąć przejście od środka. Ktoś jednak rozbił pieczęć, próbując go uwolnić.', objectiveText:'Pokonaj 28 przeciwników i zabezpiecz obóz ekspedycji.', conclusion:'W obozie znajdujecie ślady współczesnych poszukiwaczy. Ktoś celowo prowadził ich do doliny.' },
+    { id:'chronicles-20', chapter:4, title:'Ten, kto otworzył przejście', giver:'Mira, posłanka z pogranicza', levelRequired:28, requiredKills:30, rewardExp:3800, rewardYang:2900, introduction:'Mira rozpoznaje sygnet na porzuconym dokumencie. Należał do jej matki. Dokument sugeruje, że ktoś z jej rodziny od lat szukał sposobu na otwarcie przejścia.', objectiveText:'Pokonaj 30 przeciwników i powstrzymaj ekspedycję przed dalszym marszem.', conclusion:'Mira przyznaje, że jej matka zniknęła, gdy była dzieckiem. W dokumencie znalazła jednak świeżą notatkę: „Czekam po drugiej stronie”.' }
+  ],
+  [
+    { id:'chronicles-21', chapter:5, title:'Próg przeklętej świątyni', giver:'Mnich Hyeon', levelRequired:30, requiredKills:30, rewardExp:4600, rewardYang:3500, introduction:'Mnich Hyeon strzegł świątyni przez większość życia. Twierdzi, że przejście otwiera się tylko wtedy, gdy ktoś wypowie imię strażnika i nie zażąda niczego w zamian.', objectiveText:'Pokonaj 30 przeciwników przed wejściem do świątyni.', conclusion:'Drzwi ustępują. Za nimi nie ma potworów, tylko schody prowadzące w głąb góry.' },
+    { id:'chronicles-22', chapter:5, title:'Korytarz wspomnień', giver:'Mnich Hyeon', levelRequired:33, requiredKills:32, rewardExp:5200, rewardYang:3900, introduction:'Na ścianach świątyni pojawiają się obrazy z życia tych, którzy przekroczyli próg. Widzisz własną sylwetkę, choć nigdy wcześniej tu nie byłeś. Hyeon ostrzega, by nie ufać temu, co rozpoznajesz.', objectiveText:'Pokonaj 32 przeciwników i przejdź przez korytarz wspomnień.', conclusion:'Na końcu korytarza leży medalion Miry. Jest ciepły, jakby ktoś trzymał go przed chwilą.' },
+    { id:'chronicles-23', chapter:5, title:'Głos zza pieczęci', giver:'Mira, posłanka z pogranicza', levelRequired:36, requiredKills:35, rewardExp:6000, rewardYang:4500, introduction:'Z wnętrza medalionu dobiega głos matki Miry. Prosi, by nie rozbijać ostatniej pieczęci. Ahn-Ryong nie jest więźniem — stał się jej częścią.', objectiveText:'Pokonaj 35 przeciwników strzegących ostatniej pieczęci.', conclusion:'Mira po raz pierwszy od lat słyszy głos matki. Wie już, że nie może jej uwolnić bez ryzyka dla całej krainy.' },
+    { id:'chronicles-24', chapter:5, title:'Wybór strażnika', giver:'Mnich Hyeon', levelRequired:40, requiredKills:38, rewardExp:7000, rewardYang:5200, introduction:'Hyeon wyjaśnia, że pieczęć może zostać odnowiona, ale potrzebuje świadomego strażnika. Nie musi to być ofiara. Strażnik może wracać do świata, dopóki pamięta, dlaczego złożył przysięgę.', objectiveText:'Pokonaj 38 przeciwników i przygotuj rytuał odnowienia pieczęci.', conclusion:'Rytuał odpowiada światłem, lecz ktoś po drugiej stronie próbuje go przerwać. Ahn-Ryong wypowiada twoje imię.' },
+    { id:'chronicles-25', chapter:5, title:'Ostatnia noc w świątyni', giver:'Uczona Nari', levelRequired:43, requiredKills:40, rewardExp:8200, rewardYang:6100, introduction:'Nari odczytuje ostatni fragment kroniki. Ahn-Ryong nie próbował wydostać się z pieczęci. Próbował ostrzec was przed czymś, co podąża za każdym, kto pozna prawdę o przejściu.', objectiveText:'Pokonaj 40 przeciwników, by utrzymać świątynię do świtu.', conclusion:'Na wschodzie pojawia się światło. Po raz pierwszy od wielu lat dzwony w dolinie odzywają się wszystkie naraz.' }
+  ],
+  [
+    { id:'chronicles-26', chapter:6, title:'Powrót imienia', giver:'Ahn-Ryong, strażnik pieczęci', levelRequired:45, requiredKills:42, rewardExp:9500, rewardYang:7000, introduction:'Ahn-Ryong ukazuje się w ludzkiej postaci. Nie pamięta twarzy, ale pamięta przysięgę. Prosi, byś pomógł mu odzyskać imię zapisane w trzech kamieniach granicznych.', objectiveText:'Pokonaj 42 przeciwników, aby zebrać siły do odnowienia imienia strażnika.', conclusion:'Trzy kamienie rozbłyskują. Ahn-Ryong odzyskuje wspomnienia, ale wraz z nimi wraca pamięć o tym, co nadchodzi.' },
+    { id:'chronicles-27', chapter:6, title:'Cień pod sztandarami', giver:'Kapitan Jang', levelRequired:47, requiredKills:45, rewardExp:10800, rewardYang:7900, introduction:'Jang zauważa, że cień pojawia się teraz pod sztandarami wszystkich imperiów. Nie jest armią. Jest szeptem, który podsyca podejrzenia i zamienia dawnych sojuszników we wrogów.', objectiveText:'Pokonaj 45 przeciwników i utrzymaj wspólny obóz trzech imperiów.', conclusion:'Sztandary pozostają na miejscu. Jang rozumie, że prawdziwym przeciwnikiem nie jest armia, lecz strach.' },
+    { id:'chronicles-28', chapter:6, title:'Trzy przysięgi', giver:'Mira, posłanka z pogranicza', levelRequired:49, requiredKills:48, rewardExp:12200, rewardYang:9000, introduction:'Mira, Jang i Nari składają trzy różne przysięgi: pamiętać, chronić i mówić prawdę. Potrzebują świadka, który nie należy do żadnego z imperiów.', objectiveText:'Pokonaj 48 przeciwników, aby zabezpieczyć miejsce złożenia przysiąg.', conclusion:'Przysięgi zostają zapisane w nowej kronice. Po raz pierwszy nie wymazano żadnego imienia.' },
+    { id:'chronicles-29', chapter:6, title:'Serce za zasłoną', giver:'Ahn-Ryong, strażnik pieczęci', levelRequired:50, requiredKills:50, rewardExp:14000, rewardYang:10500, introduction:'Za pieczęcią znajduje się serce, które bije w rytmie wszystkich trzech imperiów. Ahn-Ryong twierdzi, że to źródło cienia. Nie można go zniszczyć, nie niszcząc również więzi między ludźmi.', objectiveText:'Pokonaj 50 przeciwników, aby osłonić Ahn-Ryonga podczas ostatniego badania.', conclusion:'Serce nie gaśnie. Zmienia rytm. Ahn-Ryong odkrywa, że cień nie jest wrogiem, lecz odbiciem zapomnianych krzywd.' },
+    { id:'chronicles-30', chapter:6, title:'Kronika, która trwa', giver:'Mira, posłanka z pogranicza', levelRequired:50, requiredKills:60, rewardExp:20000, rewardYang:15000, introduction:'Mira proponuje spisać historię bez zwycięzców i pokonanych. Nie kończy to wszystkich konfliktów, ale daje ludziom wybór, którego wcześniej nie mieli. Prosi cię o ostatni patrol — nie po to, by zabijać, lecz by dać kronikarzom czas.', objectiveText:'Pokonaj 60 przeciwników i zapewnij bezpieczeństwo ostatniemu patrolowi kronikarzy.', conclusion:'Kronika zostaje otwarta dla wszystkich trzech imperiów. Na ostatniej stronie zapisano twoje imię, nie jako wybawcy, lecz jako świadka, który nie odwrócił wzroku. To koniec pierwszej sagi. Kolejne rozdziały czekają poza znanymi granicami.' }
+  ]
+];
+
+export const STORY_QUESTS: readonly StoryQuest[] = chapters.flat().map(quest => ({
+  ...quest,
+  chapterTitle: chapterTitles[quest.chapter - 1]
+}));
+
+export function emptyStoryQuestSave(): StoryQuestSave {
+  return { activeQuestId: null, progress: 0, completedIds: [] };
+}
+
+export function currentStoryQuest(save: StoryQuestSave | null | undefined, level: number): StoryQuest | null {
+  const state = save ?? emptyStoryQuestSave();
+  if (!Number.isSafeInteger(level) || level < 1 || !Array.isArray(state.completedIds) ||
+      !state.completedIds.every(id => typeof id === 'string') ||
+      !Number.isSafeInteger(state.progress) || state.progress < 0 ||
+      !(state.activeQuestId === null || typeof state.activeQuestId === 'string')) return null;
+  return STORY_QUESTS.find(quest =>
+    !state.completedIds.includes(quest.id) && level >= quest.levelRequired
+  ) ?? null;
+}
+
+export function acceptStoryQuest(
+  save: StoryQuestSave | null | undefined,
+  questId: string,
+  level: number
+): StoryQuestSave | null {
+  const state = save ?? emptyStoryQuestSave();
+  const available = currentStoryQuest(state, level);
+  if (!available || available.id !== questId || state.activeQuestId || state.completedIds.includes(questId)) return null;
+  return { ...state, activeQuestId: questId, progress: 0 };
+}
+
+export function recordStoryQuestKill(
+  save: StoryQuestSave | null | undefined,
+  level: number
+): { save: StoryQuestSave; completed: StoryQuest | null } {
+  const state = save ?? emptyStoryQuestSave();
+  if (!state.activeQuestId || !Number.isSafeInteger(state.progress) || state.progress < 0) {
+    return { save: state, completed: null };
+  }
+  const quest = STORY_QUESTS.find(row => row.id === state.activeQuestId);
+  if (!quest || !Number.isSafeInteger(level) || level < 1) return { save: state, completed: null };
+  const progress = state.progress + 1;
+  if (progress < quest.requiredKills) {
+    return { save: { ...state, progress }, completed: null };
+  }
+  return {
+    save: { activeQuestId: null, progress: 0, completedIds: [...new Set([...state.completedIds, quest.id])] },
+    completed: quest
+  };
+}
