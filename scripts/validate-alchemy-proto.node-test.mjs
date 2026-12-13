@@ -55,3 +55,36 @@ test('osierocona grupa limit VNUM 2475 pozostaje nieaktywna bez mob_proto', () =
   assert.equal(orphanLimitGroups[0].entries.length, 13);
   assert.equal(levelLimitByMob.get(2475), 85);
 });
+
+test('specjalne zwoje i materiały mają rzeczywiste VNUM-y oraz zgodne nazwy item_proto', () => {
+  const expectedItems = new Map([
+    [25040, 'Zwój Błogosławieństwa'],
+    [25041, 'Magiczny Kamień'],
+    [39022, 'Zwój Boga Smoków'],
+    [39014, 'Zwój Wojny'],
+    [39007, 'Podręcznik Kowala'],
+    [70027, 'Notatka Kowala'],
+    [70028, 'Notatka Mędrca'],
+    [30015, 'Pamiątka Po Demonie'],
+    [100300, 'Zielona Smocza Fasola'],
+    [100400, 'Niebieska Smocza Fasola'],
+    [100500, 'Różowa Smocza Fasola']
+  ]);
+  for (const [vnum, expectedName] of expectedItems) {
+    assert.equal(itemByVnum.get(vnum)?.name, expectedName, `item_proto VNUM ${vnum}`);
+  }
+});
+
+test('wszystkie VNUM-y używane przez drop Pamiątki Po Demonie istnieją w mob_proto', () => {
+  const demonTowerVnums = [
+    1001, 1002, 1003, 1004,
+    1031, 1032, 1033, 1034, 1037,
+    1061, 1062, 1063, 1064, 1067,
+    1091, 1092
+  ];
+  for (const vnum of demonTowerVnums) {
+    const mob = mobs.find(row => row.id === vnum);
+    assert.ok(mob, `Brak mob_proto dla dropu Pamiątki Po Demonie VNUM ${vnum}`);
+    assert.match(mob.name, /demon/i, `VNUM ${vnum} nie wygląda na potwora Wieży Demonów`);
+  }
+});
