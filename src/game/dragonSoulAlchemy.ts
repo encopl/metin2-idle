@@ -209,12 +209,17 @@ export function refineDragonSoulStrength(
   const resultStone = dragonSoulStoneForVnum(nextVnum);
   if (!resultStone) return { inventory, result: stone, yang, success: false, chance, materialVnum, reason: 'missing' };
   let materialRemaining = 1;
-  const nextInventory = inventory.flatMap(item => {
+  const afterMaterial = inventory.flatMap(item => {
     if (item.id !== materialEntry.id || materialRemaining <= 0) return [item];
     const used = Math.min(item.quantity, materialRemaining);
     materialRemaining -= used;
     return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
-  }).map(item => item.id === entryId && success ? { ...item, name: resultStone.name, vnum: resultStone.vnum } : item);
+  });
+  const nextInventory = afterMaterial.flatMap(item => {
+    if (item.id !== entryId || !success) return [item];
+    if (item.quantity > 1) return [{ ...item, quantity: item.quantity - 1 }, { id: crypto.randomUUID(), name: resultStone.name, quantity: 1, source: 'server-proto' as const, vnum: resultStone.vnum }];
+    return [{ ...item, name: resultStone.name, vnum: resultStone.vnum }];
+  });
   return { inventory: nextInventory, result: resultStone, yang: yang - material.fee, success, chance, materialVnum };
 }
 
