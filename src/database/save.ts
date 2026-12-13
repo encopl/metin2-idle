@@ -250,6 +250,40 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
   return item;
 }
 
+function readMobDrops(value: unknown): NonNullable<MobCombatTarget['drops']> {
+  if (!Array.isArray(value)) return [];
+  const groups = value.flatMap(rawGroup => {
+    if (!isRecord(rawGroup) || !['drop', 'kill', 'limit'].includes(String(rawGroup.type)) || !Array.isArray(rawGroup.entries)) return [];
+    const type = rawGroup.type as 'drop' | 'kill' | 'limit';
+    if (type === 'kill' && (!Number.isSafeInteger(rawGroup.killDrop) || (rawGroup.killDrop as number) <= 0)) return [];
+    if (type === 'limit' && (!Number.isSafeInteger(rawGroup.levelLimit) || (rawGroup.levelLimit as number) < 0)) return [];
+    const entries = rawGroup.entries.filter((entry): entry is Record<string, unknown> =>
+      isRecord(entry) &&
+      Number.isSafeInteger(entry.itemVnum) && (entry.itemVnum as number) > 0 &&
+      !isUnavailableItemVnum(entry.itemVnum as number) &&
+      Number.isSafeInteger(entry.quantity) && (entry.quantity as number) > 0 &&
+      typeof entry.chanceRaw === 'number' && Number.isFinite(entry.chanceRaw) &&
+      entry.chanceRaw >= 0 && entry.chanceRaw <= Number.MAX_SAFE_INTEGER &&
+      (entry.itemName === null || typeof entry.itemName === 'string') &&
+      (entry.extraRaw === undefined || (Array.isArray(entry.extraRaw) && entry.extraRaw.every(value => Number.isSafeInteger(value))));
+    ).map(entry => ({
+      itemVnum: entry.itemVnum as number,
+      itemName: typeof entry.itemName === 'string' ? entry.itemName : null,
+      quantity: entry.quantity as number,
+      chanceRaw: entry.chanceRaw as number,
+      extraRaw: Array.isArray(entry.extraRaw) ? entry.extraRaw as number[] : []
+    }));
+    if (!entries.length) return [];
+    return [{
+      type,
+      killDrop: type === 'kill' ? rawGroup.killDrop as number : null,
+      ...(type === 'limit' ? { levelLimit: rawGroup.levelLimit as number } : {}),
+      entries
+    }];
+  });
+  return groups;
+}
+
 function readMobEnchant(value: unknown): MobCombatTarget['enchant'] {
   if (!isRecord(value)) return null;
   const keys = ['curse', 'slow', 'poison', 'stun', 'critical', 'penetrate'] as const;
@@ -262,7 +296,7 @@ function readMobEnchant(value: unknown): MobCombatTarget['enchant'] {
 }
 
 function readTargetMob(value: unknown): MobCombatTarget {
-  if (!isRecord(value) || !Number.isSafeInteger(value.id) || !requiredText(value.name) ||
+  if (!isRecord(value) || !Number.isSafeInteger(value.id) || (value.id as number) <= 0 || !requiredText(value.name) ||
     !Number.isSafeInteger(value.hp) || (value.hp as number) < 1 ||
     !Number.isSafeInteger(value.damageMin) || (value.damageMin as number) < 0 ||
     !Number.isSafeInteger(value.damageMax) || (value.damageMax as number) < 0 ||
@@ -284,7 +318,8 @@ function readTargetMob(value: unknown): MobCombatTarget {
     ...(value as unknown as MobCombatTarget),
     battleType: requiredText(value.battleType) ? value.battleType : 'MELEE',
     resistances,
-    enchant: readMobEnchant(value.enchant)
+    enchant: readMobEnchant(value.enchant),
+    drops: readMobDrops(value.drops)
   };
 }
 
