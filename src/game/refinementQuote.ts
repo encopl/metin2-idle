@@ -1,3 +1,4 @@
+import { consumeRefineMaterials } from './refineRecipes';
 /**
  * Wycena ulepszania w alternatywnych punktach/usługach.
  * Wartości są wyłącznie danymi wejściowymi z receptury/questu — moduł nie
@@ -67,5 +68,90 @@ export function rollRefinementQuote(quote: RefinementQuote, roll: number) {
     successChance: quote.successChance,
     yangSpent: quote.yangCost,
     materialsSpent: quote.materials.map(item => ({ ...item }))
+  };
+}
+
+
+export type RefinementServiceExecutionInput = {
+  quote: RefinementQuote;
+  inventory: { id: string; name: string; quantity: number; source: 'game-balance' | 'wiki' | 'server-proto'; vnum?: number; refineLevel?: number }[];
+  targetEntryId: string;
+  targetVnum: number;
+  targetLevel: number;
+  resultVnum: number;
+  resultName: string;
+  roll: number;
+  yang: number;
+  failurePolicy: 'destroy' | 'preserve' | 'downgrade';
+  downgradeVnum?: number;
+  downgradeName?: string;
+};
+
+export type RefinementServiceExecution =
+  | { ok: true; success: boolean; inventory: RefinementServiceExecutionInput['inventory']; yang: number; yangSpent: number; successChance: number; service: RefinementService }
+  | { ok: false; reason: string };
+
+/**
+ * Rozlicza alternatywną usługę jako jedną czystą transakcję.
+ * Koszty są pobierane dopiero po walidacji całego ekwipunku, celu, Yang i rzutu.
+ */
+export function executeRefinementService(input: RefinementServiceExecutionInput): RefinementServiceExecution {
+  const { quote, inventory, targetEntryId, targetVnum, targetLevel, resultVnum, resultName, roll, yang, failurePolicy, downgradeVnum, downgradeName } = input;
+  if (!quote.ok) return { ok: false, reason: quote.reason };
+  if (!Array.isArray(inventory) || !Number.isSafeInteger(yang) || yang < 0 ||
+      !Number.isSafeInteger(targetVnum) || targetVnum <= 0 ||
+      !Number.isSafeInteger(resultVnum) || resultVnum <= 0 ||
+      !Number.isSafeInteger(targetLevel) || targetLevel < 0 ||
+      !['destroy', 'preserve', 'downgrade'].includes(failurePolicy) ||
+      (failurePolicy === 'downgrade' && (!Number.isSafeInteger(downgradeVnum) || (downgradeVnum ?? 0) <= 0))) {
+    return { ok: false, reason: 'Nieprawidłowe dane transakcji ulepszania.' };
+  }
+  if (yang < quote.yangCost) return { ok: false, reason: 'Brakuje Yang. Potrzeba ' + quote.yangCost.toLocaleString('pl-PL') + '.' };
+  const target = inventory.find(item => item.id === targetEntryId && item.vnum === targetVnum && item.quantity > 0);
+  if (!target || !Number.isSafeInteger(target.quantity) || !Number.isSafeInteger(target.refineLevel ?? 0) || (target.refineLevel ?? 0) !== targetLevel) {
+    return { ok: false, reason: 'Przedmiot do ulepszenia nie jest już dostępny na wskazanym poziomie.' };
+  }
+  if (quote.materials.some(material => material.vnum === targetVnum)) {
+    return { ok: false, reason: 'Receptura nie może zużyć ulepszanego przedmiotu jako materiału.' };
+  }
+  const afterMaterials = consumeRefineMaterials(inventory, quote.materials);
+  if (!afterMaterials) return { ok: false, reason: 'Brakuje materiałów wymaganych przez usługę.' };
+  const targetAfterCosts = afterMaterials.find(item => item.id === targetEntryId && item.quantity > 0);
+  if (!targetAfterCosts) return { ok: false, reason: 'Przedmiot do ulepszenia został naruszony przez rozliczenie materiałów.' };
+  const validRoll = Number.isInteger(roll) && roll >= 1 && roll <= 100;
+  if (!validRoll) return { ok: false, reason: 'Nieprawidłowy wynik losowania.' };
+
+  const success = roll <= quote.successChance;
+  let nextInventory = afterMaterials.map(item => ({ ...item }));
+  const targetRow = nextInventory.find(item => item.id === targetEntryId)!;
+  targetRow.quantity -= 1;
+  nextInventory = nextInventory.filter(item => item.quantity > 0);
+  const output = success
+    ? { vnum: resultVnum, name: resultName, level: targetLevel + 1 }
+    : failurePolicy === 'preserve'
+      ? { vnum: targetVnum, name: target.name, level: targetLevel }
+      : failurePolicy === 'downgrade'
+        ? { vnum: downgradeVnum!, name: downgradeName ?? ('Przedmiot ' + downgradeVnum), level: Math.max(0, targetLevel - 1) }
+        : null;
+  if (output) {
+    const existing = nextInventory.find(item => item.vnum === output.vnum && (item.refineLevel ?? 0) === output.level);
+    if (existing) existing.quantity += 1;
+    else nextInventory.push({
+      id: 'service-refine:' + output.vnum + ':' + output.level + ':' + roll + ':' + targetEntryId,
+      name: output.name,
+      quantity: 1,
+      source: target.source,
+      vnum: output.vnum,
+      refineLevel: output.level
+    });
+  }
+  return {
+    ok: true,
+    success,
+    inventory: nextInventory,
+    yang: yang - quote.yangCost,
+    yangSpent: quote.yangCost,
+    successChance: quote.successChance,
+    service: quote.service
   };
 }
