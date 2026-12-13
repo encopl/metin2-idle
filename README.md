@@ -407,3 +407,12 @@ Audyt jest tylko do odczytu. Wypisuje brakujące receptury, dodatkowe/osierocone
 - Funkcja zwraca nowy ekwipunek i nowy stan Yang w jednym wyniku, dzięki czemu UI nie powinno odejmować kosztów drugi raz.
 
 Integracja z ekranami NPC i questów pozostaje zależna od dostarczenia zweryfikowanych receptur, warunków dostępu i wartości szans/kosztów. Nie są one zgadywane ani aktywowane automatycznie.
+
+
+## System Biologa – fundament silnika
+
+- Dodano niezależny moduł src/game/biologist.ts do oddawania przedmiotów, walidacji poziomu, szansy przyjęcia, cooldownu i jednorazowego przyznawania stałych bonusów.
+- Każda próba poprawnie zużywa jeden wymagany przedmiot zarówno przy przyjęciu, jak i odrzuceniu; błędny poziom, brak przedmiotu i aktywny cooldown nie pobierają zasobów.
+- Postęp, ukończone etapy, timer i bonusy są przeznaczone do przechowywania w zapisie postaci.
+- Katalog zadań i VNUM-y nie zostały jeszcze aktywowane: wymagają potwierdzonych danych źródłowych. Moduł nie udaje, że autorskie ID testowe są oficjalnymi przedmiotami Metin2.
+- Testy modułu obejmują poziom, zużycie przedmiotu, niepowodzenie, cooldown i ochronę przed podwójną nagrodą.
