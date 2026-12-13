@@ -40,12 +40,14 @@ export function attemptScrollRefinement(input: {
   const { inventory, targetEntryId, scrollEntryId, protoItems, scrollProto, recipe, roll, yang } = input;
   if (!Array.isArray(inventory) || !Array.isArray(protoItems) ||
       !Number.isSafeInteger(yang) || yang < 0 ||
-      !recipe || !Number.isSafeInteger(recipe.successChance) || recipe.successChance < 0 || recipe.successChance > 100 ||
+      !recipe || !Number.isSafeInteger(recipe.refineSet) || recipe.refineSet <= 0 ||
+      !Number.isSafeInteger(recipe.successChance) || recipe.successChance < 0 || recipe.successChance > 100 ||
       !Number.isSafeInteger(recipe.yangCost) || recipe.yangCost < 0 ||
       !Array.isArray(recipe.materials) || recipe.materials.length > 5) {
     return { ok: false, reason: 'Nieprawidłowe dane próby ulepszania.' };
   }
   if (inventory.some(item => !item || typeof item.id !== 'string' || !item.id.trim() || !Number.isSafeInteger(item.quantity) || item.quantity < 0 ||
+      (item.vnum !== undefined && (!Number.isSafeInteger(item.vnum) || item.vnum <= 0)) ||
       (item.refineLevel !== undefined && (!Number.isSafeInteger(item.refineLevel) || item.refineLevel < 0)))) {
     return { ok: false, reason: 'Ekwipunek zawiera nieprawidłową ilość, identyfikator lub poziom ulepszenia.' };
   }
@@ -59,18 +61,18 @@ export function attemptScrollRefinement(input: {
   const kind = refineScrollKindFromProto(scrollProto);
   if (!kind || scrollProto.id !== scroll.vnum) return { ok: false, reason: 'Ten przedmiot nie jest obsługiwanym zwojem ulepszania.' };
   const proto = protoItems.find(item => item.id === target.vnum);
-  if (!proto?.refine || proto.refineSet !== recipe.refineSet) return { ok: false, reason: 'Przedmiot nie ma zgodnej receptury ulepszania.' };
+  if (!proto || !Number.isSafeInteger(proto.id) || proto.id <= 0 || !Number.isSafeInteger(proto.refine) || proto.refine <= 0 || !Number.isSafeInteger(proto.refineSet) || proto.refineSet <= 0 || proto.refineSet !== recipe.refineSet) return { ok: false, reason: 'Przedmiot nie ma zgodnej receptury ulepszania.' };
   // Wynik ulepszania również musi należeć do tej samej rodziny i typu.
   // Chroni to przed kolizją VNUM w niestandardowych lub zmieszanych prototypach.
   const nextProto = protoItems.find(
-    item => item.id === proto.refine && item.refineSet === proto.refineSet && item.type === proto.type
+    item => item.id === proto.refine && Number.isSafeInteger(item.id) && item.id > 0 && item.refineSet === proto.refineSet && item.type === proto.type
   );
   if (!nextProto) return { ok: false, reason: 'Brak zgodnego docelowego VNUM w item_proto.' };
   const level = target.refineLevel ?? 0;
   if (!Number.isSafeInteger(level) || level < 0) return { ok: false, reason: 'Nieprawidłowy poziom ulepszenia przedmiotu.' };
   // Downgrade musi pozostać w tej samej rodzinie ulepszania; różne typy/sety
   // mogą wskazywać ten sam wynik w niestandardowych prototypach.
-  const lowerProto = protoItems.find(item => item.refine === proto.id && item.refineSet === proto.refineSet && item.type === proto.type) ?? null;
+  const lowerProto = protoItems.find(item => item.refine === proto.id && Number.isSafeInteger(item.id) && item.id > 0 && item.refineSet === proto.refineSet && item.type === proto.type) ?? null;
   const memoRequiredLevel = typeof scrollProto.values?.[1] === 'number' ? scrollProto.values[1] as number : undefined;
   const rule = resolveRefineScrollRule(kind, {
     refineLevel: level,
