@@ -224,7 +224,7 @@ export default function App() {
     let message = 'Nie znaleziono Skrzyni Zwierzaka.';
     const result = await updateCharacter(current => {
       const opened = openPetChest(current, entryId, nowMs);
-      if (opened.reward) message = `Ze Skrzyni Zwierzaka dołącza do Ciebie ${opened.reward}! ${(() => { const pet = companionForId(opened.reward!.split(' (')[0] === 'Mini Azrael' ? 'mini-azrael' : opened.reward!.split(' (')[0].toLowerCase()); return pet?.description ?? 'Nowy kompan dołącza do drużyny.'; })()}`;
+      if (opened.reward) message = `Ze Skrzyni Zwierzaka dołącza do Ciebie ${opened.reward}! ${(() => { const petId = opened.reward!.startsWith('Boczuś') ? 'boczus' : opened.reward!.startsWith('Fenek') ? 'fenek' : opened.reward!.startsWith('Mini Azrael') ? 'mini-azrael' : ''; const pet = companionForId(petId); return pet?.description ?? 'Nowy kompan dołącza do drużyny.'; })()}`;
       else if (current.inventory.some(item => item.id === entryId && item.name === 'Skrzynia Zwierzaka' && item.quantity > 0)) message = 'Skrzynia Zwierzaka jest pusta. Tym razem żaden kompan nie dołączył do Twojej drużyny. Spróbuj szczęścia z kolejną skrzynią!';
       return opened.character;
     });
