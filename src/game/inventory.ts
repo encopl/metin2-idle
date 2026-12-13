@@ -26,7 +26,7 @@ export function addInventoryItem(inventory: InventoryEntry[], item: InventoryEnt
   }
   const next = inventory.map(entry => ({ ...entry, refineLevel: entry.refineLevel ?? 0 }));
   if (item.vnum === undefined) return [...next, { ...item, refineLevel: level }];
-  const matches = next.filter(entry => entry.vnum === item.vnum && (entry.refineLevel ?? 0) === level && entry.expiresAt === item.expiresAt && sameDragonSoulApplies(entry.dragonSoulAdditionalApplies, item.dragonSoulAdditionalApplies));
+  const matches = next.filter(entry => entry.vnum === item.vnum && Number.isSafeInteger(entry.quantity) && entry.quantity > 0 && (entry.refineLevel ?? 0) === level && entry.expiresAt === item.expiresAt && sameDragonSoulApplies(entry.dragonSoulAdditionalApplies, item.dragonSoulAdditionalApplies));
   const total = matches.reduce((sum, entry) => sum + entry.quantity, item.quantity);
   if (!Number.isSafeInteger(total)) throw new RangeError('Inventory stack quantity exceeds the safe integer range.');
   if (!matches.length) return [...next, { ...item, refineLevel: level }];
