@@ -90,11 +90,13 @@ export function attemptScrollRefinement(input: {
   if (!nextProto) return { ok: false, reason: 'Brak zgodnego docelowego VNUM w item_proto.' };
   const level = target.refineLevel ?? 0;
   if (!Number.isSafeInteger(level) || level < 0) return { ok: false, reason: 'Nieprawidłowy poziom ulepszenia przedmiotu.' };
-  // Downgrade musi pozostać w tej samej rodzinie ulepszania; różne typy/sety
-  // mogą wskazywać ten sam wynik w niestandardowych prototypach.
-  // The predecessor has its own refineSet as well; locate it by the
-  // reverse VNUM link and compatible item type, not by matching refineSet.
-  const lowerProto = protoItems.find(item => item.refine === proto.id && Number.isSafeInteger(item.id) && item.id > 0 && item.type === proto.type) ?? null;
+  // Downgrade is only possible above +0. A reverse VNUM link can also
+  // point from an unrelated +9 family into a new +0 item, so it is not
+  // sufficient by itself. Ambiguous predecessors must preserve the target.
+  const lowerCandidates = protoItems.filter(item =>
+    item.refine === proto.id && Number.isSafeInteger(item.id) && item.id > 0 && item.type === proto.type
+  );
+  const lowerProto = level > 0 && lowerCandidates.length === 1 ? lowerCandidates[0] : null;
   const memoRequiredLevel = typeof scrollProto.values?.[1] === 'number' ? scrollProto.values[1] as number : undefined;
   const rule = resolveRefineScrollRule(kind, {
     refineLevel: level,
