@@ -16,70 +16,14 @@ export const DRAGON_SOUL_FRAGMENTS_PER_COR = 10;
 export const DRAGON_SOUL_DAILY_FRAGMENT_LIMIT = 50;
 export const DRAGON_SOUL_DAILY_RESET_HOUR_UTC = 0;
 
-export type DragonSoulType = 'diamond' | 'ruby' | 'jade' | 'sapphire' | 'garnet' | 'onyx';
-export type DragonSoulApply = 'INT' | 'STR' | 'MAX_SP' | 'DEX' | 'MAX_HP' | 'CON';
+export type { DragonSoulType, DragonSoulAdditionalApply } from './dragonSoulApplies';
+export { DRAGON_SOUL_ADDITIONAL_APPLIES, DRAGON_SOUL_ADDITIONAL_APPLY_MAX, rollDragonSoulAdditionalApplies, completeDragonSoulAdditionalApplies, dragonSoulAdditionalAppliesForStone } from './dragonSoulApplies';
+import { rollDragonSoulAdditionalApplies, dragonSoulAdditionalAppliesForStone } from './dragonSoulApplies';
 export type DragonSoulElement = 'ice' | 'fire' | 'wind' | 'earth' | 'lightning' | 'dark';
 export interface DragonSoulDefinition {
-  type: DragonSoulType; vnumPrefix: number; name: string; apply: DragonSoulApply; value: number; resistance: DragonSoulElement;
+  type: import('./dragonSoulApplies').DragonSoulType; vnumPrefix: number; name: string; apply: DragonSoulApply; value: number; resistance: DragonSoulElement;
 }
-export const DRAGON_SOUL_TYPES: readonly DragonSoulDefinition[] = [
-  { type: 'diamond', vnumPrefix: 11, name: 'Smoczy Diament', apply: 'INT', value: 10, resistance: 'ice' },
-  { type: 'ruby', vnumPrefix: 12, name: 'Smoczy Rubin', apply: 'STR', value: 10, resistance: 'fire' },
-  { type: 'jade', vnumPrefix: 13, name: 'Smoczy Jadeit', apply: 'MAX_SP', value: 500, resistance: 'wind' },
-  { type: 'sapphire', vnumPrefix: 14, name: 'Smoczy Szafir', apply: 'DEX', value: 10, resistance: 'earth' },
-  { type: 'garnet', vnumPrefix: 15, name: 'Smoczy Granat', apply: 'MAX_HP', value: 1500, resistance: 'lightning' },
-  { type: 'onyx', vnumPrefix: 16, name: 'Smoczy Onyks', apply: 'CON', value: 10, resistance: 'dark' }
-] as const;
-
-export interface DragonSoulAdditionalApply { type: string; value: number; }
-
-/** AdditionalApplys imported from dragon_soul_table.txt. All source weights are 10. */
-export const DRAGON_SOUL_ADDITIONAL_APPLIES: Readonly<Record<DragonSoulType, readonly DragonSoulAdditionalApply[]>> = {
-  diamond: [
-    { type: 'MAGIC_ATT_GRADE', value: 15 }, { type: 'MAGIC_DEF_GRADE', value: 15 },
-    { type: 'SKILL_DAMAGE_BONUS', value: 15 }, { type: 'SKILL_DEFEND_BONUS', value: 15 }
-  ],
-  ruby: [
-    { type: 'ATT_BONUS', value: 300 }, { type: 'DEF_BONUS', value: 200 },
-    { type: 'NORMAL_HIT_DAMAGE_BONUS', value: 15 }, { type: 'NORMAL_HIT_DEFEND_BONUS', value: 15 }
-  ],
-  jade: [
-    { type: 'MAX_HP', value: 3000 }, { type: 'HP_REGEN', value: 10 }, { type: 'STEAL_HP', value: 10 },
-    { type: 'KILL_HP_RECOVER', value: 5 }, { type: 'MAX_HP_PCT', value: 20 }
-  ],
-  sapphire: [
-    { type: 'ATT_BONUS_TO_WARRIOR', value: 15 }, { type: 'ATT_BONUS_TO_ASSASSIN', value: 15 },
-    { type: 'ATT_BONUS_TO_SURA', value: 15 }, { type: 'ATT_BONUS_TO_SHAMAN', value: 15 },
-    { type: 'RESIST_WARRIOR', value: 15 }, { type: 'RESIST_ASSASSIN', value: 15 },
-    { type: 'RESIST_SURA', value: 15 }, { type: 'RESIST_SHAMAN', value: 15 }
-  ],
-  garnet: [
-    { type: 'MAX_SP', value: 1500 }, { type: 'SP_REGEN', value: 10 }, { type: 'STEAL_SP', value: 10 },
-    { type: 'KILL_SP_RECOVER', value: 5 }, { type: 'MAX_SP_PCT', value: 20 }
-  ],
-  onyx: [
-    { type: 'BLOCK', value: 10 }, { type: 'DODGE', value: 10 }, { type: 'REFLECT_MELEE', value: 10 },
-    { type: 'RESIST_CRITICAL', value: 10 }, { type: 'RESIST_PENETRATE', value: 10 }
-  ]
-};
-
-/** ApplyNumSettings: add_min=0; add_max is 0/1/2/2/3 for grades 0..4. */
-export const DRAGON_SOUL_ADDITIONAL_APPLY_MAX: readonly number[] = [0, 1, 2, 2, 3];
-
-export function rollDragonSoulAdditionalApplies(type: DragonSoulType, grade: number, random: () => number = Math.random): DragonSoulAdditionalApply[] {
-  const max = DRAGON_SOUL_ADDITIONAL_APPLY_MAX[Math.max(0, Math.min(4, Math.floor(grade)))];
-  if (!max) return [];
-  const safeRoll = () => { const raw = random(); return Math.max(0, Math.min(0.999999999, Number.isFinite(raw) ? raw : 0)); };
-  const count = Math.floor(safeRoll() * (max + 1));
-  const pool = [...DRAGON_SOUL_ADDITIONAL_APPLIES[type]];
-  const selected: DragonSoulAdditionalApply[] = [];
-  while (selected.length < count && pool.length) {
-    const index = Math.floor(safeRoll() * pool.length);
-    selected.push(pool.splice(index, 1)[0]);
-  }
-  return selected;
-}
-
+export type DragonSoulApply = 'INT' | 'STR' | 'MAX_SP' | 'DEX' | 'MAX_HP' | 'CON';
 export interface AlchemySave {
   dailyResetAt: number;
   dailyFragmentsExchanged: number;
@@ -234,7 +178,7 @@ export function activeDragonSoulBonuses(save: AlchemySave | undefined, inventory
     const definition = definitions.get(type as DragonSoulType);
     if (!entry || !stone || !definition || stone.type !== type) return sum;
     const value = dragonSoulBonusValue(definition.value, stone.grade);
-    for (const apply of entry.dragonSoulAdditionalApplies ?? []) {
+    for (const apply of dragonSoulAdditionalAppliesForStone(stone.type, stone.grade, entry.dragonSoulAdditionalApplies ?? [])) {
       if (!Number.isFinite(apply.value)) continue;
       sum.additionalApplies[apply.type] = (sum.additionalApplies[apply.type] ?? 0) + apply.value;
       if (apply.type === 'BLOCK') sum.blockChance += Math.max(0, apply.value);
