@@ -228,7 +228,9 @@ describe('import zapisu – tabele dropu celu polowania', () => {
         { type: 'drop', killDrop: null, entries: [
           { itemVnum: 600, itemName: 'Poprawny', quantity: 1, chanceRaw: 0.55 },
           { itemVnum: 601, itemName: 'Ułamek', quantity: 1.5, chanceRaw: 400 },
-          { itemVnum: 0, itemName: 'VNUM zero', quantity: 1, chanceRaw: 400 }
+          { itemVnum: 0, itemName: 'VNUM zero', quantity: 1, chanceRaw: 400 },
+          { itemVnum: 70037, itemName: 'Księga Zapomnienia', quantity: 1, chanceRaw: 400 },
+          { itemVnum: 70039, itemName: 'Opaska Zapomnienia', quantity: 1, chanceRaw: 400 }
         ] },
         { type: 'kill', killDrop: 0, entries: [{ itemVnum: 602, itemName: 'Zły trigger', quantity: 1, chanceRaw: 400 }] },
         { type: 'limit', killDrop: null, levelLimit: -1, entries: [{ itemVnum: 603, itemName: 'Zły próg', quantity: 1, chanceRaw: 400 }] },
