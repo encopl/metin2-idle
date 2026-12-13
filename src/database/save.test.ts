@@ -37,6 +37,15 @@ describe('import zapisu – poziomy ulepszenia', () => {
     expect(character.equipment?.weapon?.refineLevel).toBe(0);
   });
 
+  it('odrzuca powtórzone identyfikatory stosów i ilości poza zakresem bezpiecznych liczb', () => {
+    const duplicate = validSave({ inventory: [
+      { id: 'same-id', name: 'Miecz', quantity: 1, source: 'server-proto', vnum: 10 },
+      { id: 'same-id', name: 'Zwój', quantity: 1, source: 'server-proto', vnum: 25040 }
+    ] });
+    expect(() => normalizeCharacter(duplicate)).toThrow('powtórzony identyfikator');
+    expect(() => normalizeCharacter(validSave({ inventory: [{ id: 'huge', name: 'Miecz', quantity: Number.MAX_SAFE_INTEGER + 1, source: 'server-proto', vnum: 10 }] }))).toThrow('nieprawidłowy przedmiot');
+  });
+
   it('odrzuca poziomy ulepszenia poza zakresem +0 do +9', () => {
     expect(() => normalizeCharacter(validSave({
       inventory: [{ id: 'bad', name: 'Miecz', quantity: 1, source: 'server-proto', vnum: 10, refineLevel: 10 }]
