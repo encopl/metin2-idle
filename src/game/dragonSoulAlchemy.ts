@@ -67,14 +67,29 @@ export const DRAGON_SOUL_STEP_REFINE_RULES: readonly DragonSoulRefineRule[] = [
   { input: 3, needCount: 1, fee: 50_000, outcomes: [2, 3, 5, 89, 1] }
 ];
 
-export type DragonSoulRefineFailure = 'missing' | 'quantity' | 'max-grade' | 'max-step' | 'equipped' | 'yang';
+export type DragonSoulRefineFailure = 'missing' | 'quantity' | 'max-grade' | 'max-step' | 'max-strength' | 'missing-material' | 'equipped' | 'yang';
 export interface DragonSoulRefineResult {
   inventory: InventoryEntry[];
   result: DragonSoulStone | null;
   yang: number;
   reason?: DragonSoulRefineFailure;
   rule?: DragonSoulRefineRule;
+  strengthRule?: DragonSoulStrengthRefineRule;
+  success?: boolean;
+  chance?: number;
 }
+
+export interface DragonSoulStrengthRefineRule {
+  materialVnum: number;
+  materialName: string;
+  fee: number;
+  chances: readonly number[];
+}
+export const DRAGON_SOUL_STRENGTH_REFINE_RULES: readonly DragonSoulStrengthRefineRule[] = [
+  { materialVnum: 100300, materialName: 'Zielona Smocza Fasola', fee: 10_000, chances: [100, 80, 70, 50, 30, 20] },
+  { materialVnum: 100400, materialName: 'Niebieska Smocza Fasola', fee: 20_000, chances: [100, 88, 77, 55, 33, 22] },
+  { materialVnum: 100500, materialName: 'Różowa Smocza Fasola', fee: 30_000, chances: [100, 90, 80, 60, 40, 30] }
+];
 
 function rollRefineOutcome(outcomes: readonly number[], random: () => number): number {
   const total = outcomes.reduce((sum, value) => sum + value, 0);
@@ -171,43 +186,46 @@ export function refineDragonSoulStep(
   );
 }
 
-/**
- * Idle balance rule: three Dragon Stones of the same type and grade combine
- * into one stone of the next grade. The guaranteed 3:1 conversion is an
- * explicit game-balance choice; the source table provides the real VNUM families.
- */
-export function combineDragonSoulStones(inventory: InventoryEntry[], entryId: string, protectedEntryIds: readonly string[] = []): {
-  inventory: InventoryEntry[]; result: DragonSoulStone | null; reason?: 'missing' | 'quantity' | 'max-grade' | 'equipped'
-} {
+
+export function refineDragonSoulStrength(
+  inventory: InventoryEntry[],
+  entryId: string,
+  yang: number,
+  materialVnum: number,
+  random = Math.random,
+  protectedEntryIds: readonly string[] = []
+): DragonSoulRefineResult {
   const entry = inventory.find(item => item.id === entryId && item.quantity > 0);
   const stone = dragonSoulStoneForVnum(entry?.vnum);
-  if (!entry || !stone) return { inventory, result: null, reason: 'missing' };
-  if (stone.grade >= 4) return { inventory, result: null, reason: 'max-grade' };
-
-  const matching = inventory.filter(item => {
-    const candidate = dragonSoulStoneForVnum(item.vnum);
-    return candidate?.type === stone.type && candidate.grade === stone.grade && candidate.step === stone.step;
+  if (!entry || !stone) return { inventory, result: null, yang, reason: 'missing' };
+  if (protectedEntryIds.includes(entry.id)) return { inventory, result: null, yang, reason: 'equipped' };
+  if (stone.strength >= 5) return { inventory, result: null, yang, reason: 'max-strength' };
+  const strengthRule = DRAGON_SOUL_STRENGTH_REFINE_RULES.find(rule => rule.materialVnum === materialVnum);
+  if (!strengthRule) return { inventory, result: null, yang, reason: 'missing-material' };
+  if (!Number.isSafeInteger(yang) || yang < strengthRule.fee) return { inventory, result: null, yang, reason: 'yang', strengthRule };
+  const material = inventory.find(item => item.vnum === materialVnum && item.quantity > 0 && (item.expiresAt === undefined || item.expiresAt > Date.now()));
+  if (!material) return { inventory, result: null, yang, reason: 'missing-material', strengthRule };
+  const chance = strengthRule.chances[stone.strength];
+  const rawRoll = random();
+  const success = Math.max(0, Math.min(0.999999999, Number.isFinite(rawRoll) ? rawRoll : 0)) < chance / 100;
+  const afterMaterial = inventory.flatMap(item => {
+    if (item.id !== material.id) return [item];
+    return item.quantity > 1 ? [{ ...item, quantity: item.quantity - 1 }] : [];
   });
-  const available = matching.reduce((sum, item) => sum + item.quantity, 0);
-  if (available < 3) return { inventory, result: null, reason: 'quantity' };
-  if (matching.some(item => protectedEntryIds.includes(item.id))) return { inventory, result: null, reason: 'equipped' };
-
-  let remaining = 3;
-  const consumed = inventory.flatMap(item => {
-    const candidate = dragonSoulStoneForVnum(item.vnum);
-    if (candidate?.type !== stone.type || candidate.grade !== stone.grade || candidate.step !== stone.step || remaining <= 0) return [item];
-    const used = Math.min(item.quantity, remaining);
-    remaining -= used;
-    return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
+  if (!success) return { inventory: afterMaterial, result: stone, yang: yang - strengthRule.fee, strengthRule, success, chance };
+  const nextVnum = stone.vnum + 10;
+  const nextStone = dragonSoulStoneForVnum(nextVnum);
+  if (!nextStone) return { inventory, result: null, yang, reason: 'missing' };
+  const withoutOldStone = afterMaterial.flatMap(item => {
+    if (item.id !== entry.id) return [item];
+    return item.quantity > 1 ? [{ ...item, quantity: item.quantity - 1 }] : [];
   });
-  const next = dragonSoulStoneForVnum(stone.nextVnum ?? undefined);
-  if (!next) return { inventory, result: null, reason: 'max-grade' };
-  const upgraded = [...consumed, {
-    id: crypto.randomUUID(),
-    name: next.name,
-    quantity: 1,
-    source: 'server-proto' as const,
-    vnum: next.vnum
-  }];
-  return { inventory: upgraded, result: next };
+  return {
+    inventory: [...withoutOldStone, { id: crypto.randomUUID(), name: nextStone.name, quantity: 1, source: 'server-proto', vnum: nextVnum }],
+    result: nextStone,
+    yang: yang - strengthRule.fee,
+    strengthRule,
+    success,
+    chance
+  };
 }
