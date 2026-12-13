@@ -34,10 +34,12 @@ export interface HuntQuestSave {
   completedIds: string[];
 }
 export interface CampaignSave { completedChapterIds: string[]; activeChapterId: string | null; progress: number }
+export interface StoryQuestSave { activeQuestId: string | null; progress: number; completedIds: string[] }
 export interface CharacterSave {
   biologist?: import('../game/biologist').BiologistSave;
   huntQuests?: HuntQuestSave;
   campaign?: CampaignSave;
+  storyQuests?: StoryQuestSave;
   alchemy?: import('../game/alchemy').AlchemySave;
   id: string; name: string; classId: 'warrior' | 'sura' | 'shaman' | 'ninja'; specializationId: string;
   level: number; exp: number; skillPoints: number; skillLevel: number; skillMastery: 'basic' | 'master' | 'grand-master' | 'perfect'; skillBookSuccesses: number; skillStoneSuccesses: number; skillNextBookAt: number; skillProgress?: Record<string, SkillProgressSave>; createdAt: string; updatedAt: string;
@@ -184,6 +186,11 @@ class GameDatabase extends Dexie {
     this.version(20).stores({ characters: 'id, name, updatedAt' }).upgrade(async tx => {
       await tx.table('characters').toCollection().modify((c: Partial<CharacterSave>) => {
         c.campaign ??= { completedChapterIds: [], activeChapterId: null, progress: 0 };
+      });
+    });
+    this.version(21).stores({ characters: 'id, name, updatedAt' }).upgrade(async tx => {
+      await tx.table('characters').toCollection().modify((c: Partial<CharacterSave>) => {
+        c.storyQuests ??= { activeQuestId: null, progress: 0, completedIds: [] };
       });
     });
   }
