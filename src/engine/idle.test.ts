@@ -537,14 +537,15 @@ describe('efekty enchantów potworów', () => {
       id: 'onyx-mob-resist', name: 'Antyczny Smoczy Onyks', quantity: 1, source: 'server-proto' as const, vnum: 163000,
       dragonSoulAdditionalApplies: [{ type: 'RESIST_CRITICAL', value: 10 }, { type: 'RESIST_PENETRATE', value: 10 }]
     }];
-    let alchemy = emptyAlchemySave(0);
+    const now = Date.now();
+    let alchemy = emptyAlchemySave(now);
     alchemy = equipDragonSoul(alchemy, inventory, 'onyx-mob-resist')!;
-    const active = activateDragonSoulSet(alchemy, 0)!;
+    const active = activateDragonSoulSet(alchemy, now)!;
     const result = simulate(character({
       hp: 1000, maxHp: 1000, defense: 50, magicDefense: 0, status: { vit: 0, int: 0, str: 0, dex: 0 },
       inventory, alchemy: active, targetMob: target,
       combatState: { enemyHp: 100000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
-    }), 3, 3000);
+    }), 3, now + 3000);
     expect(result.battleLog.some(event => event.text.includes('przebija Twoją obronę'))).toBe(false);
     expect(result.battleLog.some(event => event.text.includes('cios krytyczny'))).toBe(false);
     expect(result.hp).toBe(980);
@@ -1260,13 +1261,14 @@ describe('walki z bossami', () => {
       id: 'onyx-boss-resist', name: 'Antyczny Smoczy Onyks', quantity: 1, source: 'server-proto' as const, vnum: 163000,
       dragonSoulAdditionalApplies: [{ type: 'RESIST_CRITICAL', value: 10 }, { type: 'RESIST_PENETRATE', value: 10 }]
     }];
-    let alchemy = emptyAlchemySave(0);
+    const now = Date.now();
+    let alchemy = emptyAlchemySave(now);
     alchemy = equipDragonSoul(alchemy, inventory, 'onyx-boss-resist')!;
     const started = startBossFight(character({
       hp: 100000, maxHp: 100000, defense: 50, magicDefense: 0, attack: 1,
-      status: { vit: 0, int: 0, str: 0, dex: 0 }, inventory, alchemy: activateDragonSoulSet(alchemy, 0)!
-    }), magicBoss, 1000);
-    const result = simulateBossFight(started, magicBoss, 4, 5000);
+      status: { vit: 0, int: 0, str: 0, dex: 0 }, inventory, alchemy: activateDragonSoulSet(alchemy, now)!
+    }), magicBoss, now);
+    const result = simulateBossFight(started, magicBoss, 4, now + 4000);
     expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss przebija Twoją obronę'))).toBe(false);
     expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss zadaje cios krytyczny'))).toBe(false);
     expect(result.hp).toBe(99950);
