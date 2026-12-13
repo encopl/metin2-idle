@@ -1560,6 +1560,26 @@ describe('walki z bossami', () => {
     expect(result.battleLog.some(event => event.kind === 'loot' && event.text.includes('Cor Draconis (boss) ×1'))).toBe(true);
   });
 
+  it('nie scala dropu z uszkodzonym stosem ekwipunku i tworzy poprawny nowy stos', () => {
+    const malformed = { id: 'bad-stack', name: 'Stary przedmiot', quantity: 1.5, source: 'server-proto' as const, vnum: 500 };
+    const result = rollDropGroups([malformed], [{
+      type: 'drop', killDrop: null,
+      entries: [{ itemVnum: 500, itemName: 'Nowy przedmiot', quantity: 2, chanceRaw: 400, extraRaw: [] }]
+    }]);
+    expect(result.inventory).toHaveLength(2);
+    expect(result.inventory.find(item => item.id === 'bad-stack')?.quantity).toBe(1.5);
+    expect(result.inventory.find(item => item.id !== 'bad-stack')).toMatchObject({ vnum: 500, quantity: 2 });
+  });
+
+  it('nie scala gwarantowanego bossowego Cor z nieprawidłowym stosem legacy', () => {
+    const noDropBoss = { ...boss, hp: 1, drops: [] };
+    const malformed = { id: 'bad-boss-cor', name: BOSS_COR_DRACONIS_NAME, quantity: 1.5, source: 'game-balance' as const };
+    const result = simulateBossFight(startBossFight(character({ inventory: [malformed] }), noDropBoss, 1000), noDropBoss, 2, 3000);
+    expect(result.inventory.find(item => item.id === 'bad-boss-cor')?.quantity).toBe(1.5);
+    expect(result.inventory.filter(item => item.name === BOSS_COR_DRACONIS_NAME)).toHaveLength(2);
+    expect(result.inventory.find(item => item.id !== 'bad-boss-cor' && item.name === BOSS_COR_DRACONIS_NAME)).toMatchObject({ quantity: 1, source: 'game-balance' });
+  });
+
   it('odrzuca nieprawidłowe VNUM, ilości, szanse i killDrop w tabelach dropu', () => {
     const result = rollDropGroups([], [
       { type: 'drop', killDrop: null, entries: [
