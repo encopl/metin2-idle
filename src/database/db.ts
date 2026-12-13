@@ -19,6 +19,20 @@ export interface MobDropEntry { itemVnum: number; itemName: string | null; quant
 export interface MobDropGroup { type: 'drop' | 'kill' | 'limit'; killDrop: number | null; levelLimit?: number; entries: MobDropEntry[]; }
 export interface MobCombatTarget { id: number; name: string; level: number | null; hp: number; damageMin: number; damageMax: number; defense: number; exp: number; goldMin: number; goldMax: number; regenCycle?: number | null; regenPercent?: number | null; battleType?: string; raceBonus?: BossRaceBonus | null; element?: BossElement | null; resistances?: Record<string, number | null>; enchant?: Partial<Record<'curse' | 'slow' | 'poison' | 'stun' | 'critical' | 'penetrate', number>> | null; drops?: MobDropGroup[]; }
 export interface CombatState { enemyHp: number; playerClock: number; enemyClock: number; skillClock: number; respawn: number; mpRegenClock?: number; enemyRegenClock?: number; skillClocks?: Record<string, number>; poisonSeconds?: number; burnSeconds?: number; stunSeconds?: number; slowSeconds?: number; effectClock?: number; playerPoisonTicksRemaining?: number; playerPoisonClock?: number; playerStunSeconds?: number }
+export interface HuntQuestContractSave {
+  id: string;
+  mobId: number;
+  mobName: string;
+  mobLevel: number;
+  requiredKills: number;
+  progress: number;
+  rewardExp: number;
+  rewardYang: number;
+}
+export interface HuntQuestSave {
+  active: HuntQuestContractSave | null;
+  completedIds: string[];
+}
 export interface CharacterSave {
   biologist?: import('../game/biologist').BiologistSave;
   huntQuests?: import('../game/huntQuests').HuntQuestSave;
