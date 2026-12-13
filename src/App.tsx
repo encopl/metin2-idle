@@ -307,7 +307,7 @@ export default function App() {
       let inventory = current.inventory.map(item => item.id === owned.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
       const old = current.equipment?.[slot];
       if (old) {
-        inventory = addInventoryItem(inventory, { id: crypto.randomUUID(), name: old.name, quantity: 1, source: 'server-proto', vnum: old.vnum, refineLevel: old.refineLevel ?? 0 });
+        inventory = addInventoryItem(inventory, { id: crypto.randomUUID(), name: old.name, quantity: 1, source: 'server-proto', vnum: old.vnum, refineLevel: old.refineLevel ?? 0 }, { stackable: false });
       }
       const nextBase = { ...current, inventory, equipment: { ...(current.equipment ?? {}), [slot]: { ...equipped, refineLevel: owned.refineLevel ?? 0 } }, lastSimulatedAt: Date.now() };
       message = 'Założono: ' + equipped.name + '.';
@@ -322,7 +322,7 @@ export default function App() {
     const next = await updateCharacter(current => {
       const item = current.equipment?.[slot];
       if (!item) return current;
-      const inventory = addInventoryItem(current.inventory, { id: crypto.randomUUID(), name: item.name, quantity: 1, source: 'server-proto', vnum: item.vnum, refineLevel: item.refineLevel ?? 0 });
+      const inventory = addInventoryItem(current.inventory, { id: crypto.randomUUID(), name: item.name, quantity: 1, source: 'server-proto', vnum: item.vnum, refineLevel: item.refineLevel ?? 0 }, { stackable: false });
       const nextBase = { ...current, inventory, equipment: { ...(current.equipment ?? {}), [slot]: null }, lastSimulatedAt: Date.now() };
       message = 'Zdjęto: ' + item.name + '.';
       return { ...nextBase, ...clampVitalsToEquipment(nextBase) };
@@ -356,7 +356,7 @@ export default function App() {
           inventory = addInventoryUnitSafely(inventory, {
             id: '', name: nextProto.name ?? `Przedmiot ${nextProto.id}`, quantity: 1,
             source: 'server-proto', vnum: nextProto.id, refineLevel: level + 1
-          });
+          }, { stackable: false });
         }
         message = result.success
           ? `Ulepszanie udane: ${nextProto.name ?? 'przedmiot'} +${level + 1}. Zużyto materiały i ${fmt(result.yangSpent)} Yang.`
@@ -372,9 +372,9 @@ export default function App() {
         inventory = addInventoryUnitSafely(inventory, {
           id: '', name: nextProto.name ?? `Przedmiot ${nextProto.id}`, quantity: 1,
           source: 'server-proto', vnum: nextProto.id, refineLevel: result.nextLevel
-        });
+        }, { stackable: false });
       } else {
-        inventory = addInventoryUnitSafely(inventory, { ...entry, id: '', quantity: 1, refineLevel: level });
+        inventory = addInventoryUnitSafely(inventory, { ...entry, id: '', quantity: 1, refineLevel: level }, { stackable: false });
       }
       message = result.message;
       return { ...current, inventory, yang: current.yang - result.yangSpent, lastSimulatedAt: Date.now() };
