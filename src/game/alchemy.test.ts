@@ -221,4 +221,15 @@ describe('Dragon Soul alchemy', () => {
     }
   });
 
+
+  it('does not equip or activate Dragon Soul stones with invalid stack quantities', () => {
+    const now = 20_000;
+    for (const quantity of [0, -1, 1.25]) {
+      const inventory: InventoryEntry[] = [{ id: 'invalid-stone', name: 'Diament', quantity, source: 'server-proto', vnum: 110000 }];
+      expect(equipDragonSoul(emptyAlchemySave(now), inventory, 'invalid-stone')).toBeNull();
+      const legacySave = { ...emptyAlchemySave(now), equippedStoneIds: { diamond: 'invalid-stone' } };
+      expect(activeDragonSoulBonuses(legacySave, inventory, now).int).toBe(0);
+    }
+  });
+
 });
