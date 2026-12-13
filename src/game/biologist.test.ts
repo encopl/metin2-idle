@@ -93,7 +93,9 @@ it('configures verified ebonite chest rewards and exact proto materials for all 
   expect(BIOLOGIST_TASKS.map(row => row.rewardItems?.[0]?.vnum)).toEqual([50109, 50110, 50111, 50112, 50113, 50114]);
   expect(BIOLOGIST_TASKS.slice(2).map(row => ({ item: row.itemVnum, stone: row.completionItemVnum, count: row.requiredCount, level: row.levelRequired, prerequisite: row.requiresTaskId }))).toEqual([
     { item: 30015, stone: 30222, count: 15, level: 50, prerequisite: 'biologist-research-2' },
-    { item: 30050, stone: 30223, count: 20, level: 60, prerequisite: 'biologist-research-3' }
+    { item: 30050, stone: 30223, count: 20, level: 60, prerequisite: 'biologist-research-3' },
+    { item: 30165, stone: 30224, count: 25, level: 70, prerequisite: 'biologist-research-4' },
+    { item: 30166, stone: 30225, count: 30, level: 80, prerequisite: 'biologist-research-5' }
   ]);
   expect(BIOLOGIST_TASKS[2].reward).toEqual({ defense: 60 });
   expect(BIOLOGIST_TASKS[3].reward).toEqual({ attack: 50 });
