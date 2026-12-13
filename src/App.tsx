@@ -18,7 +18,7 @@ import { addInventoryItem, addInventoryUnitSafely } from './game/inventory';
 import { biologistCooldownLeft, emptyBiologistSave, turnInBiologistItem } from './game/biologist';
 import { dragonSoulBonusValue, DRAGON_SOUL_FRAGMENT_VNUM, DRAGON_SOUL_TYPES, emptyAlchemySave, equipDragonSoul, openRawCor, openBossCor, BOSS_COR_DRACONIS_NAME, RAW_COR_DRACONIS_VNUM, normalizeAlchemySave, unequipDragonSoul } from './game/alchemy';
 import { BIOLOGIST_TASKS } from './game/biologistTasks';
-import { acceptHuntContract as acceptHuntContractSave, buildHuntContracts, type HuntContract } from './game/huntQuests';
+import { abandonHuntContract as abandonHuntContractSave, acceptHuntContract as acceptHuntContractSave, buildHuntContracts, type HuntContract } from './game/huntQuests';
 import { dragonSoulAdditionalAppliesForStone } from './game/dragonSoulApplies';
 import { dragonSoulStoneForVnum, refineDragonSoulGrade, refineDragonSoulStep, refineDragonSoulStrength, canRefineDragonSoulStrength, DRAGON_SOUL_GRADE_REFINE_RULES, DRAGON_SOUL_STEP_REFINE_RULES, DRAGON_SOUL_STRENGTH_MATERIALS } from './game/dragonSoulAlchemy';
 
@@ -566,6 +566,16 @@ export default function App() {
     if (next) setCharacter(next);
     if (accepted) setMessage(`Przyjęto zlecenie „Polowanie: ${contract.mobName}”. Postać rozpoczyna polowanie na wybrany cel.`);
   }
+  async function abandonActiveHuntContract() {
+    if (!character?.huntQuests?.active) return;
+    const next = await updateCharacter(current => ({
+      ...current,
+      huntQuests: abandonHuntContractSave(current.huntQuests),
+      lastSimulatedAt: Date.now()
+    }));
+    if (next) setCharacter(next);
+    setMessage('Zlecenie zostało porzucone. Nie przyznano nagrody; kontrakt będzie dostępny ponownie.');
+  }
   async function turnInBiologist() {
     if (!character) return;
     const saved = character.biologist ?? emptyBiologistSave();
@@ -878,7 +888,7 @@ export default function App() {
         <section className="panel">
           <div className="section-kicker">TABLICA ZLECEŃ · AUTORSKI SYSTEM IDLE</div><h2>Polowania</h2>
           <p className="muted">Przyjmuj kontrakty na potwory z aktualnego prototypu. Postać automatycznie poluje na wskazany cel, a każde zwycięstwo nad właściwym potworem zwiększa postęp. Nagroda EXP i Yang jest przyznawana automatycznie po wykonaniu zlecenia.</p>
-          {character.huntQuests?.active ? (() => { const active = character.huntQuests.active!; return <div className="boss-row"><div><strong>⚔ {active.mobName}</strong><small>Cel: VNUM {active.mobId} · poziom {active.mobLevel}</small><small>Postęp: {active.progress} / {active.requiredKills} pokonanych</small><div className="mini-track"><i style={{width:`${Math.min(100,active.progress/active.requiredKills*100)}%`}} /></div><small>Nagroda po ukończeniu: +{fmt(active.rewardExp)} EXP · +{fmt(active.rewardYang)} Yang</small><small>{character.targetMob?.id === active.mobId ? 'Ten potwór jest aktualnym celem auto walki.' : 'Kontrakt nadal liczy zabójstwa tego potwora, nawet jeśli zmienisz cel polowania.'}</small></div><span className="status-pill live">AKTYWNE</span></div>; })()
+          {character.huntQuests?.active ? (() => { const active = character.huntQuests.active!; return <div className="boss-row"><div><strong>⚔ {active.mobName}</strong><small>Cel: VNUM {active.mobId} · poziom {active.mobLevel}</small><small>Postęp: {active.progress} / {active.requiredKills} pokonanych</small><div className="mini-track"><i style={{width:`${Math.min(100,active.progress/active.requiredKills*100)}%`}} /></div><small>Nagroda po ukończeniu: +{fmt(active.rewardExp)} EXP · +{fmt(active.rewardYang)} Yang</small><small>{character.targetMob?.id === active.mobId ? 'Ten potwór jest aktualnym celem auto walki.' : 'Kontrakt nadal liczy zabójstwa tego potwora, nawet jeśli zmienisz cel polowania.'}</small></div><div className="skill-actions"><span className="status-pill live">AKTYWNE</span><button className="secondary-button" onClick={()=>void abandonActiveHuntContract()}>Porzuć</button></div></div>; })()
           : huntContracts.length ? <div className="boss-list">{huntContracts.map(contract => <div className="boss-row" key={contract.id}><div><strong>⚔ Polowanie: {contract.mobName}</strong><small>Potwór poziomu {contract.mobLevel} · VNUM {contract.mobId}</small><small>Cel: pokonaj {contract.requiredKills} potworów</small><small>Nagroda: +{fmt(contract.rewardExp)} EXP · +{fmt(contract.rewardYang)} Yang</small></div><button className="primary-button" onClick={()=>void acceptHuntContractFromBoard(contract)}>Przyjmij</button></div>)}</div>
           : <div className="empty-state"><strong>Brak dostępnych kontraktów na tym poziomie.</strong><p>Rozwiń postać lub sprawdź tablicę po awansie do kolejnego poziomu.</p></div>}
           <div className="section-kicker spaced">POSTĘP ZLECEŃ</div>
