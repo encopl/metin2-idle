@@ -39,7 +39,8 @@ describe('używanie zwojów ulepszania', () => {
   });
 
   it('Magiczny Kamień niszczy przedmiot po porażce zgodnie z enumem HYUNIRON_CHN', () => {
-    const result = attemptScrollRefinement({ inventory, targetEntryId: 'target', scrollEntryId: 'scroll', protoItems, scrollProto: { id: 25041, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [1] }, recipe, roll: 100, yang: 2000 });
+    const ironInventory = inventory.map(item => item.id === 'scroll' ? { ...item, vnum: 25041 } : item);
+    const result = attemptScrollRefinement({ inventory: ironInventory, targetEntryId: 'target', scrollEntryId: 'scroll', protoItems, scrollProto: { id: 25041, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [1] }, recipe, roll: 100, yang: 2000 });
     expect(result).toMatchObject({ ok: true, success: false });
     if (result.ok) expect(result.inventory.some(item => item.vnum === 100 || item.vnum === 99)).toBe(false);
   });
