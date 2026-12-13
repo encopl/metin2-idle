@@ -4,7 +4,7 @@ import { activeDragonSoulBonuses, BOSS_COR_DRACONIS_NAME, BOSS_COR_DRACONIS_DROP
 import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
 import { addInventoryUnitSafely } from '../game/inventory';
-import { isUnavailableItemVnum } from '../game/itemRules';
+import { isAvailableItemData } from '../game/itemRules';
 
 export const BOSS_MAX_ELEMENTAL_RESISTANCE = 75;
 export const BOSS_MAX_RACE_DAMAGE_BONUS = 100;
@@ -43,7 +43,7 @@ export function enrichBossesWithDropTables(bosses: BossRecord[], rows: BossDropT
     if (!Number.isSafeInteger(row.mobId) || row.mobId === null || (row.type !== 'drop' && row.type !== 'kill' && row.type !== 'limit')) continue;
     if (row.type === 'limit' && (!Number.isSafeInteger(row.levelLimit) || (row.levelLimit ?? -1) < 0)) continue;
     const groups = groupsByMob.get(row.mobId) ?? [];
-    groups.push({ type: row.type, killDrop: row.killDrop, levelLimit: row.type === 'limit' ? row.levelLimit : undefined, entries: Array.isArray(row.entries) ? row.entries.filter(entry => !isUnavailableItemVnum(entry.itemVnum)) : [] });
+    groups.push({ type: row.type, killDrop: row.killDrop, levelLimit: row.type === 'limit' ? row.levelLimit : undefined, entries: Array.isArray(row.entries) ? row.entries.filter(entry => isAvailableItemData({ id: entry.itemVnum, name: entry.itemName })) : [] });
     groupsByMob.set(row.mobId, groups);
   }
   return bosses.map(boss => {
