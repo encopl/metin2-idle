@@ -328,8 +328,6 @@ export function rankHuntTargets(
     let remainingAttackSlotsPerSecond = attacksPerSecond;
     let remainingManaPerSecond = 1 / IDLE_BALANCE.mpRegenEvery;
     let skillDamagePerSecond = 0;
-    let poisonProcRatePerSecond = 0;
-    let burnProcRatePerSecond = 0;
     for (const entry of activeSkillCandidates) {
       const cooldownRate = 1 / Math.max(1, entry.candidate.cooldownSeconds!);
       const manaLimitedRate = remainingManaPerSecond / entry.candidate.manaCostWiki;
@@ -347,20 +345,9 @@ export function rankHuntTargets(
         : applyMobWeaponResistance(skillBase + Math.floor(playerAttack * entry.ratio), mobWeaponResistance(character, mob));
       const skillRaceDamage = Math.floor(skillDamage * (1 + raceBonusPercent / 100));
       skillDamagePerSecond += skillRaceDamage * castRate;
-      const signature = (entry.candidate.name + ' ' + entry.candidate.effect).toLowerCase();
-      if (/truj|otruc|trucizn/.test(signature)) poisonProcRatePerSecond += castRate * 0.22;
-      if (/ognist|ogień|ognia|płomien/.test(signature)) burnProcRatePerSecond += castRate * 0.2;
       remainingAttackSlotsPerSecond -= castRate;
       remainingManaPerSecond -= castRate * entry.candidate.manaCostWiki;
     }
-    // Runtime DoT procs have fixed durations and tick every 3 seconds. Use a
-    // Poisson uptime approximation for long-run expected damage, not guaranteed procs.
-    const poisonUptime = 1 - Math.exp(-poisonProcRatePerSecond * 12);
-    const burnUptime = 1 - Math.exp(-burnProcRatePerSecond * 9);
-    const expectedDamageOverTimePerSecond =
-      poisonUptime * Math.max(1, Math.floor(mob.hp! * 0.015)) / 3 +
-      burnUptime * Math.max(1, Math.floor(mob.hp! * 0.02)) / 3;
-    const damagePerSecond = raceAdjustedDamage * remainingAttackSlotsPerSecond + skillDamagePerSecond + expectedDamageOverTimePerSecond;
     const healSkill = skillsForSpecialization(character.specializationId).find(candidate => {
       if (candidate.role !== 'heal' || candidate.cooldownSeconds === null) return false;
       const progress = skillProgressFor(character, candidate);
@@ -376,8 +363,13 @@ export function rankHuntTargets(
         remainingManaPerSecond / healSkill.manaCostWiki,
         remainingAttackSlotsPerSecond
       );
-      healingPerSecond = healAmount * Math.max(0, healCastRate);
+      const effectiveHealCastRate = Math.max(0, healCastRate);
+      healingPerSecond = healAmount * effectiveHealCastRate;
+      remainingAttackSlotsPerSecond = Math.max(0, remainingAttackSlotsPerSecond - effectiveHealCastRate);
+      remainingManaPerSecond = Math.max(0, remainingManaPerSecond - effectiveHealCastRate * healSkill.manaCostWiki);
     }
+    // Healing casts consume the same action slots and MP budget as attack skills.
+    const damagePerSecond = raceAdjustedDamage * remainingAttackSlotsPerSecond + skillDamagePerSecond;
     const regenPerSecond = Number.isSafeInteger(mob.regenCycle) && mob.regenCycle! > 0 &&
       Number.isSafeInteger(mob.regenPercent)
       // Runtime regeneration restores at least 1 HP per cycle, even at 0%.
