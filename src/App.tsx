@@ -141,9 +141,19 @@ export default function App() {
       if (!saved) return;
       const recoveryTime = Date.now();
       const elapsed = elapsedSimulationSeconds(saved.lastSimulatedAt || recoveryTime, recoveryTime);
+      const protoMobRows = Array.isArray(protoMobData?.records) ? protoMobData.records : [];
       const recovered = await updateCharacter(current => {
         const currentElapsed = elapsedSimulationSeconds(current.lastSimulatedAt || recoveryTime, recoveryTime);
-        const trained = simulate(current, currentElapsed, recoveryTime);
+        const sourceTarget = current.targetMob ? protoMobRows.find((mob: { id: number }) => mob.id === current.targetMob?.id) : undefined;
+        const normalized = sourceTarget && current.targetMob ? {
+          ...current,
+          targetMob: {
+            ...current.targetMob,
+            regenCycle: sourceTarget.regenCycle ?? undefined,
+            regenPercent: sourceTarget.regenPercent ?? undefined
+          }
+        } : current;
+        const trained = simulate(normalized, currentElapsed, recoveryTime);
         const activeBoss = bossesWithDrops.find((b: BossRecord) => b.id === trained.activeBossFight?.bossId);
         return simulateBossFight(trained, activeBoss, currentElapsed, recoveryTime);
       });
