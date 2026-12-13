@@ -95,6 +95,17 @@ describe('regeneracja potworów z mob_proto', () => {
     expect(result.combatState.enemyRegenClock).toBe(0);
   });
 
+  it('wstrzymuje regenerację potwora, gdy działa trucizna', () => {
+    const target = mob({ hp: 100, regenCycle: 2, regenPercent: 10, drops: [] });
+    const fighter = character({
+      targetMob: target,
+      combatState: { enemyHp: 90, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, playerStunSeconds: 100, poisonSeconds: 3 }
+    });
+    const result = simulate(fighter, 2, 2000);
+    expect(result.combatState.enemyHp).toBe(90);
+    expect(result.combatState.enemyRegenClock).toBe(0);
+  });
+
   it('nie przekracza maksymalnego HP i resetuje licznik po pokonaniu potwora', () => {
     const target = mob({ hp: 100, damageMin: 0, damageMax: 0, regenCycle: 1, regenPercent: 100, drops: [] });
     const fighter = character({
@@ -1311,6 +1322,16 @@ describe('walki z bossami', () => {
       regenCycle: 29, regenPercent: 32
     }]);
     expect(enriched).toMatchObject({ regenCycle: 29, regenPercent: 32, battleType: 'MELEE' });
+  });
+
+  it('wstrzymuje regenerację bossa, gdy działa trucizna', () => {
+    const now = 100_000;
+    const regeneratingBoss = { ...boss, hp: 100, attack_min: 0, attack_max: 0, regenCycle: 2, regenPercent: 10 };
+    const started = startBossFight(character({ hp: 100_000, maxHp: 100_000 }), regeneratingBoss, now);
+    const poisoned = { ...started, activeBossFight: { ...started.activeBossFight!, bossHp: 90, playerStunSeconds: 100, poisonSeconds: 3 } };
+    const result = simulateBossFight(poisoned, regeneratingBoss, 2, now + 2_000);
+    expect(result.activeBossFight?.bossHp).toBe(90);
+    expect(result.activeBossFight?.bossRegenClock).toBe(0);
   });
 
   it('regeneruje HP bossa według regenCycle i regenPercent z mob_proto', () => {
