@@ -652,7 +652,7 @@ export function grantExp(c: CharacterSave, amount: number, at: number): Characte
   const spentExp = BigInt(levelsGained) * (80n + 45n * BigInt(safeLevel)) +
     45n * BigInt(levelsGained) * BigInt(levelsGained - 1) / 2n;
   const remainingExp = Number(BigInt(availableExp) - spentExp);
-  const levelsWithStatusPoints = Math.max(0, Math.min(90, safeLevel + levelsGained) - safeLevel);
+  const levelsWithStatusPoints = Math.max(0, Math.min(91, safeLevel + levelsGained) - safeLevel);
   const next: CharacterSave = {
     ...c,
     level: safeLevel + levelsGained,
