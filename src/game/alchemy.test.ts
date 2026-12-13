@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   activateDragonSoulSet, activeDragonSoulBonuses, autoConvertDragonSoulFragments, DRAGON_SOUL_DAILY_FRAGMENT_LIMIT,
-  DRAGON_SOUL_FRAGMENT_VNUM, emptyAlchemySave, equipDragonSoul, exchangeDragonSoulFragments, autoConvertDragonSoulFragments, openBossCor, BOSS_COR_DRACONIS_NAME,
+  DRAGON_SOUL_FRAGMENT_VNUM, emptyAlchemySave, equipDragonSoul, exchangeDragonSoulFragments, openBossCor, BOSS_COR_DRACONIS_NAME,
   nextDragonSoulDailyReset, openRawCor, RAW_COR_DRACONIS_VNUM, unequipDragonSoul, dragonSoulBonusValue
 } from './alchemy';
 import type { InventoryEntry } from '../database/db';
@@ -82,7 +82,7 @@ describe('Dragon Soul alchemy', () => {
   it('automatically converts every ten unexpired fragments into raw Cor', () => {
     const now = 9000;
     const inventory: InventoryEntry[] = [{ id: 'fragments', name: 'Odłamek Smocz. Kamienia', quantity: 25, source: 'server-proto', vnum: DRAGON_SOUL_FRAGMENT_VNUM, expiresAt: now + 60_000 }];
-    const result = autoConvertDragonSoulFragments(inventory, now);
+    const result = autoConvertDragonSoulFragments(inventory, emptyAlchemySave(now), 30, now);
     expect(result.corCreated).toBe(2);
     expect(result.inventory.filter(item => item.vnum === RAW_COR_DRACONIS_VNUM).reduce((sum, item) => sum + item.quantity, 0)).toBe(2);
     expect(result.inventory.find(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM)?.quantity).toBe(5);
