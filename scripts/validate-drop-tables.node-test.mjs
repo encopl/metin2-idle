@@ -39,6 +39,14 @@ test('drop metadata and import report match the committed source data', () => {
   assert.deepEqual(drops.meta.counts.groupsByType, report.counts.groupsByType);
 });
 
+test('drop report describes executable level-limit groups accurately', () => {
+  const note = report.note ?? '';
+  assert.match(note, /limit groups only when a verified player-level threshold exists/);
+  assert.match(note, /null groups remain archived and non-executable/);
+  assert.equal(runtimeGroups.filter(group => group.type === 'limit').length, levelLimits.records.length);
+  assert.equal(runtimeGroups.filter(group => group.type === 'limit').length, 71);
+});
+
 test('every executable drop/kill/limit entry references a real, available proto item', () => {
   for (const group of runtimeGroups) {
     for (const entry of group.entries) {
