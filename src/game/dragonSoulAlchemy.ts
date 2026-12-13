@@ -176,7 +176,6 @@ function refineDragonSoul(
     // Invalid legacy stacks are never counted or consumed as refinement materials.
     const isSelected = item.id === entryId;
     const validMaterial = isSelected || (
-      item.expiresAt === undefined &&
       (item.refineLevel ?? 0) === 0 &&
       !item.dragonSoulAdditionalApplies?.length
     );
