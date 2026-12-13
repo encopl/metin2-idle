@@ -574,7 +574,7 @@ export default function App() {
   }
     const nav: {id:Tab,label:string,icon:string}[] = [{id:'postac',label:'Postać',icon:'♟'},{id:'wyprawy',label:'Wyprawy',icon:'⚔'},{id:'ekwipunek',label:'Ekwipunek',icon:'▦'},{id:'alchemia',label:'Alchemia',icon:'💎'},{id:'bestiariusz',label:'Bestiariusz',icon:'☠'},{id:'questy',label:'Questy',icon:'📜'},{id:'biolog',label:'Biolog',icon:'🧪'},{id:'swiat',label:'Świat',icon:'🌍'},{id:'ustawienia',label:'Opcje',icon:'⚙'}];
   const alchemySave = normalizeAlchemySave(character?.alchemy, now);
-  const alchemyFragments = character?.inventory.reduce((sum, item) => sum + (item.vnum === DRAGON_SOUL_FRAGMENT_VNUM ? item.quantity : 0), 0) ?? 0;
+  const alchemyFragments = character?.inventory.reduce((sum, item) => sum + (item.vnum === DRAGON_SOUL_FRAGMENT_VNUM && (item.expiresAt === undefined || item.expiresAt > now) ? item.quantity : 0), 0) ?? 0;
   const rawCorCount = character?.inventory.reduce((sum, item) => sum + (item.vnum === RAW_COR_DRACONIS_VNUM ? item.quantity : 0), 0) ?? 0;
   const alchemyDailyUsed = alchemySave.dailyResetAt > now ? alchemySave.dailyFragmentsExchanged : 0;
   const equippedAlchemyStone = (type: typeof DRAGON_SOUL_TYPES[number]['type']) => {
