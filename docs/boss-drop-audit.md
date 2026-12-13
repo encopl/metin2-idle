@@ -19,7 +19,7 @@ Grupy są przypisywane do bossa wyłącznie przez dokładne porównanie `drop_ta
 | Wszystkie grupy dropu powiązane z VNUM bossów | 82 |
 | Obsługiwane grupy `drop` i `kill` | 54 |
 | Bossy z co najmniej jedną obsługiwaną grupą | 43 |
-| Wpisy przedmiotów w obsługiwanych grupach | 905 |
+| Wpisy przedmiotów w obsługiwanych grupach | 882 |
 | Grupy typu `limit` pominięte | 7 |
 | Grupy z typem `null` pominięte | 21 |
 
