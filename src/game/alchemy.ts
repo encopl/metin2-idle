@@ -71,7 +71,7 @@ export type FragmentExchangeResult =
   | { ok: false; reason: 'level' | 'missing-fragments'; inventory: InventoryEntry[]; alchemy: AlchemySave; corCreated: 0 };
 export function exchangeDragonSoulFragments(input: { level: number; inventory: InventoryEntry[]; alchemy?: AlchemySave; now: number }): FragmentExchangeResult {
   const alchemy = normalizeAlchemySave(input.alchemy, input.now);
-  if (input.level < 30) return { ok: false, reason: 'level', inventory: input.inventory, alchemy, corCreated: 0 };
+  // No minimum character level: fragments convert as soon as a full bundle exists.
   const inventory = consumeVnum(input.inventory, DRAGON_SOUL_FRAGMENT_VNUM, DRAGON_SOUL_FRAGMENTS_PER_COR, input.now);
   if (!inventory) return { ok: false, reason: 'missing-fragments', inventory: input.inventory, alchemy, corCreated: 0 };
   return {
