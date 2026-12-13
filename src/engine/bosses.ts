@@ -1,5 +1,6 @@
 import type { BossFightSave, BossRecord, CharacterSave, MobCombatTarget, MobDropEntry, MobDropGroup } from '../database/db';
 import { applyMobWeaponResistance, characterBonuses, equipmentApplyResistance, IDLE_BALANCE, metin2CombatChance, mobWeaponResistance, POISON_LEVEL_ADJUST, rollDropGroups } from './idle';
+import { activeDragonSoulBonuses } from '../game/alchemy';
 import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
 import { isUnavailableItemVnum } from '../game/itemRules';
@@ -154,10 +155,11 @@ export function bossElementResistance(c: CharacterSave, boss: BossRecord): numbe
   if (!boss.element) return 0;
   const applyType = ELEMENT_RESIST_APPLY[boss.element];
   if (!applyType) return 0;
-  const total = Object.values(c.equipment ?? {}).reduce((sum, item) =>
+  const equipmentTotal = Object.values(c.equipment ?? {}).reduce((sum, item) =>
     sum + (item?.applies ?? []).reduce((value, apply) =>
       value + (apply.type === applyType && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
-  return Math.max(0, Math.min(BOSS_MAX_ELEMENTAL_RESISTANCE, total));
+  const alchemyTotal = activeDragonSoulBonuses(c.alchemy, c.inventory).resistances[boss.element];
+  return Math.max(0, Math.min(BOSS_MAX_ELEMENTAL_RESISTANCE, equipmentTotal + alchemyTotal));
 }
 
 export function applyBossElementResistance(incomingDamage: number, resistancePercent: number): number {
