@@ -349,40 +349,23 @@ export default function App() {
         message = `Brak zweryfikowanej receptury refine_proto dla RefineSet ${proto.refineSet}. Ulepszanie zostało zablokowane, aby nie zgadywać kosztów ani szans.`;
         return current;
       }
-      {
-        if (recipe.materials.some(material => material.vnum === entry.vnum)) {
-          message = 'Receptura materiałów koliduje z ulepszanym przedmiotem. Próba została zablokowana.'; return current;
-        }
-        const afterMaterials = consumeRefineMaterials(current.inventory, recipe.materials);
-        if (!afterMaterials) { message = 'Brakuje materiałów wymaganych przez recepturę RefineSet ' + recipe.refineSet + '.'; return current; }
-        const result = attemptImportedRefinement(recipe, current.yang, roll);
-        if (!result.ok) { message = result.reason; return current; }
-        let inventory = afterMaterials.map(item => item.id === entry.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
-        if (result.success) {
-          inventory = addInventoryUnitSafely(inventory, {
-            id: '', name: nextProto.name ?? `Przedmiot ${nextProto.id}`, quantity: 1,
-            source: 'server-proto', vnum: nextProto.id, refineLevel: level + 1
-          }, { stackable: false });
-        }
-        message = result.success
-          ? `Ulepszanie udane: ${nextProto.name ?? 'przedmiot'} +${level + 1}. Zużyto materiały i ${fmt(result.yangSpent)} Yang.`
-          : 'Ulepszanie nieudane. Zgodnie ze standardowym TMP4 przedmiot bazowy został zniszczony; materiały i Yang zostały zużyte.';
-        return { ...current, inventory, yang: current.yang - result.yangSpent, lastSimulatedAt: Date.now() };
+      if (recipe.materials.some(material => material.vnum === entry.vnum)) {
+        message = 'Receptura materiałów koliduje z ulepszanym przedmiotem. Próba została zablokowana.'; return current;
       }
-      const step = refineStep(level);
-      if (!step) { message = 'Przedmiot osiągnął maksymalny poziom +9.'; return current; }
-      const result = attemptRefinement(level, current.yang);
+      const afterMaterials = consumeRefineMaterials(current.inventory, recipe.materials);
+      if (!afterMaterials) { message = 'Brakuje materiałów wymaganych przez recepturę RefineSet ' + recipe.refineSet + '.'; return current; }
+      const result = attemptImportedRefinement(recipe, current.yang, roll);
       if (!result.ok) { message = result.reason; return current; }
-      let inventory = current.inventory.map(item => item.id === entry.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
+      let inventory = afterMaterials.map(item => item.id === entry.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
       if (result.success) {
         inventory = addInventoryUnitSafely(inventory, {
           id: '', name: nextProto.name ?? `Przedmiot ${nextProto.id}`, quantity: 1,
-          source: 'server-proto', vnum: nextProto.id, refineLevel: result.nextLevel
+          source: 'server-proto', vnum: nextProto.id, refineLevel: level + 1
         }, { stackable: false });
-      } else {
-        inventory = addInventoryUnitSafely(inventory, { ...entry, id: '', quantity: 1, refineLevel: level }, { stackable: false });
       }
-      message = result.message;
+      message = result.success
+        ? `Ulepszanie udane: ${nextProto.name ?? 'przedmiot'} +${level + 1}. Zużyto materiały i ${fmt(result.yangSpent)} Yang.`
+        : 'Ulepszanie nieudane. Zgodnie ze standardowym TMP4 przedmiot bazowy został zniszczony; materiały i Yang zostały zużyte.';
       return { ...current, inventory, yang: current.yang - result.yangSpent, lastSimulatedAt: Date.now() };
     });
     if (next) setCharacter(next);
@@ -422,7 +405,6 @@ export default function App() {
       // alone links the next item in the chain.
       const nextProto = protoItems.find(item => item.id === proto.refine && item.type === proto.type);
       if (!nextProto || slotForItem(nextProto) !== slot) { message = 'Brak zgodnego przedmiotu docelowego w tej samej rodzinie i typie prototypu dla tego slotu.'; return current; }
-      const level = equipped.refineLevel ?? 0;
       const recipe = findRefineRecipe(refineRecipes, proto.refineSet);
       if (!recipe) {
         message = `Brak zweryfikowanej receptury refine_proto dla RefineSet ${proto.refineSet}. Ulepszanie wyposażenia zostało zablokowane.`;
@@ -430,18 +412,6 @@ export default function App() {
       }
       message = 'Ta receptura wymaga ulepszania z plecaka. Zdejmij przedmiot, aby użyć materiałów i reguł źródłowych.';
       return current;
-      const result = attemptRefinement(level, current.yang, roll);
-      if (!result.ok) { message = result.reason; return current; }
-      let equipment = { ...(current.equipment ?? {}) };
-      if (result.success) equipment = { ...equipment, [slot]: {
-        vnum: nextProto.id, name: nextProto.name ?? ('Przedmiot ' + nextProto.id), slot, refineLevel: result.nextLevel,
-        ...(slot === 'weapon' ? { weaponType: nextProto.subtype } : {}),
-        applies: nextProto.applies.filter(a => a.type !== 'APPLY_NONE' && typeof a.value === 'number' && a.value !== 0).map(a => ({ type: a.type, value: a.value as number })),
-        values: nextProto.values.map(value => typeof value === 'number' ? value : 0)
-      } };
-      const nextBase = { ...current, equipment, yang: current.yang - result.yangSpent, lastSimulatedAt: Date.now() };
-      message = result.message;
-      return { ...nextBase, ...clampVitalsToEquipment(nextBase) };
     });
     if (next) setCharacter(next);
     setMessage(message);
