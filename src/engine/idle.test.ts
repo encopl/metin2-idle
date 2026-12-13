@@ -865,7 +865,7 @@ describe('silnik walki i nagród', () => {
     const alchemy = equipDragonSoul(emptyAlchemySave(now), inventory, 'equipped-diamond')!;
     const result = simulate(character({ inventory, alchemy }), 0, now);
     expect(result.inventory.map(item => item.id)).toEqual(['equipped-diamond', 'bag-ruby']);
-    expect(characterBonuses(result).int).toBeGreaterThan(characterBonuses(character()).int);
+    expect(activeDragonSoulBonuses(result.alchemy, result.inventory, now).int).toBe(10);
   });
 
   it('upuszcza odłamek smoczego kamienia i automatycznie tworzy Cor po dziesiątym', () => {
