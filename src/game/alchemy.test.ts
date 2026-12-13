@@ -31,6 +31,33 @@ describe('Dragon Soul alchemy', () => {
     expect(result.inventory.find(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM)?.quantity).toBe(50);
   });
 
+  it('preserves unrelated expired inventory items during automatic fragment conversion', () => {
+    const now = 20_000;
+    const expiredPotion: InventoryEntry = {
+      id: 'expired-potion', name: 'Stara mikstura', quantity: 2,
+      source: 'server-proto', vnum: 27001, expiresAt: now - 1
+    };
+    const converted = autoConvertDragonSoulFragments([...fragments(10), expiredPotion], emptyAlchemySave(now), 1, now);
+    expect(converted.corCreated).toBe(1);
+    expect(converted.inventory).toContainEqual(expiredPotion);
+    expect(converted.inventory.find(item => item.vnum === RAW_COR_DRACONIS_VNUM)?.quantity).toBe(1);
+  });
+
+  it('preserves unrelated expired items during manual fragment exchange and Cor opening', () => {
+    const now = 30_000;
+    const expiredPotion: InventoryEntry = {
+      id: 'expired-potion', name: 'Stara mikstura', quantity: 1,
+      source: 'server-proto', vnum: 27001, expiresAt: now - 1
+    };
+    const exchanged = exchangeDragonSoulFragments({ level: 1, inventory: [...fragments(10), expiredPotion], now });
+    expect(exchanged.ok).toBe(true);
+    if (!exchanged.ok) return;
+    expect(exchanged.inventory).toContainEqual(expiredPotion);
+    const opened = openRawCor({ inventory: [...exchanged.inventory, expiredPotion], now, random: () => 0 });
+    expect(opened.ok).toBe(true);
+    expect(opened.inventory).toContainEqual(expiredPotion);
+  });
+
   it('automatically converts all complete bundles regardless of legacy daily counters', () => {
     const now = 12_000;
     const inventory = fragments(120);
