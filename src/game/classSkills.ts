@@ -17,8 +17,10 @@ export function skillAttributeDamageMultiplier(character: CharacterSave): number
   const equipmentPoints = Object.values(character.equipment ?? {}).reduce((sum, item) =>
     sum + (item?.applies ?? []).reduce((value, apply) =>
       value + (apply.type === scaling.apply && Number.isFinite(apply.value) ? apply.value : 0), 0), 0);
+  const alchemy = activeDragonSoulBonuses(character.alchemy, character.inventory ?? []);
+  const alchemyPoints = scaling.key === 'str' ? alchemy.str : scaling.key === 'int' ? alchemy.int : scaling.key === 'dex' ? alchemy.dex : alchemy.vit;
   const current = character.status?.[scaling.key] ?? scaling.base;
-  const investedPoints = Math.max(0, current + equipmentPoints - scaling.base);
+  const investedPoints = Math.max(0, current + equipmentPoints + alchemyPoints - scaling.base);
   return 1 + investedPoints * SKILL_ATTRIBUTE_DAMAGE_PER_POINT;
 }
 
