@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+import { combineDragonSoulStones, dragonSoulStoneForVnum, DRAGON_SOUL_GRADES, DRAGON_SOUL_TYPES } from './dragonSoulAlchemy';
+
+describe('Smocza Alchemia', () => {
+  it('maps all six proto stone families and five grades to their real VNUMs', () => {
+    expect(DRAGON_SOUL_TYPES.map(type => type.baseVnum)).toEqual([110000, 120000, 130000, 140000, 150000, 160000]);
+    expect(DRAGON_SOUL_GRADES.map(grade => grade.vnumOffset)).toEqual([0, 1000, 2000, 3000, 4000]);
+    expect(dragonSoulStoneForVnum(110000)).toMatchObject({ type: 'diamond', grade: 0, name: 'Surowy Smoczy Diament', nextVnum: 111000 });
+    expect(dragonSoulStoneForVnum(164000)).toMatchObject({ type: 'onyx', grade: 4, name: 'Legendarny Smoczy Onyks', nextVnum: null });
+    expect(dragonSoulStoneForVnum(30270)).toBeNull();
+  });
+
+  it('combines three identical stones into one next-grade stone', () => {
+    const inventory = [{ id: 'rough-ruby', name: 'Surowy Smoczy Rubin', quantity: 5, source: 'server-proto' as const, vnum: 120000 }];
+    const result = combineDragonSoulStones(inventory, 'rough-ruby');
+    expect(result.result).toMatchObject({ vnum: 121000, grade: 1, name: 'Szlifowany Smoczy Rubin' });
+    expect(result.inventory).toHaveLength(2);
+    expect(result.inventory.find(item => item.vnum === 120000)?.quantity).toBe(2);
+    expect(result.inventory.find(item => item.vnum === 121000)?.quantity).toBe(1);
+  });
+
+  it('does not consume stones if fewer than three or at maximum grade', () => {
+    const few = [{ id: 'few', name: 'Surowy Smoczy Rubin', quantity: 2, source: 'server-proto' as const, vnum: 120000 }];
+    expect(combineDragonSoulStones(few, 'few')).toMatchObject({ inventory: few, result: null, reason: 'quantity' });
+    const max = [{ id: 'max', name: 'Legendarny Smoczy Rubin', quantity: 3, source: 'server-proto' as const, vnum: 124000 }];
+    expect(combineDragonSoulStones(max, 'max')).toMatchObject({ inventory: max, result: null, reason: 'max-grade' });
+  });
+
+  it('rejects missing inventory entries and non-Dragon-Soul items safely', () => {
+    const junk = [{ id: 'junk', name: 'Odłamek Smoczego Kamienia', quantity: 10, source: 'server-proto' as const, vnum: 30270 }];
+    expect(combineDragonSoulStones(junk, 'missing')).toMatchObject({ inventory: junk, reason: 'missing' });
+    expect(combineDragonSoulStones(junk, 'junk')).toMatchObject({ inventory: junk, reason: 'missing' });
+  });
+});
