@@ -19,7 +19,7 @@ export interface BossDropTableRow {
 
 export function enrichBossesWithProto<T extends BossRecord>(
   bosses: T[],
-  mobs: Pick<MobCombatTarget, 'id' | 'battleType' | 'resistances' | 'enchant'>[]
+  mobs: Pick<MobCombatTarget, 'id' | 'battleType' | 'resistances' | 'enchant' | 'regenCycle' | 'regenPercent'>[]
 ): T[] {
   const byId = new Map(mobs.map(mob => [mob.id, mob]));
   return bosses.map(boss => {
@@ -31,8 +31,8 @@ export function enrichBossesWithProto<T extends BossRecord>(
       Object.entries(resistances).every(([key, value]) => current[key] === value);
     const enchant = mob.enchant ?? null;
     const sameEnchant = JSON.stringify(boss.enchant ?? null) === JSON.stringify(enchant);
-    if (boss.battleType === mob.battleType && sameResistances && sameEnchant) return boss;
-    return { ...boss, battleType: mob.battleType, resistances, enchant };
+    if (boss.battleType === mob.battleType && boss.regenCycle === mob.regenCycle && boss.regenPercent === mob.regenPercent && sameResistances && sameEnchant) return boss;
+    return { ...boss, battleType: mob.battleType, regenCycle: mob.regenCycle, regenPercent: mob.regenPercent, resistances, enchant };
   });
 }
 
@@ -281,6 +281,19 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
           break;
         }
       }
+    }
+    if (fight.bossHp < boss.hp!) {
+      const regenCycle = Number.isSafeInteger(boss.regenCycle) ? Math.max(1, boss.regenCycle!) : 0;
+      const regenPercent = Number.isSafeInteger(boss.regenPercent) ? Math.max(0, boss.regenPercent!) : 0;
+      if (regenCycle > 0) {
+        fight.bossRegenClock = (fight.bossRegenClock ?? 0) + 1;
+        if (fight.bossRegenClock >= regenCycle) {
+          fight.bossRegenClock = 0;
+          fight.bossHp = Math.min(boss.hp!, fight.bossHp + Math.max(1, Math.floor(boss.hp! * regenPercent / 100)));
+        }
+      }
+    } else {
+      fight.bossRegenClock = 0;
     }
     if (fight.effectClock >= 3) {
       fight.effectClock = 0;
