@@ -51,6 +51,22 @@ test('every executable drop/kill/limit entry references a real, available proto 
   }
 });
 
+test('nazwy wszystkich wpisów dropu są zgodne z item_proto po dokładnym VNUM', () => {
+  const nameByVnum = new Map(items.records
+    .filter(item => Number.isSafeInteger(item.id))
+    .map(item => [item.id, item.name]));
+  let checked = 0;
+  for (const group of drops.records) {
+    for (const entry of group.entries) {
+      const protoName = nameByVnum.get(entry.itemVnum);
+      if (protoName === undefined) continue;
+      assert.equal(entry.itemName, protoName, `nazwa itemu VNUM ${entry.itemVnum} w grupie mob ${group.mobId}`);
+      checked++;
+    }
+  }
+  assert.equal(checked, 4342);
+});
+
 test('executable groups have safe trigger data, level gates and known source group types', () => {
   const allowedTypes = new Set(['drop', 'kill', 'limit', null]);
   for (const group of drops.records) {
