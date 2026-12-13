@@ -10,7 +10,7 @@ import { skillForSpecialization, skillsForSpecialization, skillProgressFor } fro
 import { masteryFromBookSuccesses, masteryFromSpiritStoneSuccesses, SKILL_BOOK_SUCCESS_CHANCE, SKILL_BOOK_VNUM, SKILL_BOOKS_TO_GRAND_MASTER, SPIRIT_STONE_SUCCESS_CHANCE, SPIRIT_STONE_VNUM, SPIRIT_STONES_TO_PERFECT, skillItemCooldownMs, BASIC_SKILL_POINT_CAP } from './game/skillProgression';
 import { initialStatus, type StatusKey, STATUS_LIMIT } from './game/status';
 import { companionForId, COMPANIONS, PET_CHEST_TOTAL_DROP_CHANCE } from './game/companions';
-import { attemptRefinement, hasRefinePath, refineStep } from './game/refinement';
+import { hasRefinePath, refineStep } from './game/refinement';
 import { attemptImportedRefinement, consumeRefineMaterials, findRefineRecipe, loadRefineRecipes, type RefineRecipe } from './game/refineRecipes';
 import { attemptScrollRefinement, refineScrollKindFromProto } from './game/refineScrollUsage';
 import { resolveRefineScrollRule } from './game/refineScrolls';
