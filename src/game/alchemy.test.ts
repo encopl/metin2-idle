@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   activateDragonSoulSet, activeDragonSoulBonuses, DRAGON_SOUL_DAILY_FRAGMENT_LIMIT,
-  DRAGON_SOUL_FRAGMENT_VNUM, emptyAlchemySave, equipDragonSoul, exchangeDragonSoulFragments,
+  DRAGON_SOUL_FRAGMENT_VNUM, emptyAlchemySave, equipDragonSoul, exchangeDragonSoulFragments, autoConvertDragonSoulFragments, openBossCor, BOSS_COR_DRACONIS_NAME,
   nextDragonSoulDailyReset, openRawCor, RAW_COR_DRACONIS_VNUM, unequipDragonSoul, dragonSoulBonusValue
 } from './alchemy';
 import type { InventoryEntry } from '../database/db';
@@ -63,6 +63,31 @@ describe('Dragon Soul alchemy', () => {
     const exchanged = exchangeDragonSoulFragments({ level: 30, inventory: mixed, now });
     expect(exchanged.ok).toBe(true);
     if (exchanged.ok) expect(exchanged.inventory.some(item => item.id === 'expired')).toBe(false);
+  });
+
+  it('automatically converts every ten unexpired fragments into raw Cor', () => {
+    const now = 9000;
+    const inventory: InventoryEntry[] = [{ id: 'fragments', name: 'Odłamek Smocz. Kamienia', quantity: 25, source: 'server-proto', vnum: DRAGON_SOUL_FRAGMENT_VNUM, expiresAt: now + 60_000 }];
+    const result = autoConvertDragonSoulFragments(inventory, now);
+    expect(result.corCreated).toBe(2);
+    expect(result.inventory.filter(item => item.vnum === RAW_COR_DRACONIS_VNUM).reduce((sum, item) => sum + item.quantity, 0)).toBe(2);
+    expect(result.inventory.find(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM)?.quantity).toBe(5);
+  });
+
+  it('opens boss Cor into a legendary-or-better-class stone and consumes one Cor', () => {
+    const inventory: InventoryEntry[] = [{ id: 'boss-cor', name: BOSS_COR_DRACONIS_NAME, quantity: 2, source: 'game-balance' }];
+    const rolls = [0.995, 0.2, 0.5];
+    const result = openBossCor(inventory, () => rolls.shift() ?? 0);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.stone.grade).toBe(4);
+    expect(result.stone.vnum).toBe(124005);
+    expect(result.inventory.find(item => item.name === BOSS_COR_DRACONIS_NAME)?.quantity).toBe(1);
+    expect(result.inventory).toContainEqual(expect.objectContaining({ vnum: 124005, quantity: 1 }));
+  });
+
+  it('does not open a boss Cor when none is owned', () => {
+    expect(openBossCor([]).ok).toBe(false);
   });
 
   it('requires level 30 and ten fragments for the daily exchange', () => {
