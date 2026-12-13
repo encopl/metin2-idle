@@ -1,5 +1,6 @@
 import { db, type CharacterSave, type EquipmentSlot, type EquippedItem, type InventoryEntry, type BattleEvent, type MobCombatTarget, type SkillProgressSave } from './db';
 import { initialStatus, statusPointsForLevel, type CharacterStatus } from '../game/status';
+import { isUnavailableItemVnum } from '../game/itemRules';
 
 const equipmentSlots: EquipmentSlot[] = ['weapon', 'body', 'head', 'shield', 'bracelet', 'boots', 'necklace', 'earrings', 'belt'];
 const classSpecs: Record<CharacterSave['classId'], string[]> = {
@@ -31,7 +32,7 @@ function readInventory(value: unknown): InventoryEntry[] {
       throw new Error('Plik zawiera nieprawidłowy przedmiot w plecaku.');
     }
     return { id: entry.id, name: entry.name, quantity: entry.quantity, source: entry.source, ...(typeof entry.vnum === 'number' ? { vnum: entry.vnum } : {}) };
-  });
+  }).filter(entry => !isUnavailableItemVnum(entry.vnum) && !/^(ksi[eę]ga|opaska) zapomnienia$/i.test(entry.name.trim()));
 }
 
 function readEquipment(value: unknown): CharacterSave['equipment'] {
@@ -45,6 +46,7 @@ function readEquipment(value: unknown): CharacterSave['equipment'] {
       !requiredText(raw.name) || raw.slot !== slot || !Array.isArray(raw.applies) || !Array.isArray(raw.values)) {
       throw new Error('Plik zawiera nieprawidłowy założony przedmiot.');
     }
+    if (isUnavailableItemVnum(raw.vnum as number) || /^(ksi[eę]ga|opaska) zapomnienia$/i.test(String(raw.name).trim())) continue;
     const applies = raw.applies.map(apply => {
       if (!isRecord(apply) || !requiredText(apply.type) || typeof apply.value !== 'number' || !Number.isFinite(apply.value)) {
         throw new Error('Plik zawiera nieprawidłowy bonus wyposażenia.');
