@@ -193,6 +193,13 @@ describe('Dragon Soul alchemy', () => {
     expect(activeDragonSoulBonuses(active, inventory, now).resistances).toEqual({ ice: 16, fire: 16, wind: 16, earth: 16, lightning: 16, dark: 16 });
   });
 
+  it('keeps equipped Dragon Soul stones active even if legacy expiry timestamps are in the past', () => {
+    const now = 9000;
+    const expiredStone: InventoryEntry[] = [{ id: 'expired-diamond', name: 'Diament', quantity: 1, source: 'server-proto', vnum: 110000, expiresAt: now - 1 }];
+    const equipped = equipDragonSoul(emptyAlchemySave(now), expiredStone, 'expired-diamond')!;
+    expect(activeDragonSoulBonuses(equipped, expiredStone, now).int).toBe(10);
+  });
+
   it('applies equipped primary bonuses permanently without wheel activation', () => {
     const now = 3000;
     const cor: InventoryEntry[] = [{ id: 'cor', name: 'Cor Draconis (surowe)', quantity: 1, source: 'server-proto', vnum: RAW_COR_DRACONIS_VNUM }];
