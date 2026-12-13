@@ -136,6 +136,83 @@ function readTimedExpeditionBuffs(value: unknown, now: number): NonNullable<Char
   return [...result.values()];
 }
 
+function readStringIds(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.filter((id): id is string => requiredText(id) && id.length <= 160))].slice(0, 2000);
+}
+
+function readStoryQuests(value: unknown): NonNullable<CharacterSave['storyQuests']> {
+  if (!isRecord(value)) return { activeQuestId: null, progress: 0, completedIds: [] };
+  const decisions = isRecord(value.decisions)
+    ? Object.fromEntries(Object.entries(value.decisions)
+        .filter(([id, choice]) => requiredText(id) && id.length <= 160 && requiredText(choice) && choice.length <= 160)
+        .slice(0, 200))
+    : {};
+  return {
+    activeQuestId: value.activeQuestId === null || value.activeQuestId === undefined
+      ? null : requiredText(value.activeQuestId) ? value.activeQuestId.slice(0, 160) : null,
+    progress: Math.min(1_000_000, safeInteger(value.progress, 0)),
+    completedIds: readStringIds(value.completedIds),
+    pendingDecisionId: value.pendingDecisionId === null || value.pendingDecisionId === undefined
+      ? null : requiredText(value.pendingDecisionId) ? value.pendingDecisionId.slice(0, 160) : null,
+    decisions
+  };
+}
+
+function readSideQuests(value: unknown): NonNullable<CharacterSave['sideQuests']> {
+  if (!isRecord(value)) return { activeQuestId: null, progress: 0, completedIds: [] };
+  return {
+    activeQuestId: value.activeQuestId === null || value.activeQuestId === undefined
+      ? null : requiredText(value.activeQuestId) ? value.activeQuestId.slice(0, 160) : null,
+    progress: Math.min(1_000_000, safeInteger(value.progress, 0)),
+    completedIds: readStringIds(value.completedIds)
+  };
+}
+
+function readCampaign(value: unknown): NonNullable<CharacterSave['campaign']> {
+  if (!isRecord(value)) return { completedChapterIds: [], activeChapterId: null, progress: 0 };
+  return {
+    completedChapterIds: readStringIds(value.completedChapterIds),
+    activeChapterId: value.activeChapterId === null || value.activeChapterId === undefined
+      ? null : requiredText(value.activeChapterId) ? value.activeChapterId.slice(0, 160) : null,
+    progress: Math.min(1_000_000, safeInteger(value.progress, 0))
+  };
+}
+
+function readHuntQuests(value: unknown): NonNullable<CharacterSave['huntQuests']> {
+  if (!isRecord(value)) return { active: null, completedIds: [] };
+  const raw = value.active;
+  let active: CharacterSave['huntQuests'] extends { active: infer T } ? T : never = null;
+  if (isRecord(raw) && requiredText(raw.id) && requiredText(raw.mobName) &&
+      Number.isSafeInteger(raw.mobId) && (raw.mobId as number) > 0 &&
+      Number.isSafeInteger(raw.mobLevel) && (raw.mobLevel as number) >= 1 &&
+      Number.isSafeInteger(raw.requiredKills) && (raw.requiredKills as number) > 0 &&
+      Number.isSafeInteger(raw.progress) && (raw.progress as number) >= 0 &&
+      Number.isSafeInteger(raw.rewardExp) && (raw.rewardExp as number) >= 0 &&
+      Number.isSafeInteger(raw.rewardYang) && (raw.rewardYang as number) >= 0) {
+    active = {
+      id: raw.id.slice(0, 160),
+      mobId: raw.mobId as number,
+      mobName: raw.mobName.slice(0, 120),
+      mobLevel: raw.mobLevel as number,
+      requiredKills: Math.min(100_000, raw.requiredKills as number),
+      progress: Math.min(raw.requiredKills as number, raw.progress as number),
+      rewardExp: raw.rewardExp as number,
+      rewardYang: raw.rewardYang as number
+    };
+  }
+  return { active, completedIds: readStringIds(value.completedIds) };
+}
+
+function readAchievements(value: unknown): NonNullable<CharacterSave['achievements']> {
+  if (!isRecord(value)) return { unlockedIds: [], claimedIds: [], claimedItemIds: [] };
+  return {
+    unlockedIds: readStringIds(value.unlockedIds),
+    claimedIds: readStringIds(value.claimedIds),
+    claimedItemIds: readStringIds(value.claimedItemIds)
+  };
+}
+
 function readBiologist(value: unknown): BiologistSave {
   if (value === undefined || value === null) return emptyBiologistSave();
   if (!isRecord(value)) throw new Error('Plik zawiera nieprawidłowy postęp Biologa.');
@@ -310,6 +387,11 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     inventory,
     alchemy,
     biologist: readBiologist(raw.biologist),
+    huntQuests: readHuntQuests(raw.huntQuests),
+    campaign: readCampaign(raw.campaign),
+    storyQuests: readStoryQuests(raw.storyQuests),
+    sideQuests: readSideQuests(raw.sideQuests),
+    achievements: readAchievements(raw.achievements),
     equipment,
     timedExpeditionBuffs: readTimedExpeditionBuffs(raw.timedExpeditionBuffs, now),
     expedition,
