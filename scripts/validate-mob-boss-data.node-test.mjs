@@ -39,6 +39,23 @@ test('mob_proto ma 1334 rekordy i wyłącznie rozpoznane flagi ras/żywiołów',
   }
 });
 
+test('statystyki walki mob_proto są liczbami całkowitymi i mają poprawne zakresy', () => {
+  const nonNegativeFields = ['hp', 'damageMin', 'damageMax', 'defense', 'exp', 'goldMin', 'goldMax'];
+  for (const mob of proto.records) {
+    for (const field of nonNegativeFields) {
+      const value = mob[field];
+      assert.ok(value === null || (Number.isSafeInteger(value) && value >= 0),
+        `Nieprawidłowe ${field} mob VNUM ${mob.id}: ${value}`);
+    }
+    if (mob.damageMin !== null && mob.damageMax !== null) {
+      assert.ok(mob.damageMin <= mob.damageMax, `damageMin > damageMax mob VNUM ${mob.id}`);
+    }
+    if (mob.goldMin !== null && mob.goldMax !== null) {
+      assert.ok(mob.goldMin <= mob.goldMax, `goldMin > goldMax mob VNUM ${mob.id}`);
+    }
+  }
+});
+
 test('mob_proto zawiera bezpieczne wartości regeneracji HP dla symulacji walki', () => {
   for (const mob of proto.records) {
     assert.ok(Number.isSafeInteger(mob.regenCycle) && mob.regenCycle >= 0, `Nieprawidłowy regenCycle mob VNUM ${mob.id}`);
