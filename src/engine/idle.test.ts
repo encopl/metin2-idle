@@ -1241,9 +1241,11 @@ describe('walki z bossami', () => {
       inventory: [{ id: 'existing', name: 'Skrzynia bossa', quantity: 3, source: 'server-proto', vnum: 500 }]
     }), bossWithDrops, 1000);
     const result = simulateBossFight(started, bossWithDrops, 2, 3000);
-    expect(result.inventory).toHaveLength(1);
-    expect(result.inventory[0]).toMatchObject({ vnum: 500, quantity: 5 });
+    expect(result.inventory).toHaveLength(2);
+    expect(result.inventory.find(item => item.vnum === 500)).toMatchObject({ vnum: 500, quantity: 5 });
+    expect(result.inventory.find(item => item.name === 'Cor Draconis (boss)')).toMatchObject({ quantity: 1, source: 'game-balance' });
     expect(result.battleLog.some(event => event.kind === 'loot' && event.text.includes('Skrzynia bossa ×2'))).toBe(true);
+    expect(result.battleLog.some(event => event.kind === 'loot' && event.text.includes('Cor Draconis (boss) ×1'))).toBe(true);
     expect(result.exp).toBe(10);
     expect(result.yang).toBe(5);
   });
@@ -1251,8 +1253,8 @@ describe('walki z bossami', () => {
   it('nie przyznaje wymyślonych przedmiotów bossowi bez obsługiwanej tabeli dropu', () => {
     const noDropBoss = { ...boss, hp: 1, drops: [] };
     const result = simulateBossFight(startBossFight(character(), noDropBoss, 1000), noDropBoss, 2, 3000);
-    expect(result.inventory).toEqual([]);
-    expect(result.battleLog.some(event => event.kind === 'loot')).toBe(false);
+    expect(result.inventory).toEqual([expect.objectContaining({ name: 'Cor Draconis (boss)', quantity: 1, source: 'game-balance' })]);
+    expect(result.battleLog.some(event => event.kind === 'loot' && event.text.includes('Cor Draconis (boss) ×1'))).toBe(true);
   });
 
   it('odrzuca nieprawidłowe VNUM, ilości, szanse i killDrop w tabelach dropu', () => {
