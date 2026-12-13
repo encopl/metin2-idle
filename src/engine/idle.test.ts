@@ -4,7 +4,7 @@ import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFigh
 import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, combatChanceAfterResistance, rollDropGroups, rollMobDrops, rollYangReward, simulate, startExpedition, elapsedSimulationSeconds, expeditionRewards, applyExpeditionBonusReward, openPetChest, IDLE_BALANCE } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { emptyBiologistSave } from '../game/biologist';
-import { activateDragonSoulSet, activeDragonSoulBonuses, emptyAlchemySave, equipDragonSoul, BOSS_COR_DRACONIS_NAME } from '../game/alchemy';
+import { activeDragonSoulBonuses, emptyAlchemySave, equipDragonSoul, BOSS_COR_DRACONIS_NAME } from '../game/alchemy';
 import { dragonSoulStoneForVnum } from '../game/dragonSoulAlchemy';
 import { dodgeFromDexterity, initialStatus, statusBonuses } from '../game/status';
 
@@ -218,7 +218,7 @@ describe('odporności Smoczej Alchemii na krytyki i przebicie', () => {
     const now = Date.now();
     let alchemy = emptyAlchemySave(now);
     alchemy = equipDragonSoul(alchemy, inventory, 'onyx-resist')!;
-    const active = character({ inventory, alchemy: activateDragonSoulSet(alchemy, now)! });
+    const active = character({ inventory, alchemy: alchemy });
     expect(characterBonuses(active).resistCriticalChance).toBe(10);
     expect(characterBonuses(active).resistPenetrateChance).toBe(10);
   });
@@ -855,6 +855,18 @@ describe('silnik walki i nagród', () => {
     expect(result.dropped).toHaveLength(1);
   });
 
+
+  it('preserves equipped and unequipped Dragon Soul stones after legacy expiry timestamps', () => {
+    const now = 90_000;
+    const inventory = [
+      { id: 'equipped-diamond', name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110000, expiresAt: now - 1 },
+      { id: 'bag-ruby', name: 'Rubin', quantity: 1, source: 'server-proto' as const, vnum: 120000, expiresAt: now - 1 }
+    ];
+    const alchemy = equipDragonSoul(emptyAlchemySave(now), inventory, 'equipped-diamond')!;
+    const result = simulate(character({ inventory, alchemy }), 0, now);
+    expect(result.inventory.map(item => item.id)).toEqual(['equipped-diamond', 'bag-ruby']);
+    expect(characterBonuses(result).int).toBeGreaterThan(characterBonuses(character()).int);
+  });
 
   it('upuszcza odłamek smoczego kamienia i automatycznie tworzy Cor po dziesiątym', () => {
     const now = 50_000;
