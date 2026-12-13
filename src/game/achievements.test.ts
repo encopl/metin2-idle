@@ -42,6 +42,6 @@ describe('osiągnięcia', () => {
   });
 
   it('inicjalizuje pusty zapis osiągnięć bez naruszania innych danych', () => {
-    expect(emptyAchievementSave()).toEqual({ unlockedIds: [] });
+    expect(emptyAchievementSave()).toEqual({ unlockedIds: [], claimedIds: [] });
   });
 });
