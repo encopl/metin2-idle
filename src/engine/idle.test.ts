@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
 import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, startBossFight } from './bosses';
-import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, combatChanceAfterResistance, rollDropGroups, rollMobDrops, rollYangReward, simulate, startExpedition, elapsedSimulationSeconds, expeditionRewards, applyExpeditionBonusReward, openPetChest, applyDragonSoulSteal, applyDragonSoulKillRecovery, grantExp, IDLE_BALANCE } from './idle';
+import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, combatChanceAfterResistance, rollDropGroups, rollMobDrops, rollYangReward, addYangReward, simulate, startExpedition, elapsedSimulationSeconds, expeditionRewards, applyExpeditionBonusReward, openPetChest, applyDragonSoulSteal, applyDragonSoulKillRecovery, grantExp, IDLE_BALANCE } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { emptyBiologistSave } from '../game/biologist';
 import { activeDragonSoulBonuses, emptyAlchemySave, equipDragonSoul, BOSS_COR_DRACONIS_NAME } from '../game/alchemy';
@@ -890,6 +890,16 @@ describe('silnik walki i nagród', () => {
     expect(rollYangReward(4, 6, () => Number.POSITIVE_INFINITY)).toBe(4);
   });
 
+  it('keeps Yang balances within the safe integer range for mob, boss and expedition rewards', () => {
+    expect(addYangReward(100, 25)).toBe(125);
+    expect(addYangReward(Number.MAX_SAFE_INTEGER - 2, 10)).toBe(Number.MAX_SAFE_INTEGER);
+    expect(addYangReward(Number.MAX_SAFE_INTEGER + 1, 10)).toBe(10);
+    expect(addYangReward(-10, 5)).toBe(5);
+    expect(addYangReward(10, Number.POSITIVE_INFINITY)).toBe(10);
+    expect(rollYangReward(Number.MAX_SAFE_INTEGER - 1, Number.MAX_SAFE_INTEGER, () => 0.99)).toBe(Number.MAX_SAFE_INTEGER);
+    expect(rollYangReward(0, Number.MAX_SAFE_INTEGER, () => 0.5)).toBe(0);
+  });
+
   it('nie przyznaje EXP ani dropu przy różnicy co najmniej 16 poziomów, ale przyznaje Yang', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const c = character({ level: 17, targetMob: mob({ level: 1 }) });
@@ -917,6 +927,21 @@ describe('silnik walki i nagród', () => {
     expect(result.exp).toBe(30);
     expect(result.inventory).toHaveLength(1);
     expect(result.inventory[0]).toMatchObject({ vnum: 200, quantity: 1, name: 'Testowy miecz' });
+  });
+
+  it('does not merge ordinary drops into timed or bonus-bearing Dragon Soul stacks', () => {
+    const protectedStacks = [
+      { id: 'expired', name: 'Stary przedmiot', quantity: 2, source: 'server-proto' as const, vnum: 200, expiresAt: 1 },
+      { id: 'stone', name: 'Diament z bonusem', quantity: 1, source: 'server-proto' as const, vnum: 200, dragonSoulAdditionalApplies: [{ type: 'MAGIC_ATT_GRADE', value: 15 }] }
+    ];
+    const result = rollDropGroups(protectedStacks, [{
+      type: 'drop', killDrop: null,
+      entries: [{ itemVnum: 200, itemName: 'Testowy przedmiot', quantity: 1, chanceRaw: 400, extraRaw: [] }]
+    }]);
+    expect(result.inventory).toHaveLength(3);
+    expect(result.inventory.find(item => item.id === 'expired')?.quantity).toBe(2);
+    expect(result.inventory.find(item => item.id === 'stone')?.quantity).toBe(1);
+    expect(result.inventory.find(item => item.id !== 'expired' && item.id !== 'stone')?.quantity).toBe(1);
   });
 
   it('pomija dropy z nieprawidłowym VNUM lub ilością', () => {
