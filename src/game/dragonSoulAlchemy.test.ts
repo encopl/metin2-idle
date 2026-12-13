@@ -381,7 +381,7 @@ describe('ochrona materiałów Smoczej Alchemii', () => {
       source: 'server-proto' as const, vnum: 110137, expiresAt: now - 1
     }));
     const step = refineDragonSoulStep(stepInventory, 'legacy-step-0', 30_000, () => 0.96);
-    expect(step.result).toMatchObject({ step: 1, vnum: 110237 });
+    expect(step.result).toMatchObject({ step: 2, vnum: 110237 });
     expect(step.yang).toBe(0);
     expect(step.inventory).toHaveLength(1);
     expect(step.inventory[0].expiresAt).toBeUndefined();
