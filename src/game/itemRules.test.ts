@@ -72,4 +72,11 @@ describe('stackowanie według flag proto', () => {
     expect(isStackableItem(undefined)).toBe(true);
     expect(isStackableItem(null)).toBe(true);
   });
+
+  it('nigdy nie scala broni ani wyposażenia bez flagi ANTI_STACK', () => {
+    expect(isStackableItem('ANTI_MUDANG', 'ITEM_WEAPON', 'WEAR_WEAPON')).toBe(false);
+    expect(isStackableItem('NONE', 'ITEM_ARMOR', 'WEAR_BODY')).toBe(false);
+    expect(isStackableItem('NONE', 'ITEM_USE', 'WEAR_WRIST')).toBe(false);
+    expect(isStackableItem('NONE', 'ITEM_USE', 'NONE')).toBe(true);
+  });
 });
