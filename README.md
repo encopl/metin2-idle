@@ -477,3 +477,11 @@ Integracja z ekranami NPC i questów pozostaje zależna od dostarczenia zweryfik
 ### Skalowanie umiejętności w walkach z bossami
 
 Mnożnik głównej statystyki klasy jest stosowany również w osobnym silniku walk bossowych. Dzięki temu SIŁ Wojownika, ZR Ninja oraz INT Szamana i Sury zwiększają dodatkowy składnik obrażeń skilli zarówno podczas zwykłego polowania, jak i walk z bossami. Leczenie nie jest skalowane tym mnożnikiem.
+
+## Smocza Alchemia – pierwszy etap
+
+- Katalog TMP4 zawiera sześć rodzin Smoczych Kamieni (ITEM_DS): Diament (VNUM 110000), Rubin (120000), Jadeit (130000), Szafir (140000), Granat (150000) i Onyks (160000). Dla każdej rodziny prototyp definiuje pięć stopni: surowy, szlifowany, rzadki, antyczny i legendarny; kolejne stopnie używają bazowego VNUM + 1000, +2000, +3000 i +4000.
+- Zakładka Alchemia rozpoznaje te rodziny po VNUM i pokazuje posiadane kamienie. Trzy identyczne kamienie tego samego koloru i stopnia można połączyć w jeden kamień następnego stopnia.
+- Gwarantowana konwersja 3:1 jest autorską regułą balansu Idle, a nie oficjalną szansą ulepszania Metin2. Kamienie legendarne są maksymalnym stopniem dostępnym w zaimportowanym TMP4.
+- Eksploracja i polowanie mogą przyznać Odłamek Smoczego Kamienia (VNUM 30270) oraz surowe kamienie wszystkich sześciu rodzin. Są to dodatkowe nagrody z puli bonusowej wypraw; ogólna szansa na dodatkową nagrodę pozostaje na poziomie 20%.
+- W tym etapie działają katalog, rozpoznawanie VNUM i łączenie kamieni. Sloty aktywnej alchemii oraz wpływ atrybutów kamieni na statystyki postaci pozostają kolejnym krokiem.
