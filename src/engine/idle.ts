@@ -282,7 +282,14 @@ export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup
   const add = (entry: MobDropEntry) => {
     if (!Number.isSafeInteger(entry.itemVnum) || entry.itemVnum <= 0 || isUnavailableItemVnum(entry.itemVnum) || !Number.isSafeInteger(entry.quantity) || entry.quantity <= 0) return;
     const name = entry.itemName?.trim() || `Przedmiot VNUM ${entry.itemVnum}`;
-    const matching = next.filter(item => item.vnum === entry.itemVnum && (item.refineLevel ?? 0) === 0 && Number.isSafeInteger(item.quantity) && item.quantity > 0);
+    const matching = next.filter(item =>
+      item.vnum === entry.itemVnum &&
+      (item.refineLevel ?? 0) === 0 &&
+      item.expiresAt === undefined &&
+      !item.dragonSoulAdditionalApplies?.length &&
+      Number.isSafeInteger(item.quantity) &&
+      item.quantity > 0
+    );
     const combinedQuantity = matching.reduce((sum, item) => sum + item.quantity, entry.quantity);
     if (matching.length && Number.isSafeInteger(combinedQuantity)) {
       matching[0].quantity = combinedQuantity;
