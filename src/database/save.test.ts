@@ -38,6 +38,33 @@ describe('import zapisu – Smocza Alchemia', () => {
   });
 });
 
+describe('import zapisu – integralność progresji i waluty', () => {
+  it('normalizuje poziom, EXP, Yang, zabójstwa i czas offline do bezpiecznych liczb całkowitych', () => {
+    const character = normalizeCharacter(validSave({
+      level: 20.5, exp: 12.75, yang: Number.MAX_SAFE_INTEGER + 1,
+      kills: -1.5, totalOfflineSeconds: Number.POSITIVE_INFINITY,
+      skillPoints: 3.5, skillLevel: 1.25
+    }));
+    expect(character.level).toBe(1);
+    expect(character.exp).toBe(0);
+    expect(character.yang).toBe(0);
+    expect(character.kills).toBe(0);
+    expect(character.totalOfflineSeconds).toBe(0);
+    expect(character.skillPoints).toBe(0);
+    expect(character.skillLevel).toBe(0);
+  });
+
+  it('odrzuca cele polowania z ułamkowymi lub niebezpiecznymi nagrodami', () => {
+    const validTarget = {
+      id: 101, name: 'Potwór', level: 10, hp: 100, damageMin: 5, damageMax: 10,
+      defense: 2, exp: 30, goldMin: 4, goldMax: 6
+    };
+    expect(() => normalizeCharacter(validSave({ targetMob: { ...validTarget, exp: 30.5 } }))).toThrow('nieprawidłowy cel polowania');
+    expect(() => normalizeCharacter(validSave({ targetMob: { ...validTarget, goldMax: Number.MAX_SAFE_INTEGER + 1 } }))).toThrow('nieprawidłowy cel polowania');
+    expect(normalizeCharacter(validSave({ targetMob: validTarget })).targetMob?.exp).toBe(30);
+  });
+});
+
 describe('import zapisu – poziomy ulepszenia', () => {
   it('odrzuca pusty import i powtórzone postacie zamiast nadpisywać zapis niejednoznacznymi danymi', () => {
     expect(() => normalizeImportedCharacters([])).toThrow('nie zawiera żadnej postaci');
