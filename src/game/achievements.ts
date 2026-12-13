@@ -92,7 +92,8 @@ export function claimAllAchievementRewards(
   if (!achievements.length) return null;
   return {
     save: { unlockedIds: [...state.unlockedIds], claimedIds: [...new Set([...claimed, ...achievements.map(row => row.id)])] },
-    achievements
+    achievements,
+    rewardItems: achievements.flatMap(row => row.rewardItems ?? [])
   };
 }
 
