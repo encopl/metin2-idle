@@ -252,10 +252,20 @@ export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup
   return { inventory: next, dropped };
 }
 
-export function rollMobDrops(inventory: InventoryEntry[], target: Pick<MobCombatTarget, 'id' | 'drops'>, characterLevel = 0, specialDropRandom: () => number = Math.random): { inventory: InventoryEntry[]; dropped: InventoryEntry[] } {
+export function rollMobDrops(inventory: InventoryEntry[], target: Pick<MobCombatTarget, 'id' | 'drops'>, characterLevel = 0, specialDropRandom: () => number = Math.random, fragmentRandom: () => number = Math.random, now = Date.now()): { inventory: InventoryEntry[]; dropped: InventoryEntry[] } {
   const normal = rollDropGroups(inventory, target.drops ?? [], characterLevel);
   const special = rollDemonMemorialDrop(normal.inventory, target.id, specialDropRandom);
-  return { inventory: special.inventory, dropped: [...normal.dropped, ...special.dropped] };
+  let nextInventory = special.inventory;
+  const dropped = [...normal.dropped, ...special.dropped];
+  if (fragmentRandom() < DRAGON_SOUL_FRAGMENT_DROP_CHANCE) {
+    const fragment = { id: crypto.randomUUID(), name: 'Odłamek Smocz. Kamienia', quantity: 1, source: 'server-proto' as const, vnum: DRAGON_SOUL_FRAGMENT_VNUM, expiresAt: now + 24 * 60 * 60 * 1000 };
+    nextInventory = [...nextInventory, fragment];
+    dropped.push(fragment);
+    const converted = autoConvertDragonSoulFragments(nextInventory, now);
+    nextInventory = converted.inventory;
+    if (converted.corCreated > 0) dropped.push({ id: crypto.randomUUID(), name: 'Cor Draconis (surowe)', quantity: converted.corCreated, source: 'server-proto', vnum: RAW_COR_DRACONIS_VNUM });
+  }
+  return { inventory: nextInventory, dropped };
 }
 
 const expNeeded = (level: number) => 80 + level * 45;
