@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findRefineRecipe, loadRefineRecipes, validateRefineRecipe } from './refineRecipes';
+import { attemptImportedRefinement, consumeRefineMaterials, findRefineRecipe, loadRefineRecipes, validateRefineRecipe } from './refineRecipes';
 
 const sqlRow = {
   id: 12, material_count: 2, cost: 1000, prob: 75,
@@ -47,5 +47,34 @@ describe('adapter tabeli SQL refine_proto', () => {
     expect(findRefineRecipe(recipes, 12)).toEqual(recipes[0]);
     expect(findRefineRecipe(recipes, 13)).toBeNull();
     expect(findRefineRecipe(recipes, null)).toBeNull();
+  });
+});
+
+
+describe('rozliczanie receptury źródłowej', () => {
+  const recipe = { refineSet: 12, successChance: 60, yangCost: 500, materials: [{ vnum: 200, quantity: 2 }], failurePolicy: 'destroy' as const };
+
+  it('porównuje losowanie 1–100 z prob i pobiera koszt przy obu wynikach', () => {
+    expect(attemptImportedRefinement(recipe, 500, 60)).toEqual({ ok: true, success: true, yangSpent: 500, roll: 60 });
+    expect(attemptImportedRefinement(recipe, 500, 61)).toEqual({ ok: true, success: false, yangSpent: 500, roll: 61 });
+    expect(attemptImportedRefinement(recipe, 499, 1).ok).toBe(false);
+  });
+
+  it('zużywa materiały z wielu stosów i scala wymagania tego samego VNUM', () => {
+    const inventory = [
+      { id: 'a', vnum: 200, quantity: 1 },
+      { id: 'b', vnum: 200, quantity: 3 },
+      { id: 'c', vnum: 201, quantity: 1 }
+    ];
+    expect(consumeRefineMaterials(inventory, [{ vnum: 200, quantity: 2 }, { vnum: 200, quantity: 1 }])).toEqual([
+      { id: 'b', vnum: 200, quantity: 1 },
+      { id: 'c', vnum: 201, quantity: 1 }
+    ]);
+  });
+
+  it('nie modyfikuje ekwipunku, gdy brakuje choć jednego materiału', () => {
+    const inventory = [{ id: 'a', vnum: 200, quantity: 1 }];
+    expect(consumeRefineMaterials(inventory, [{ vnum: 200, quantity: 2 }])).toBeNull();
+    expect(inventory[0].quantity).toBe(1);
   });
 });
