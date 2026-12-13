@@ -11,9 +11,9 @@ const fragments = (quantity: number): InventoryEntry[] => [{
 }];
 
 describe('Dragon Soul alchemy', () => {
-  it('exchanges 10 real proto fragments for one raw Cor from level 30', () => {
+  it('exchanges 10 real proto fragments for one raw Cor at any level', () => {
     const now = new Date('2026-12-13T12:00:00Z').getTime();
-    const result = exchangeDragonSoulFragments({ level: 30, inventory: fragments(10), alchemy: emptyAlchemySave(now), now });
+    const result = exchangeDragonSoulFragments({ level: 1, inventory: fragments(10), alchemy: emptyAlchemySave(now), now });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.alchemy.dailyFragmentsExchanged).toBe(0);
@@ -77,12 +77,11 @@ describe('Dragon Soul alchemy', () => {
     expect(openBossCor([]).ok).toBe(false);
   });
 
-  it('requires level 30 and ten fragments for the daily exchange', () => {
+  it('requires ten fragments for manual exchange but never requires a minimum level', () => {
     const now = 1000;
-    const lowLevel = exchangeDragonSoulFragments({ level: 29, inventory: fragments(10), now });
-    expect(lowLevel.ok).toBe(false);
-    if (!lowLevel.ok) expect(lowLevel.reason).toBe('level');
-    const missing = exchangeDragonSoulFragments({ level: 30, inventory: fragments(9), now });
+    const lowLevel = exchangeDragonSoulFragments({ level: 1, inventory: fragments(10), now });
+    expect(lowLevel.ok).toBe(true);
+    const missing = exchangeDragonSoulFragments({ level: 1, inventory: fragments(9), now });
     expect(missing.ok).toBe(false);
     if (!missing.ok) expect(missing.reason).toBe('missing-fragments');
   });
