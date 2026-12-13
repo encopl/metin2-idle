@@ -159,17 +159,20 @@ describe('szansa bazowa dropu potwora', () => {
   const entry = (chanceRaw: number) => ({ itemVnum: 30006, itemName: 'Ząb Orka', quantity: 1, chanceRaw, extraRaw: [] });
 
   it('przelicza Type=drop z surowej skali /400 na procent', () => {
-    expect(mobDropChancePercent({ type: 'drop', killDrop: null, entries: [entry(0.2)] }, entry(0.2))).toBeCloseTo(0.05);
-    expect(mobDropChancePercent({ type: 'drop', killDrop: null, entries: [entry(800)] }, entry(800))).toBe(100);
+    const small = entry(0.2);
+    const guaranteed = entry(800);
+    expect(mobDropChancePercent({ type: 'drop', killDrop: null, entries: [small] }, small)).toBeCloseTo(0.05);
+    expect(mobDropChancePercent({ type: 'drop', killDrop: null, entries: [guaranteed] }, guaranteed)).toBe(100);
   });
 
   it('przelicza Type=limit i wymaga progu poziomu', () => {
-    expect(mobDropChancePercent({ type: 'limit', killDrop: null, levelLimit: 75, entries: [entry(0.07)] }, entry(0.07))).toBeCloseTo(0.07);
-    expect(mobDropChancePercent({ type: 'limit', killDrop: null, entries: [entry(0.07)] }, entry(0.07))).toBeNull();
+    const limited = entry(0.07);
+    const missingLimit = entry(0.07);
+    expect(mobDropChancePercent({ type: 'limit', killDrop: null, levelLimit: 75, entries: [limited] }, limited)).toBeCloseTo(0.07);
+    expect(mobDropChancePercent({ type: 'limit', killDrop: null, entries: [missingLimit] }, missingLimit)).toBeNull();
   });
 
   it('łączy trigger Type=kill z udziałem wagi wpisu', () => {
-    const { mobDropChancePercent } = requireDropChanceHelper();
     const first = entry(1);
     const second = { ...entry(3), itemVnum: 30050, itemName: 'Matowy Lód' };
     const group = { type: 'kill' as const, killDrop: 400, entries: [first, second] };
@@ -178,7 +181,6 @@ describe('szansa bazowa dropu potwora', () => {
   });
 
   it('odrzuca wpisy spoza grupy i nieprawidłowe wagi', () => {
-    const { mobDropChancePercent } = requireDropChanceHelper();
     const zero = entry(0);
     const group = { type: 'kill' as const, killDrop: 0, entries: [zero] };
     expect(mobDropChancePercent(group, zero)).toBeNull();
