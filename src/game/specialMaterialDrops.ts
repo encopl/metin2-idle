@@ -21,8 +21,9 @@ export function rollDemonMemorialDrop(
   mobVnum: number,
   random: () => number = Math.random
 ): { inventory: InventoryEntry[]; dropped: InventoryEntry[] } {
+  if (!isDemonTowerMob(mobVnum)) return { inventory, dropped: [] };
   const roll = random();
-  if (!isDemonTowerMob(mobVnum) || !Number.isFinite(roll) || roll < 0 || roll >= 1 || roll >= DEMON_MEMORIAL_DROP_CHANCE) {
+  if (!Number.isFinite(roll) || roll < 0 || roll >= 1 || roll >= DEMON_MEMORIAL_DROP_CHANCE) {
     return { inventory, dropped: [] };
   }
   const next = inventory.map(item => ({ ...item }));
