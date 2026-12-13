@@ -1375,7 +1375,7 @@ describe('łączenie dropów w ekwipunku', () => {
         { type: 'drop', killDrop: null, entries: [{ itemVnum: 27001, itemName: 'Mikstura', quantity: 2, chanceRaw: 400, extraRaw: [] }] }
       ]
     });
-    const result = rollMobDrops(inventory, target);
+    const result = rollMobDrops(inventory, target, 0, () => 1, () => 1);
     expect(result.inventory).toHaveLength(1);
     expect(result.inventory[0].id).toBe('stack-a');
     expect(result.inventory[0].quantity).toBe(8);
