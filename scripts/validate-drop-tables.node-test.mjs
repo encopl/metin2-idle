@@ -45,6 +45,7 @@ test('every executable drop/kill/limit entry references a real, available proto 
       assert.ok(Number.isSafeInteger(entry.itemVnum) && entry.itemVnum > 0, 'positive integer item VNUM');
       assert.ok(itemIds.has(entry.itemVnum), `missing item_proto VNUM ${entry.itemVnum}`);
       assert.notEqual(entry.itemVnum, 70037, 'skill reset item must never drop');
+      assert.ok(!/^(ksi[eę]ga|opaska) zapomnienia$/i.test((entry.itemName ?? '').trim()), `disabled skill reset item name must never drop: ${entry.itemName}`);
       assert.ok(Number.isSafeInteger(entry.quantity) && entry.quantity > 0, 'positive integer quantity');
       assert.ok(Number.isFinite(entry.chanceRaw) && entry.chanceRaw > 0, 'positive finite raw chance/weight');
     }
