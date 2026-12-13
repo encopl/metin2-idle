@@ -72,6 +72,26 @@ describe('rozliczanie receptury źródłowej', () => {
     ]);
   });
 
+  it('nie zużywa ulepszonych stosów jako materiałów i korzysta z wielu stosów +0', () => {
+    const inventory = [
+      { id: 'refined', vnum: 200, quantity: 5, refineLevel: 3 },
+      { id: 'base-a', vnum: 200, quantity: 1, refineLevel: 0 },
+      { id: 'base-b', vnum: 200, quantity: 2 }
+    ];
+    expect(consumeRefineMaterials(inventory, [{ vnum: 200, quantity: 2 }])).toEqual([
+      { id: 'refined', vnum: 200, quantity: 5, refineLevel: 3 },
+      { id: 'base-b', vnum: 200, quantity: 1 }
+    ]);
+    expect(consumeRefineMaterials(inventory, [{ vnum: 200, quantity: 4 }])).toBeNull();
+    expect(inventory[0].quantity).toBe(5);
+    expect(inventory[1].quantity).toBe(1);
+    expect(inventory[2].quantity).toBe(2);
+  });
+
+  it('odrzuca nieprawidłowy poziom ulepszenia wpisu ekwipunku', () => {
+    expect(consumeRefineMaterials([{ id: 'bad', vnum: 200, quantity: 1, refineLevel: -1 }], [{ vnum: 200, quantity: 1 }])).toBeNull();
+  });
+
   it('odrzuca nieprawidłowe ilości materiałów i ekwipunku bez modyfikacji danych', () => {
     const validInventory = [{ id: 'a', vnum: 200, quantity: 2 }];
     expect(consumeRefineMaterials(validInventory, [{ vnum: 200, quantity: 0 }])).toBeNull();
