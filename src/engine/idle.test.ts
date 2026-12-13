@@ -3224,3 +3224,35 @@ describe('integracja sagi z symulacją walki', () => {
     expect(result.battleLog.some(event => event.text.includes('Ukończono zadanie'))).toBe(true);
   });
 });
+
+describe('integracja zadań pobocznych z symulacją walki', () => {
+  it('zapisuje postęp i wypłaca nagrodę po pokonaniu wymaganego potwora', () => {
+    const target = mob({ id: 103, name: 'Alfa Wilk', hp: 1, damageMin: 0, damageMax: 0, exp: 30, goldMin: 4, goldMax: 6, drops: [] });
+    const fighter = character({
+      level: 4,
+      attack: 100,
+      targetMob: target,
+      sideQuests: { activeQuestId: 'side-01', progress: 7, completedIds: [] },
+      combatState: { enemyHp: 1, playerClock: 1, enemyClock: 0, skillClock: 0, respawn: 0 }
+    });
+    const result = simulate(fighter, 1, 1000);
+    expect(result.kills).toBe(1);
+    expect(result.sideQuests).toEqual({ activeQuestId: null, progress: 0, completedIds: ['side-01'] });
+    expect(result.exp).toBeGreaterThan(290);
+    expect(result.yang).toBeGreaterThanOrEqual(180);
+    expect(result.battleLog.some(event => event.text.includes('zadanie poboczne'))).toBe(true);
+  });
+
+  it('does not progress a side quest when the character kills a different mob', () => {
+    const target = mob({ id: 109, name: 'Czerw. Dzik', hp: 1, damageMin: 0, damageMax: 0, drops: [] });
+    const fighter = character({
+      attack: 100,
+      targetMob: target,
+      sideQuests: { activeQuestId: 'side-01', progress: 2, completedIds: [] },
+      combatState: { enemyHp: 1, playerClock: 1, enemyClock: 0, skillClock: 0, respawn: 0 }
+    });
+    const result = simulate(fighter, 1, 1000);
+    expect(result.sideQuests?.progress).toBe(2);
+    expect(result.sideQuests?.completedIds).toEqual([]);
+  });
+});
