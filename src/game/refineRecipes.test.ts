@@ -18,7 +18,7 @@ describe('walidacja receptur ulepszania', () => {
   });
 
   it('akceptuje recepturę bez polityki porażki, której nie określa sama tabela', () => {
-    const { failurePolicy: _policy, ...sourceRow } = valid;
+    const sourceRow = { refineSet: valid.refineSet, level: valid.level, successChance: valid.successChance, yangCost: valid.yangCost, materials: valid.materials };
     expect(validateRefineRecipe(sourceRow)).toBe(true);
   });
 
