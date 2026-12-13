@@ -55,7 +55,10 @@ export function normalizeAlchemySave(save: AlchemySave | undefined, now: number)
   return { ...current, equippedStoneIds: current.equippedStoneIds ?? {} };
 }
 const consumeVnum = (inventory: InventoryEntry[], vnum: number, quantity: number, now: number): InventoryEntry[] | null => {
-  const validInventory = inventory.filter(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM || item.expiresAt === undefined || item.expiresAt > now || dragonSoulStoneForVnum(item.vnum) !== null);
+  const validInventory = inventory.filter(item =>
+    Number.isSafeInteger(item.quantity) && item.quantity > 0 &&
+    (item.vnum === DRAGON_SOUL_FRAGMENT_VNUM || item.expiresAt === undefined || item.expiresAt > now || dragonSoulStoneForVnum(item.vnum) !== null)
+  );
   const available = validInventory.reduce((sum, item) => sum + (item.vnum === vnum ? item.quantity : 0), 0);
   if (available < quantity) return null;
   let remaining = quantity;
@@ -90,7 +93,7 @@ export function autoConvertDragonSoulFragments(
   const alchemy = normalizeAlchemySave(alchemyInput, now);
   const valid = inventory.filter(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM || item.expiresAt === undefined || item.expiresAt > now || dragonSoulStoneForVnum(item.vnum) !== null);
   // Fragment exchange is automatic and has no level gate or daily cap.
-  const count = valid.reduce((sum, item) => sum + (item.vnum === DRAGON_SOUL_FRAGMENT_VNUM ? item.quantity : 0), 0);
+  const count = valid.reduce((sum, item) => sum + (item.vnum === DRAGON_SOUL_FRAGMENT_VNUM && Number.isSafeInteger(item.quantity) && item.quantity > 0 ? item.quantity : 0), 0);
   const bundles = Math.floor(count / DRAGON_SOUL_FRAGMENTS_PER_COR);
   if (!bundles) return { inventory: valid, alchemy, corCreated: 0 };
   const consumed = bundles * DRAGON_SOUL_FRAGMENTS_PER_COR;
@@ -138,7 +141,7 @@ export type OpenBossCorResult =
   | { ok: false; inventory: InventoryEntry[]; reason: 'missing-cor' };
 /** Boss Cor is an Idle reward chest: it always yields a refined-or-better stone, never a raw one. */
 export function openBossCor(inventory: InventoryEntry[], random = Math.random): OpenBossCorResult {
-  const corIndex = inventory.findIndex(item => item.name === BOSS_COR_DRACONIS_NAME && item.source === 'game-balance' && item.quantity > 0);
+  const corIndex = inventory.findIndex(item => item.name === BOSS_COR_DRACONIS_NAME && item.source === 'game-balance' && Number.isSafeInteger(item.quantity) && item.quantity > 0);
   if (corIndex < 0) return { ok: false, inventory, reason: 'missing-cor' };
   const nextInventory = inventory.flatMap((item, index) => index !== corIndex ? [item] : item.quantity > 1 ? [{ ...item, quantity: item.quantity - 1 }] : []);
   const roll = () => { const value = random(); return Math.max(0, Math.min(0.999999, Number.isFinite(value) ? value : 0)); };
