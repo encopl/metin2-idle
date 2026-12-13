@@ -10,6 +10,7 @@ const bosses = readJson('../public/data/bosses.json');
 const wikiMonsters = readJson('../public/data/wiki/monsters.json');
 const wikiMonsterIndex = readJson('../public/data/monster_catalog.json');
 const wikiQuests = readJson('../public/data/wiki/quests.json');
+const wikiItems = readJson('../public/data/wiki/items.json');
 
 const raceFlags = new Set([
   'ANIMAL', 'HUMAN', 'UNDEAD', 'DESERT', 'MILGYO', 'INSECT', 'ORC', 'DEVIL',
@@ -23,6 +24,19 @@ const raceBonuses = new Set([
   'APPLY_ATTBONUS_ORC', 'APPLY_ATTBONUS_DEVIL', 'APPLY_ATTBONUS_MONSTER'
 ]);
 const elements = new Set(['neutral', 'fire', 'wind', 'lightning', 'ice', 'earth', 'dark']);
+
+test('powtórzone identyfikatory przedmiotów Wiki nie wskazują sprzecznych danych', () => {
+  const byId = new Map();
+  for (const item of wikiItems) {
+    assert.ok(typeof item.id === 'string' && item.id.trim(), 'Przedmiot Wiki bez ID');
+    assert.ok(typeof item.name === 'string' && item.name.trim(), `Przedmiot Wiki bez nazwy: ${item.id}`);
+    assert.ok(typeof item.source_url === 'string' && item.source_url.startsWith('https://pl-wiki.metin2.gameforge.com/'),
+      `Nieprawidłowe źródło przedmiotu Wiki: ${item.id}`);
+    const previous = byId.get(item.id);
+    if (previous) assert.deepEqual(item, previous, `Sprzeczne rekordy przedmiotu Wiki o ID ${item.id}`);
+    else byId.set(item.id, item);
+  }
+});
 
 test('katalog zadań Wiki ma unikalne identyfikatory i poprawne źródła', () => {
   const seen = new Set();
