@@ -920,6 +920,13 @@ describe('silnik walki i nagród', () => {
     expect(meleeResult.hp).toBe(88);
   });
 
+  it('caps accumulated mob Yang at the safe integer limit', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    const result = simulate(character({ yang: Number.MAX_SAFE_INTEGER - 1, targetMob: mob() }), 2, 2000);
+    expect(result.kills).toBe(1);
+    expect(result.yang).toBe(Number.MAX_SAFE_INTEGER);
+  });
+
   it('przyznaje EXP i przedmiot po pokonaniu potwora bez kary poziomów', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.5);
     const result = simulate(character({ targetMob: mob() }), 2, 2000);
@@ -1744,6 +1751,14 @@ describe('walki z bossami', () => {
     expect(result.yang).toBe(5);
     expect(result.battleLog.some(event => event.text.includes('Trucizna zadaje bossowi 1 obrażeń'))).toBe(true);
     expect(result.battleLog.filter(event => event.text.includes('Pokonano bossa Testowy boss'))).toHaveLength(1);
+  });
+
+  it('caps accumulated boss Yang without losing the victory reward', () => {
+    const target = { ...boss, hp: 1, yang: 5 };
+    const started = startBossFight(character({ yang: Number.MAX_SAFE_INTEGER - 1 }), target, 1000);
+    const result = simulateBossFight(started, target, 2, 3000);
+    expect(result.kills).toBe(1);
+    expect(result.yang).toBe(Number.MAX_SAFE_INTEGER);
   });
 
   it('kończy walkę po zwycięstwie, przyznaje nagrody i uruchamia cooldown', () => {
