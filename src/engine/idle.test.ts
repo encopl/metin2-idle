@@ -2731,6 +2731,25 @@ describe('hunt target advisor', () => {
     expect(target.sustainable).toBe(false);
   });
 
+  it('estimates expected drop units per minute and respects level-gated groups', () => {
+    const player = character({ level: 75, attack: 20, defense: 5, maxHp: 1000, hp: 1000 });
+    const [target] = rankHuntTargets(player, [{
+      id: 7, name: 'Łupieżca', level: 75, hp: 100, damageMin: 1, damageMax: 1, defense: 0,
+      exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null,
+      drops: [
+        { type: 'drop', killDrop: null, entries: [{ itemVnum: 30006, itemName: 'Ząb', quantity: 2, chanceRaw: 0.2, extraRaw: [] }] },
+        { type: 'kill', killDrop: 2, entries: [
+          { itemVnum: 30050, itemName: 'Lód', quantity: 1, chanceRaw: 1, extraRaw: [] },
+          { itemVnum: 30051, itemName: 'Kamień', quantity: 2, chanceRaw: 3, extraRaw: [] }
+        ] },
+        { type: 'limit', killDrop: null, levelLimit: 80, entries: [{ itemVnum: 30052, itemName: 'Runa', quantity: 3, chanceRaw: 0.07, extraRaw: [] }] }
+      ]
+    }]);
+    // 0.05% × 2 + (1/2 trigger × 3/4 weight × 2) = 0.250? units per kill.
+    const expectedPerKill = 0.0005 * 2 + 0.5 * 0.75 * 2;
+    expect(target.expectedDropUnitsPerMinute).toBeCloseTo(expectedPerKill * 60 / target.estimatedKillSeconds);
+  });
+
   it('does not predict incoming damage from SPECIAL battle-type monsters', () => {
     const player = character({ level: 30, attack: 80, defense: 25, maxHp: 1200, hp: 100 });
     const [target] = rankHuntTargets(player, [
