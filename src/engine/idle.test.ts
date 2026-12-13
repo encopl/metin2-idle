@@ -4,7 +4,8 @@ import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFigh
 import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, rollDropGroups, rollMobDrops, rollYangReward, simulate, startExpedition, elapsedSimulationSeconds, expeditionRewards, applyExpeditionBonusReward, openPetChest, IDLE_BALANCE } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { emptyBiologistSave } from '../game/biologist';
-import { activateDragonSoulSet, emptyAlchemySave, equipDragonSoul } from '../game/alchemy';
+import { activateDragonSoulSet, activeDragonSoulBonuses, emptyAlchemySave, equipDragonSoul } from '../game/alchemy';
+import { dragonSoulStoneForVnum } from '../game/dragonSoulAlchemy';
 import { dodgeFromDexterity, initialStatus, statusBonuses } from '../game/status';
 
 function character(overrides: Partial<CharacterSave> = {}): CharacterSave {
@@ -793,6 +794,8 @@ describe('walki z bossami', () => {
       inventory: [{ id: 'jade', name: 'Antyczny Smoczy Jadeit', quantity: 1, source: 'server-proto', vnum: 133000 }],
       alchemy: { dailyResetAt: now + 60_000, dailyFragmentsExchanged: 0, activeUntil: now + 60_000, equippedStoneIds: { jade: 'jade' } }
     });
+    expect(dragonSoulStoneForVnum(133000)).toMatchObject({ type: 'jade', grade: 3 });
+    expect(activeDragonSoulBonuses(jade.alchemy, jade.inventory).resistances.wind).toBe(16);
     expect(bossElementResistance(jade, { ...boss, element: 'wind' })).toBe(16);
   });
 
