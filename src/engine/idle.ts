@@ -311,8 +311,40 @@ export function rankHuntTargets(
     const normalHitAdjustedDamage = Math.floor(baseDamagePerHit * (1 + bonuses.normalHitDamageBonusPercent / 100));
     const weaponAdjustedDamage = applyMobWeaponResistance(normalHitAdjustedDamage, mobWeaponResistance(character, mob));
     const raceBonus = classifyMobRaceFlags(mob.raceFlags, mob.type).raceBonus;
-    const raceAdjustedDamage = Math.floor(weaponAdjustedDamage * (1 + mobRaceDamageBonus(character, { raceBonus }, at) / 100));
-    const damagePerSecond = raceAdjustedDamage * attacksPerSecond;
+    const raceBonusPercent = mobRaceDamageBonus(character, { raceBonus }, at);
+    const raceAdjustedDamage = Math.floor(weaponAdjustedDamage * (1 + raceBonusPercent / 100));
+    // Estimate unlocked active attack skills using their authored Idle ratios, cooldowns,
+    // and the long-run MP regeneration budget. Skill casts replace ordinary attack ticks.
+    const activeSkillCandidates = skillsForSpecialization(character.specializationId)
+      .filter(candidate => candidate.role === 'attack' && candidate.cooldownSeconds !== null)
+      .map(candidate => {
+        const progress = skillProgressFor(character, candidate);
+        const level = progress.basicPoints + progress.bookSuccesses + progress.stoneSuccesses;
+        return { candidate, level, ratio: level > 0
+          ? skillDamageRatio(candidate, level) * skillAttributeDamageMultiplier(character) * (1 + bonuses.skillDamageBonusPercent / 100)
+          : 0 };
+      })
+      .filter(entry => entry.level > 0 && entry.ratio > 0 && entry.candidate.manaCostWiki > 0);
+    let remainingAttackSlotsPerSecond = attacksPerSecond;
+    let remainingManaPerSecond = 1 / IDLE_BALANCE.mpRegenEvery;
+    let skillDamagePerSecond = 0;
+    for (const entry of activeSkillCandidates) {
+      const cooldownRate = 1 / Math.max(1, entry.candidate.cooldownSeconds!);
+      const manaLimitedRate = remainingManaPerSecond / entry.candidate.manaCostWiki;
+      const castRate = Math.min(cooldownRate, manaLimitedRate, remainingAttackSlotsPerSecond);
+      if (castRate <= 0) continue;
+      const skillBase = entry.candidate.damageType === 'magical'
+        ? Math.max(1, character.magicAttack + bonuses.magicAttack)
+        : Math.max(1, playerAttack - mob.defense!);
+      const skillDamage = entry.candidate.damageType === 'magical'
+        ? skillBase + Math.floor(skillBase * entry.ratio)
+        : applyMobWeaponResistance(skillBase + Math.floor(playerAttack * entry.ratio), mobWeaponResistance(character, mob));
+      const skillRaceDamage = Math.floor(skillDamage * (1 + raceBonusPercent / 100));
+      skillDamagePerSecond += skillRaceDamage * castRate;
+      remainingAttackSlotsPerSecond -= castRate;
+      remainingManaPerSecond -= castRate * entry.candidate.manaCostWiki;
+    }
+    const damagePerSecond = raceAdjustedDamage * remainingAttackSlotsPerSecond + skillDamagePerSecond;
     const regenPerSecond = Number.isSafeInteger(mob.regenCycle) && mob.regenCycle! > 0 &&
       Number.isSafeInteger(mob.regenPercent)
       // Runtime regeneration restores at least 1 HP per cycle, even at 0%.
