@@ -427,3 +427,10 @@ Integracja z ekranami NPC i questów pozostaje zależna od dostarczenia zweryfik
 - Kamienie końcowe dodano do bonusowej puli wypraw: Jinunggyi do wypraw treningowych, a Świątynny Kamień Duszy do eksploracji. Pula wypraw nadal uruchamia się z istniejącą szansą 20% na nagrodę dodatkową.
 - Szybkość ataku z nagrody biologa wpływa na częstotliwość ataków auto-walki. Szybkość ruchu jest już trwale zapisana i widoczna w premiach; ponieważ gra nie ma jeszcze symulacji przemieszczania postaci, nie zmienia jeszcze czasu walki.
 - Źródła: https://pl-wiki.metin2.gameforge.com/index.php/Badania_Biologa_1 oraz https://pl-wiki.metin2.gameforge.com/index.php/Badania_Biologa_2.
+
+
+### Zmiana zasad Biologa – cooldown (2026-12-13)
+
+- Nieudana próba zużywa oddawany przedmiot, ale nie ustawia cooldownu: można natychmiast oddać kolejny przedmiot.
+- Udana próba przyjęcia przedmiotu ustawia 12 godzin cooldownu przed następną próbą w ramach tego badania.
+- Oba pierwsze badania korzystają teraz z 12-godzinnego cooldownu po sukcesie.
