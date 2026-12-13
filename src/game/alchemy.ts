@@ -58,13 +58,13 @@ const consumeVnum = (inventory: InventoryEntry[], vnum: number, quantity: number
   // Consuming one item family must never delete unrelated expired inventory entries.
   // Dragon Soul fragments are permanent, including legacy saves with old expiry fields.
   const available = inventory.reduce((sum, item) => {
-    if (item.vnum !== vnum || item.dragonSoulAdditionalApplies?.length || !Number.isSafeInteger(item.quantity) || item.quantity <= 0) return sum;
+    if (item.vnum !== vnum || item.expiresAt !== undefined || item.dragonSoulAdditionalApplies?.length || !Number.isSafeInteger(item.quantity) || item.quantity <= 0) return sum;
     return Math.min(quantity, sum + item.quantity);
   }, 0);
   if (available < quantity) return null;
   let remaining = quantity;
   return inventory.flatMap(item => {
-    if (item.vnum !== vnum || item.dragonSoulAdditionalApplies?.length || !Number.isSafeInteger(item.quantity) || item.quantity <= 0 || remaining <= 0) return [item];
+    if (item.vnum !== vnum || item.expiresAt !== undefined || item.dragonSoulAdditionalApplies?.length || !Number.isSafeInteger(item.quantity) || item.quantity <= 0 || remaining <= 0) return [item];
     const used = Math.min(item.quantity, remaining);
     remaining -= used;
     return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
@@ -126,44 +126,63 @@ export function autoConvertDragonSoulFragments(
 }
 export type OpenCorResult =
   | { ok: true; inventory: InventoryEntry[]; alchemy: AlchemySave; stone: NonNullable<ReturnType<typeof dragonSoulStoneForVnum>> }
-  | { ok: false; reason: 'missing-cor'; inventory: InventoryEntry[]; alchemy: AlchemySave };
+  | { ok: false; reason: 'missing-cor' | 'invalid-roll'; inventory: InventoryEntry[]; alchemy: AlchemySave };
 export function openRawCor(input: { inventory: InventoryEntry[]; alchemy?: AlchemySave; now: number; random?: () => number }): OpenCorResult {
   const alchemy = normalizeAlchemySave(input.alchemy, input.now);
   const inventory = consumeVnum(input.inventory, RAW_COR_DRACONIS_VNUM, 1, input.now);
   if (!inventory) return { ok: false, reason: 'missing-cor', inventory: input.inventory, alchemy };
   const random = input.random ?? Math.random;
+  let invalidRoll = false;
   const safeRoll = () => {
     const value = random();
-    return Math.max(0, Math.min(0.999999999, Number.isFinite(value) ? value : 0));
+    if (!Number.isFinite(value) || value < 0 || value >= 1) {
+      invalidRoll = true;
+      return 0;
+    }
+    return value;
   };
   const definition = DRAGON_SOUL_TYPES[Math.floor(safeRoll() * DRAGON_SOUL_TYPES.length)];
   const vnum = definition.vnumPrefix * 10_000 + Math.floor(safeRoll() * 10);
   const stone = dragonSoulStoneForVnum(vnum);
+  if (invalidRoll) return { ok: false, reason: 'invalid-roll', inventory: input.inventory, alchemy };
   if (!stone) return { ok: false, reason: 'missing-cor', inventory: input.inventory, alchemy };
+  const additionalApplies = rollDragonSoulAdditionalApplies(stone.type, stone.grade, safeRoll);
+  if (invalidRoll) return { ok: false, reason: 'invalid-roll', inventory: input.inventory, alchemy };
   return {
     ok: true,
-    inventory: [...inventory, { id: crypto.randomUUID(), name: stone.name, quantity: 1, source: 'server-proto', vnum, dragonSoulAdditionalApplies: rollDragonSoulAdditionalApplies(stone.type, stone.grade, safeRoll) }],
+    inventory: [...inventory, { id: crypto.randomUUID(), name: stone.name, quantity: 1, source: 'server-proto', vnum, dragonSoulAdditionalApplies: additionalApplies }],
     alchemy,
     stone
   };
 }
 export type OpenBossCorResult =
   | { ok: true; inventory: InventoryEntry[]; stone: NonNullable<ReturnType<typeof dragonSoulStoneForVnum>> }
-  | { ok: false; inventory: InventoryEntry[]; reason: 'missing-cor' };
+  | { ok: false; inventory: InventoryEntry[]; reason: 'missing-cor' | 'invalid-roll' };
 /** Boss Cor is an Idle reward chest: it always yields a refined-or-better stone, never a raw one. */
 export function openBossCor(inventory: InventoryEntry[], random = Math.random): OpenBossCorResult {
   const corIndex = inventory.findIndex(item => item.name === BOSS_COR_DRACONIS_NAME && item.source === 'game-balance' && Number.isSafeInteger(item.quantity) && item.quantity > 0);
   if (corIndex < 0) return { ok: false, inventory, reason: 'missing-cor' };
   const nextInventory = inventory.flatMap((item, index) => index !== corIndex ? [item] : item.quantity > 1 ? [{ ...item, quantity: item.quantity - 1 }] : []);
-  const roll = () => { const value = random(); return Math.max(0, Math.min(0.999999, Number.isFinite(value) ? value : 0)); };
+  let invalidRoll = false;
+  const roll = () => {
+    const value = random();
+    if (!Number.isFinite(value) || value < 0 || value >= 1) {
+      invalidRoll = true;
+      return 0;
+    }
+    return value;
+  };
   const gradeRoll = roll();
   const grade = gradeRoll < 0.60 ? 1 : gradeRoll < 0.90 ? 2 : gradeRoll < 0.99 ? 3 : 4;
   const type = DRAGON_SOUL_TYPES[Math.floor(roll() * DRAGON_SOUL_TYPES.length)];
   const variant = Math.floor(roll() * 10);
   const vnum = type.vnumPrefix * 10_000 + grade * 1_000 + variant;
   const stone = dragonSoulStoneForVnum(vnum);
+  if (invalidRoll) return { ok: false, inventory, reason: 'invalid-roll' };
   if (!stone) return { ok: false, inventory, reason: 'missing-cor' };
-  return { ok: true, inventory: [...nextInventory, { id: crypto.randomUUID(), name: stone.name, quantity: 1, source: 'server-proto', vnum, dragonSoulAdditionalApplies: rollDragonSoulAdditionalApplies(stone.type, stone.grade, roll) }], stone };
+  const additionalApplies = rollDragonSoulAdditionalApplies(stone.type, stone.grade, roll);
+  if (invalidRoll) return { ok: false, inventory, reason: 'invalid-roll' };
+  return { ok: true, inventory: [...nextInventory, { id: crypto.randomUUID(), name: stone.name, quantity: 1, source: 'server-proto', vnum, dragonSoulAdditionalApplies: additionalApplies }], stone };
 }
 export function equipDragonSoul(save: AlchemySave, inventory: InventoryEntry[], stoneId: string): AlchemySave | null {
   const entry = inventory.find(item => item.id === stoneId && Number.isSafeInteger(item.quantity) && item.quantity > 0);
