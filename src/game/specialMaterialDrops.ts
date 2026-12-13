@@ -1,4 +1,5 @@
 import type { InventoryEntry } from '../database/db';
+import { addInventoryUnitSafely } from './inventory';
 
 // Demon Tower mob VNUMs verified against the imported TMP4 Polish mob_proto.
 // The drop rate is an explicit Idle balance value, not an asserted official rate.
@@ -26,19 +27,8 @@ export function rollDemonMemorialDrop(
   if (!Number.isFinite(roll) || roll < 0 || roll >= 1 || roll >= DEMON_MEMORIAL_DROP_CHANCE) {
     return { inventory, dropped: [] };
   }
-  const next = inventory.map(item => ({ ...item }));
-  const existing = next.find(item =>
-    item.vnum === DEMON_MEMORIAL_VNUM &&
-    (item.refineLevel ?? 0) === 0 &&
-    Number.isSafeInteger(item.quantity) &&
-    item.quantity > 0 &&
-    item.quantity < Number.MAX_SAFE_INTEGER &&
-    item.expiresAt === undefined &&
-    !item.dragonSoulAdditionalApplies?.length
-  );
-  if (existing) existing.quantity += 1;
-  else next.push({
-    id: crypto.randomUUID(),
+  const next = addInventoryUnitSafely(inventory, {
+    id: '',
     name: DEMON_MEMORIAL_NAME,
     quantity: 1,
     source: 'server-proto',
