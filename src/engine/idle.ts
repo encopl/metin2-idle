@@ -337,8 +337,11 @@ export function rankHuntTargets(
     // Runtime applies these deterministic reductions to ordinary monster hits (capped at 90%).
     const incomingReduction = Math.min(90, bonuses.monsterDamageReductionPercent + bonuses.normalHitDefendBonusPercent);
     const incomingPerHit = elementResistedDamage <= 0 ? 0 : Math.max(1, Math.floor(elementResistedDamage * (1 - incomingReduction / 100)));
-    const incomingPerSecond = incomingPerHit / IDLE_BALANCE.enemyAttackEvery;
-    const estimatedSurvivalSeconds = incomingPerSecond > 0 ? playerHp / incomingPerSecond : Number.MAX_SAFE_INTEGER;
+    // Runtime blocks melee hits and dodges ranged hits; magic attacks bypass both.
+    const avoidanceChance = magic || specialEnemy ? 0 : Math.max(0, Math.min(100,
+      battleType === 'RANGE' ? bonuses.dodge : bonuses.blockChance));
+    const expectedIncomingPerSecond = incomingPerHit * (1 - avoidanceChance / 100) / IDLE_BALANCE.enemyAttackEvery;
+    const estimatedSurvivalSeconds = expectedIncomingPerSecond > 0 ? playerHp / expectedIncomingPerSecond : Number.MAX_SAFE_INTEGER;
     const sustainable = Number.isFinite(estimatedKillSeconds) && estimatedKillSeconds < Number.MAX_SAFE_INTEGER && estimatedKillSeconds <= estimatedSurvivalSeconds;
     // Ordinary mobs are replaced immediately after a kill; player respawn time is not part of this cycle.
     const cycleSeconds = estimatedKillSeconds;
