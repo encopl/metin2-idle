@@ -99,6 +99,25 @@ describe('atomowe rozliczanie usług ulepszania', () => {
     expect(executeRefinementService({ ...base, quote: colliding })).toMatchObject({ ok: false, reason: 'Receptura nie może zużyć ulepszanego przedmiotu jako materiału.' });
   });
 
+  it('nie przepełnia stosów wyniku i nie łączy go z czasowymi ani zmodyfikowanymi przedmiotami', () => {
+    const full = { ...inventory[0], id: 'full-result', name: 'Miecz +2', vnum: 101, refineLevel: 2, quantity: Number.MAX_SAFE_INTEGER };
+    const modified = { ...inventory[0], id: 'modified-result', name: 'Miecz +2', vnum: 101, refineLevel: 2, quantity: 1, dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 10 }] };
+    const expiring = { ...inventory[0], id: 'timed-result', name: 'Miecz +2', vnum: 101, refineLevel: 2, quantity: 1, expiresAt: 123456 };
+    const result = executeRefinementService({ ...base, inventory: [...inventory, full, modified, expiring] });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.inventory.find(item => item.id === 'full-result')?.quantity).toBe(Number.MAX_SAFE_INTEGER);
+      expect(result.inventory.find(item => item.id === 'modified-result')?.quantity).toBe(1);
+      expect(result.inventory.find(item => item.id === 'timed-result')?.quantity).toBe(1);
+      expect(result.inventory.filter(item => item.vnum === 101 && item.refineLevel === 2)).toHaveLength(4);
+    }
+  });
+
+  it('odrzuca ekwipunek z powtórzonymi identyfikatorami przed rozliczeniem usługi', () => {
+    const duplicate = [...inventory, { ...inventory[1], id: 'target' }];
+    expect(executeRefinementService({ ...base, inventory: duplicate })).toMatchObject({ ok: false });
+  });
+
   it('nie pobiera kosztów dla nieaktualnego celu lub nieprawidłowego rzutu', () => {
     expect(executeRefinementService({ ...base, targetLevel: 2 })).toMatchObject({ ok: false });
     expect(executeRefinementService({ ...base, roll: 101 })).toMatchObject({ ok: false });
