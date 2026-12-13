@@ -4,7 +4,16 @@ const task: BiologistTask = { id: 'idle-test-01', title: 'Próba biologa', level
 const inventory = [{ id: 'stack', name: 'Próbka testowa', quantity: 3, source: 'game-balance' as const, vnum: 900001 }];
 describe('biologist turn-in engine', () => {
  it('rejects invalid level without consuming inventory', () => { const r = turnInBiologistItem({ level: 9, inventory, task, now: 1000, random: () => 0 }); expect(r.reason).toBe('level'); expect(r.inventory[0].quantity).toBe(3); });
- it('consumes an item on failed acceptance and applies cooldown', () => { const r = turnInBiologistItem({ level: 10, inventory, task, now: 1000, random: () => 0.9 }); expect(r.accepted).toBe(false); expect(r.inventory[0].quantity).toBe(2); expect(r.progress.nextAttemptAt).toBe(61_000); });
+ it('consumes a rejected item but allows an immediate next attempt', () => {
+  const failed = turnInBiologistItem({ level: 10, inventory, task, now: 1000, random: () => 0.9 });
+  expect(failed.accepted).toBe(false);
+  expect(failed.inventory[0].quantity).toBe(2);
+  expect(failed.progress.nextAttemptAt).toBe(0);
+  const immediateRetry = turnInBiologistItem({ level: 10, inventory: failed.inventory, progress: failed.progress, task, now: 1001, random: () => 0 });
+  expect(immediateRetry.ok).toBe(true);
+  expect(immediateRetry.accepted).toBe(true);
+  expect(immediateRetry.progress.nextAttemptAt).toBe(1001 + 60_000);
+});
  it('blocks another attempt during cooldown', () => { const p = { ...emptyBiologistSave(), taskId: task.id, nextAttemptAt: 2000 }; const r = turnInBiologistItem({ level: 10, inventory, progress: p, task, now: 1999, random: () => 0 }); expect(r.reason).toBe('cooldown'); expect(r.inventory[0].quantity).toBe(3); });
  it('awards permanent bonuses exactly once after required accepted items', () => { const a = turnInBiologistItem({ level: 10, inventory, task, now: 1000, random: () => 0 }); const b = turnInBiologistItem({ level: 10, inventory: a.inventory, progress: { ...a.progress, nextAttemptAt: 0 }, task, now: 2000, random: () => 0 }); expect(b.completed).toBe(true); expect(b.progress.permanentBonus).toEqual({ attack: 3, defense: 0, maxHp: 50, maxMp: 0, moveSpeedPercent: 0, attackSpeedPercent: 0 }); const c = turnInBiologistItem({ level: 10, inventory: b.inventory, progress: b.progress, task, now: 3000, random: () => 0 }); expect(c.reason).toBe('invalid-task'); expect(c.progress.permanentBonus.attack).toBe(3); });
  it('reports cooldown remaining without negative values', () => { expect(biologistCooldownLeft({ ...emptyBiologistSave(), nextAttemptAt: 5000 }, 4000)).toBe(1000); expect(biologistCooldownLeft(emptyBiologistSave(), 9000)).toBe(0); });
