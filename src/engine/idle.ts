@@ -462,8 +462,15 @@ function grantExp(c: CharacterSave, amount: number, at: number): CharacterSave {
   return next;
 }
 export function startExpedition(c: CharacterSave, name: string, durationSeconds: number, now = Date.now()): CharacterSave {
-  const expedition: ExpeditionSave = { id: crypto.randomUUID(), name, startedAt: now, endsAt: now + durationSeconds * 1000, durationSeconds };
-  return { ...c, expedition, lastSimulatedAt: now, battleLog: addLog(c.battleLog, `Rozpoczęto wyprawę „${name}”.`, 'info', now) };
+  const normalizedName = name.trim();
+  const endsAt = now + durationSeconds * 1000;
+  if (!normalizedName) throw new Error('Wyprawa musi mieć nazwę.');
+  if (!Number.isSafeInteger(durationSeconds) || durationSeconds <= 0 || !Number.isSafeInteger(now) || !Number.isSafeInteger(endsAt)) {
+    throw new Error('Czas wyprawy jest nieprawidłowy.');
+  }
+  if (c.expedition || c.activeBossFight) throw new Error('Nie można rozpocząć wyprawy podczas innej aktywności.');
+  const expedition: ExpeditionSave = { id: crypto.randomUUID(), name: normalizedName, startedAt: now, endsAt, durationSeconds };
+  return { ...c, expedition, lastSimulatedAt: now, battleLog: addLog(c.battleLog, `Rozpoczęto wyprawę „${normalizedName}”.`, 'info', now) };
 }
 export function formatDuration(seconds: number) { const h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60), s = seconds % 60; return h ? `${h} godz. ${m} min` : m ? `${m} min ${s} sek` : `${s} sek`; }
 export function expNeededFor(level: number) { return expNeeded(level); }
