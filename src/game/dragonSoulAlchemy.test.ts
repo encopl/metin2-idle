@@ -361,3 +361,45 @@ describe('Dragon Soul material stack integrity', () => {
     expect(permanentStone.inventory.find(item => item.vnum === 110010)?.expiresAt).toBeUndefined();
   });
 });
+
+
+describe('ochrona materiałów Smoczej Alchemii', () => {
+  it('nie zużywa przeterminowanych kamieni przy ulepszaniu klasy ani stopnia', () => {
+    const now = 5_000;
+    const selected = { id: 'selected', name: 'Surowy Smoczy Diament', quantity: 1, source: 'server-proto' as const, vnum: 110137 };
+    const expiredGradeMaterials = Array.from({ length: 14 }, (_, index) => ({
+      id: `expired-grade-${index}`, name: 'Surowy Smoczy Diament', quantity: 1,
+      source: 'server-proto' as const, vnum: 110137, expiresAt: now - 1
+    }));
+    const gradeInventory = [selected, ...expiredGradeMaterials];
+    const grade = refineDragonSoulGrade(gradeInventory, 'selected', 30_000, () => 0, [], now);
+    expect(grade.reason).toBe('quantity');
+    expect(grade.inventory).toEqual(gradeInventory);
+    expect(grade.yang).toBe(30_000);
+
+    const expiredStepMaterials = Array.from({ length: 3 }, (_, index) => ({
+      id: `expired-step-${index}`, name: 'Surowy Smoczy Diament', quantity: 1,
+      source: 'server-proto' as const, vnum: 110137, expiresAt: now - 1
+    }));
+    const stepInventory = [selected, ...expiredStepMaterials];
+    const step = refineDragonSoulStep(stepInventory, 'selected', 20_000, () => 0, [], now);
+    expect(step.reason).toBe('quantity');
+    expect(step.inventory).toEqual(stepInventory);
+    expect(step.yang).toBe(20_000);
+  });
+
+  it('nie ulepsza przeterminowanego ani już ulepszonego kamienia jako wybranego przedmiotu', () => {
+    const now = 5_000;
+    const expired = [{ id: 'expired', name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110137, expiresAt: now }];
+    const expiredResult = refineDragonSoulGrade(expired, 'expired', 30_000, () => 0, [], now);
+    expect(expiredResult.reason).toBe('missing');
+    expect(expiredResult.inventory).toEqual(expired);
+    expect(expiredResult.yang).toBe(30_000);
+
+    const refined = [{ id: 'refined', name: 'Diament +1', quantity: 1, source: 'server-proto' as const, vnum: 110137, refineLevel: 1 }];
+    const refinedResult = refineDragonSoulGrade(refined, 'refined', 30_000, () => 0, [], now);
+    expect(refinedResult.reason).toBe('quantity');
+    expect(refinedResult.inventory).toEqual(refined);
+    expect(refinedResult.yang).toBe(30_000);
+  });
+});
