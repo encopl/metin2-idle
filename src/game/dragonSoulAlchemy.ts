@@ -148,7 +148,7 @@ function refineDragonSoul(
   if (!entry || !selected) {
     return { inventory, result: null, yang, reason: 'missing' };
   }
-  if (!Number.isSafeInteger(entry.quantity) || entry.quantity <= 0 || (entry.refineLevel ?? 0) !== 0 || entry.expiresAt !== undefined) {
+  if (!Number.isSafeInteger(entry.quantity) || entry.quantity <= 0 || (entry.refineLevel ?? 0) !== 0 ) {
     return { inventory, result: null, yang, reason: 'quantity' };
   }
   const matching = inventory.filter(item => {
@@ -156,7 +156,6 @@ function refineDragonSoul(
     const isSelected = item.id === entryId;
     const validMaterial = isSelected || (
       (item.refineLevel ?? 0) === 0 &&
-      item.expiresAt === undefined &&
       !item.dragonSoulAdditionalApplies?.length
     );
     return Boolean(candidate && validMaterial && Number.isSafeInteger(item.quantity) && item.quantity > 0 && match(candidate, selected));
@@ -183,10 +182,9 @@ function refineDragonSoul(
     // Invalid legacy stacks are never counted or consumed as refinement materials.
     const validMaterial = isSelected || (
       (item.refineLevel ?? 0) === 0 &&
-      item.expiresAt === undefined &&
       !item.dragonSoulAdditionalApplies?.length
     );
-    if (!candidate || !validMaterial || item.expiresAt !== undefined || !Number.isSafeInteger(item.quantity) || item.quantity <= 0 || !match(candidate, selected) || remaining <= 0) return;
+    if (!candidate || !validMaterial || !Number.isSafeInteger(item.quantity) || item.quantity <= 0 || !match(candidate, selected) || remaining <= 0) return;
     const used = Math.min(item.quantity, remaining);
     consumedByIndex.set(index, used);
     remaining -= used;
@@ -254,8 +252,7 @@ export function refineDragonSoulStrength(
   const material = DRAGON_SOUL_STRENGTH_MATERIALS.find(item => item.vnum === materialVnum);
   if (!entry || !stone) return { inventory, result: null, yang, success: false, chance: 0, materialVnum, reason: 'missing' };
   if (!Number.isSafeInteger(entry.quantity) || entry.quantity <= 0 ||
-      (entry.refineLevel ?? 0) !== 0 ||
-      (entry.expiresAt !== undefined && (!Number.isFinite(entry.expiresAt) || entry.expiresAt <= now))) {
+      (entry.refineLevel ?? 0) !== 0) {
     return { inventory, result: stone, yang, success: false, chance: 0, materialVnum, reason: 'quantity' };
   }
   if (!canRefineDragonSoulStrength(stone)) return { inventory, result: stone, yang, success: false, chance: 0, materialVnum, reason: 'max-strength' };
