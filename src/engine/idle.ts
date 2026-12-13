@@ -756,9 +756,14 @@ const EXPEDITION_BONUS_ITEMS: Record<keyof typeof EXPEDITION_KINDS, { vnum?: num
 };
 
 export function applyExpeditionBonusReward(c: CharacterSave, expedition: ExpeditionSave, at: number, random = Math.random): { character: CharacterSave; reward: string | null } {
-  if (random() >= EXPEDITION_BONUS_DROP_CHANCE) return { character: c, reward: null };
-  const options = [...EXPEDITION_BONUS_ITEMS[expedition.kind ?? 'training'], { vnum: 0, name: 'Błogosławieństwo Łowcy (7 dni)' }];
-  const selected = options[Math.min(options.length - 1, Math.floor(Math.max(0, Math.min(0.999999, random())) * options.length))];
+  const kind = Object.prototype.hasOwnProperty.call(EXPEDITION_BONUS_ITEMS, expedition?.kind) ? expedition.kind! : 'training';
+  const roll = () => {
+    const value = random();
+    return Number.isFinite(value) ? Math.max(0, Math.min(0.999999999999, value)) : 0;
+  };
+  if (roll() >= EXPEDITION_BONUS_DROP_CHANCE) return { character: c, reward: null };
+  const options = [...EXPEDITION_BONUS_ITEMS[kind], { vnum: 0, name: 'Błogosławieństwo Łowcy (7 dni)' }];
+  const selected = options[Math.min(options.length - 1, Math.floor(roll() * options.length))];
   if (selected.name === 'Błogosławieństwo Łowcy (7 dni)') {
     const current = (c.timedExpeditionBuffs ?? []).find(buff => buff.id === 'hunters-appearance' && buff.expiresAt > at);
     const expiresAt = Math.max(at, current?.expiresAt ?? at) + 7 * 24 * 60 * 60 * 1000;
