@@ -89,7 +89,7 @@ export function autoConvertDragonSoulFragments(
 ): { inventory: InventoryEntry[]; alchemy: AlchemySave; corCreated: number } {
   const alchemy = normalizeAlchemySave(alchemyInput, now);
   const valid = inventory.filter(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM || item.expiresAt === undefined || item.expiresAt > now || dragonSoulStoneForVnum(item.vnum) !== null);
-  if (level < 30) return { inventory: valid, alchemy, corCreated: 0 };
+  // Fragment exchange is automatic and has no level gate or daily cap.
   const count = valid.reduce((sum, item) => sum + (item.vnum === DRAGON_SOUL_FRAGMENT_VNUM ? item.quantity : 0), 0);
   const bundles = Math.floor(count / DRAGON_SOUL_FRAGMENTS_PER_COR);
   if (!bundles) return { inventory: valid, alchemy, corCreated: 0 };
