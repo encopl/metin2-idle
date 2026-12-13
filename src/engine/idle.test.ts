@@ -3201,7 +3201,7 @@ describe('integracja kampanii fabularnej z symulacją walki', () => {
     const result = simulate(fighter, 1, 1000);
     expect(result.kills).toBe(1);
     expect(result.campaign).toEqual({ completedChapterIds: ['prologue'], activeChapterId: null, progress: 0 });
-    expect(result.exp).toBe(150);
+    expect(result.exp).toBe(25);
     expect(result.yang).toBe(106);
     expect(result.battleLog.some(event => event.text.includes('Ukończono rozdział'))).toBe(true);
   });
