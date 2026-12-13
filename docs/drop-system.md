@@ -5,20 +5,35 @@
 Dane pochodzą z `public/data/drop_tables.json`, zaimportowanego z `mob_drop_item.txt` w repozytorium TMP4:
 https://github.com/giosoares101/metin2-server/blob/main/gamefiles/data/mob_drop_item.txt
 
+Snapshot źródłowy: TMP4 gamefiles 2023-08-05. To nie jest potwierdzenie konfiguracji aktualnych oficjalnych serwerów Gameforge PL.
+
 Kod źródłowy interpretujący tabele:
-- `src/game/src/item_manager_read_tables.cpp`: `ReadMonsterDropItemGroup` parsuje `Type=drop` jako `dwPct = 10000 * fPercent`; dla `Type=kill` parsuje wagę pozycji i `Kill_drop`.
-- `src/game/src/item_manager.cpp`: `GetDropPct` ustawia bazowy `iRandRange = 4,000,000`; `CreateDropItem` testuje grupę `drop` dla każdej pozycji osobno, a grupę `kill` raz na grupę i wybiera jedną pozycję według wag.
+- `src/game/src/item_manager_read_tables.cpp`: parser `Type=drop` jako `dwPct = 10000 * fPercent`; dla `Type=kill` parsuje wagę pozycji i `Kill_drop`.
+- `src/game/src/item_manager.cpp`: `GetDropPct` ustawia bazowy `iRandRange = 4,000,000`; `CreateDropItem` testuje każdą pozycję grupy `drop` osobno, a grupę `kill` raz i wybiera jedną pozycję według wag.
 - `src/game/src/item_manager.h`: `CMobItemGroup::GetOneIndex` wybiera pozycję z wag skumulowanych.
 
-## Implementacja neutralnego dropu
+## Co faktycznie działa w grze
 
-Aplikacja odtwarza bazowy wariant bez modyfikatorów serwera:
-- `Type=drop`: szansa bazowa = `chanceRaw / 400` jako ułamek prawdopodobieństwa. Przykład: surowe `0.2` oznacza bazowo `0.05%`.
-- `Type=kill`: grupa uruchamia się z bazową częstością `1 / killDrop`; po uruchomieniu jedna pozycja jest wybierana proporcjonalnie do `chanceRaw`.
-- Ilość przedmiotu pochodzi z pola `quantity`; przedmioty o tym samym VNUM są łączone w plecaku.
+Silnik Idle przyznaje drop po pokonaniu zwykłego potwora lub bossa, jeżeli rekord celu ma przypisane grupy. Zwykłe potwory dostają grupy przez dokładne dopasowanie liczbowego VNUM z `proto_mobs.json`; bossy są łączone z tabelami po dokładnym VNUM. Nie ma dopasowywania dropu po samej nazwie.
+
+- `Type=drop`: każdy wpis jest losowany niezależnie z prawdopodobieństwem bazowym `chanceRaw / 400` jako ułamek, z ograniczeniem do 100%. Przykład: `0.2` oznacza bazowo `0.05%`.
+- `Type=kill`: grupa uruchamia się z częstością `1 / killDrop`; po aktywacji dokładnie jeden wpis jest wybierany proporcjonalnie do `chanceRaw`. Wartości wpisów są wagami, a nie procentami dropu.
+- `Kill_drop = 0` z pustą listą wpisów oznacza wyłączoną grupę i nie przyznaje przedmiotu.
+- Ilość przedmiotu pochodzi z pola `quantity`; przedmioty o tym samym VNUM i poziomie ulepszenia 0 są łączone w plecaku.
+- Przedmiot resetowania umiejętności VNUM 70037 oraz jego nazwy są wyłączone z dropów.
+
+## Walidacja i niekompletne rekordy
+
+- Drop przyznawany jest tylko z grup `drop` i `kill`; typy `limit` i `null` pozostają w archiwalnym imporcie, ale nie są wykonywane.
+- Grupy bez liczbowego VNUM potwora nie są przypisywane do żadnego potwora.
+- Wpisy z nieprawidłowym VNUM, ilością lub szansą są odrzucane przez silnik.
+- `scripts/validate-drop-tables.node-test.mjs` sprawdza zgodność liczników raportu, istnienie VNUM przedmiotów w `proto_items.json`, zakresy danych oraz jawnie monitoruje osierocone grupy.
+- Aktualny import zawiera 578 grup i 4342 wpisy łącznie. Spośród nich 336 grup `drop/kill` z 2067 wpisami ma zawartość; 6 takich grup nie ma VNUM potwora, a 1 aktywny VNUM nie występuje w aktualnym `proto_mobs.json`. Nie są one automatycznie przypisywane do innych potworów.
 
 ## Świadomie pominięte modyfikatory
 
-Serwer źródłowy dodatkowo uwzględnia m.in. różnicę poziomów, globalne stawki dropu, eventy i bonusy premium. Idle nie symuluje tych modyfikatorów, ponieważ nie ma ich kompletnych ustawień. Wartości są więc neutralną bazą, nie deklaracją identycznych szans jak na dowolnym serwerze Gameforge.
+Serwer źródłowy dodatkowo uwzględnia m.in. różnicę poziomów, globalne stawki dropu, eventy i bonusy premium. Idle nie symuluje tych modyfikatorów, ponieważ nie ma ich kompletnych ustawień. Wartości są neutralną bazą wynikającą z formuły źródłowej, a nie deklaracją identycznych szans jak na dowolnym serwerze Gameforge.
+
+Przy różnicy poziomów wynoszącej co najmniej 16 poziomów silnik Idle nie przyznaje EXP ani dropu za zwykłego potwora; Yang pozostaje przyznawany. Scroll błogosławieństwa jest rozliczany przez osobną regułę dropu, niezależną od `mob_drop_item.txt`.
 
 Statystyki walki pozostają oparte na prototypach serwera. Dane Wiki są katalogiem referencyjnym i nie nadpisują balansu walki.
