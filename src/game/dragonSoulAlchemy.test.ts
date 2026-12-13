@@ -60,6 +60,20 @@ describe('Smocza Alchemia', () => {
     expect(result.inventory[0]).toMatchObject({ vnum: 111137, quantity: 1, dragonSoulAdditionalApplies: [{ type: 'MAGIC_ATT_GRADE', value: 15 }] });
   });
 
+  it('grants the full type-specific bonus set when class refinement reaches legendary', () => {
+    const inventory = Array.from({ length: 3 }, (_, index) => ({
+      id: `ancient-${index}`, name: 'Antyczny Smoczy Diament', quantity: 1,
+      source: 'server-proto' as const, vnum: 113137,
+      ...(index === 0 ? { dragonSoulAdditionalApplies: [{ type: 'MAGIC_ATT_GRADE', value: 15 }] } : {})
+    }));
+    const result = refineDragonSoulGrade(inventory, 'ancient-0', 100000, () => 0.99);
+    expect(result.result).toMatchObject({ type: 'diamond', grade: 4, vnum: 114137 });
+    expect(result.inventory[0].dragonSoulAdditionalApplies).toEqual([
+      { type: 'MAGIC_ATT_GRADE', value: 15 }, { type: 'MAGIC_DEF_GRADE', value: 15 },
+      { type: 'SKILL_DAMAGE_BONUS', value: 15 }, { type: 'SKILL_DEFEND_BONUS', value: 15 }
+    ]);
+  });
+
   it('refines Dragon Stone step using the source outcome weights', () => {
     const inventory = Array.from({ length: 3 }, (_, index) => ({
       id: `step-${index}`, name: 'Surowy Smoczy Diament', quantity: 1,
