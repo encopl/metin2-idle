@@ -1182,6 +1182,19 @@ describe('walki z bossami', () => {
     expect(bossElementResistance(geared, { ...boss, element: 'wind' })).toBe(75);
   });
 
+  it('obcina nadmiarowe PŻ po wygaśnięciu czasowego bonusu', () => {
+    const now = 4_000;
+    const timedBuff = { id: 'temporary-hp', name: 'Tymczasowe PŻ', expiresAt: 2_500, maxHp: 100, monsterDamagePercent: 0 };
+    const mobFighter = character({ hp: 1_100, maxHp: 1_000, autoCombat: false, timedExpeditionBuffs: [timedBuff] });
+    const mobResult = simulate(mobFighter, 3, now);
+    expect(mobResult.hp).toBe(1_000);
+
+    const targetBoss = { ...boss, hp: 18_000, attack_min: 0, attack_max: 0 };
+    const bossFighter = startBossFight(character({ hp: 1_100, maxHp: 1_000, attack: 0, timedExpeditionBuffs: [timedBuff] }), targetBoss, 1_000);
+    const bossResult = simulateBossFight(bossFighter, targetBoss, 3, now);
+    expect(bossResult.hp).toBeLessThanOrEqual(1_000);
+  });
+
   it('rozlicza czasowy bonus maksymalnych PŻ według chwili symulacji offline', () => {
     const fighter = character({
       timedExpeditionBuffs: [
