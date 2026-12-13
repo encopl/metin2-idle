@@ -16,7 +16,7 @@ import { attemptScrollRefinement, refineScrollKindFromProto } from './game/refin
 import { resolveRefineScrollRule } from './game/refineScrolls';
 import { addInventoryItem } from './game/inventory';
 import { biologistCooldownLeft, emptyBiologistSave, turnInBiologistItem } from './game/biologist';
-import { activateDragonSoulSet, DRAGON_SOUL_FRAGMENT_VNUM, DRAGON_SOUL_TYPES, emptyAlchemySave, equipDragonSoul, exchangeDragonSoulFragments, openRawCor, RAW_COR_DRACONIS_VNUM, unequipDragonSoul } from './game/alchemy';
+import { activateDragonSoulSet, DRAGON_SOUL_FRAGMENT_VNUM, DRAGON_SOUL_TYPES, emptyAlchemySave, equipDragonSoul, exchangeDragonSoulFragments, openRawCor, RAW_COR_DRACONIS_VNUM, normalizeAlchemySave, unequipDragonSoul } from './game/alchemy';
 import { BIOLOGIST_TASKS } from './game/biologistTasks';
 import { combineDragonSoulStones, dragonSoulStoneForVnum } from './game/dragonSoulAlchemy';
 
@@ -573,7 +573,7 @@ export default function App() {
     if (next) { setCharacter(next); setMessage(next.alchemy?.activeUntil && next.alchemy.activeUntil > now ? 'Koło Smoczej Alchemii aktywowane na 24 godziny.' : 'Najpierw załóż co najmniej jeden Smoczy Kamień.'); }
   }
     const nav: {id:Tab,label:string,icon:string}[] = [{id:'postac',label:'Postać',icon:'♟'},{id:'wyprawy',label:'Wyprawy',icon:'⚔'},{id:'ekwipunek',label:'Ekwipunek',icon:'▦'},{id:'alchemia',label:'Alchemia',icon:'💎'},{id:'bestiariusz',label:'Bestiariusz',icon:'☠'},{id:'questy',label:'Questy',icon:'📜'},{id:'biolog',label:'Biolog',icon:'🧪'},{id:'swiat',label:'Świat',icon:'🌍'},{id:'ustawienia',label:'Opcje',icon:'⚙'}];
-  const alchemySave = character?.alchemy ?? emptyAlchemySave(now);
+  const alchemySave = normalizeAlchemySave(character?.alchemy, now);
   const alchemyFragments = character?.inventory.reduce((sum, item) => sum + (item.vnum === DRAGON_SOUL_FRAGMENT_VNUM ? item.quantity : 0), 0) ?? 0;
   const rawCorCount = character?.inventory.reduce((sum, item) => sum + (item.vnum === RAW_COR_DRACONIS_VNUM ? item.quantity : 0), 0) ?? 0;
   const alchemyDailyUsed = alchemySave.dailyResetAt > now ? alchemySave.dailyFragmentsExchanged : 0;
