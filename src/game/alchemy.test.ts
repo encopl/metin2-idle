@@ -201,7 +201,7 @@ describe('Dragon Soul alchemy', () => {
     if (!opened.ok) return;
     const stone = opened.inventory.find(item => item.vnum === 110000)!;
     const equipped = equipDragonSoul(opened.alchemy, opened.inventory, stone.id)!;
-    expect(activeDragonSoulBonuses(equipped, opened.inventory, now)).toEqual({ vit: 0, int: 0, str: 0, dex: 0, maxHp: 0, maxMp: 0, resistances: { ice: 0, fire: 0, wind: 0, earth: 0, lightning: 0, dark: 0 } });
+    expect(activeDragonSoulBonuses(equipped, opened.inventory, now)).toEqual({ vit: 0, int: 0, str: 0, dex: 0, maxHp: 0, maxMp: 0, blockChance: 0, dodge: 0, resistances: { ice: 0, fire: 0, wind: 0, earth: 0, lightning: 0, dark: 0 } });
     const active = activateDragonSoulSet(equipped, now)!;
     expect(active.activeUntil).toBe(now + 24 * 60 * 60 * 1000);
     expect(activeDragonSoulBonuses(active, opened.inventory, now).int).toBe(10);
