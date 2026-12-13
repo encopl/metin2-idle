@@ -79,14 +79,50 @@ export const STORY_QUESTS: readonly StoryQuest[] = chapters.flat().map(quest => 
   chapterTitle: chapterTitles[quest.chapter - 1]
 }));
 
+export const STORY_DECISIONS = {
+  'three-oaths': {
+    title: 'Los trzech imperiów',
+    prompt: 'Kapitan Jang, Mira i Nari czekają na twoją decyzję. Jak zapiszesz prawdę o trzech pieczęciach?',
+    choices: [
+      { id: 'reveal', title: 'Ujawnić wszystko', description: 'Przekaż kroniki wszystkim imperiom. Prawda może zaboleć, ale nikt nie będzie już sterowany kłamstwem.' },
+      { id: 'protect', title: 'Chronić niewinnych', description: 'Zachowaj część wiedzy w tajemnicy, dopóki imperia nie będą gotowe udźwignąć prawdy.' },
+      { id: 'unite', title: 'Zjednoczyć świadków', description: 'Nie oddawaj kronik władcom. Zbuduj niezależną wspólnotę, która będzie pilnować pieczęci.' }
+    ]
+  }
+} as const;
+
+export function endingForDecision(decisionId: string | undefined): string {
+  if (decisionId === 'reveal') return 'Kroniki trafiają do wszystkich trzech stolic. Prawda wywołuje spory, lecz po raz pierwszy żadna władza nie może już ukrywać przeszłości. Mira zostaje kronikarką pojednania.';
+  if (decisionId === 'protect') return 'Część kronik zostaje ukryta, a ich kopie trafiają do zaufanych strażników. Pokój jest kruchy, ale tysiące ludzi zyskują czas, by przygotować się na prawdę. Mira pilnuje ostatniej pieczęci.';
+  if (decisionId === 'unite') return 'Świadkowie trzech imperiów tworzą niezależny zakon. Nie służy on żadnemu tronowi. Ahn-Ryong zostaje jego pierwszym strażnikiem, a Mira prowadzi kronikę wspólnoty.';
+  return 'Pierwsza saga dobiegła końca. Twoja decyzja zostanie zapisana w kronice.';
+}
+
 export function emptyStoryQuestSave(): StoryQuestSave {
-  return { activeQuestId: null, progress: 0, completedIds: [] };
+  return { activeQuestId: null, progress: 0, completedIds: [], pendingDecisionId: null, decisions: {} };
+}
+
+export function chooseStoryDecision(
+  save: StoryQuestSave | null | undefined,
+  decisionId: string,
+  choiceId: string
+): StoryQuestSave | null {
+  const state = save ?? emptyStoryQuestSave();
+  const decision = STORY_DECISIONS[decisionId as keyof typeof STORY_DECISIONS];
+  if (!decision || state.pendingDecisionId !== decisionId ||
+      !decision.choices.some(choice => choice.id === choiceId) ||
+      !Array.isArray(state.completedIds) || !state.completedIds.every(id => typeof id === 'string')) return null;
+  return {
+    ...state,
+    pendingDecisionId: null,
+    decisions: { ...(state.decisions ?? {}), [decisionId]: choiceId }
+  };
 }
 
 export function currentStoryQuest(save: StoryQuestSave | null | undefined, level: number): StoryQuest | null {
   const state = save ?? emptyStoryQuestSave();
-  if (!Number.isSafeInteger(level) || level < 1 || !Array.isArray(state.completedIds) ||
-      !state.completedIds.every(id => typeof id === 'string') ||
+  if (!Number.isSafeInteger(level) || level < 1 || state.pendingDecisionId ||
+      !Array.isArray(state.completedIds) || !state.completedIds.every(id => typeof id === 'string') ||
       !Number.isSafeInteger(state.progress) || state.progress < 0 ||
       !(state.activeQuestId === null || typeof state.activeQuestId === 'string')) return null;
   return STORY_QUESTS.find(quest =>
@@ -148,7 +184,14 @@ export function recordStoryQuestKill(
     return { save: { ...state, progress }, completed: null, inventory: nextInventory };
   }
   return {
-    save: { activeQuestId: null, progress: 0, completedIds: [...new Set([...state.completedIds, quest.id])] },
+    save: {
+      ...state,
+      activeQuestId: null,
+      progress: 0,
+      completedIds: [...new Set([...state.completedIds, quest.id])],
+      pendingDecisionId: quest.id === 'chronicles-15' ? 'three-oaths' : (state.pendingDecisionId ?? null),
+      decisions: state.decisions ?? {}
+    },
     completed: quest,
     inventory: nextInventory
   };
