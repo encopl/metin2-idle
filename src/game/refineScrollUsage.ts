@@ -1,0 +1,107 @@
+import type { InventoryEntry } from '../database/db';
+import type { RefineRecipe } from './refineRecipes';
+import { consumeRefineMaterials } from './refineRecipes';
+import { resolveRefineScrollRule, resolveScrollAttempt, type RefineScrollKind } from './refineScrolls';
+
+export type ProtoScrollItem = { id: number; type: string; subtype: string; values: (number | string | null)[] };
+export type ProtoRefineItem = { id: number; name: string | null; type: string; refine: number | null; refineSet: number | null };
+
+const SCROLL_ENUM_KIND: Record<number, RefineScrollKind> = {
+  0: 'chukbok',
+  1: 'hyuniron-china',
+  2: 'yongsin',
+  3: 'musin',
+  4: 'yagong',
+  5: 'memo',
+  6: 'blue-dragon'
+};
+
+/** Odczytuje typ zwoju z item_proto.type/subtype oraz values[0], bez zgadywania po nazwie. */
+export function refineScrollKindFromProto(item: ProtoScrollItem | undefined): RefineScrollKind | null {
+  if (!item || item.type !== 'ITEM_USE' || item.subtype !== 'USE_TUNING') return null;
+  const enumValue = item.values?.[0];
+  return typeof enumValue === 'number' ? SCROLL_ENUM_KIND[enumValue] ?? null : null;
+}
+
+export type ScrollRefineResult =
+  | { ok: true; success: boolean; kind: RefineScrollKind; inventory: InventoryEntry[]; yang: number; message: string }
+  | { ok: false; reason: string };
+
+export function attemptScrollRefinement(input: {
+  inventory: InventoryEntry[];
+  targetEntryId: string;
+  scrollEntryId: string;
+  protoItems: ProtoRefineItem[];
+  scrollProto: ProtoScrollItem;
+  recipe: RefineRecipe;
+  roll: number;
+}): ScrollRefineResult {
+  const { inventory, targetEntryId, scrollEntryId, protoItems, scrollProto, recipe, roll } = input;
+  const target = inventory.find(entry => entry.id === targetEntryId && entry.quantity > 0);
+  const scroll = inventory.find(entry => entry.id === scrollEntryId && entry.quantity > 0);
+  if (!target?.vnum || !scroll?.vnum) return { ok: false, reason: 'Nie znaleziono przedmiotu lub zwoju w plecaku.' };
+  const kind = refineScrollKindFromProto(scrollProto);
+  if (!kind || scrollProto.id !== scroll.vnum) return { ok: false, reason: 'Ten przedmiot nie jest obsługiwanym zwojem ulepszania.' };
+  const proto = protoItems.find(item => item.id === target.vnum);
+  if (!proto?.refine || proto.refineSet !== recipe.refineSet) return { ok: false, reason: 'Przedmiot nie ma zgodnej receptury ulepszania.' };
+  const nextProto = protoItems.find(item => item.id === proto.refine);
+  if (!nextProto) return { ok: false, reason: 'Brak docelowego VNUM w item_proto.' };
+  const level = target.refineLevel ?? 0;
+  const lowerProto = protoItems.find(item => item.refine === proto.id) ?? null;
+  const memoRequiredLevel = typeof scrollProto.values?.[1] === 'number' ? scrollProto.values[1] as number : undefined;
+  const rule = resolveRefineScrollRule(kind, {
+    refineLevel: level,
+    baseSuccessChance: recipe.successChance,
+    hasDowngradeTarget: !!lowerProto,
+    memoRequiredLevel,
+    targetKind: proto.type === 'ITEM_METIN' ? 'metin' : 'item'
+  });
+  if (!rule.valid) return { ok: false, reason: rule.reason ?? 'Ten zwój nie może być użyty na tym przedmiocie.' };
+  if (!Number.isInteger(roll) || roll < 1 || roll > 100) return { ok: false, reason: 'Nieprawidłowy wynik losowania.' };
+  if (inventory.filter(item => item.vnum === scroll.vnum).reduce((sum, item) => sum + item.quantity, 0) < 1) return { ok: false, reason: 'Brakuje zwoju.' };
+  const afterMaterials = consumeRefineMaterials(inventory, recipe.materials);
+  if (!afterMaterials) return { ok: false, reason: 'Brakuje materiałów wymaganych przez recepturę.' };
+  if (inventory.filter(item => item.id === target.id).reduce((sum, item) => sum + item.quantity, 0) < 1) return { ok: false, reason: 'Brakuje ulepszanego przedmiotu.' };
+  if (!Number.isFinite(recipe.yangCost) || recipe.yangCost < 0) return { ok: false, reason: 'Nieprawidłowy koszt receptury.' };
+
+  // TMP4: materiały, scroll i opłata są pobierane przy prawidłowej próbie.
+  let nextInventory = afterMaterials.map(entry => ({ ...entry }));
+  const removeOne = (id: string) => {
+    const row = nextInventory.find(entry => entry.id === id);
+    if (row) row.quantity -= 1;
+    nextInventory = nextInventory.filter(entry => entry.quantity > 0);
+  };
+  removeOne(target.id);
+  removeOne(scroll.id);
+
+  const attempt = resolveScrollAttempt(rule, roll);
+  if (!attempt.ok) return { ok: false, reason: attempt.reason };
+  const resultProto = attempt.success ? nextProto : rule.failure === 'downgrade' ? lowerProto : rule.failure === 'preserve' ? proto : null;
+  if (resultProto) {
+    const nextLevel = attempt.success ? level + 1 : rule.failure === 'downgrade' ? Math.max(0, level - 1) : level;
+    const existing = nextInventory.find(entry => entry.vnum === resultProto.id && (entry.refineLevel ?? 0) === nextLevel);
+    if (existing) existing.quantity += 1;
+    else nextInventory.push({
+      id: `refined:${resultProto.id}:${nextLevel}:${Date.now()}:${Math.random().toString(36).slice(2)}`,
+      name: resultProto.name ?? `Przedmiot ${resultProto.id}`,
+      quantity: 1,
+      source: 'server-proto',
+      vnum: resultProto.id,
+      refineLevel: nextLevel
+    });
+  }
+  return {
+    ok: true,
+    success: attempt.success,
+    kind,
+    inventory: nextInventory,
+    yang: recipe.yangCost,
+    message: attempt.success
+      ? `Ulepszanie zwojem udane: ${nextProto.name ?? 'przedmiot'} +${level + 1}. Zużyto zwój, materiały i ${recipe.yangCost.toLocaleString('pl-PL')} Yang.`
+      : rule.failure === 'destroy'
+        ? `Ulepszanie zwojem nieudane. Przedmiot został zniszczony; zużyto zwój, materiały i ${recipe.yangCost.toLocaleString('pl-PL')} Yang.`
+        : rule.failure === 'downgrade' && lowerProto
+          ? `Ulepszanie zwojem nieudane. Przedmiot spadł do ${lowerProto.name ?? 'niższego poziomu'}; zużyto zwój, materiały i ${recipe.yangCost.toLocaleString('pl-PL')} Yang.`
+          : `Ulepszanie zwojem nieudane. Przedmiot zachował poziom; zużyto zwój, materiały i ${recipe.yangCost.toLocaleString('pl-PL')} Yang.`
+  };
+}
