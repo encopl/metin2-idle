@@ -203,8 +203,8 @@ describe('premie specjalizacji w walce', () => {
   it('dodaje premie specjalizacji do statystyk bazowych i ekwipunku', () => {
     const body = character({ specializationId: 'body' });
     const healer = character({ classId: 'shaman', specializationId: 'healer' });
-    expect(characterBonuses(body)).toEqual({ attack: 12, defense: 3, maxHp: 160, maxMp: 60, magicAttack: 6, magicDefense: 4, dodge: 1, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0 });
-    expect(characterBonuses(healer)).toEqual({ attack: 8, defense: 5, maxHp: 185, maxMp: 120, magicAttack: 12, magicDefense: 7, dodge: 1, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0 });
+    expect(characterBonuses(body)).toEqual({ attack: 12, defense: 3, maxHp: 160, maxMp: 60, magicAttack: 6, magicDefense: 4, dodge: 1, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0, moveSpeedPercent: 0, attackSpeedPercent: 0 });
+    expect(characterBonuses(healer)).toEqual({ attack: 8, defense: 5, maxHp: 185, maxMp: 120, magicAttack: 12, magicDefense: 7, dodge: 1, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0, moveSpeedPercent: 0, attackSpeedPercent: 0 });
   });
 
   it('premia ofensywna specjalizacji zwiększa obrażenia zadawane potworowi', () => {
@@ -1287,7 +1287,7 @@ describe('łączenie dropów w ekwipunku', () => {
   });
 
   it('dodaje Skrzynię Zwierzaka do bonusów każdej wyprawy i po otwarciu daje Boczusia na 7 dni', () => {
-    const now = 1_000_000;
+    const now = Date.now();
     for (const kind of ['training', 'exploration', 'hunt'] as const) {
       const expedition = startExpedition(character(), 'Wyprawa', 1800, now, kind).expedition!;
       let roll = 0;
