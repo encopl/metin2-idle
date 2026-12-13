@@ -664,7 +664,7 @@ export default function App() {
       const rewarded = totalExp > 0 ? grantExp(current, totalExp, at) : current;
       const inventory = result.rewardItems.reduce((items,item)=> {
         const protoItem = protoItems.find(proto => proto.id === item.vnum);
-        const stackable = Boolean(protoItem) && isStackableItem(protoItem.antiFlag);
+        const stackable = protoItem ? isStackableItem(protoItem.antiFlag, protoItem.type, protoItem.wear) : false;
         return addInventoryItem(items, {
           id: crypto.randomUUID(), name: item.name, quantity: item.quantity, source: 'server-proto', vnum: item.vnum
         }, { stackable });
