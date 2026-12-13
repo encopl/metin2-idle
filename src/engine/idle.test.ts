@@ -3164,3 +3164,27 @@ describe('hunt target advisor', () => {
   });
 
 });
+
+describe('integracja kontraktów polowania z symulacją walki', () => {
+  it('przyznaje bonus EXP i Yang dokładnie po pokonaniu wymaganej liczby celów', () => {
+    const target = mob({ hp: 1, damageMin: 0, damageMax: 0, exp: 30, goldMin: 4, goldMax: 6, drops: [] });
+    const contractId = 'hunt-101-tier-0';
+    const fighter = character({
+      attack: 100,
+      targetMob: target,
+      huntQuests: {
+        active: { id: contractId, mobId: target.id, mobName: target.name, mobLevel: 1, requiredKills: 1, progress: 0, rewardExp: 40, rewardYang: 77 },
+        completedIds: []
+      },
+      combatState: { enemyHp: 1, playerClock: 1, enemyClock: 0, skillClock: 0, respawn: 0 }
+    });
+
+    const result = simulate(fighter, 1, 1000);
+
+    expect(result.kills).toBe(1);
+    expect(result.exp).toBe(70);
+    expect(result.yang).toBe(83);
+    expect(result.huntQuests).toEqual({ active: null, completedIds: [contractId] });
+    expect(result.battleLog.some(event => event.text.includes('Ukończono zlecenie'))).toBe(true);
+  });
+});
