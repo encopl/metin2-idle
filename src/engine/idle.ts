@@ -435,12 +435,12 @@ export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup
     if (group.type === 'drop') {
       for (const entry of group.entries) {
         if (!validEntry(entry)) continue;
-        const chance = entry.chanceRaw / 400;
+        const chance = entry.chanceRaw / 4_000_000;
         if (random() < Math.min(1, chance)) add(entry);
       }
     } else if (group.type === 'kill' && Number.isSafeInteger(group.killDrop) && (group.killDrop ?? 0) > 0) {
       const entries = group.entries.filter(validEntry);
-      if (entries.length && Math.random() < 1 / group.killDrop!) {
+      if (entries.length && random() < 1 / group.killDrop!) {
         const total = entries.reduce((sum, entry) => sum + entry.chanceRaw, 0);
         if (total > 0 && Number.isFinite(total) && total <= Number.MAX_SAFE_INTEGER) {
           let roll = random() * total;
