@@ -67,3 +67,29 @@ describe('drop zwojów ulepszania', () => {
     expect(eligibleRefineScrollDrops({ source: 'mob', characterLevel: 99, sourceLevel: 99 })).not.toContain('hyuniron-china');
   });
 });
+
+
+describe('integralność stosów dropionych zwojów', () => {
+  const context = { source: 'metin' as const, characterLevel: 50, sourceLevel: 50 };
+
+  it('nie przepełnia pełnego stosu zwoju i tworzy osobny stos', () => {
+    const full = [{ id: 'full-scroll', name: 'Zwój Błogosławieństwa', quantity: Number.MAX_SAFE_INTEGER, source: 'server-proto' as const, vnum: 25040 }];
+    const result = rollRefineScrollDrop(full, context, 0, 0);
+    expect(result.inventory.find(item => item.id === 'full-scroll')?.quantity).toBe(Number.MAX_SAFE_INTEGER);
+    expect(result.inventory.filter(item => item.vnum === 25040)).toHaveLength(2);
+    expect(result.inventory.find(item => item.id !== 'full-scroll' && item.vnum === 25040)?.quantity).toBe(1);
+  });
+
+  it('nie łączy dropu z przedmiotem czasowym, zmodyfikowanym ani ulepszonym', () => {
+    const protectedStacks = [
+      { id: 'timed', name: 'Zwój Błogosławieństwa', quantity: 2, source: 'server-proto' as const, vnum: 25040, expiresAt: 50_000 },
+      { id: 'modified', name: 'Zwój Błogosławieństwa', quantity: 3, source: 'server-proto' as const, vnum: 25040, dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 5 }] },
+      { id: 'refined', name: 'Zwój Błogosławieństwa', quantity: 4, source: 'server-proto' as const, vnum: 25040, refineLevel: 1 }
+    ];
+    const result = rollRefineScrollDrop(protectedStacks, context, 0, 0);
+    expect(result.inventory.find(item => item.id === 'timed')?.quantity).toBe(2);
+    expect(result.inventory.find(item => item.id === 'modified')?.quantity).toBe(3);
+    expect(result.inventory.find(item => item.id === 'refined')?.quantity).toBe(4);
+    expect(result.inventory.filter(item => item.vnum === 25040)).toHaveLength(4);
+  });
+});
