@@ -43,12 +43,19 @@ export function rollDragonSoulAdditionalApplies(type: DragonSoulType, grade: num
   if (safeGrade === 4) return completeDragonSoulAdditionalApplies(type);
   const max = DRAGON_SOUL_ADDITIONAL_APPLY_MAX[safeGrade];
   if (!max) return [];
-  const safeRoll = () => { const raw = random(); return Math.max(0, Math.min(0.999999999, Number.isFinite(raw) ? raw : 0)); };
-  const count = Math.floor(safeRoll() * (max + 1));
+  const safeRoll = (): number | null => {
+    const raw = random();
+    return Number.isFinite(raw) && raw >= 0 && raw < 1 ? raw : null;
+  };
+  const countRoll = safeRoll();
+  if (countRoll === null) return [];
+  const count = Math.floor(countRoll * (max + 1));
   const pool = [...DRAGON_SOUL_ADDITIONAL_APPLIES[type]];
   const selected: DragonSoulAdditionalApply[] = [];
   while (selected.length < count && pool.length) {
-    const index = Math.floor(safeRoll() * pool.length);
+    const selectionRoll = safeRoll();
+    if (selectionRoll === null) return [];
+    const index = Math.floor(selectionRoll * pool.length);
     selected.push(pool.splice(index, 1)[0]);
   }
   return selected;
