@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { classes } from './game/classes';
 import { canClassUseItem, canEquipItemData, compareItemBonuses, formatBlockedClasses, isAvailableItemData, isUnavailableItemVnum } from './game/itemRules';
-import { exportSave, getCharacter, importSave, saveCharacter, updateCharacter } from './database/save';
+import { exportSave, flushCharacterWrites, getCharacter, importSave, saveCharacter, updateCharacter } from './database/save';
 import type { BossRecord, CharacterSave, MobCombatTarget, EquipmentSlot, EquippedItem } from './database/db';
 import { bossCooldownLeft, bossElementResistance, bossRaceDamageBonus, canFightBoss, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, formatCooldown, simulateBossFight, startBossFight } from './engine/bosses';
 import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, equipmentApplyResistance, metin2CombatChance, classifyMobRaceFlags, mobElementResistance, mobRaceDamageBonus, mobWeaponResistance, expNeededFor, formatDuration, simulate } from './engine/idle';
@@ -152,6 +152,16 @@ export default function App() {
       catch { return [kind, []] as const; }
     })).then(rows => setWikiCatalog(prev => ({ ...prev, ...Object.fromEntries(rows) })));
   }, [tab, wikiCatalog]);
+  useEffect(() => {
+    const flushPendingWrites = () => { void flushCharacterWrites(); };
+    document.addEventListener('visibilitychange', flushPendingWrites);
+    window.addEventListener('pagehide', flushPendingWrites);
+    return () => {
+      document.removeEventListener('visibilitychange', flushPendingWrites);
+      window.removeEventListener('pagehide', flushPendingWrites);
+      flushPendingWrites();
+    };
+  }, []);
   useEffect(() => {
     if (!character) return;
     let active = true;
