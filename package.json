@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vitest run && vite build",
+    "build": "node --test scripts/import-refine-proto.test.mjs && tsc -b && vitest run && vite build",
     "preview": "vite preview",
     "test": "vitest run"
   },
