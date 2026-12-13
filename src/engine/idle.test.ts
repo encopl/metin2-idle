@@ -2765,10 +2765,12 @@ describe('hunt target advisor', () => {
       type: 'MONSTER'
     };
     const base = rankHuntTargets(character({
-      level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200, maxMp: 20, mp: 20
+      level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200, maxMp: 1, mp: 1,
+      status: { vit: 0, int: 0, str: 0, dex: 0 }
     }), [target])[0];
     const skilled = rankHuntTargets(character({
-      level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200, maxMp: 20, mp: 20,
+      level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200, maxMp: 1, mp: 1,
+      status: { vit: 0, int: 0, str: 0, dex: 0 },
       skillProgress: {
         'mw:366': { basicPoints: 1, mastery: 'basic', bookSuccesses: 0, stoneSuccesses: 0, nextAttemptAt: 0 }
       }
