@@ -26,6 +26,13 @@ export function metin2CombatChance(rawPoints: number): number {
   return Math.max(0, Math.min(100, points >= 10 ? 5 + Math.floor((points - 10) / 4) : Math.floor(points / 2)));
 }
 
+export function combatChanceAfterResistance(rawPoints: number, resistancePoints: number): number {
+  const baseChance = metin2CombatChance(rawPoints);
+  const resistance = Number.isFinite(resistancePoints) ? Math.max(0, resistancePoints) : 0;
+  // Idle balance: RESIST_CRITICAL / RESIST_PENETRATE subtract effective chance points.
+  return Math.max(0, Math.min(100, baseChance - resistance));
+}
+
 const MOB_RACE_FLAGS: Record<string, NonNullable<MobCombatTarget['raceBonus']>> = {
   ANIMAL: 'APPLY_ATTBONUS_ANIMAL',
   HUMAN: 'APPLY_ATTBONUS_HUMAN',
@@ -206,7 +213,7 @@ export function characterBonuses(c: CharacterSave) {
   const maxMpBase = gear.maxMp + status.maxMp + biologist.maxMp + alchemy.maxMp + (alchemyStatus.maxMp - status.maxMp);
   const maxMpFlat = Math.max(0, additional.MAX_SP ?? 0);
   const maxMp = maxMpBase + maxMpFlat + Math.floor((maxMpBase + maxMpFlat) * Math.max(0, additional.MAX_SP_PCT ?? 0) / 100);
-  return { attack, defense, maxHp, maxMp, magicAttack: gear.magicAttack + status.magicAttack + (alchemyStatus.magicAttack - status.magicAttack) + (additional.MAGIC_ATT_GRADE ?? 0), magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense + (alchemyStatus.magicDefense - status.magicDefense) + (additional.MAGIC_DEF_GRADE ?? 0), skillDamageBonusPercent: Math.max(0, additional.SKILL_DAMAGE_BONUS ?? 0), normalHitDamageBonusPercent: Math.max(0, additional.NORMAL_HIT_DAMAGE_BONUS ?? 0), dodge: gear.dodge + status.dodge + alchemy.dodge, blockChance: gear.blockChance + alchemy.blockChance, stunChance: gear.stunChance, penetrateChance: gear.penetrateChance, criticalChance: gear.criticalChance, moveSpeedPercent: biologist.moveSpeedPercent ?? 0, attackSpeedPercent: biologist.attackSpeedPercent ?? 0, monsterDamageReductionPercent: Math.max(0, Math.min(90, biologist.monsterDamageReductionPercent ?? 0)), playerDamageReductionPercent: biologist.playerDamageReductionPercent ?? 0, playerDamageBonusPercent: biologist.playerDamageBonusPercent ?? 0 };
+  return { attack, defense, maxHp, maxMp, magicAttack: gear.magicAttack + status.magicAttack + (alchemyStatus.magicAttack - status.magicAttack) + (additional.MAGIC_ATT_GRADE ?? 0), magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense + (alchemyStatus.magicDefense - status.magicDefense) + (additional.MAGIC_DEF_GRADE ?? 0), skillDamageBonusPercent: Math.max(0, additional.SKILL_DAMAGE_BONUS ?? 0), normalHitDamageBonusPercent: Math.max(0, additional.NORMAL_HIT_DAMAGE_BONUS ?? 0), resistCriticalChance: Math.max(0, additional.RESIST_CRITICAL ?? 0), resistPenetrateChance: Math.max(0, additional.RESIST_PENETRATE ?? 0), dodge: gear.dodge + status.dodge + alchemy.dodge, blockChance: gear.blockChance + alchemy.blockChance, stunChance: gear.stunChance, penetrateChance: gear.penetrateChance, criticalChance: gear.criticalChance, moveSpeedPercent: biologist.moveSpeedPercent ?? 0, attackSpeedPercent: biologist.attackSpeedPercent ?? 0, monsterDamageReductionPercent: Math.max(0, Math.min(90, biologist.monsterDamageReductionPercent ?? 0)), playerDamageReductionPercent: biologist.playerDamageReductionPercent ?? 0, playerDamageBonusPercent: biologist.playerDamageBonusPercent ?? 0 };
 }
 // Neutral-rate interpretation verified against the source server code:
  // Type=drop: chanceRaw is a percentage scaled by 10,000 and compared with a 4,000,000 range.
@@ -473,8 +480,8 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
         const incomingDefense = magicEnemy ? c.magicDefense + gear.magicDefense : c.defense + gear.defense;
         let rawDamage = Math.max(1, enemy.attack - incomingDefense);
         if (magicEnemy && enchant) {
-          const penetrateChance = metin2CombatChance(enchant.penetrate ?? 0);
-          const criticalChance = metin2CombatChance(enchant.critical ?? 0);
+          const penetrateChance = combatChanceAfterResistance(enchant.penetrate ?? 0, defensiveBonuses.resistPenetrateChance);
+          const criticalChance = combatChanceAfterResistance(enchant.critical ?? 0, defensiveBonuses.resistCriticalChance);
           const penetrates = penetrateChance > 0 && Math.random() * 100 < penetrateChance;
           const critical = criticalChance > 0 && Math.random() * 100 < criticalChance;
           if (penetrates) {
