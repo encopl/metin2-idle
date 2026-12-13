@@ -411,10 +411,13 @@ export async function getCharacter() { return (await db.characters.toArray())[0]
 // persisted value inside a Dexie read/write transaction, so it cannot apply a
 // stale React closure over a newer inventory/Yang snapshot.
 const pendingCharacterWrites = new Map<string, Promise<unknown>>();
+// Imports replace the whole character table. Writes queued during an import must
+// wait until its transaction commits, otherwise a stale autosave can restore old data.
+let characterWriteGate: Promise<void> = Promise.resolve();
 
 function enqueueCharacterWrite<T>(characterId: string, operation: () => Promise<T>): Promise<T> {
   const previous = pendingCharacterWrites.get(characterId) ?? Promise.resolve();
-  const write = previous.catch(() => undefined).then(operation);
+  const write = previous.catch(() => undefined).then(() => characterWriteGate).then(operation);
   pendingCharacterWrites.set(characterId, write);
   void write.finally(() => {
     if (pendingCharacterWrites.get(characterId) === write) pendingCharacterWrites.delete(characterId);
@@ -475,12 +478,22 @@ export async function importSave(file: File) {
   if (!isRecord(parsed) || parsed.format !== 'metin2-idle-save' || ![1, 2].includes(Number(parsed.version)) || !Array.isArray(parsed.characters)) {
     throw new Error('Nieprawidłowy plik zapisu.');
   }
-  // Wait for pending autosaves before replacing the local records with the imported snapshot.
-  await flushCharacterWrites();
-  // Validate every character before opening the transaction so a bad record cannot partially import a save.
+  // Validate before locking writes; malformed imports must not pause normal gameplay.
   const characters = normalizeImportedCharacters(parsed.characters);
-  await db.transaction('rw', db.characters, async () => {
-    await db.characters.clear();
-    for (const character of characters) await db.characters.put(character);
-  });
+  // Drain writes already in flight, then gate all new writes until the replacement
+  // transaction commits. This prevents a stale autosave racing the import.
+  await flushCharacterWrites();
+  const previousGate = characterWriteGate;
+  let releaseImport!: () => void;
+  const importGate = new Promise<void>(resolve => { releaseImport = resolve; });
+  characterWriteGate = previousGate.then(() => importGate);
+  await previousGate;
+  try {
+    await db.transaction('rw', db.characters, async () => {
+      await db.characters.clear();
+      for (const character of characters) await db.characters.put(character);
+    });
+  } finally {
+    releaseImport();
+  }
 }
