@@ -395,7 +395,8 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
           : rangedBoss ? equipmentApplyResistance(n, 'APPLY_RESIST_BOW') : 0;
         const resistedIncoming = applyMobWeaponResistance(rawIncoming, attackResistance);
         const elementalIncoming = applyBossElementResistance(resistedIncoming, bossElementResistance(n, boss));
-        const incoming = elementalIncoming <= 0 ? 0 : Math.max(1, Math.floor(elementalIncoming * (1 - gear.monsterDamageReductionPercent / 100)));
+        const totalDamageReduction = Math.min(90, gear.monsterDamageReductionPercent + gear.normalHitDefendBonusPercent);
+        const incoming = elementalIncoming <= 0 ? 0 : Math.max(1, Math.floor(elementalIncoming * (1 - totalDamageReduction / 100)));
         n.hp = Math.max(0, n.hp - incoming);
         if (!magicBoss && !rangedBoss && !specialBoss && incoming > 0 && gear.reflectMeleePercent > 0) {
           const reflected = Math.floor(incoming * gear.reflectMeleePercent / 100);
