@@ -41,6 +41,7 @@ export function attemptScrollRefinement(input: {
   const target = inventory.find(entry => entry.id === targetEntryId && entry.quantity > 0);
   const scroll = inventory.find(entry => entry.id === scrollEntryId && entry.quantity > 0);
   if (!target?.vnum || !scroll?.vnum) return { ok: false, reason: 'Nie znaleziono przedmiotu lub zwoju w plecaku.' };
+  if (target.id === scroll.id || target.vnum === scroll.vnum) return { ok: false, reason: 'Nie można użyć zwoju na nim samym.' };
   const kind = refineScrollKindFromProto(scrollProto);
   if (!kind || scrollProto.id !== scroll.vnum) return { ok: false, reason: 'Ten przedmiot nie jest obsługiwanym zwojem ulepszania.' };
   const proto = protoItems.find(item => item.id === target.vnum);
