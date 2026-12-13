@@ -7,7 +7,16 @@ export function isUnavailableItemVnum(vnum: number | null | undefined): boolean 
   return typeof vnum === 'number' && UNAVAILABLE_ITEM_VNUMS.has(vnum);
 }
 
-export function isStackableItem(antiFlag: string | null | undefined): boolean {
+export function isStackableItem(
+  antiFlag: string | null | undefined,
+  itemType?: string | null,
+  wear?: string | null
+): boolean {
+  // Equipment is intrinsically unique in Metin2; it must never be merged into
+  // a quantity stack even when its proto row omits ANTI_STACK.
+  const wearFlags = (wear ?? '').split('|').map(flag => flag.trim());
+  if (itemType === 'ITEM_WEAPON' || itemType === 'ITEM_ARMOR' ||
+      wearFlags.some(flag => flag.startsWith('WEAR_') && flag !== 'WEAR_NONE')) return false;
   return !(antiFlag ?? '').split('|').some(flag => flag.trim() === 'ANTI_STACK');
 }
 
