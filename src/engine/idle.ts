@@ -330,7 +330,7 @@ export function rollMobDrops(inventory: InventoryEntry[], target: Pick<MobCombat
     nextInventory = converted.inventory;
     if (converted.corCreated > 0) {
       alchemy = converted.alchemy;
-      for (let i = 0; i < converted.corCreated; i++) dropped.push({ id: crypto.randomUUID(), name: 'Cor Draconis (surowe)', quantity: 1, source: 'server-proto', vnum: RAW_COR_DRACONIS_VNUM });
+      dropped.push({ id: crypto.randomUUID(), name: 'Cor Draconis (surowe)', quantity: converted.corCreated, source: 'server-proto', vnum: RAW_COR_DRACONIS_VNUM });
     }
   }
   return { inventory: nextInventory, dropped, ...(alchemy ? { alchemy } : {}) };
