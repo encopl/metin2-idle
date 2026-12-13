@@ -10,6 +10,8 @@ function sameDragonSoulApplies(a: InventoryEntry['dragonSoulAdditionalApplies'],
   return left.length === right.length && left.every((apply, index) => apply.type === right[index].type && apply.value === right[index].value);
 }
 
+const MAX_NON_STACKABLE_UNITS = 10_000;
+
 export function addInventoryItem(
   inventory: InventoryEntry[],
   item: InventoryEntry,
@@ -25,6 +27,9 @@ export function addInventoryItem(
     throw new RangeError('Inventory expiry must be a positive timestamp.');
   }
   const level = item.refineLevel ?? 0;
+  if (options.stackable === false && item.quantity > MAX_NON_STACKABLE_UNITS) {
+    throw new RangeError('Non-stackable reward quantity exceeds the safe unit limit.');
+  }
   if (!Number.isInteger(level) || level < 0 || level > 9) {
     throw new RangeError('Inventory refinement level must be between 0 and 9.');
   }
@@ -35,7 +40,7 @@ export function addInventoryItem(
     // ANTI_STACK flag was imported.
     const normalized = next.flatMap(entry => {
       if (entry.vnum !== item.vnum || entry.name !== item.name || entry.source !== item.source ||
-          !Number.isSafeInteger(entry.quantity) || entry.quantity <= 1) return [entry];
+          !Number.isSafeInteger(entry.quantity) || entry.quantity <= 1 || entry.quantity > MAX_NON_STACKABLE_UNITS) return [entry];
       return Array.from({ length: entry.quantity }, (_, index) => ({
         ...entry,
         id: index === 0 ? entry.id : crypto.randomUUID(),
