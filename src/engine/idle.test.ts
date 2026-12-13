@@ -1171,6 +1171,25 @@ describe('walki z bossami', () => {
     expect(bossElementResistance(jade, { ...boss, element: 'wind' })).toBe(16);
   });
 
+  it('aktywny Onyks blokuje atak wręcz i unika ataku dystansowego bossa', () => {
+    const now = Date.now();
+    const makeDefender = (type: 'BLOCK' | 'DODGE') => {
+      const inventory = [{
+        id: `onyx-boss-${type}`, name: 'Antyczny Smoczy Onyks', quantity: 1,
+        source: 'server-proto' as const, vnum: 163000,
+        dragonSoulAdditionalApplies: [{ type, value: 100 }]
+      }];
+      const alchemy = equipDragonSoul(emptyAlchemySave(now), inventory, inventory[0].id)!;
+      return character({ inventory, alchemy, hp: 100, maxHp: 100, attack: 1 });
+    };
+    const meleeBoss = { ...boss, hp: 18_000, attack_min: 200, attack_max: 200, battleType: 'MELEE' };
+    const rangedBoss = { ...boss, id: 'ranged-test-boss', hp: 18_000, attack_min: 200, attack_max: 200, battleType: 'RANGE' };
+    const meleeResult = simulateBossFight(startBossFight(makeDefender('BLOCK'), meleeBoss, now), meleeBoss, 4, now + 4_000);
+    const rangedResult = simulateBossFight(startBossFight(makeDefender('DODGE'), rangedBoss, now), rangedBoss, 4, now + 4_000);
+    expect(meleeResult.hp).toBe(100);
+    expect(rangedResult.hp).toBe(100);
+  });
+
   it('blokuje rozpoczęcie walki z bossem podczas aktywnej wyprawy', () => {
     const activeExpedition = startExpedition(character(), 'Ruiny', 60, 1000);
     expect(canFightBoss(activeExpedition, boss, 1000)).toBe(false);
