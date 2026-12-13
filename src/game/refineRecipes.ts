@@ -110,7 +110,7 @@ export function consumeRefineMaterials<T extends RefineMaterialInventoryEntry>(
     required.set(material.vnum, total);
   }
   for (const item of inventory) {
-    if (!item || !isNonNegativeInt(item.quantity) ||
+    if (!item || !isPositiveInt(item.quantity) ||
         (item.vnum !== undefined && !isPositiveInt(item.vnum)) ||
         (item.refineLevel !== undefined && !isNonNegativeInt(item.refineLevel)) ||
         (item.expiresAt !== undefined && (!Number.isSafeInteger(item.expiresAt) || item.expiresAt <= 0)) ||
