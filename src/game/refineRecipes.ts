@@ -152,3 +152,17 @@ export function hasUniqueInventoryIds(inventory: unknown): inventory is { id: st
   }
   return true;
 }
+
+
+/** Carries time limits and custom bonuses to the upgraded item without sharing mutable arrays. */
+export function copyRefinementMetadata<T extends {
+  expiresAt?: number;
+  dragonSoulAdditionalApplies?: { type: string; value: number }[];
+}>(source: T) {
+  return {
+    ...(source.expiresAt !== undefined ? { expiresAt: source.expiresAt } : {}),
+    ...(source.dragonSoulAdditionalApplies?.length
+      ? { dragonSoulAdditionalApplies: source.dragonSoulAdditionalApplies.map(apply => ({ ...apply })) }
+      : {})
+  };
+}
