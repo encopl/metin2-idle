@@ -150,7 +150,8 @@ function refineDragonSoul(
     const candidate = dragonSoulStoneForVnum(item.vnum);
     return Boolean(candidate && Number.isSafeInteger(item.quantity) && item.quantity > 0 && match(candidate, selected));
   });
-  if (matching.reduce((sum, item) => sum + item.quantity, 0) < rule.needCount) {
+  const availableCount = matching.reduce((sum, item) => Math.min(rule.needCount, sum + item.quantity), 0);
+  if (availableCount < rule.needCount) {
     return { inventory, result: null, yang, reason: 'quantity', rule };
   }
   if (matching.some(item => protectedEntryIds.includes(item.id))) {
