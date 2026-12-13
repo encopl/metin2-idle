@@ -252,7 +252,7 @@ export function refineDragonSoulStrength(
       { ...item, quantity: item.quantity - 1, dragonSoulAdditionalApplies: completeApplies },
       { ...item, id: crypto.randomUUID(), name: resultStone.name, quantity: 1, source: 'server-proto' as const, vnum: resultStone.vnum, expiresAt: undefined, dragonSoulAdditionalApplies: completeApplies }
     ];
-    return [{ ...item, name: resultStone.name, vnum: resultStone.vnum, dragonSoulAdditionalApplies: completeApplies }];
+    return [{ ...item, name: resultStone.name, vnum: resultStone.vnum, expiresAt: undefined, dragonSoulAdditionalApplies: completeApplies }];
   });
   return { inventory: nextInventory, result: resultStone, yang: yang - material.fee, success, chance, materialVnum };
 }
