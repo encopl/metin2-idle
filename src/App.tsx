@@ -547,17 +547,6 @@ export default function App() {
     });
     if (next) setCharacter(next);
     const result = outcome as ReturnType<typeof refineDragonSoulStrength> | null;
-    setMessage(result?.reason === 'yang' ? 'Za mało Yang na wzmocnienie.' : result?.reason === 'missing-material' ? 'Brakuje wymaganej Smoczej Fasoli.' : result?.reason === 'max-strength' ? 'Kamień osiągnął maksymalne wzmocnienie.' : result?.reason === 'equipped' ? 'Zdejmij kamień z koła przed wzmocnieniem.' : result?.reason ? 'Nie można wzmocnić tego kamienia.' : result?.success ? 'Wzmocnienie udane: ' + result.stone?.name + ' (' + result.chance + '% szansy).' : 'Wzmocnienie nieudane. Kamień zachowany, Fasola i Yang zużyte (' + result?.chance + '% szansy).');
-  }
-  async function refineAlchemyStrength(entryId: string, materialVnum: number) {
-    if (!character) return;
-    let outcome: ReturnType<typeof refineDragonSoulStrength> | null = null;
-    const next = await updateCharacter(current => {
-      outcome = refineDragonSoulStrength(current.inventory, entryId, materialVnum, current.yang, Math.random, Object.values(current.alchemy?.equippedStoneIds ?? {}).filter((id): id is string => Boolean(id)));
-      return outcome.reason ? current : { ...current, inventory: outcome.inventory, yang: outcome.yang };
-    });
-    if (next) setCharacter(next);
-    const result = outcome as ReturnType<typeof refineDragonSoulStrength> | null;
     setMessage(result?.success ? `Wzmocnienie kamienia udane: +${result.result?.strength}.` : result && !result.reason ? `Wzmocnienie nieudane (${result.chance}%). Kamień zachował poziom; zużyto materiał i Yang.` : result?.reason === 'missing-material' ? 'Brakuje wymaganej Smoczej Fasoli.' : result?.reason === 'yang' ? 'Za mało Yang na wzmocnienie.' : result?.reason === 'equipped' ? 'Zdejmij kamień z koła przed wzmocnieniem.' : result?.reason === 'max-strength' ? 'Kamień osiągnął maksymalne wzmocnienie +5.' : 'Nie można wzmocnić tego kamienia.');
   }
   async function openAlchemyCor() {
