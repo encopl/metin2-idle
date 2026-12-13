@@ -234,7 +234,7 @@ describe('aktywna Smocza Alchemia', () => {
     let alchemy = emptyAlchemySave(now);
     alchemy = equipDragonSoul(alchemy, inventory, 'onyx')!;
     const inactive = character({ inventory, alchemy });
-    const active = character({ inventory, alchemy: activateDragonSoulSet(alchemy, now)! });
+    const active = character({ inventory, alchemy: alchemy });
     expect(characterBonuses(active).blockChance).toBe(characterBonuses(inactive).blockChance + 10);
     expect(characterBonuses(active).dodge).toBe(characterBonuses(inactive).dodge + 10);
   });
@@ -249,7 +249,7 @@ describe('aktywna Smocza Alchemia', () => {
     alchemy = equipDragonSoul(alchemy, inventory, 'ruby')!;
     alchemy = equipDragonSoul(alchemy, inventory, 'garnet')!;
     const inactive = character({ inventory, alchemy });
-    const active = character({ inventory, alchemy: activateDragonSoulSet(alchemy, now)! });
+    const active = character({ inventory, alchemy: alchemy });
     expect(characterBonuses(active).attack).toBeGreaterThan(characterBonuses(inactive).attack);
     expect(characterBonuses(active).maxHp).toBe(characterBonuses(inactive).maxHp + 1500);
   });
@@ -540,7 +540,7 @@ describe('efekty enchantów potworów', () => {
     const now = Date.now();
     let alchemy = emptyAlchemySave(now);
     alchemy = equipDragonSoul(alchemy, inventory, 'onyx-mob-resist')!;
-    const active = activateDragonSoulSet(alchemy, now)!;
+    const active = alchemy;
     const baseline = simulate(character({
       hp: 1000, maxHp: 1000, defense: 50, magicDefense: 0, status: { vit: 0, int: 0, str: 0, dex: 0 }, targetMob: target,
       combatState: { enemyHp: 100000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
@@ -1308,7 +1308,7 @@ describe('walki z bossami', () => {
     alchemy = equipDragonSoul(alchemy, inventory, 'onyx-boss-resist')!;
     const started = startBossFight(character({
       hp: 100000, maxHp: 100000, defense: 50, magicDefense: 0, attack: 1,
-      status: { vit: 0, int: 0, str: 0, dex: 0 }, inventory, alchemy: activateDragonSoulSet(alchemy, now)!
+      status: { vit: 0, int: 0, str: 0, dex: 0 }, inventory, alchemy: alchemy
     }), magicBoss, now);
     const baselineStarted = startBossFight(character({
       hp: 100000, maxHp: 100000, defense: 50, magicDefense: 0, attack: 1,
