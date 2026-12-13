@@ -287,6 +287,18 @@ Z prototypu TMP4 po dokładnym VNUM importowane są również enchanty ataków. 
 ## Kontrakt importu receptur ulepszania
 
 - `public/data/refine_recipes.json` jest jawnym punktem wejścia dla receptur, ale obecnie zawiera pustą listę i status `no_verified_refine_proto`.
-- `src/game/refineRecipes.ts` waliduje `refineSet`, poziom przejścia, szansę, koszt Yang, materiały (VNUM i ilość) oraz politykę porażki (`keep`, `downgrade`, `destroy`). Odrzuca też duplikaty kombinacji zestawu i poziomu.
-- Ten kontrakt nie aktywuje samodzielnie materiałowych kosztów w rozgrywce. Najpierw należy zaimportować i zweryfikować rzeczywistą tabelę `refine_proto` z kompatybilnego źródła serwera.
-- Dopóki wiarygodna tabela nie jest dostępna, działa wyłącznie jawny, autorski balans Idle opisany wyżej. Nie przypisujemy losowych VNUM-ów do materiałów ani nie zgadujemy skutków porażki.
+- `src/game/refineRecipes.ts` odwzorowuje strukturę TMP4 `TRefineTable`: `id` mapowane na `refineSet`, `prob` na szansę 1–100, `cost` na Yang oraz `material_count` i pary `vnumN/countN` na maksymalnie pięć materiałów. Receptura jest identyfikowana wyłącznie przez `refineSet`, a nie poziom ulepszenia. Odrzucane są błędne rekordy i powtórzone ID.
+- Zwykła ścieżka `DoRefine` w audytowanym kodzie TMP4 pobiera materiały i Yang, a po niepowodzeniu usuwa przedmiot bazowy. Scrollowe warianty ulepszania mają osobne reguły; nie są jeszcze odwzorowane w Idle.
+- Ten adapter nie aktywuje samodzielnie materiałowych kosztów w rozgrywce. Najpierw należy zaimportować i zweryfikować rzeczywistą tabelę `refine_proto` z kompatybilnego źródła serwera.
+- Dopóki wiarygodna tabela nie jest dostępna, działa wyłącznie jawny, autorski balans Idle opisany wyżej: Yang-only, bez materiałów, a przedmiot pozostaje po porażce. Jest to celowe uproszczenie, nie zachowanie TMP4. Nie przypisujemy losowych VNUM-ów do materiałów.
+
+### Źródłowa semantyka TMP4 `DoRefine`
+
+W repozytorium `giosoares101/metin2-server`:
+- `TRefineTable` zawiera `id`, `material_count`, `cost`, `prob` oraz tablicę materiałów `{vnum,count}`.
+- `item_proto.refine_set` jest kluczem receptury; pole nie opisuje poziomu.
+- Standardowe `CHARACTER::DoRefine` sprawdza Yang i materiały, zużywa materiały przed losowaniem, a przy porażce usuwa przedmiot bazowy i pobiera opłatę.
+- Szansa jest losowana jako liczba 1–100 i porównywana z `prob`. Ścieżka gildyjna lub money-only modyfikuje wynik o 10 punktów.
+- Ulepszanie ze zwojem ma oddzielną ścieżkę, scroll może chronić przed zniszczeniem lub zmieniać rezultat; nie należy utożsamiać jej z `DoRefine`.
+
+Źródła audytu: `src/common/tables.h` (`TRefineTable`), `src/game/src/char_item.cpp` (`DoRefine` i `DoRefineWithScroll`), `src/game/src/refine.cpp` (`CRefineManager`).
