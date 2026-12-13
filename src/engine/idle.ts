@@ -551,10 +551,16 @@ export function applyExpeditionBonusReward(c: CharacterSave, expedition: Expedit
   return { character: { ...c, inventory }, reward: selected.name };
 }
 
-export function openPetChest(c: CharacterSave, chestEntryId: string, at: number): { character: CharacterSave; reward: string | null } {
+export const PET_CHEST_BOCZUS_DROP_CHANCE = 0.10;
+
+export function openPetChest(c: CharacterSave, chestEntryId: string, at: number, random = Math.random): { character: CharacterSave; reward: string | null } {
   const chest = c.inventory.find(item => item.id === chestEntryId && item.name === 'Skrzynia Zwierzaka' && item.quantity > 0);
   if (!chest) return { character: c, reward: null };
   const inventory = c.inventory.map(item => item.id === chest.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
+  const roll = random();
+  if (!Number.isFinite(roll) || roll < 0 || roll >= 1 || roll >= PET_CHEST_BOCZUS_DROP_CHANCE) {
+    return { character: { ...c, inventory }, reward: null };
+  }
   const current = (c.timedExpeditionBuffs ?? []).find(buff => buff.id === 'boczus' && buff.expiresAt > at);
   const expiresAt = Math.max(at, current?.expiresAt ?? at) + 7 * 24 * 60 * 60 * 1000;
   const timedExpeditionBuffs = [...(c.timedExpeditionBuffs ?? []).filter(buff => buff.id !== 'boczus'), {
