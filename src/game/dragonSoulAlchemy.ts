@@ -32,7 +32,9 @@ export function dragonSoulStoneForVnum(vnum: number | undefined): DragonSoulSton
       const firstVnum = type.baseVnum + grade.vnumOffset;
       if (vnum >= firstVnum && vnum <= firstVnum + 99) {
         const name = `${grade.name} Smoczy ${type.name}`;
-        return { type: type.id, typeName: type.name, grade: grade.id, gradeName: grade.name, vnum, name, nextVnum: grade.id < 4 ? vnum + 1_000 : null };
+        const variant = (vnum - firstVnum) % 10;
+        const step = Math.floor((vnum - firstVnum) / 10);
+        return { type: type.id, typeName: type.name, grade: grade.id, gradeName: grade.name, vnum, name, nextVnum: grade.id < 4 ? vnum + 1_000 : null, variant, step };
       }
     }
   }
@@ -44,7 +46,7 @@ export function dragonSoulStoneForVnum(vnum: number | undefined): DragonSoulSton
  * into one stone of the next grade. The guaranteed 3:1 conversion is an
  * explicit game-balance choice; the source table provides the real VNUM families.
  */
-export function combineDragonSoulStones(inventory: InventoryEntry[], entryId: string): {
+export function combineDragonSoulStones(inventory: InventoryEntry[], entryId: string, protectedEntryIds: readonly string[] = []): {
   inventory: InventoryEntry[]; result: DragonSoulStone | null; reason?: 'missing' | 'quantity' | 'max-grade' | 'equipped'
 } {
   const entry = inventory.find(item => item.id === entryId && item.quantity > 0);
@@ -58,6 +60,7 @@ export function combineDragonSoulStones(inventory: InventoryEntry[], entryId: st
   });
   const available = matching.reduce((sum, item) => sum + item.quantity, 0);
   if (available < 3) return { inventory, result: null, reason: 'quantity' };
+  if (matching.some(item => protectedEntryIds.includes(item.id))) return { inventory, result: null, reason: 'equipped' };
 
   let remaining = 3;
   const consumed = inventory.flatMap(item => {
