@@ -35,6 +35,7 @@ describe('long-form story quest chain', () => {
     expect(last.completed?.id).toBe('chronicles-01');
     expect(last.save.completedIds).toEqual(['chronicles-01']);
     expect(last.save.activeQuestId).toBeNull();
+    expect(last.save.pendingDecisionId).toBeNull();
     expect(recordStoryQuestKill(last.save, 1).completed).toBeNull();
   });
 
@@ -60,6 +61,31 @@ describe('long-form story quest chain', () => {
     expect(result.save.progress).toBe(0);
     expect(result.completed).toBeNull();
     expect(result.inventory).toEqual([unrelated]);
+  });
+
+
+  it('pauses the main saga at its first major decision and records one of three lasting paths', () => {
+    const completedBefore = STORY_QUESTS.slice(0, 14).map(quest => quest.id);
+    let save = acceptStoryQuest({ activeQuestId: null, progress: 0, completedIds: completedBefore }, 'chronicles-15', 18)!;
+    for (let i = 0; i < STORY_QUESTS[14].requiredKills; i++) {
+      save = recordStoryQuestKill(save, 18).save;
+    }
+    expect(save.completedIds).toContain('chronicles-15');
+    expect(save.pendingDecisionId).toBe('three-oaths');
+    expect(currentStoryQuest(save, 18)).toBeNull();
+    expect(acceptStoryQuest(save, 'chronicles-16', 20)).toBeNull();
+    expect(chooseStoryDecision(save, 'three-oaths', 'not-a-choice')).toBeNull();
+    const chosen = chooseStoryDecision(save, 'three-oaths', 'unite');
+    expect(chosen?.pendingDecisionId).toBeNull();
+    expect(chosen?.decisions?.['three-oaths']).toBe('unite');
+    expect(currentStoryQuest(chosen, 20)?.id).toBe('chronicles-16');
+  });
+
+  it('shows a different epilogue for each moral decision', async () => {
+    const { endingForDecision } = await import('./storyQuests');
+    expect(endingForDecision('reveal')).not.toBe(endingForDecision('protect'));
+    expect(endingForDecision('protect')).not.toBe(endingForDecision('unite'));
+    expect(endingForDecision('unite')).toContain('niezależny zakon');
   });
 
   it('rejects malformed or unknown active quest state without awarding rewards', () => {
