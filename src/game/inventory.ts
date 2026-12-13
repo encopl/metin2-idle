@@ -1,0 +1,34 @@
+import type { InventoryEntry } from '../database/db';
+
+/**
+ * Adds one item and stacks it only with the same proto VNUM and refinement level.
+ * A refined item must never be merged into a +0 stack (or another + level).
+ */
+export function addInventoryItem(inventory: InventoryEntry[], item: InventoryEntry): InventoryEntry[] {
+  if (!Number.isSafeInteger(item.quantity) || item.quantity <= 0) {
+    throw new RangeError('Inventory quantity must be a positive safe integer.');
+  }
+  if (item.vnum !== undefined && (!Number.isSafeInteger(item.vnum) || item.vnum <= 0)) {
+    throw new RangeError('Inventory VNUM must be a positive safe integer.');
+  }
+  const level = item.refineLevel ?? 0;
+  if (!Number.isInteger(level) || level < 0 || level > 9) {
+    throw new RangeError('Inventory refinement level must be between 0 and 9.');
+  }
+  const next = inventory.map(entry => ({ ...entry, refineLevel: entry.refineLevel ?? 0 }));
+  if (item.vnum === undefined) return [...next, { ...item, refineLevel: level }];
+  const matches = next.filter(entry => entry.vnum === item.vnum && (entry.refineLevel ?? 0) === level);
+  const total = matches.reduce((sum, entry) => sum + entry.quantity, item.quantity);
+  if (!Number.isSafeInteger(total)) throw new RangeError('Inventory stack quantity exceeds the safe integer range.');
+  if (!matches.length) return [...next, { ...item, refineLevel: level }];
+  const first = matches[0];
+  let merged = false;
+  return next.flatMap(entry => {
+    if (entry.vnum !== item.vnum || (entry.refineLevel ?? 0) !== level) return [entry];
+    if (entry.id === first.id && !merged) {
+      merged = true;
+      return [{ ...entry, quantity: total }];
+    }
+    return [];
+  });
+}
