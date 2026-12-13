@@ -56,15 +56,22 @@ test('nazwy wszystkich wpisów dropu są zgodne z item_proto po dokładnym VNUM'
     .filter(item => Number.isSafeInteger(item.id))
     .map(item => [item.id, item.name]));
   let checked = 0;
+  let unresolvedArchived = 0;
   for (const group of drops.records) {
     for (const entry of group.entries) {
+      if (!Number.isSafeInteger(entry.itemVnum)) {
+        assert.equal(group.type, null, 'wpis bez VNUM może pozostać tylko archiwalny');
+        unresolvedArchived++;
+        continue;
+      }
       const protoName = nameByVnum.get(entry.itemVnum);
       if (protoName === undefined) continue;
       assert.equal(entry.itemName, protoName, `nazwa itemu VNUM ${entry.itemVnum} w grupie mob ${group.mobId}`);
       checked++;
     }
   }
-  assert.equal(checked, 4342);
+  assert.equal(checked, 4295);
+  assert.equal(unresolvedArchived, 47);
 });
 
 test('executable groups have safe trigger data, level gates and known source group types', () => {
