@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Normalizuje eksport JSON tabeli SQL refine_proto do public/data/refine_recipes.json.
- * Użycie: node scripts/import-refine-proto.mjs ./refine_proto.json
+ * Normalizuje eksport SQL refine_proto (JSON lub locale/common/refine_table.txt) do public/data/refine_recipes.json.
+ * Użycie: node scripts/import-refine-proto.mjs ./refine_proto.json|refine_table.txt
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
@@ -9,7 +9,7 @@ import { basename, resolve } from 'node:path';
 const inputPath = process.argv[2];
 const outputPath = process.argv[3] ?? 'public/data/refine_recipes.json';
 if (!inputPath) {
-  process.stderr.write('Użycie: node scripts/import-refine-proto.mjs <wejściowy-json> [plik-wyjściowy]\n');
+  process.stderr.write('Użycie: node scripts/import-refine-proto.mjs <refine_proto.json|refine_table.txt> [plik-wyjściowy]\n');
   process.exit(2);
 }
 
