@@ -2758,6 +2758,25 @@ describe('hunt target advisor', () => {
     expect(skilled.estimatedKillSeconds).toBeLessThan(base.estimatedKillSeconds);
   });
 
+  it('applies target magic resistance to active magical skill estimates', () => {
+    const target = {
+      id: 32, name: 'Odporny na magię', level: 30, hp: 1000, damageMin: 0, damageMax: 0,
+      defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null,
+      type: 'MONSTER', resistances: { magic: 50 }
+    };
+    const player = character({
+      classId: 'shaman', specializationId: 'healer', level: 30,
+      attack: 100, magicAttack: 100, defense: 25, maxHp: 1200, hp: 1200,
+      skillProgress: {
+        'mw:4493': { basicPoints: 1, mastery: 'basic', bookSuccesses: 0, stoneSuccesses: 0, nextAttemptAt: 0 }
+      }
+    });
+    const resistant = rankHuntTargets(player, [target])[0];
+    const neutral = rankHuntTargets(player, [{ ...target, resistances: { magic: 0 } }])[0];
+
+    expect(resistant.estimatedKillSeconds).toBeGreaterThan(neutral.estimatedKillSeconds);
+  });
+
   it('does not count locked active skills in hunt damage estimates', () => {
     const target = {
       id: 31, name: 'Cel treningowy', level: 30, hp: 1000, damageMin: 0, damageMax: 0,
