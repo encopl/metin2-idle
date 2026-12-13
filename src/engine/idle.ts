@@ -306,8 +306,11 @@ export function rankHuntTargets(
     const required = [mob.hp, mob.damageMin, mob.damageMax, mob.defense, mob.exp, mob.goldMin, mob.goldMax];
     if (required.some(value => !Number.isSafeInteger(value) || (value as number) < 0) || mob.hp! <= 0) continue;
     if (mob.level !== null && mob.level !== undefined && character.level - mob.level >= 16) continue;
-    const damagePerHit = Math.max(1, playerAttack - mob.defense!);
-    const damagePerSecond = damagePerHit * attacksPerSecond;
+    const baseDamagePerHit = Math.max(1, playerAttack - mob.defense!);
+    const weaponAdjustedDamage = applyMobWeaponResistance(baseDamagePerHit, mobWeaponResistance(character, mob));
+    const raceBonus = classifyMobRaceFlags(mob.raceFlags, mob.type).raceBonus;
+    const raceAdjustedDamage = Math.floor(weaponAdjustedDamage * (1 + mobRaceDamageBonus(character, { raceBonus }, at) / 100));
+    const damagePerSecond = raceAdjustedDamage * attacksPerSecond;
     const regenPerSecond = Number.isSafeInteger(mob.regenCycle) && mob.regenCycle! > 0 &&
       Number.isSafeInteger(mob.regenPercent)
       // Runtime regeneration restores at least 1 HP per cycle, even at 0%.
