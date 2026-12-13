@@ -677,11 +677,9 @@ function resolveMobDefeat(
   const achievementResult = evaluateAchievements(c);
   c.achievements = achievementResult.save;
   for (const achievement of achievementResult.unlocked) {
-    c = grantExp(c, achievement.rewardExp, at);
-    c.yang = addYangReward(c.yang, achievement.rewardYang);
     c.battleLog = addLog(c.battleLog,
-      `🏆 Osiągnięcie „${achievement.title}”: +${achievement.rewardExp} EXP i +${achievement.rewardYang} Yang.`,
-      'reward', at);
+      `🏆 Odblokowano osiągnięcie „${achievement.title}”. Odbierz nagrodę w dzienniku dokonań.`,
+      'info', at);
   }
   state.enemyHp = enemyFor(c.level, c.targetMob).hp;
   state.enemyClock = 0;
