@@ -79,7 +79,7 @@ export function findRefineRecipe(recipes: RefineRecipe[], refineSet: number | nu
 }
 
 
-export type RefineMaterialInventoryEntry = { vnum?: number; quantity: number };
+export type RefineMaterialInventoryEntry = { vnum?: number; quantity: number; refineLevel?: number };
 export type ImportedRefineAttempt =
   | { ok: true; success: boolean; yangSpent: number; roll: number }
   | { ok: false; reason: string };
@@ -104,17 +104,17 @@ export function consumeRefineMaterials<T extends RefineMaterialInventoryEntry>(
   }
   for (const item of inventory) {
     if (!item || !isNonNegativeInt(item.quantity) ||
-        (item.vnum !== undefined && !isPositiveInt(item.vnum))) return null;
+        (item.vnum !== undefined && !isPositiveInt(item.vnum)) ||\n        (item.refineLevel !== undefined && !isNonNegativeInt(item.refineLevel))) return null;
   }
   for (const [vnum, quantity] of required) {
-    const available = inventory.filter(item => item.vnum === vnum).reduce((sum, item) => sum + item.quantity, 0);
+    const available = inventory.filter(item => item.vnum === vnum && (item.refineLevel ?? 0) === 0).reduce((sum, item) => sum + item.quantity, 0);
     if (!Number.isSafeInteger(available) || available < quantity) return null;
   }
   const next = inventory.map(item => ({ ...item }));
   for (const [vnum, needed] of required) {
     let remaining = needed;
     for (const item of next) {
-      if (item.vnum !== vnum || remaining <= 0) continue;
+      if (item.vnum !== vnum || (item.refineLevel ?? 0) !== 0 || remaining <= 0) continue;
       const used = Math.min(item.quantity, remaining);
       item.quantity -= used;
       remaining -= used;
