@@ -111,4 +111,6 @@ Wersję można uznać za pełne, spójne doświadczenie single-player Idle RPG, 
 6. Przeprowadzić testy balansu na kilku profilach postaci od początku do późnej gry.
 7. Dopiero potem oznaczyć wydanie jako pełne doświadczenie single-player.
 
-- [x] Trwały system osiągnięć (13 celów) z automatycznym odblokowaniem, paskami postępu, sekretami oraz jednorazowymi nagrodami EXP/Yang odbieranymi z dziennika. Nagrody są oddzielone od zwykłego EXP z walki, aby nie omijać zasad kar za różnicę poziomów. Zapis osiągnięć migruje do schematu bazy v24. Można odbierać nagrody pojedynczo albo zbiorczo.
+- [x] Trwały system osiągnięć (15 celów) z automatycznym odblokowaniem, paskami postępu, sekretami oraz jednorazowymi nagrodami EXP/Yang odbieranymi z dziennika. Nagrody są oddzielone od zwykłego EXP z walki, aby nie omijać zasad kar za różnicę poziomów. Zapis osiągnięć migruje do schematu bazy v24. Można odbierać nagrody pojedynczo albo zbiorczo.
+
+- [x] Rozszerzono nagrody osiągnięć o prawdziwe przedmioty z katalogu proto: szkatułki, zwoje błogosławieństwa i egzorcyzmu, magiczne kamienie, kamienie kowala, marmury błogosławieństwa i perły. Osiągnięcia poziomu 30 i 75 dają wybór broni zgodnej z klasą (konkretne VNUM-y z proto); przedmioty trafiają do ekwipunku, a wybory broni wymagają osobnego odbioru.
