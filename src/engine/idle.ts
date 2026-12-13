@@ -340,6 +340,49 @@ export function rollMobDrops(inventory: InventoryEntry[], target: Pick<MobCombat
 const expNeeded = (level: number) => 80 + level * 45;
 const addLog = (log: BattleEvent[], text: string, kind: BattleEvent['kind'], at: number) => [...log, { at: new Date(at).toISOString(), text, kind }].slice(-30);
 
+function resolveMobDefeat(
+  character: CharacterSave,
+  state: CharacterSave['combatState'],
+  enemy: ReturnType<typeof enemyFor>,
+  at: number
+): CharacterSave {
+  let c = { ...character };
+  c.kills++;
+  c = applyDragonSoulKillRecovery(c, at);
+  const yangReward = rollYangReward(enemy.yangMin, enemy.yangMax);
+  c.yang = Math.max(0, c.yang + yangReward);
+  const levelGap = c.targetMob?.level == null ? null : c.level - c.targetMob.level;
+  const overleveled = levelGap !== null && levelGap >= 16;
+  if (overleveled) {
+    c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}. Różnica poziomów wynosi ${levelGap}; zgodnie z zasadą 16 poziomów nie przyznano EXP ani dropu.`, 'info', at);
+  } else {
+    c = grantExp(c, enemy.exp, at);
+    c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}: +${enemy.exp} EXP, +${yangReward} Yang.`, 'reward', at);
+  }
+  if (!overleveled && c.targetMob) {
+    const result = rollMobDrops(c.inventory, c.targetMob, c.level, Math.random, Math.random, at, c.alchemy);
+    c.inventory = result.inventory;
+    if (result.alchemy) c.alchemy = result.alchemy;
+    if (result.dropped.length) {
+      const summary = result.dropped.map(item => `${item.name} ×${item.quantity}`).join(', ');
+      c.battleLog = addLog(c.battleLog, `🎁 Zdobyto: ${summary}.`, 'loot', at);
+    }
+    const isMetin = /^metin\\b/i.test(c.targetMob.name.trim());
+    const scrollLoot = rollRefineScrollDrop(c.inventory, {
+      source: isMetin ? 'metin' : 'mob',
+      characterLevel: c.level,
+      sourceLevel: c.targetMob.level
+    }, Math.random() * 100, Math.random());
+    c.inventory = scrollLoot.inventory;
+    if (scrollLoot.dropped.length) {
+      c.battleLog = addLog(c.battleLog, `📜 Zdobyto: ${scrollLoot.dropped[0].name} ×1.`, 'loot', at);
+    }
+  }
+  state.enemyHp = enemyFor(c.level, c.targetMob).hp;
+  state.enemyClock = 0;
+  return c;
+}
+
 export function simulate(character: CharacterSave, elapsedSeconds: number, now = Date.now()): CharacterSave {
   const seconds = Math.max(0, Math.min(Math.floor(elapsedSeconds), IDLE_BALANCE.offlineCapSeconds));
   let c: CharacterSave = { ...character, battleLog: [...character.battleLog], inventory: character.inventory.filter(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM || item.expiresAt === undefined || item.expiresAt > now || dragonSoulStoneForVnum(item.vnum) !== null) };
@@ -469,37 +512,8 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
       c = applyDragonSoulSteal(c, Math.min(damage, Math.max(0, state.enemyHp)), t);
       state.enemyHp -= damage;
       if (state.enemyHp <= 0) {
-        enemyDefeated = true; c.kills++; c = applyDragonSoulKillRecovery(c, t); const yangReward = rollYangReward(enemy.yangMin, enemy.yangMax); c.yang = Math.max(0, c.yang + yangReward);
-        const levelGap = c.targetMob?.level == null ? null : c.level - c.targetMob.level;
-        const overleveled = levelGap !== null && levelGap >= 16;
-        if (overleveled) {
-          c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}. Różnica poziomów wynosi ${levelGap}; zgodnie z zasadą 16 poziomów nie przyznano EXP ani dropu.`, 'info', t);
-        } else {
-          c = grantExp(c, enemy.exp, t);
-          c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}: +${enemy.exp} EXP, +${yangReward} Yang.`, 'reward', t);
-        }
-        if (!overleveled && c.targetMob) {
-          const result = rollMobDrops(c.inventory, c.targetMob, c.level, Math.random, Math.random, t, c.alchemy);
-          c.inventory = result.inventory;
-          if (result.alchemy) c.alchemy = result.alchemy;
-          if (result.dropped.length) {
-            const summary = result.dropped.map(item => `${item.name} ×${item.quantity}`).join(', ');
-            c.battleLog = addLog(c.battleLog, `🎁 Zdobyto: ${summary}.`, 'loot', t);
-          }
-        }
-        if (!overleveled && c.targetMob) {
-          const isMetin = /^metin\\b/i.test(c.targetMob.name.trim());
-          const scrollLoot = rollRefineScrollDrop(c.inventory, {
-            source: isMetin ? 'metin' : 'mob',
-            characterLevel: c.level,
-            sourceLevel: c.targetMob.level
-          }, Math.random() * 100, Math.random());
-          c.inventory = scrollLoot.inventory;
-          if (scrollLoot.dropped.length) {
-            c.battleLog = addLog(c.battleLog, `📜 Zdobyto: ${scrollLoot.dropped[0].name} ×1.`, 'loot', t);
-          }
-        }
-        state.enemyHp = enemyFor(c.level, c.targetMob).hp; state.enemyClock = 0;
+        enemyDefeated = true;
+        c = resolveMobDefeat(c, state, enemy, t);
       }
     }
     if (!enemyDefeated && (state.stunSeconds ?? 0) <= 0 && state.enemyClock >= (state.slowSeconds && state.slowSeconds > 0 ? IDLE_BALANCE.enemyAttackEvery + 2 : IDLE_BALANCE.enemyAttackEvery)) {
@@ -563,6 +577,10 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
           if (reflected > 0) {
             state.enemyHp = Math.max(0, state.enemyHp - reflected);
             c.battleLog = addLog(c.battleLog, `🔁 Odbijasz ${reflected} obrażeń w ${enemy.name}.`, 'hit', t);
+            if (state.enemyHp <= 0) {
+              enemyDefeated = true;
+              c = resolveMobDefeat(c, state, enemy, t);
+            }
           }
         }
         c.battleLog = addLog(c.battleLog, `🩸 ${enemy.name} zadaje Ci ${damage} obrażeń.`, 'hit', t);
