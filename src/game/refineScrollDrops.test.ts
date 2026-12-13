@@ -50,7 +50,7 @@ describe('drop zwojów ulepszania', () => {
   it('przyznaje potwierdzone VNUM-y item_proto zamiast wewnętrznych identyfikatorów', () => {
     const blessing = rollRefineScrollDrop([], { source: 'metin', characterLevel: 50, sourceLevel: 50 }, 0, 0);
     expect(blessing.dropped[0]).toMatchObject({ vnum: 25040, source: 'server-proto', name: 'Zwój Błogosławieństwa' });
-    const iron = rollRefineScrollDrop([], { source: 'boss', characterLevel: 75, sourceLevel: 75 }, 0, 0.3);
+    const iron = rollRefineScrollDrop([], { source: 'boss', characterLevel: 75, sourceLevel: 75 }, 0, 0.15);
     expect(iron.dropped[0]).toMatchObject({ vnum: 25041, name: 'Magiczny Kamień' });
     const memo4 = rollRefineScrollDrop([], { source: 'boss', characterLevel: 1, sourceLevel: 1 }, 0, 0);
     expect(memo4.dropped[0]).toMatchObject({ vnum: 70027, name: 'Notatka Kowala' });
