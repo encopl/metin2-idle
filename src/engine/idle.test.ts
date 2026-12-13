@@ -1313,7 +1313,7 @@ describe('walki z bossami', () => {
     const alchemy = { ...emptyAlchemySave(now), equippedStoneIds: { ruby: ruby.id } };
     const target = mob({ hp: 10, damageMin: 20, damageMax: 20, battleType: 'MELEE', drops: [] });
     const fighter = character({
-      hp: 100, maxHp: 100, attack: 0, targetMob: target,
+      hp: 100, maxHp: 100, attack: 0, defense: 0, targetMob: target,
       inventory: [{ ...ruby, dragonSoulAdditionalApplies: [{ type: 'REFLECT_MELEE', value: 50 }] }],
       alchemy,
       combatState: { enemyHp: 10, playerClock: 0, enemyClock: 2, skillClock: 0, respawn: 0 }
