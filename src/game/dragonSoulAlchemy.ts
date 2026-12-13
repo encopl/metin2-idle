@@ -175,10 +175,15 @@ function refineDragonSoul(
   const output = dragonSoulStoneForVnum(nextVnum(selected, outcome));
   if (!output) return { inventory, result: null, yang, reason: 'missing', rule };
   let remaining = rule.needCount;
+  let selectedProcessed = false;
   const consumed = inventory.flatMap(item => {
     const candidate = dragonSoulStoneForVnum(item.vnum);
-    // Invalid legacy stacks are never counted or consumed as refinement materials.
+    // The chosen stone is always the refinement target and must be consumed
+    // before any other matching materials, regardless of inventory order.
     const isSelected = item.id === entryId;
+    if (!isSelected && !selectedProcessed) return [item];
+    if (isSelected) selectedProcessed = true;
+    // Invalid legacy stacks are never counted or consumed as refinement materials.
     const validMaterial = isSelected || (
       (item.refineLevel ?? 0) === 0 &&
       !item.dragonSoulAdditionalApplies?.length
