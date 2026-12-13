@@ -4,6 +4,7 @@ import { dragonSoulStoneForVnum } from '../game/dragonSoulAlchemy';
 import { recordHuntQuestKill } from '../game/huntQuests';
 import { recordCampaignKill } from '../game/campaign';
 import { recordStoryQuestKill } from '../game/storyQuests';
+import { recordSideQuestKill } from '../game/sideQuests';
 import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { statusBonuses, statusPointsForLevel } from '../game/status';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
@@ -652,6 +653,15 @@ function resolveMobDefeat(
     c.yang = addYangReward(c.yang, storyResult.completed.rewardYang);
     c.battleLog = addLog(c.battleLog,
       `📖 Ukończono zadanie „${storyResult.completed.title}”: +${storyResult.completed.rewardExp} EXP i +${storyResult.completed.rewardYang} Yang.`,
+      'reward', at);
+  }
+  const sideQuestResult = recordSideQuestKill(c.sideQuests, c.targetMob?.id ?? null);
+  c.sideQuests = sideQuestResult.save;
+  if (sideQuestResult.completed) {
+    c = grantExp(c, sideQuestResult.completed.rewardExp, at);
+    c.yang = addYangReward(c.yang, sideQuestResult.completed.rewardYang);
+    c.battleLog = addLog(c.battleLog,
+      `📜 Ukończono zadanie poboczne „${sideQuestResult.completed.title}”: +${sideQuestResult.completed.rewardExp} EXP i +${sideQuestResult.completed.rewardYang} Yang.`,
       'reward', at);
   }
   const huntResult = recordHuntQuestKill(c.huntQuests, c.targetMob?.id ?? -1);
