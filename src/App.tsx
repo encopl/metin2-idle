@@ -888,8 +888,8 @@ export default function App() {
         let issue: string | null = null;
         while (hasRefinePath(cursor)) {
           if (visited.has(cursor.refine)) { issue = 'Wykryto cykl w łańcuchu VNUM'; break; }
-          const nextItem = protoItems.find(row => row.id === cursor!.refine);
-          if (!nextItem) { issue = `Brak docelowego VNUM ${cursor.refine} w prototypie`; break; }
+          const nextItem = protoItems.find(row => row.id === cursor.refine && row.type === cursor.type);
+          if (!nextItem) { issue = `Brak zgodnego docelowego VNUM ${cursor.refine} w prototypie`; break; }
           chain.push(nextItem);
           visited.add(nextItem.id);
           cursor = nextItem;
