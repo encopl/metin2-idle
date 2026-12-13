@@ -47,7 +47,7 @@ test('every executable drop/kill entry references a real, available proto item',
 });
 
 test('executable groups have safe trigger data and known source group types', () => {
-  const allowedTypes = new Set(['drop', 'kill', 'limit', 'null']);
+  const allowedTypes = new Set(['drop', 'kill', 'limit', null]);
   for (const group of drops.records) {
     assert.ok(allowedTypes.has(group.type), `unknown drop group type ${group.type}`);
     assert.ok(Array.isArray(group.entries), 'entries must be an array');
@@ -62,5 +62,5 @@ test('unresolved and unsupported source rows remain visible but are not executab
   assert.equal(activeGroups.filter(group => !Number.isSafeInteger(group.mobId)).length, 6);
   assert.equal(activeGroups.filter(group => Number.isSafeInteger(group.mobId) && !mobIds.has(group.mobId)).length, 1);
   assert.ok(drops.records.some(group => group.type === 'limit'));
-  assert.ok(drops.records.some(group => group.type === 'null'));
+  assert.ok(drops.records.some(group => group.type === null));
 });
