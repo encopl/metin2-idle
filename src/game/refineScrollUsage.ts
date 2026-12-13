@@ -61,7 +61,7 @@ export function attemptScrollRefinement(input: {
   const kind = refineScrollKindFromProto(scrollProto);
   if (!kind || scrollProto.id !== scroll.vnum) return { ok: false, reason: 'Ten przedmiot nie jest obsługiwanym zwojem ulepszania.' };
   const proto = protoItems.find(item => item.id === target.vnum);
-  if (!proto || !Number.isSafeInteger(proto.id) || proto.id <= 0 || !Number.isSafeInteger(proto.refine) || proto.refine <= 0 || !Number.isSafeInteger(proto.refineSet) || proto.refineSet <= 0 || proto.refineSet !== recipe.refineSet) return { ok: false, reason: 'Przedmiot nie ma zgodnej receptury ulepszania.' };
+  if (!proto || !Number.isSafeInteger(proto.id) || proto.id <= 0 || typeof proto.refine !== 'number' || !Number.isSafeInteger(proto.refine) || proto.refine <= 0 || typeof proto.refineSet !== 'number' || !Number.isSafeInteger(proto.refineSet) || proto.refineSet <= 0 || proto.refineSet !== recipe.refineSet) return { ok: false, reason: 'Przedmiot nie ma zgodnej receptury ulepszania.' };
   // Wynik ulepszania również musi należeć do tej samej rodziny i typu.
   // Chroni to przed kolizją VNUM w niestandardowych lub zmieszanych prototypach.
   const nextProto = protoItems.find(
