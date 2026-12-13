@@ -197,6 +197,7 @@ function refineDragonSoul(
   });
   const consumed = inventory.flatMap((item, index) => {
     const used = consumedByIndex.get(index) ?? 0;
+    if (used <= 0) return [item];
     return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
   });
   return {
