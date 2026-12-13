@@ -349,3 +349,10 @@ node scripts/validate-refine-proto.mjs ./refine_table.txt ./public/data/proto_it
 ```
 
 Audyt jest tylko do odczytu. Wypisuje brakujące receptury, dodatkowe/osierocone zestawy, brakujące VNUM-y materiałów, duplikaty i błędne linie. Zgodność identyfikatorów nie dowodzi zgodności wersji serwera ani poprawności kosztów i szans; raport nie aktywuje ulepszania i nie zmienia `refine_recipes.json`.
+
+
+### Przedmioty wyłączone z rozgrywki
+
+- Księga Zapomnienia (VNUM `70037`, typ `ITEM_SKILLFORGET`) nie występuje w katalogu gry, nie może zostać zdobyta z dropu ani pozostać w zaimportowanym ekwipunku lub wyposażeniu.
+- Opaska Zapomnienia jest również blokowana po nazwie, na wypadek pojawienia się jej w przyszłych danych.
+- Rekord Księgi Zapomnienia pozostaje w surowym `proto_items.json` wyłącznie jako część archiwalnego dumpa TMP4; warstwa gry go odfiltrowuje. Księgi Umiejętności używane do rozwoju umiejętności pozostają bez zmian.
