@@ -42,3 +42,36 @@ it('configures both shipped research tasks with a 12-hour success cooldown', () 
   expect(BIOLOGIST_TASKS).toHaveLength(2);
   expect(BIOLOGIST_TASKS.every(row => row.cooldownMs === 12 * 60 * 60 * 1000)).toBe(true);
 });
+
+
+describe('official Biologist cooldown rules', () => {
+  const research = BIOLOGIST_TASKS[0];
+  const researchInventory = [{ id: 'orc-tooth-stack', name: research.itemName, quantity: 3, source: 'server-proto' as const, vnum: research.itemVnum }];
+
+  it('sets the configured 12-hour cooldown after an accepted research item and blocks attempts until it expires', () => {
+    const now = 1_000_000;
+    const accepted = turnInBiologistItem({ level: research.levelRequired, inventory: researchInventory, task: research, now, random: () => 0 });
+    const cooldownMs = 12 * 60 * 60 * 1000;
+    expect(accepted.accepted).toBe(true);
+    expect(accepted.progress.nextAttemptAt).toBe(now + cooldownMs);
+
+    const blocked = turnInBiologistItem({ level: research.levelRequired, inventory: accepted.inventory, progress: accepted.progress, task: research, now: now + cooldownMs - 1, random: () => 0 });
+    expect(blocked.reason).toBe('cooldown');
+    expect(blocked.inventory).toEqual(accepted.inventory);
+
+    const afterExpiry = turnInBiologistItem({ level: research.levelRequired, inventory: accepted.inventory, progress: accepted.progress, task: research, now: now + cooldownMs, random: () => 0 });
+    expect(afterExpiry.ok).toBe(true);
+    expect(afterExpiry.accepted).toBe(true);
+  });
+
+  it('allows an immediate retry after a rejected item in a shipped research task', () => {
+    const first = turnInBiologistItem({ level: research.levelRequired, inventory: researchInventory, task: research, now: 5_000, random: () => 0.99 });
+    expect(first.ok).toBe(true);
+    expect(first.accepted).toBe(false);
+    expect(first.progress.nextAttemptAt).toBe(0);
+    const retry = turnInBiologistItem({ level: research.levelRequired, inventory: first.inventory, progress: first.progress, task: research, now: 5_001, random: () => 0 });
+    expect(retry.ok).toBe(true);
+    expect(retry.accepted).toBe(true);
+    expect(retry.progress.nextAttemptAt).toBe(5_001 + research.cooldownMs);
+  });
+});
