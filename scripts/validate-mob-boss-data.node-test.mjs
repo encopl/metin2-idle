@@ -28,22 +28,14 @@ test('mob_proto ma 1334 rekordy i wyłącznie rozpoznane flagi ras/żywiołów',
       assert.ok(raceFlags.has(flag), `Nieznana flaga ${flag} w mob VNUM ${mob.id}`);
     }
     const flags = (mob.raceFlags ?? '').split(',').map(value => value.trim());
-    const hasElement = flags.some(flag => ['ATT_FIRE', 'ATT_FIREE', 'FIRE', 'ATT_WIND', 'ATT_ELEC', 'ATT_ICE', 'ATT_EARTH', 'ATT_DARK'].includes(flag));
-    if (hasElement) {
-      const expected = flags.includes('ATT_FIRE') || flags.includes('ATT_FIREE') || flags.includes('FIRE') ? 'fire'
-        : flags.includes('ATT_WIND') ? 'wind'
-        : flags.includes('ATT_ELEC') ? 'lightning'
-        : flags.includes('ATT_ICE') ? 'ice'
-        : flags.includes('ATT_EARTH') ? 'earth'
-        : 'dark';
-      const actual = flags.includes('ATT_FIRE') || flags.includes('ATT_FIREE') || flags.includes('FIRE') ? 'fire'
-        : flags.includes('ATT_WIND') ? 'wind'
-        : flags.includes('ATT_ELEC') ? 'lightning'
-        : flags.includes('ATT_ICE') ? 'ice'
-        : flags.includes('ATT_EARTH') ? 'earth'
-        : 'dark';
-      assert.equal(actual, expected, `Nieprawidłowy żywioł mob VNUM ${mob.id}`);
-    }
+    const elementFlagMap = new Map([
+      ['ATT_FIRE', 'fire'], ['ATT_FIREE', 'fire'], ['FIRE', 'fire'],
+      ['ATT_WIND', 'wind'], ['ATT_ELEC', 'lightning'], ['ATT_ICE', 'ice'],
+      ['ATT_EARTH', 'earth'], ['ATT_DARK', 'dark']
+    ]);
+    const mappedElements = flags.map(flag => elementFlagMap.get(flag)).filter(Boolean);
+    assert.ok(mappedElements.every(element => elements.has(element)), `Nieznany żywioł mob VNUM ${mob.id}`);
+    assert.ok(mappedElements.length <= 1, `Sprzeczne flagi żywiołów mob VNUM ${mob.id}`);
   }
 });
 
