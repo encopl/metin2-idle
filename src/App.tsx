@@ -138,10 +138,22 @@ export default function App() {
       const bossDropRows = (Array.isArray(dropData?.records) ? dropData.records : []).map((group: {mobId:number;type:string}) => ({ ...group, levelLimit: group.type === 'limit' ? bossLevelLimits.get(group.mobId) : undefined }));
       const bossesWithDrops = enrichBossesWithDropTables(enrichedBosses, bossDropRows);
       setBosses(bossesWithDrops);
+      const protoMobRows = Array.isArray(protoMobData?.records) ? protoMobData.records : [];
+      const dropIndex = new Map<number, ProtoDropGroup[]>();
+      for (const group of (Array.isArray(dropData?.records) ? dropData.records : [])) {
+        const list = dropIndex.get(group.mobId) ?? [];
+        list.push({
+          type: group.type,
+          killDrop: group.killDrop ?? null,
+          levelLimit: group.type === 'limit' ? bossLevelLimits.get(group.mobId) : undefined,
+          entries: (group.entries ?? []).filter((entry: ProtoDropEntry) => isAvailableItemData({ id: entry.itemVnum, name: entry.itemName }))
+        });
+        dropIndex.set(group.mobId, list);
+      }
+      setProtoMobs(protoMobRows.map((mob: ProtoMob) => ({ ...mob, drops: dropIndex.get(mob.id) ?? [] })));
       if (!saved) return;
       const recoveryTime = Date.now();
       const elapsed = elapsedSimulationSeconds(saved.lastSimulatedAt || recoveryTime, recoveryTime);
-      const protoMobRows = Array.isArray(protoMobData?.records) ? protoMobData.records : [];
       const recovered = await updateCharacter(current => {
         const currentElapsed = elapsedSimulationSeconds(current.lastSimulatedAt || recoveryTime, recoveryTime);
         const sourceTarget = current.targetMob ? protoMobRows.find((mob: { id: number }) => mob.id === current.targetMob?.id) : undefined;
@@ -168,21 +180,8 @@ export default function App() {
       setWikiManifest(manifest);
       if (manifest.counts) setDataCounts(prev => ({ ...prev, ...Object.fromEntries(Object.entries(manifest.counts ?? {}).map(([kind, count]) => ['wiki_' + kind, count])) }));
     }).catch(() => setWikiManifest({}));
-    Promise.all([
-      fetch('./data/proto_items.json').then(r => r.ok ? r.json() : null).catch(() => null),
-      fetch('./data/proto_mobs.json').then(r => r.ok ? r.json() : null).catch(() => null),
-      fetch('./data/drop_tables.json').then(r => r.ok ? r.json() : null).catch(() => null),
-      fetch('./data/drop_level_limits.json').then(r => r.ok ? r.json() : null).catch(() => null)
-    ]).then(([itemsData, mobsData, dropsData, levelLimitsData]) => {
+    fetch('./data/proto_items.json').then(r => r.ok ? r.json() : null).catch(() => null).then(itemsData => {
       setProtoItems(Array.isArray(itemsData?.records) ? itemsData.records.filter(isAvailableItemData) : []);
-      const levelLimitIndex = new Map<number, number>((Array.isArray(levelLimitsData?.records) ? levelLimitsData.records : []).filter((row: {mobId:number;levelLimit:number}) => Number.isSafeInteger(row.mobId) && Number.isSafeInteger(row.levelLimit)).map((row: {mobId:number;levelLimit:number}) => [row.mobId, row.levelLimit]));
-      const dropIndex = new Map<number, ProtoDropGroup[]>();
-      for (const group of (Array.isArray(dropsData?.records) ? dropsData.records : [])) {
-        const list = dropIndex.get(group.mobId) ?? [];
-        list.push({ type: group.type, killDrop: group.killDrop ?? null, levelLimit: group.type === 'limit' ? levelLimitIndex.get(group.mobId) : undefined, entries: (group.entries ?? []).filter((entry: ProtoDropEntry) => isAvailableItemData({ id: entry.itemVnum, name: entry.itemName })) });
-        dropIndex.set(group.mobId, list);
-      }
-      setProtoMobs(Array.isArray(mobsData?.records) ? mobsData.records.map((mob: ProtoMob) => ({ ...mob, drops: dropIndex.get(mob.id) ?? [] })) : []);
     });
     return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
   }, []);
