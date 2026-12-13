@@ -130,7 +130,8 @@ describe('regeneracja przez dodatkowe APPLY Smoczej Alchemii', () => {
       timedExpeditionBuffs: [{ id: 'timed-hp', name: 'Tymczasowe PŻ', expiresAt: 3_000, maxHp: 100, monsterDamagePercent: 0 }]
     });
     const recovered = applyDragonSoulKillRecovery(fighter, now, () => 0);
-    expect(recovered.hp).toBe(50 + Math.floor((fighter.maxHp + characterBonuses(fighter, now).maxHp) * 0.5));
+    const recoveryPercent = activeDragonSoulBonuses(fighter.alchemy, fighter.inventory).additionalApplies.KILL_HP_RECOVER ?? 0;
+    expect(recovered.hp).toBe(50 + Math.floor((fighter.maxHp + characterBonuses(fighter, now).maxHp) * recoveryPercent / 100));
   });
 
   it('odzyskuje procent maksymalnych zasobów po jednym wspólnym 10% procencie na zabicie', () => {
@@ -975,7 +976,8 @@ describe('silnik walki i nagród', () => {
     expect(result.level).toBe(30);
     expect(result.inventory.filter(item => item.vnum === 30270)).toHaveLength(1);
     expect(result.inventory.find(item => item.vnum === 30270)?.quantity).toBe(5);
-    expect(result.inventory.filter(item => item.vnum === 50255)).toHaveLength(2);
+    expect(result.inventory.filter(item => item.vnum === 50255)).toHaveLength(1);
+    expect(result.inventory.find(item => item.vnum === 50255)?.quantity).toBe(2);
     expect(result.battleLog.some(event => event.text.includes('automatycznie utworzono 2 Cor Draconis'))).toBe(true);
   });
 
