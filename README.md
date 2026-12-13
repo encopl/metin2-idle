@@ -375,3 +375,11 @@ Audyt jest tylko do odczytu. Wypisuje brakujące receptury, dodatkowe/osierocone
 - Ponowne otwarcie skrzyni podczas aktywnego efektu przedłuża czas Boczusia o kolejne 7 dni zamiast tworzyć duplikat efektu.
 - Czas działania kompana jest przechowywany w lokalnym zapisie postaci i działa również podczas nieobecności.
 - Bonusy czasowe z wypraw są sumowane z innymi aktywnymi premiami czasowymi i wygasają według zapisanej daty.
+
+
+### Ochrona ulepszonych przedmiotów jako materiałów
+
+- Receptury `refine_proto` pobierają wymagane materiały wyłącznie ze stosów bazowych `+0`.
+- Przedmioty z poziomem ulepszenia `+1` lub wyższym nie są zaliczane do dostępnej liczby materiałów i nie mogą zostać przez tę operację zużyte.
+- Wymagana ilość `+0` może być pobrana z wielu stosów tego samego VNUM; zużycie odbywa się dopiero po sprawdzeniu pełnej dostępności wszystkich materiałów.
+- Walidacja odrzuca ujemne lub niecałkowite poziomy ulepszenia. Oryginalny ekwipunek pozostaje niezmieniony, jeśli brakuje materiałów.
