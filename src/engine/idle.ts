@@ -73,10 +73,9 @@ const MOB_ELEMENT_RESIST_APPLY: Partial<Record<NonNullable<MobCombatTarget['elem
 };
 
 export function mobRaceDamageBonus(c: CharacterSave, target: Pick<MobCombatTarget, 'raceBonus'>, at = Date.now()): number {
-  if (!target.raceBonus) return 0;
-  const total = Object.values(c.equipment ?? {}).reduce((sum, item) =>
+  const total = target.raceBonus ? Object.values(c.equipment ?? {}).reduce((sum, item) =>
     sum + (item?.applies ?? []).reduce((value, apply) =>
-      value + ((apply.type === target.raceBonus || apply.type === 'APPLY_ATTBONUS_MONSTER') && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
+      value + ((apply.type === target.raceBonus || apply.type === 'APPLY_ATTBONUS_MONSTER') && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0) : 0;
   const timedBonus = (c.timedExpeditionBuffs ?? []).filter(buff => Number.isFinite(buff.expiresAt) && buff.expiresAt > at && Number.isFinite(buff.monsterDamagePercent)).reduce((sum, buff) => sum + Math.max(0, buff.monsterDamagePercent), 0);
   return Math.max(0, Math.min(MOB_MAX_RACE_DAMAGE_BONUS, total + timedBonus));
 }
