@@ -2739,6 +2739,44 @@ describe('hunt target advisor', () => {
     expect(killTime(22)).toBeCloseTo(killTime(20) / 1.5);
   });
 
+  it('includes unlocked active attack skills in expected hunt damage under the MP budget', () => {
+    const target = {
+      id: 30, name: 'Cel treningowy', level: 30, hp: 1000, damageMin: 0, damageMax: 0,
+      defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null,
+      type: 'MONSTER'
+    };
+    const base = rankHuntTargets(character({
+      level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200, mp: 100, maxMp: 100
+    }), [target])[0];
+    const skilled = rankHuntTargets(character({
+      level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200, mp: 100, maxMp: 100,
+      skillProgress: {
+        'mw:366': { basicPoints: 1, mastery: 'basic', bookSuccesses: 0, stoneSuccesses: 0, nextAttemptAt: 0 }
+      }
+    }), [target])[0];
+
+    expect(skilled.estimatedKillSeconds).toBeLessThan(base.estimatedKillSeconds);
+  });
+
+  it('does not count locked active skills in hunt damage estimates', () => {
+    const target = {
+      id: 31, name: 'Cel treningowy', level: 30, hp: 1000, damageMin: 0, damageMax: 0,
+      defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null,
+      type: 'MONSTER'
+    };
+    const base = rankHuntTargets(character({
+      level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200
+    }), [target])[0];
+    const locked = rankHuntTargets(character({
+      level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200,
+      skillProgress: {
+        'mw:366': { basicPoints: 0, mastery: 'basic', bookSuccesses: 0, stoneSuccesses: 0, nextAttemptAt: 0 }
+      }
+    }), [target])[0];
+
+    expect(locked.estimatedKillSeconds).toBe(base.estimatedKillSeconds);
+  });
+
   it('includes melee reflect as expected damage in hunt kill time', () => {
     const target = {
       id: 28, name: 'Wojownik odbijający', level: 30, hp: 1000, damageMin: 100, damageMax: 100,
