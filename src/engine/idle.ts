@@ -3,6 +3,7 @@ import { specializationBonuses } from '../game/specializationRules';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { statusBonuses } from '../game/status';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
+import { isUnavailableItemVnum } from '../game/itemRules';
 
 // To są jawnie oznaczone parametry autorskiego balansu Idle, a nie statystyki z Wiki Metin2.
 export const IDLE_BALANCE = { offlineCapSeconds: 8 * 60 * 60, playerAttackEvery: 2, enemyAttackEvery: 3, respawnSeconds: 5, skillEvery: 12, mpRegenEvery: 5, mpPerLevel: 5 } as const;
@@ -192,7 +193,7 @@ export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup
   const next = inventory.map(item => ({ ...item }));
   const dropped: InventoryEntry[] = [];
   const add = (entry: MobDropEntry) => {
-    if (!Number.isSafeInteger(entry.itemVnum) || entry.itemVnum <= 0 || !Number.isSafeInteger(entry.quantity) || entry.quantity <= 0) return;
+    if (!Number.isSafeInteger(entry.itemVnum) || entry.itemVnum <= 0 || isUnavailableItemVnum(entry.itemVnum) || !Number.isSafeInteger(entry.quantity) || entry.quantity <= 0) return;
     const name = entry.itemName?.trim() || `Przedmiot VNUM ${entry.itemVnum}`;
     const matching = next.filter(item => item.vnum === entry.itemVnum && (item.refineLevel ?? 0) === 0);
     if (matching.length) {
@@ -206,7 +207,7 @@ export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup
     else dropped.push({ id: crypto.randomUUID(), name, quantity: entry.quantity, source: 'server-proto', vnum: entry.itemVnum });
   };
   const validEntry = (entry: MobDropEntry) =>
-    Number.isSafeInteger(entry.itemVnum) && entry.itemVnum > 0 &&
+    Number.isSafeInteger(entry.itemVnum) && entry.itemVnum > 0 && !isUnavailableItemVnum(entry.itemVnum) &&
     Number.isSafeInteger(entry.quantity) && entry.quantity > 0 &&
     Number.isFinite(entry.chanceRaw) && entry.chanceRaw >= 0;
   for (const group of groups) {
