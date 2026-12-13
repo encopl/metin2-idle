@@ -61,6 +61,19 @@ export function claimAchievementReward(
   };
 }
 
+export function claimAllAchievementRewards(
+  save: AchievementSave | null | undefined
+): { save: AchievementSave; achievements: Achievement[] } | null {
+  const state = save ?? emptyAchievementSave();
+  const claimed = new Set(state.claimedIds ?? []);
+  const achievements = ACHIEVEMENTS.filter(row => state.unlockedIds.includes(row.id) && !claimed.has(row.id));
+  if (!achievements.length) return null;
+  return {
+    save: { unlockedIds: [...state.unlockedIds], claimedIds: [...new Set([...claimed, ...achievements.map(row => row.id)])] },
+    achievements
+  };
+}
+
 export function evaluateAchievements(character: CharacterSave): { save: AchievementSave; unlocked: Achievement[] } {
   const previous = character.achievements ?? emptyAchievementSave();
   const unlockedIds = new Set(previous.unlockedIds.filter(id => ACHIEVEMENTS.some(row => row.id === id)));
