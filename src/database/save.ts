@@ -41,7 +41,7 @@ function readInventory(value: unknown): InventoryEntry[] {
       (entry.refineLevel !== undefined && (typeof entry.refineLevel !== 'number' || !Number.isInteger(entry.refineLevel) || entry.refineLevel < 0 || entry.refineLevel > 9)) ||
       (entry.expiresAt !== undefined && (typeof entry.expiresAt !== 'number' || !Number.isSafeInteger(entry.expiresAt) || entry.expiresAt <= 0)) ||
       (entry.dragonSoulAdditionalApplies !== undefined && (!Array.isArray(entry.dragonSoulAdditionalApplies) ||
-        !entry.dragonSoulAdditionalApplies.every(apply => isRecord(apply) && requiredText(apply.type) && typeof apply.value === 'number' && Number.isFinite(apply.value))))) {
+        !entry.dragonSoulAdditionalApplies.every(apply => isRecord(apply) && requiredText(apply.type) && typeof apply.value === 'number' && Number.isFinite(apply.value) && Math.abs(apply.value) <= Number.MAX_SAFE_INTEGER)))) {
       throw new Error('Plik zawiera nieprawidłowy przedmiot w plecaku.');
     }
     if (ids.has(entry.id)) throw new Error('Plik zawiera powtórzony identyfikator przedmiotu w plecaku.');
