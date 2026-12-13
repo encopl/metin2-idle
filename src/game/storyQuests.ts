@@ -1,4 +1,4 @@
-import type { StoryQuestSave } from '../database/db';
+import type { InventoryEntry, StoryQuestSave } from '../database/db';
 
 export interface StoryQuest {
   id: string;
@@ -8,6 +8,11 @@ export interface StoryQuest {
   giver: string;
   levelRequired: number;
   requiredKills: number;
+  objectiveType?: 'kill' | 'collect';
+  targetMobId?: number;
+  targetMobName?: string;
+  itemVnum?: number;
+  itemName?: string;
   rewardExp: number;
   rewardYang: number;
   introduction: string;
@@ -54,10 +59,10 @@ const chapters: Omit<StoryQuest, 'chapterTitle'>[][] = [
     { id:'chronicles-20', chapter:4, title:'Ten, kto otworzył przejście', giver:'Mira, posłanka z pogranicza', levelRequired:28, requiredKills:30, rewardExp:3800, rewardYang:2900, introduction:'Mira rozpoznaje sygnet na porzuconym dokumencie. Należał do jej matki. Dokument sugeruje, że ktoś z jej rodziny od lat szukał sposobu na otwarcie przejścia.', objectiveText:'Pokonaj 30 przeciwników i powstrzymaj ekspedycję przed dalszym marszem.', conclusion:'Mira przyznaje, że jej matka zniknęła, gdy była dzieckiem. W dokumencie znalazła jednak świeżą notatkę: „Czekam po drugiej stronie”.' }
   ],
   [
-    { id:'chronicles-21', chapter:5, title:'Próg przeklętej świątyni', giver:'Mnich Hyeon', levelRequired:30, requiredKills:30, rewardExp:4600, rewardYang:3500, introduction:'Mnich Hyeon strzegł świątyni przez większość życia. Twierdzi, że przejście otwiera się tylko wtedy, gdy ktoś wypowie imię strażnika i nie zażąda niczego w zamian.', objectiveText:'Pokonaj 30 przeciwników przed wejściem do świątyni.', conclusion:'Drzwi ustępują. Za nimi nie ma potworów, tylko schody prowadzące w głąb góry.' },
-    { id:'chronicles-22', chapter:5, title:'Korytarz wspomnień', giver:'Mnich Hyeon', levelRequired:33, requiredKills:32, rewardExp:5200, rewardYang:3900, introduction:'Na ścianach świątyni pojawiają się obrazy z życia tych, którzy przekroczyli próg. Widzisz własną sylwetkę, choć nigdy wcześniej tu nie byłeś. Hyeon ostrzega, by nie ufać temu, co rozpoznajesz.', objectiveText:'Pokonaj 32 przeciwników i przejdź przez korytarz wspomnień.', conclusion:'Na końcu korytarza leży medalion Miry. Jest ciepły, jakby ktoś trzymał go przed chwilą.' },
-    { id:'chronicles-23', chapter:5, title:'Głos zza pieczęci', giver:'Mira, posłanka z pogranicza', levelRequired:36, requiredKills:35, rewardExp:6000, rewardYang:4500, introduction:'Z wnętrza medalionu dobiega głos matki Miry. Prosi, by nie rozbijać ostatniej pieczęci. Ahn-Ryong nie jest więźniem — stał się jej częścią.', objectiveText:'Pokonaj 35 przeciwników strzegących ostatniej pieczęci.', conclusion:'Mira po raz pierwszy od lat słyszy głos matki. Wie już, że nie może jej uwolnić bez ryzyka dla całej krainy.' },
-    { id:'chronicles-24', chapter:5, title:'Wybór strażnika', giver:'Mnich Hyeon', levelRequired:40, requiredKills:38, rewardExp:7000, rewardYang:5200, introduction:'Hyeon wyjaśnia, że pieczęć może zostać odnowiona, ale potrzebuje świadomego strażnika. Nie musi to być ofiara. Strażnik może wracać do świata, dopóki pamięta, dlaczego złożył przysięgę.', objectiveText:'Pokonaj 38 przeciwników i przygotuj rytuał odnowienia pieczęci.', conclusion:'Rytuał odpowiada światłem, lecz ktoś po drugiej stronie próbuje go przerwać. Ahn-Ryong wypowiada twoje imię.' },
+    { id:'chronicles-21', chapter:5, title:'Próg przeklętej świątyni', giver:'Mnich Hyeon', levelRequired:30, requiredKills:1, objectiveType:'collect', targetMobId:191, targetMobName:'Lykos', itemVnum:30070, itemName:'Futro Wilka+', rewardExp:4600, rewardYang:3500, introduction:'Mnich Hyeon strzegł świątyni przez większość życia. Twierdzi, że przejście otwiera się tylko wtedy, gdy ktoś wypowie imię strażnika i nie zażąda niczego w zamian.', objectiveText:'Pokonaj Lykosa i zdobądź Futro Wilka+ (VNUM 30070).', conclusion:'Drzwi ustępują. Za nimi nie ma potworów, tylko schody prowadzące w głąb góry.' },
+    { id:'chronicles-22', chapter:5, title:'Korytarz wspomnień', giver:'Mnich Hyeon', levelRequired:33, requiredKills:1, objectiveType:'collect', targetMobId:192, targetMobName:'Scrofa', itemVnum:30004, itemName:'Ząb Dzika', rewardExp:5200, rewardYang:3900, introduction:'Na ścianach świątyni pojawiają się obrazy z życia tych, którzy przekroczyli próg. Widzisz własną sylwetkę, choć nigdy wcześniej tu nie byłeś. Hyeon ostrzega, by nie ufać temu, co rozpoznajesz.', objectiveText:'Pokonaj Scrofę i zdobądź Ząb Dzika (VNUM 30004).', conclusion:'Na końcu korytarza leży medalion Miry. Jest ciepły, jakby ktoś trzymał go przed chwilą.' },
+    { id:'chronicles-23', chapter:5, title:'Głos zza pieczęci', giver:'Mira, posłanka z pogranicza', levelRequired:36, requiredKills:1, objectiveType:'collect', targetMobId:193, targetMobName:'Bera', itemVnum:30072, itemName:'Niedźwiedzia Skóra+', rewardExp:6000, rewardYang:4500, introduction:'Z wnętrza medalionu dobiega głos matki Miry. Prosi, by nie rozbijać ostatniej pieczęci. Ahn-Ryong nie jest więźniem — stał się jej częścią.', objectiveText:'Pokonaj Berę i zdobądź Niedźwiedzią Skórę+ (VNUM 30072).', conclusion:'Mira po raz pierwszy od lat słyszy głos matki. Wie już, że nie może jej uwolnić bez ryzyka dla całej krainy.' },
+    { id:'chronicles-24', chapter:5, title:'Wybór strażnika', giver:'Mnich Hyeon', levelRequired:40, requiredKills:1, objectiveType:'collect', targetMobId:194, targetMobName:'Tigris', itemVnum:30037, itemName:'Szpon Tygrysa', rewardExp:7000, rewardYang:5200, introduction:'Hyeon wyjaśnia, że pieczęć może zostać odnowiona, ale potrzebuje świadomego strażnika. Nie musi to być ofiara. Strażnik może wracać do świata, dopóki pamięta, dlaczego złożył przysięgę.', objectiveText:'Pokonaj Tigrisa i zdobądź Szpon Tygrysa (VNUM 30037).', conclusion:'Rytuał odpowiada światłem, lecz ktoś po drugiej stronie próbuje go przerwać. Ahn-Ryong wypowiada twoje imię.' },
     { id:'chronicles-25', chapter:5, title:'Ostatnia noc w świątyni', giver:'Uczona Nari', levelRequired:43, requiredKills:40, rewardExp:8200, rewardYang:6100, introduction:'Nari odczytuje ostatni fragment kroniki. Ahn-Ryong nie próbował wydostać się z pieczęci. Próbował ostrzec was przed czymś, co podąża za każdym, kto pozna prawdę o przejściu.', objectiveText:'Pokonaj 40 przeciwników, by utrzymać świątynię do świtu.', conclusion:'Na wschodzie pojawia się światło. Po raz pierwszy od wielu lat dzwony w dolinie odzywają się wszystkie naraz.' }
   ],
   [
@@ -100,22 +105,51 @@ export function acceptStoryQuest(
   return { ...state, activeQuestId: questId, progress: 0 };
 }
 
+function consumeQuestItem(inventory: InventoryEntry[], vnum: number, quantity: number): InventoryEntry[] {
+  let remaining = quantity;
+  return inventory.flatMap(item => {
+    if (item.vnum !== vnum || remaining <= 0) return [item];
+    const consumed = Math.min(item.quantity, remaining);
+    remaining -= consumed;
+    const left = item.quantity - consumed;
+    return left > 0 ? [{ ...item, quantity: left }] : [];
+  });
+}
+
 export function recordStoryQuestKill(
   save: StoryQuestSave | null | undefined,
-  level: number
-): { save: StoryQuestSave; completed: StoryQuest | null } {
+  level: number,
+  targetMobId: number | null = null,
+  dropped: readonly InventoryEntry[] = [],
+  inventory: InventoryEntry[] = []
+): { save: StoryQuestSave; completed: StoryQuest | null; inventory: InventoryEntry[] } {
   const state = save ?? emptyStoryQuestSave();
-  if (!state.activeQuestId || !Number.isSafeInteger(state.progress) || state.progress < 0) {
-    return { save: state, completed: null };
+  if (!state.activeQuestId || !Number.isSafeInteger(state.progress) || state.progress < 0 ||
+      !Array.isArray(state.completedIds) || !state.completedIds.every(id => typeof id === 'string')) {
+    return { save: state, completed: null, inventory };
   }
   const quest = STORY_QUESTS.find(row => row.id === state.activeQuestId);
-  if (!quest || !Number.isSafeInteger(level) || level < 1) return { save: state, completed: null };
-  const progress = state.progress + 1;
+  if (!quest || !Number.isSafeInteger(level) || level < 1 ||
+      (quest.targetMobId !== undefined && quest.targetMobId !== targetMobId)) {
+    return { save: state, completed: null, inventory };
+  }
+  let increment = 1;
+  let nextInventory = inventory;
+  if (quest.objectiveType === 'collect') {
+    if (quest.itemVnum === undefined) return { save: state, completed: null, inventory };
+    increment = dropped.filter(item => item.vnum === quest.itemVnum)
+      .reduce((sum, item) => sum + Math.max(0, Math.floor(item.quantity)), 0);
+    if (increment <= 0) return { save: state, completed: null, inventory };
+    increment = Math.min(increment, quest.requiredKills - state.progress);
+    nextInventory = consumeQuestItem(inventory, quest.itemVnum, increment);
+  }
+  const progress = state.progress + increment;
   if (progress < quest.requiredKills) {
-    return { save: { ...state, progress }, completed: null };
+    return { save: { ...state, progress }, completed: null, inventory: nextInventory };
   }
   return {
     save: { activeQuestId: null, progress: 0, completedIds: [...new Set([...state.completedIds, quest.id])] },
-    completed: quest
+    completed: quest,
+    inventory: nextInventory
   };
 }
