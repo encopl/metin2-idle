@@ -3206,3 +3206,21 @@ describe('integracja kampanii fabularnej z symulacją walki', () => {
     expect(result.battleLog.some(event => event.text.includes('Ukończono rozdział'))).toBe(true);
   });
 });
+
+describe('integracja sagi z symulacją walki', () => {
+  it('rozwija aktywne zadanie fabularne i wypłaca nagrodę po ostatnim zwycięstwie', () => {
+    const target = mob({ hp: 1, damageMin: 0, damageMax: 0, exp: 30, goldMin: 4, goldMax: 6, drops: [] });
+    const fighter = character({
+      attack: 100,
+      targetMob: target,
+      storyQuests: { activeQuestId: 'chronicles-01', progress: 4, completedIds: [] },
+      combatState: { enemyHp: 1, playerClock: 1, enemyClock: 0, skillClock: 0, respawn: 0 }
+    });
+    const result = simulate(fighter, 1, 1000);
+    expect(result.kills).toBe(1);
+    expect(result.storyQuests).toEqual({ activeQuestId: null, progress: 0, completedIds: ['chronicles-01'] });
+    expect(result.exp).toBeGreaterThan(90);
+    expect(result.yang).toBeGreaterThanOrEqual(80);
+    expect(result.battleLog.some(event => event.text.includes('Ukończono zadanie'))).toBe(true);
+  });
+});
