@@ -163,6 +163,16 @@ describe('metadane przedmiotu po ulepszaniu zwojem', () => {
     expect(scrollResult).toMatchObject({ ok: false, reason: 'Przedmiot lub zwój wygasł.' });
   });
 
+  it('zawsze dodaje ulepszony egzemplarz osobno, nawet gdy istnieje identyczny stos', () => {
+    const existing = { id: 'existing-result', name: 'Miecz +2', quantity: 4, source: 'server-proto' as const, vnum: 101, refineLevel: 2 };
+    const result = attemptScrollRefinement({ ...args, inventory: [...inventory, existing] });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.inventory.find(item => item.id === 'existing-result')?.quantity).toBe(4);
+    expect(result.inventory.filter(item => item.vnum === 101 && item.refineLevel === 2)).toHaveLength(2);
+    expect(result.inventory.find(item => item.id !== 'existing-result' && item.vnum === 101)?.quantity).toBe(1);
+  });
+
   it('nie scala wyniku z pełnym lub zmodyfikowanym stosem o innych metadanych', () => {
     const modified = { id: 'modified-result', name: 'Miecz +2', quantity: 3, source: 'server-proto' as const, vnum: 101, refineLevel: 2, dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 5 }] };
     const result = attemptScrollRefinement({ ...args, inventory: [...inventory, modified] });
