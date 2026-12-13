@@ -1547,6 +1547,45 @@ describe('walki z bossami', () => {
     expect(armoredResult.activeBossFight).toBeNull();
     expect(armoredResult.hp).toBeGreaterThan(0);
   });
+  it('natychmiast rozlicza zwycięstwo, gdy odbicie zabije bossa', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    const now = Date.now();
+    const onyx = { id: 'onyx-reflect-boss', name: 'Legendarny Smoczy Onyks', quantity: 1, source: 'server-proto' as const, vnum: 164000,
+      dragonSoulAdditionalApplies: [{ type: 'REFLECT_MELEE', value: 100 }] };
+    const alchemy = { ...emptyAlchemySave(now), equippedStoneIds: { onyx: onyx.id } };
+    const target = { ...boss, hp: 50, attack_min: 10000, attack_max: 10000, battleType: 'MELEE' };
+    const started = startBossFight(character({
+      specializationId: 'no-skills', hp: 100000, maxHp: 100000, attack: 0, defense: 0,
+      inventory: [onyx], alchemy
+    }), target, now);
+
+    const result = simulateBossFight(started, target, 4, now + 4000);
+
+    expect(result.activeBossFight).toBeNull();
+    expect(result.kills).toBe(1);
+    expect(result.exp).toBe(10);
+    expect(result.yang).toBe(5);
+    expect(result.battleLog.filter(event => event.text.includes('Pokonano bossa Testowy boss'))).toHaveLength(1);
+    expect(result.battleLog.some(event => event.text.includes('Odbijasz') && event.text.includes('Testowy boss'))).toBe(true);
+  });
+
+  it('natychmiast rozlicza zwycięstwo, gdy trucizna dobije bossa', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    const target = { ...boss, hp: 1, attack_min: 0, attack_max: 0 };
+    const started = startBossFight(character({ specializationId: 'no-skills', attack: 0 }), target, 1000);
+    started.activeBossFight!.poisonSeconds = 3;
+    started.activeBossFight!.effectClock = 2;
+
+    const result = simulateBossFight(started, target, 1, 2000);
+
+    expect(result.activeBossFight).toBeNull();
+    expect(result.kills).toBe(1);
+    expect(result.exp).toBe(10);
+    expect(result.yang).toBe(5);
+    expect(result.battleLog.some(event => event.text.includes('Trucizna zadaje bossowi 1 obrażeń'))).toBe(true);
+    expect(result.battleLog.filter(event => event.text.includes('Pokonano bossa Testowy boss'))).toHaveLength(1);
+  });
+
   it('kończy walkę po zwycięstwie, przyznaje nagrody i uruchamia cooldown', () => {
     const started = startBossFight(character(), boss, 1000);
     expect(started.activeBossFight?.bossId).toBe(boss.id);
