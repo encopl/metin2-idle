@@ -323,7 +323,7 @@ export function rankHuntTargets(
     const incomingPerHit = specialEnemy ? 0 : Math.max(1, (mob.damageMin! + mob.damageMax!) / 2 - incomingDefense);
     const incomingPerSecond = incomingPerHit / IDLE_BALANCE.enemyAttackEvery;
     const estimatedSurvivalSeconds = incomingPerSecond > 0 ? playerHp / incomingPerSecond : Number.MAX_SAFE_INTEGER;
-    const sustainable = estimatedKillSeconds <= estimatedSurvivalSeconds;
+    const sustainable = Number.isFinite(estimatedKillSeconds) && estimatedKillSeconds < Number.MAX_SAFE_INTEGER && estimatedKillSeconds <= estimatedSurvivalSeconds;
     // Ordinary mobs are replaced immediately after a kill; player respawn time is not part of this cycle.
     const cycleSeconds = estimatedKillSeconds;
     const expectedDropUnitsPerKill = (mob.drops ?? []).reduce((total, group) => {
