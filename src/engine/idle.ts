@@ -66,7 +66,7 @@ export function mobRaceDamageBonus(c: CharacterSave, target: Pick<MobCombatTarge
   const total = Object.values(c.equipment ?? {}).reduce((sum, item) =>
     sum + (item?.applies ?? []).reduce((value, apply) =>
       value + ((apply.type === target.raceBonus || apply.type === 'APPLY_ATTBONUS_MONSTER') && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
-  const timedBonus = (c.timedExpeditionBuffs ?? []).some(buff => buff.id === 'hunters-appearance' && buff.expiresAt > Date.now()) ? 10 : 0;
+  const timedBonus = (c.timedExpeditionBuffs ?? []).filter(buff => buff.expiresAt > Date.now()).reduce((sum, buff) => sum + buff.monsterDamagePercent, 0);
   return Math.max(0, Math.min(MOB_MAX_RACE_DAMAGE_BONUS, total + timedBonus));
 }
 
@@ -189,7 +189,7 @@ export function characterBonuses(c: CharacterSave) {
     sum.maxHp += Math.floor(c.maxHp * (skill.passiveBonus?.maxHp ?? 0) * ratio);
     return sum;
   }, { attack: 0, defense: 0, magicDefense: 0, maxHp: 0 });
-  const timedHp = (c.timedExpeditionBuffs ?? []).filter(buff => buff.id === 'hunters-appearance' && buff.expiresAt > Date.now()).reduce((sum, buff) => sum + buff.maxHp, 0);
+  const timedHp = (c.timedExpeditionBuffs ?? []).filter(buff => buff.expiresAt > Date.now()).reduce((sum, buff) => sum + buff.maxHp, 0);
   return { attack: gear.attack + spec.attack + status.attack + passive.attack, defense: gear.defense + spec.defense + status.defense + passive.defense, maxHp: gear.maxHp + spec.maxHp + status.maxHp + passive.maxHp + timedHp, maxMp: gear.maxMp + status.maxMp, magicAttack: gear.magicAttack + status.magicAttack, magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense, dodge: gear.dodge + status.dodge, blockChance: gear.blockChance, stunChance: gear.stunChance, penetrateChance: gear.penetrateChance, criticalChance: gear.criticalChance };
 }
 // Neutral-rate interpretation verified against the source server code:
@@ -489,12 +489,12 @@ export function expeditionRewards(level: number, durationSeconds: number, diffic
 }
 
 export const EXPEDITION_BONUS_DROP_CHANCE = 0.20;
-const EXPEDITION_BONUS_ITEMS: Record<keyof typeof EXPEDITION_KINDS, { vnum: number; name: string }[]> = {
+const EXPEDITION_BONUS_ITEMS: Record<keyof typeof EXPEDITION_KINDS, { vnum?: number; name: string; source?: 'server-proto' | 'game-balance' }[]> = {
   training: [
     { vnum: 71094, name: 'Rada Pustelnika' },
     { vnum: 71001, name: 'Zwój Egzorcyzmu' },
     { vnum: 30006, name: 'Ząb Orka' },
-    { vnum: 30047, name: 'Księga Klątw' }
+    { vnum: 30047, name: 'Księga Klątw' },\n    { name: 'Skrzynia Zwierzaka', source: 'game-balance' }
   ],
   exploration: [
     { vnum: 30015, name: 'Pamiątka Po Demonie' },
@@ -506,7 +506,7 @@ const EXPEDITION_BONUS_ITEMS: Record<keyof typeof EXPEDITION_KINDS, { vnum: numb
     { vnum: 71026, name: 'Magiczny Metal' },
     { vnum: 71094, name: 'Rada Pustelnika' },
     { vnum: 71001, name: 'Zwój Egzorcyzmu' },
-    { vnum: 30086, name: 'Pamiątka Po Demonie+' }
+    { vnum: 30086, name: 'Pamiątka Po Demonie+' },\n    { name: 'Skrzynia Zwierzaka', source: 'game-balance' }
   ]
 };
 
@@ -514,15 +514,15 @@ export function applyExpeditionBonusReward(c: CharacterSave, expedition: Expedit
   if (random() >= EXPEDITION_BONUS_DROP_CHANCE) return { character: c, reward: null };
   const options = [...EXPEDITION_BONUS_ITEMS[expedition.kind ?? 'training'], { vnum: 0, name: 'Błogosławieństwo Łowcy (7 dni)' }];
   const selected = options[Math.min(options.length - 1, Math.floor(Math.max(0, Math.min(0.999999, random())) * options.length))];
-  if (selected.vnum === 0) {
+  if (selected.name === 'Błogosławieństwo Łowcy (7 dni)') {
     const current = (c.timedExpeditionBuffs ?? []).find(buff => buff.id === 'hunters-appearance' && buff.expiresAt > at);
     const expiresAt = Math.max(at, current?.expiresAt ?? at) + 7 * 24 * 60 * 60 * 1000;
     return {
-      character: { ...c, timedExpeditionBuffs: [{ id: 'hunters-appearance', name: selected.name, expiresAt, maxHp: 2000, monsterDamagePercent: 10 }] },
+      character: { ...c, timedExpeditionBuffs: [...(c.timedExpeditionBuffs ?? []).filter(buff => buff.id !== 'hunters-appearance'), { id: 'hunters-appearance', name: selected.name, expiresAt, maxHp: 2000, monsterDamagePercent: 10 }] },
       reward: selected.name
     };
   }
-  const inventory = c.inventory.map(item => ({ ...item }));
+  if (!selected.vnum) {\n    const inventory = c.inventory.map(item => ({ ...item }));\n    const existing = inventory.find(item => item.name === selected.name && !item.vnum);\n    if (existing) existing.quantity += 1;\n    else inventory.push({ id: crypto.randomUUID(), name: selected.name, quantity: 1, source: selected.source ?? 'game-balance' });\n    return { character: { ...c, inventory }, reward: selected.name };\n  }\n  const inventory = c.inventory.map(item => ({ ...item }));
   const existing = inventory.find(item => item.vnum === selected.vnum && (item.refineLevel ?? 0) === 0);
   if (existing) existing.quantity += 1;
   else inventory.push({ id: crypto.randomUUID(), name: selected.name, quantity: 1, source: 'server-proto', vnum: selected.vnum });
