@@ -191,12 +191,12 @@ export function refineDragonSoulStrength(
   const material = DRAGON_SOUL_STRENGTH_MATERIALS.find(item => item.vnum === materialVnum);
   if (!entry || !stone) return { inventory, result: null, yang, success: false, chance: 0, materialVnum, reason: 'missing' };
   if (stone.strength >= 5) return { inventory, result: stone, yang, success: false, chance: 0, materialVnum, reason: 'max-strength' };
+  if (protectedEntryIds.includes(entryId)) {
+    return { inventory, result: stone, yang, success: false, chance: material?.chances[stone.strength] ?? 0, materialVnum, reason: 'equipped' };
+  }
   const materialEntry = inventory.find(item => item.vnum === materialVnum && item.quantity > 0 && (item.expiresAt === undefined || item.expiresAt > Date.now()));
   if (!material || !materialEntry) {
     return { inventory, result: stone, yang, success: false, chance: 0, materialVnum, reason: 'missing-material' };
-  }
-  if (protectedEntryIds.includes(entryId)) {
-    return { inventory, result: stone, yang, success: false, chance: material.chances[stone.strength], materialVnum, reason: 'equipped' };
   }
   if (!Number.isSafeInteger(yang) || yang < material.fee) {
     return { inventory, result: stone, yang, success: false, chance: material.chances[stone.strength], materialVnum, reason: 'yang' };
