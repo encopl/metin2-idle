@@ -48,6 +48,19 @@ function progressFor(rule: AchievementRule, character: CharacterSave): number {
   return character.huntQuests?.completedIds.length ?? 0;
 }
 
+export function claimAchievementReward(
+  save: AchievementSave | null | undefined,
+  achievementId: string
+): { save: AchievementSave; achievement: Achievement } | null {
+  const state = save ?? emptyAchievementSave();
+  const achievement = ACHIEVEMENTS.find(row => row.id === achievementId);
+  if (!achievement || !state.unlockedIds.includes(achievementId) || (state.claimedIds ?? []).includes(achievementId)) return null;
+  return {
+    save: { unlockedIds: [...state.unlockedIds], claimedIds: [...new Set([...(state.claimedIds ?? []), achievementId])] },
+    achievement
+  };
+}
+
 export function evaluateAchievements(character: CharacterSave): { save: AchievementSave; unlocked: Achievement[] } {
   const previous = character.achievements ?? emptyAchievementSave();
   const unlockedIds = new Set(previous.unlockedIds.filter(id => ACHIEVEMENTS.some(row => row.id === id)));
