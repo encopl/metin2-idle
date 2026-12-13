@@ -94,9 +94,11 @@ export default function App() {
     if (!character || !weapon || weapon.weaponType || !protoItems.length) return;
     const sourceWeapon = protoItems.find(item => item.id === weapon.vnum);
     if (!sourceWeapon?.subtype) return;
-    const next = { ...character, equipment: { ...(character.equipment ?? {}), weapon: { ...weapon, weaponType: sourceWeapon.subtype } } };
-    setCharacter(next);
-    void saveCharacter(next);
+    void updateCharacter(current => {
+      const currentWeapon = current.equipment?.weapon;
+      if (!currentWeapon || currentWeapon.weaponType) return current;
+      return { ...current, equipment: { ...(current.equipment ?? {}), weapon: { ...currentWeapon, weaponType: sourceWeapon.subtype } } };
+    }).then(next => { if (next) setCharacter(next); });
   }, [character, protoItems]);
   useEffect(() => {
     Promise.all([getCharacter(), fetch('./data/bosses.json').then(r => r.ok ? r.json() : []).catch(() => []), fetch('./data/wiki/monsters.json').then(r => r.ok ? r.json() : []).catch(() => []), fetch('./data/drop_tables.json').then(r => r.ok ? r.json() : null).catch(() => null)]).then(([saved, bossRows, wikiMonsterRows, dropData]) => {
@@ -104,11 +106,15 @@ export default function App() {
       const bossesWithDrops = enrichBossesWithDropTables(enrichedBosses, Array.isArray(dropData?.records) ? dropData.records : []);
       setBosses(bossesWithDrops);
       if (!saved) return;
-      const elapsed = Math.min(8 * 60 * 60, Math.max(0, Math.floor((Date.now() - (saved.lastSimulatedAt || Date.now())) / 1000)));
-      const recovered = simulate(saved, elapsed, Date.now());
-      const activeBoss = bossesWithDrops.find((b: BossRecord) => b.id === recovered.activeBossFight?.bossId);
-      const bossRecovered = simulateBossFight(recovered, activeBoss, elapsed, Date.now());
-      setCharacter(bossRecovered); void saveCharacter(bossRecovered);
+      const recoveryTime = Date.now();
+      const elapsed = Math.min(8 * 60 * 60, Math.max(0, Math.floor((recoveryTime - (saved.lastSimulatedAt || recoveryTime)) / 1000)));
+      const recovered = await updateCharacter(current => {
+        const currentElapsed = Math.min(8 * 60 * 60, Math.max(0, Math.floor((recoveryTime - (current.lastSimulatedAt || recoveryTime)) / 1000)));
+        const trained = simulate(current, currentElapsed, recoveryTime);
+        const activeBoss = bossesWithDrops.find((b: BossRecord) => b.id === trained.activeBossFight?.bossId);
+        return simulateBossFight(trained, activeBoss, currentElapsed, recoveryTime);
+      });
+      if (recovered) setCharacter(recovered);
       if (elapsed > 10) setMessage(`Witaj ponownie! Rozliczono ${formatDuration(elapsed)} postępu offline.`);
     }).catch(() => setMessage('Nie udało się odczytać lokalnego zapisu lub danych bossów.'));
     const on = () => setOnline(true), off = () => setOnline(false);
