@@ -15,7 +15,6 @@ export const BOSS_COR_DRACONIS_DROP_CHANCE = 1;
 export const DRAGON_SOUL_FRAGMENTS_PER_COR = 10;
 export const DRAGON_SOUL_DAILY_FRAGMENT_LIMIT = 50;
 export const DRAGON_SOUL_DAILY_RESET_HOUR_UTC = 0;
-export const DRAGON_SOUL_ACTIVE_DURATION_MS = 24 * 60 * 60 * 1000;
 
 export type DragonSoulType = 'diamond' | 'ruby' | 'jade' | 'sapphire' | 'garnet' | 'onyx';
 export type DragonSoulApply = 'INT' | 'STR' | 'MAX_SP' | 'DEX' | 'MAX_HP' | 'CON';
@@ -84,7 +83,8 @@ export function rollDragonSoulAdditionalApplies(type: DragonSoulType, grade: num
 export interface AlchemySave {
   dailyResetAt: number;
   dailyFragmentsExchanged: number;
-  activeUntil: number;
+  /** @deprecated Legacy field retained only to load existing character saves. Equipped stones no longer expire. */
+  activeUntil?: number;
   equippedStoneIds: Partial<Record<DragonSoulType, string>>;
 }
 export const nextDragonSoulDailyReset = (now: number): number => {
@@ -94,7 +94,7 @@ export const nextDragonSoulDailyReset = (now: number): number => {
   return reset.getTime();
 };
 export const emptyAlchemySave = (now = Date.now()): AlchemySave => ({
-  dailyResetAt: nextDragonSoulDailyReset(now), dailyFragmentsExchanged: 0, activeUntil: 0, equippedStoneIds: {}
+  dailyResetAt: nextDragonSoulDailyReset(now), dailyFragmentsExchanged: 0, equippedStoneIds: {}
 });
 export function normalizeAlchemySave(save: AlchemySave | undefined, now: number): AlchemySave {
   const current = save ?? emptyAlchemySave(now);
@@ -207,7 +207,7 @@ export function openBossCor(inventory: InventoryEntry[], random = Math.random): 
   return { ok: true, inventory: [...nextInventory, { id: crypto.randomUUID(), name: stone.name, quantity: 1, source: 'server-proto', vnum, dragonSoulAdditionalApplies: rollDragonSoulAdditionalApplies(stone.type, stone.grade, roll) }], stone };
 }
 export function equipDragonSoul(save: AlchemySave, inventory: InventoryEntry[], stoneId: string): AlchemySave | null {
-  const entry = inventory.find(item => item.id === stoneId && item.quantity > 0 && (item.expiresAt === undefined || item.expiresAt > Date.now()));
+  const entry = inventory.find(item => item.id === stoneId && item.quantity > 0);
   const stone = dragonSoulStoneForVnum(entry?.vnum);
   if (!entry || !stone) return null;
   return { ...save, equippedStoneIds: { ...save.equippedStoneIds, [stone.type]: entry.id } };
@@ -217,10 +217,7 @@ export function unequipDragonSoul(save: AlchemySave, type: DragonSoulType): Alch
   delete equippedStoneIds[type];
   return { ...save, equippedStoneIds };
 }
-export function activateDragonSoulSet(save: AlchemySave, now: number): AlchemySave | null {
-  if (!Object.values(save.equippedStoneIds).some(Boolean)) return null;
-  return { ...save, activeUntil: now + DRAGON_SOUL_ACTIVE_DURATION_MS };
-}
+/** Equipped Dragon Souls are permanently active; the legacy activeUntil field is ignored. */
 export function activeDragonSoulBonuses(save: AlchemySave | undefined, inventory: InventoryEntry[], now = Date.now()): {
   vit: number; int: number; str: number; dex: number; maxHp: number; maxMp: number;
   blockChance: number; dodge: number;
@@ -228,11 +225,11 @@ export function activeDragonSoulBonuses(save: AlchemySave | undefined, inventory
   additionalApplies: Record<string, number>;
 } {
   const empty = { vit: 0, int: 0, str: 0, dex: 0, maxHp: 0, maxMp: 0, blockChance: 0, dodge: 0, additionalApplies: {} as Record<string, number>, resistances: { ice: 0, fire: 0, wind: 0, earth: 0, lightning: 0, dark: 0 } };
-  if (!save || save.activeUntil <= now) return empty;
+  if (!save) return empty;
   const definitions = new Map(DRAGON_SOUL_TYPES.map(definition => [definition.type, definition]));
   return Object.entries(save.equippedStoneIds).reduce((sum, [type, id]) => {
     if (!id) return sum;
-    const entry = inventory.find(item => item.id === id && item.quantity > 0 && (item.expiresAt === undefined || item.expiresAt > now));
+    const entry = inventory.find(item => item.id === id && item.quantity > 0);
     const stone = dragonSoulStoneForVnum(entry?.vnum);
     const definition = definitions.get(type as DragonSoulType);
     if (!entry || !stone || !definition || stone.type !== type) return sum;
