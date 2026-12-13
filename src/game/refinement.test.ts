@@ -16,6 +16,11 @@ describe('reguły ulepszania przedmiotów', () => {
     expect(attemptRefinement(1.5, 100_000).ok).toBe(false);
   });
 
+  it('odrzuca ułamkowe i niebezpieczne saldo Yang', () => {
+    expect(attemptRefinement(0, 999.5).ok).toBe(false);
+    expect(attemptRefinement(0, Number.MAX_SAFE_INTEGER + 1).ok).toBe(false);
+  });
+
   it('blokuje próbę, gdy brakuje Yang', () => {
     const result = attemptRefinement(0, 999, 0);
     expect(result).toMatchObject({ ok: false, yangSpent: 0, nextLevel: 0 });
