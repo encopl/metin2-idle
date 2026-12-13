@@ -17,7 +17,7 @@ describe('NPC dialogue routing', () => {
   it('matches quest givers against the imported NPC directory', () => {
     const npcs = [{ id: 'mw:1', name: 'Biolog Chaegirab' }, { id: 'mw:2', name: 'Kapitan' }];
     expect(findNpcQuestGiver(':* {{tm|Biolog Chaegirab}}', npcs)?.id).toBe('mw:1');
-    expect(findNpcQuestGiver('[[Kapitan|Kapitana]]', npcs)).toBeNull();
+    expect(findNpcQuestGiver('[[Kapitan|Kapitana]]', npcs)?.id).toBe('mw:2');
     expect(findNpcQuestGiver('[[Kapitan]]', npcs)?.id).toBe('mw:2');
   });
 
