@@ -303,8 +303,8 @@ export default function App() {
     if (!equipped) return;
     const proto = protoItems.find(item => item.id === equipped.vnum);
     if (!proto?.refine) { setMessage('Prototyp tego wyposażenia nie wskazuje kolejnego poziomu.'); return; }
-    const nextProto = protoItems.find(item => item.id === proto.refine);
-    if (!nextProto || slotForItem(nextProto) !== slot) { setMessage('Brak prawidłowego przedmiotu docelowego dla tego slotu w prototypie.'); return; }
+    const nextProto = protoItems.find(item => item.id === proto.refine && item.refineSet === proto.refineSet && item.type === proto.type);
+    if (!nextProto || slotForItem(nextProto) !== slot) { setMessage('Brak zgodnego przedmiotu docelowego w tej samej rodzinie i typie prototypu dla tego slotu.'); return; }
     const level = equipped.refineLevel ?? 0;
     if (findRefineRecipe(refineRecipes, proto.refineSet)) { setMessage('Ta receptura wymaga ulepszania z plecaka. Zdejmij przedmiot, aby użyć materiałów i reguł źródłowych.'); return; }
     const result = attemptRefinement(level, character.yang);
