@@ -2745,7 +2745,7 @@ describe('hunt target advisor', () => {
         { type: 'limit', killDrop: null, levelLimit: 80, entries: [{ itemVnum: 30052, itemName: 'Runa', quantity: 3, chanceRaw: 0.07, extraRaw: [] }] }
       ]
     }]);
-    // 0.05% × 2 + (1/2 trigger × 3/4 weight × 2) = 0.250? units per kill.
+    // 0.05% × 2 + (1/2 trigger × 3/4 weight × 2) = 0.751 expected units per kill.
     const expectedPerKill = 0.0005 * 2 + 0.5 * 0.75 * 2;
     expect(target.expectedDropUnitsPerMinute).toBeCloseTo(expectedPerKill * 60 / target.estimatedKillSeconds);
   });
