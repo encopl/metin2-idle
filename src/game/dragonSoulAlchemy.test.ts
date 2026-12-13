@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dragonSoulStoneForVnum, DRAGON_SOUL_GRADES, DRAGON_SOUL_TYPES, DRAGON_SOUL_GRADE_REFINE_RULES, DRAGON_SOUL_STEP_REFINE_RULES, DRAGON_SOUL_STRENGTH_MATERIALS, refineDragonSoulGrade, refineDragonSoulStep, refineDragonSoulStrength } from './dragonSoulAlchemy';
+import { dragonSoulStoneForVnum, DRAGON_SOUL_GRADES, DRAGON_SOUL_TYPES, DRAGON_SOUL_GRADE_REFINE_RULES, DRAGON_SOUL_STEP_REFINE_RULES, DRAGON_SOUL_STRENGTH_MATERIALS, DRAGON_SOUL_WEIGHT_TABLES, canRefineDragonSoulStrength, refineDragonSoulGrade, refineDragonSoulStep, refineDragonSoulStrength } from './dragonSoulAlchemy';
 
 describe('Smocza Alchemia', () => {
   it('maps all six proto stone families and five grades to their real VNUMs', () => {
@@ -17,6 +17,20 @@ describe('Smocza Alchemia', () => {
     expect(dragonSoulStoneForVnum(30270)).toBeNull();
   });
 
+
+  it('honors WeightTables for whether the next strength can be attempted', () => {
+    expect(DRAGON_SOUL_WEIGHT_TABLES[4][4][6]).toBe(120);
+    expect(canRefineDragonSoulStrength(dragonSoulStoneForVnum(110127)!)).toBe(true);
+    expect(canRefineDragonSoulStrength(dragonSoulStoneForVnum(110137)!)).toBe(false);
+    expect(canRefineDragonSoulStrength(dragonSoulStoneForVnum(164457)!)).toBe(true);
+    expect(canRefineDragonSoulStrength(dragonSoulStoneForVnum(164467)!)).toBe(false);
+    const blocked = refineDragonSoulStrength([
+      { id: 'stone', name: 'Diament', quantity: 1, source: 'server-proto', vnum: 110137 },
+      { id: 'bean', name: 'Fasola', quantity: 1, source: 'server-proto', vnum: 100300 }
+    ], 'stone', 100300, 10000, () => 0);
+    expect(blocked.reason).toBe('max-strength');
+    expect(blocked.inventory).toHaveLength(2);
+  });
 
   it('imports exact class and step refinement costs, counts and outcome weights', () => {
     expect(DRAGON_SOUL_GRADE_REFINE_RULES).toEqual([
@@ -105,7 +119,7 @@ describe('Smocza Alchemia', () => {
       { id: 'bean', name: 'Zielona Smocza Fasola', quantity: 1, source: 'server-proto' as const, vnum: 100300 }
     ];
     expect(refineDragonSoulStrength(inventory, 'stone', 100300, 10000, () => 0).reason).toBe('max-strength');
-    const lower = [{ ...inventory[0], vnum: 110137 }];
+    const lower = [{ ...inventory[0], vnum: 113137 }];
     expect(refineDragonSoulStrength([...lower, inventory[1]], 'stone', 100300, 10000, () => 0, ['stone']).reason).toBe('equipped');
     expect(refineDragonSoulStrength([...lower, inventory[1]], 'stone', 100300, 9999, () => 0).reason).toBe('yang');
     expect(refineDragonSoulStrength([lower[0]], 'stone', 100300, 10000, () => 0).reason).toBe('missing-material');
