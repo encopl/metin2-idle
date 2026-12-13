@@ -349,6 +349,23 @@ export function rankHuntTargets(
       remainingManaPerSecond -= castRate * entry.candidate.manaCostWiki;
     }
     const damagePerSecond = raceAdjustedDamage * remainingAttackSlotsPerSecond + skillDamagePerSecond;
+    const healSkill = skillsForSpecialization(character.specializationId).find(candidate => {
+      if (candidate.role !== 'heal' || candidate.cooldownSeconds === null) return false;
+      const progress = skillProgressFor(character, candidate);
+      return progress.basicPoints > 0 && candidate.manaCostWiki > 0 &&
+        character.maxMp + bonuses.maxMp >= candidate.manaCostWiki;
+    });
+    let healingPerSecond = 0;
+    if (healSkill) {
+      const progress = skillProgressFor(character, healSkill);
+      const healAmount = Math.max(20, (character.magicAttack + bonuses.magicAttack) * 3 + progress.basicPoints * 5);
+      const healCastRate = Math.min(
+        1 / Math.max(1, healSkill.cooldownSeconds!),
+        remainingManaPerSecond / healSkill.manaCostWiki,
+        attacksPerSecond
+      );
+      healingPerSecond = healAmount * Math.max(0, healCastRate);
+    }
     const regenPerSecond = Number.isSafeInteger(mob.regenCycle) && mob.regenCycle! > 0 &&
       Number.isSafeInteger(mob.regenPercent)
       // Runtime regeneration restores at least 1 HP per cycle, even at 0%.
@@ -373,7 +390,14 @@ export function rankHuntTargets(
     const avoidanceChance = magic || specialEnemy ? 0 : Math.max(0, Math.min(100,
       battleType === 'RANGE' ? bonuses.dodge : bonuses.blockChance));
     const successfulIncomingPerSecond = incomingPerHit * (1 - avoidanceChance / 100) / IDLE_BALANCE.enemyAttackEvery;
-    const estimatedSurvivalSeconds = successfulIncomingPerSecond > 0 ? playerHp / successfulIncomingPerSecond : Number.MAX_SAFE_INTEGER;
+    const netIncomingPerSecond = successfulIncomingPerSecond - healingPerSecond;
+    const healThresholdHp = playerHpMax * 0.8;
+    const timeToHealingThreshold = successfulIncomingPerSecond > 0
+      ? Math.max(0, playerHp - healThresholdHp) / successfulIncomingPerSecond
+      : 0;
+    const estimatedSurvivalSeconds = netIncomingPerSecond <= 0
+      ? Number.MAX_SAFE_INTEGER
+      : timeToHealingThreshold + Math.min(playerHp, healThresholdHp) / netIncomingPerSecond;
     // Runtime reflect is a flat percentage of the damage actually received from melee hits.
     const reflectedPerHit = battleType === 'MELEE'
       ? Math.floor(incomingPerHit * bonuses.reflectMeleePercent / 100)
