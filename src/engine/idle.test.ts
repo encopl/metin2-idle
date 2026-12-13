@@ -2754,6 +2754,18 @@ describe('hunt target advisor', () => {
     expect(eligiblePerKill - expectedPerKill).toBeCloseTo(0.0007 * 3);
   });
 
+  it('does not mark an unkillable regenerating SPECIAL mob as sustainable', () => {
+    const player = character({ level: 30, attack: 80, defense: 25, maxHp: 1200, hp: 1200 });
+    const [target] = rankHuntTargets(player, [{
+      id: 8, name: 'Nieśmiertelny specjalny', level: 30, hp: 100, damageMin: 500, damageMax: 600,
+      defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: 1, regenPercent: 100,
+      battleType: 'SPECIAL'
+    }]);
+    expect(target.estimatedKillSeconds).toBe(Number.MAX_SAFE_INTEGER);
+    expect(target.estimatedSurvivalSeconds).toBe(Number.MAX_SAFE_INTEGER);
+    expect(target.sustainable).toBe(false);
+  });
+
   it('does not predict incoming damage from SPECIAL battle-type monsters', () => {
     const player = character({ level: 30, attack: 80, defense: 25, maxHp: 1200, hp: 100 });
     const [target] = rankHuntTargets(player, [
