@@ -44,6 +44,31 @@ describe('integracja zwykłego i specjalnego dropu potwora', () => {
 });
 
 
+describe('integracja kontrolowanego losowania zwykłego dropu', () => {
+  it('przekazuje osobny generator losowy do zwykłej tabeli dropu', () => {
+    const target = {
+      id: 1137,
+      drops: [{
+        type: 'drop' as const,
+        killDrop: null,
+        entries: [{
+          itemVnum: 30050,
+          itemName: 'Matowy Lód',
+          quantity: 1,
+          chanceRaw: 0.2,
+          extraRaw: []
+        }]
+      }]
+    };
+
+    const success = rollMobDrops([], target, 85, () => 1, () => 1, 1000, undefined, () => 0.00049);
+    const miss = rollMobDrops([], target, 85, () => 1, () => 1, 1000, undefined, () => 0.0005);
+
+    expect(success.dropped.map(item => item.vnum)).toEqual([30050]);
+    expect(miss.dropped).toEqual([]);
+  });
+});
+
 describe('deterministyczne losowanie tabel dropu', () => {
   const entry = (itemVnum: number, itemName: string, chanceRaw: number) => ({
     itemVnum, itemName, quantity: 1, chanceRaw, extraRaw: []
