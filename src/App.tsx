@@ -582,18 +582,38 @@ export default function App() {
   }
   async function acceptStoryQuestFromJournal(questId: string) {
     if (!character) return;
+    const quest = STORY_QUESTS.find(row => row.id === questId);
+    if (!quest) return;
+    let questTarget: MobCombatTarget | null = null;
+    if (quest.targetMobId !== undefined) {
+      const mob = protoMobs.find(row => row.id === quest.targetMobId);
+      if (!mob || mob.hp === null || mob.damageMin === null || mob.damageMax === null || mob.defense === null || mob.exp === null || mob.goldMin === null || mob.goldMax === null) {
+        setMessage(`Nie można rozpocząć zadania: brak kompletnych danych potwora ${quest.targetMobName ?? quest.targetMobId}.`);
+        return;
+      }
+      questTarget = hydrateMobCombatTarget({
+        id: mob.id, name: mob.name ?? quest.targetMobName ?? `Potwór ${mob.id}`, level: mob.level, hp: mob.hp,
+        damageMin: mob.damageMin, damageMax: mob.damageMax, defense: mob.defense,
+        exp: mob.exp, goldMin: mob.goldMin, goldMax: mob.goldMax
+      }, mob);
+    }
     let accepted = false;
     const next = await updateCharacter(current => {
       const storyQuests = acceptStoryQuestSave(current.storyQuests, questId, current.level);
       if (!storyQuests) return current;
       accepted = true;
-      return { ...current, storyQuests, lastSimulatedAt: Date.now() };
+      return {
+        ...current,
+        storyQuests,
+        ...(questTarget ? {
+          targetMob: questTarget,
+          combatState: { ...current.combatState, enemyHp: questTarget.hp, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 0 }
+        } : {}),
+        lastSimulatedAt: Date.now()
+      };
     });
     if (next) setCharacter(next);
-    if (accepted) {
-      const quest = STORY_QUESTS.find(row => row.id === questId);
-      setMessage(quest ? `Przyjęto zadanie „${quest.title}”. Przeczytaj dziennik i ruszaj w drogę.` : 'Przyjęto zadanie.');
-    }
+    if (accepted) setMessage(`Przyjęto zadanie „${quest.title}”. ${questTarget ? `Cel polowania ustawiono na ${questTarget.name}.` : 'Ruszaj w drogę!'}`);
   }
   async function turnInBiologist() {
     if (!character) return;
@@ -918,14 +938,14 @@ export default function App() {
               {active ? <div className="story-card">
                 <div className="section-kicker">ROZDZIAŁ {active.chapter} · {active.chapterTitle}</div>
                 <h3>{active.title}</h3>
-                <p className="muted tiny">Zleceniodawca: {active.giver}</p>
+                <p className="muted tiny">Zleceniodawca: {active.giver}{active.targetMobName ? ` · wymagany cel: ${active.targetMobName}` : ''}</p>
                 <p>{active.introduction}</p>
                 <div className="story-objective"><strong>Aktualny cel</strong><span>{active.objectiveText}</span><div className="mini-track"><i style={{width:`${Math.min(100,save.progress/active.requiredKills*100)}%`}} /></div><small>{save.progress} / {active.requiredKills} · nagroda: +{fmt(active.rewardExp)} EXP · +{fmt(active.rewardYang)} Yang</small></div>
                 <div className="story-note"><strong>Po wykonaniu zadania</strong><p>{active.conclusion}</p></div>
               </div> : next ? <div className="story-card">
                 <div className="section-kicker">ROZDZIAŁ {next.chapter} · {next.chapterTitle}</div>
                 <h3>{next.title}</h3>
-                <p className="muted tiny">Zleceniodawca: {next.giver} · wymagany poziom {next.levelRequired}</p>
+                <p className="muted tiny">Zleceniodawca: {next.giver} · wymagany poziom {next.levelRequired}{next.targetMobName ? ` · cel: ${next.targetMobName}` : ''}</p>
                 <p>{next.introduction}</p>
                 <div className="story-objective"><strong>Cel zadania</strong><span>{next.objectiveText}</span><small>Nagroda: +{fmt(next.rewardExp)} EXP · +{fmt(next.rewardYang)} Yang</small></div>
                 <button className="primary-button" onClick={()=>void acceptStoryQuestFromJournal(next.id)}>Przyjmij zadanie</button>
