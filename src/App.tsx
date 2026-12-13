@@ -4,7 +4,7 @@ import { canClassUseItem, canEquipItemData, compareItemBonuses, formatBlockedCla
 import { exportSave, flushCharacterWrites, getCharacter, importSave, saveCharacter, updateCharacter } from './database/save';
 import type { BossRecord, CharacterSave, MobCombatTarget, EquipmentSlot, EquippedItem } from './database/db';
 import { bossCooldownLeft, bossElementResistance, bossRaceDamageBonus, canFightBoss, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, formatCooldown, simulateBossFight, startBossFight } from './engine/bosses';
-import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, equipmentApplyResistance, metin2CombatChance, classifyMobRaceFlags, mobElementResistance, mobRaceDamageBonus, mobWeaponResistance, expNeededFor, formatDuration, simulate } from './engine/idle';
+import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, equipmentApplyResistance, metin2CombatChance, classifyMobRaceFlags, mobElementResistance, mobRaceDamageBonus, mobWeaponResistance, expNeededFor, formatDuration, elapsedSimulationSeconds, simulate } from './engine/idle';
 import { specializationBonuses } from './game/specializationRules';
 import { skillForSpecialization, skillsForSpecialization, skillProgressFor } from './game/classSkills';
 import { masteryFromBookSuccesses, masteryFromSpiritStoneSuccesses, SKILL_BOOK_SUCCESS_CHANCE, SKILL_BOOK_VNUM, SKILL_BOOKS_TO_GRAND_MASTER, SPIRIT_STONE_SUCCESS_CHANCE, SPIRIT_STONE_VNUM, SPIRIT_STONES_TO_PERFECT, skillItemCooldownMs, BASIC_SKILL_POINT_CAP } from './game/skillProgression';
@@ -108,9 +108,9 @@ export default function App() {
       setBosses(bossesWithDrops);
       if (!saved) return;
       const recoveryTime = Date.now();
-      const elapsed = Math.min(8 * 60 * 60, Math.max(0, Math.floor((recoveryTime - (saved.lastSimulatedAt || recoveryTime)) / 1000)));
+      const elapsed = elapsedSimulationSeconds(saved.lastSimulatedAt || recoveryTime, recoveryTime);
       const recovered = await updateCharacter(current => {
-        const currentElapsed = Math.min(8 * 60 * 60, Math.max(0, Math.floor((recoveryTime - (current.lastSimulatedAt || recoveryTime)) / 1000)));
+        const currentElapsed = elapsedSimulationSeconds(current.lastSimulatedAt || recoveryTime, recoveryTime);
         const trained = simulate(current, currentElapsed, recoveryTime);
         const activeBoss = bossesWithDrops.find((b: BossRecord) => b.id === trained.activeBossFight?.bossId);
         return simulateBossFight(trained, activeBoss, currentElapsed, recoveryTime);
@@ -169,9 +169,11 @@ export default function App() {
       const nowMs = Date.now();
       setNow(nowMs);
       void updateCharacter(current => {
-        const trained = simulate(current, 1, nowMs);
+        // Use the persisted simulation watermark rather than assuming every interval fires exactly once per second.
+        const elapsed = elapsedSimulationSeconds(current.lastSimulatedAt || nowMs, nowMs);
+        const trained = simulate(current, elapsed, nowMs);
         const activeBoss = bosses.find(b => b.id === trained.activeBossFight?.bossId);
-        return simulateBossFight(trained, activeBoss, 1, nowMs);
+        return simulateBossFight(trained, activeBoss, elapsed, nowMs);
       }).then(next => {
         if (active && next) setCharacter(next);
       }).catch(() => {
