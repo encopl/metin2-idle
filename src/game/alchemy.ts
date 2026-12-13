@@ -223,9 +223,10 @@ export function activateDragonSoulSet(save: AlchemySave, now: number): AlchemySa
 }
 export function activeDragonSoulBonuses(save: AlchemySave | undefined, inventory: InventoryEntry[], now = Date.now()): {
   vit: number; int: number; str: number; dex: number; maxHp: number; maxMp: number;
+  blockChance: number; dodge: number;
   resistances: Record<DragonSoulElement, number>;
 } {
-  const empty = { vit: 0, int: 0, str: 0, dex: 0, maxHp: 0, maxMp: 0, resistances: { ice: 0, fire: 0, wind: 0, earth: 0, lightning: 0, dark: 0 } };
+  const empty = { vit: 0, int: 0, str: 0, dex: 0, maxHp: 0, maxMp: 0, blockChance: 0, dodge: 0, resistances: { ice: 0, fire: 0, wind: 0, earth: 0, lightning: 0, dark: 0 } };
   if (!save || save.activeUntil <= now) return empty;
   const definitions = new Map(DRAGON_SOUL_TYPES.map(definition => [definition.type, definition]));
   return Object.entries(save.equippedStoneIds).reduce((sum, [type, id]) => {
@@ -235,6 +236,11 @@ export function activeDragonSoulBonuses(save: AlchemySave | undefined, inventory
     const definition = definitions.get(type as DragonSoulType);
     if (!stone || !definition || stone.type !== type) return sum;
     const value = dragonSoulBonusValue(definition.value, stone.grade);
+    for (const apply of entry.dragonSoulAdditionalApplies ?? []) {
+      if (!Number.isFinite(apply.value)) continue;
+      if (apply.type === 'BLOCK') sum.blockChance += Math.max(0, apply.value);
+      if (apply.type === 'DODGE') sum.dodge += Math.max(0, apply.value);
+    }
     if (stone.grade >= 3) sum.resistances[definition.resistance] += dragonSoulBonusValue(10, stone.grade);
     if (definition.apply === 'INT') sum.int += value;
     if (definition.apply === 'STR') sum.str += value;
