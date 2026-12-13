@@ -72,12 +72,12 @@ const MOB_ELEMENT_RESIST_APPLY: Partial<Record<NonNullable<MobCombatTarget['elem
   dark: 'APPLY_RESIST_DARK'
 };
 
-export function mobRaceDamageBonus(c: CharacterSave, target: Pick<MobCombatTarget, 'raceBonus'>): number {
+export function mobRaceDamageBonus(c: CharacterSave, target: Pick<MobCombatTarget, 'raceBonus'>, at = Date.now()): number {
   if (!target.raceBonus) return 0;
   const total = Object.values(c.equipment ?? {}).reduce((sum, item) =>
     sum + (item?.applies ?? []).reduce((value, apply) =>
       value + ((apply.type === target.raceBonus || apply.type === 'APPLY_ATTBONUS_MONSTER') && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
-  const timedBonus = (c.timedExpeditionBuffs ?? []).filter(buff => buff.expiresAt > Date.now()).reduce((sum, buff) => sum + buff.monsterDamagePercent, 0);
+  const timedBonus = (c.timedExpeditionBuffs ?? []).filter(buff => Number.isFinite(buff.expiresAt) && buff.expiresAt > at && Number.isFinite(buff.monsterDamagePercent)).reduce((sum, buff) => sum + Math.max(0, buff.monsterDamagePercent), 0);
   return Math.max(0, Math.min(MOB_MAX_RACE_DAMAGE_BONUS, total + timedBonus));
 }
 
@@ -514,7 +514,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
       const skillStunChance = /omdlen|ogłus|stun/.test(skillSignature) ? 0.18 : 0;
       const stunChance = Math.max(0, Math.min(1, skillStunChance + equipmentBonuses(c).stunChance / 100));
       if (stunChance > 0 && Math.random() < stunChance) { state.stunSeconds = Math.max(state.stunSeconds ?? 0, 2); c.battleLog = addLog(c.battleLog, `💫 ${enemy.name} został ogłuszony!`, 'hit', t); }
-      damage = Math.floor(damage * (1 + mobRaceDamageBonus(c, c.targetMob ?? { id: 0, name: enemy.name, level: null, hp: enemy.hp, damageMin: enemy.attack, damageMax: enemy.attack, defense: enemy.defense, exp: enemy.exp, goldMin: enemy.yangMin, goldMax: enemy.yangMax }) / 100));
+      damage = Math.floor(damage * (1 + mobRaceDamageBonus(c, c.targetMob ?? { id: 0, name: enemy.name, level: null, hp: enemy.hp, damageMin: enemy.attack, damageMax: enemy.attack, defense: enemy.defense, exp: enemy.exp, goldMin: enemy.yangMin, goldMax: enemy.yangMax }, t) / 100));
       const criticalChance = Math.max(0, Math.min(1, 0.1 + (skillProgress?.basicPoints ?? 0) * 0.002 + metin2CombatChance(equipmentBonuses(c).criticalChance) / 100));
       const critical = Math.random() < criticalChance;
       if (critical) { damage = Math.floor(damage * 2); c.battleLog = addLog(c.battleLog, `💥 CIOS KRYTYCZNY: ${damage} obrażeń przeciwnikowi.`, 'critical', t); }
