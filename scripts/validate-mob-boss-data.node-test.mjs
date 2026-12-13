@@ -7,6 +7,7 @@ const readJson = (relativePath) => JSON.parse(readFileSync(fileURLToPath(new URL
 
 const proto = readJson('../public/data/proto_mobs.json');
 const bosses = readJson('../public/data/bosses.json');
+const wikiMonsters = readJson('../public/data/wiki/monsters.json');
 
 const raceFlags = new Set([
   'ANIMAL', 'HUMAN', 'UNDEAD', 'DESERT', 'MILGYO', 'INSECT', 'ORC', 'DEVIL',
@@ -20,6 +21,21 @@ const raceBonuses = new Set([
   'APPLY_ATTBONUS_ORC', 'APPLY_ATTBONUS_DEVIL', 'APPLY_ATTBONUS_MONSTER'
 ]);
 const elements = new Set(['neutral', 'fire', 'wind', 'lightning', 'ice', 'earth', 'dark']);
+
+test('katalog potworów Wiki ma unikalne ID i poprawne podstawowe dane źródłowe', () => {
+  const seen = new Set();
+  for (const monster of wikiMonsters) {
+    assert.ok(typeof monster.id === 'string' && monster.id.trim(), 'Potwór Wiki bez ID');
+    assert.ok(!seen.has(monster.id), `Powielone ID potwora Wiki: ${monster.id}`);
+    seen.add(monster.id);
+    assert.ok(typeof monster.name === 'string' && monster.name.trim(), `Potwór Wiki bez nazwy: ${monster.id}`);
+    assert.ok(typeof monster.source_url === 'string' && monster.source_url.startsWith('https://pl-wiki.metin2.gameforge.com/'),
+      `Nieprawidłowe źródło potwora Wiki: ${monster.id}`);
+    const level = monster.normalized?.level;
+    assert.ok(level === null || level === undefined || (Number.isSafeInteger(level) && level >= 0),
+      `Nieprawidłowy poziom potwora Wiki: ${monster.id}`);
+  }
+});
 
 test('mob_proto ma 1334 rekordy i wyłącznie rozpoznane flagi ras/żywiołów', () => {
   assert.equal(proto.records.length, 1334);
