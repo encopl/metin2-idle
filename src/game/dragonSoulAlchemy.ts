@@ -114,12 +114,12 @@ function refineDragonSoul(
   nextVnum: (selected: DragonSoulStone, outcome: number) => number,
   random: () => number
 ): DragonSoulRefineResult {
-  const entry = inventory.find(item => item.id === entryId && item.quantity > 0);
+  const entry = inventory.find(item => item.id === entryId && item.quantity > 0 && (item.expiresAt === undefined || item.expiresAt > Date.now()));
   const selected = dragonSoulStoneForVnum(entry?.vnum);
   if (!entry || !selected) return { inventory, result: null, yang, reason: 'missing' };
   const matching = inventory.filter(item => {
     const candidate = dragonSoulStoneForVnum(item.vnum);
-    return Boolean(candidate && match(candidate, selected));
+    return Boolean(candidate && match(candidate, selected) && (item.expiresAt === undefined || item.expiresAt > Date.now()));
   });
   if (matching.reduce((sum, item) => sum + item.quantity, 0) < rule.needCount) {
     return { inventory, result: null, yang, reason: 'quantity', rule };
