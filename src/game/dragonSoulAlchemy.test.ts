@@ -83,7 +83,7 @@ describe('Smocza Alchemia', () => {
 
   it('upgrades Dragon Stone strength on success and preserves the stone on failure', () => {
     const inventory = [
-      { id: 'stone', name: 'Antyczny Smoczy Diament', quantity: 1, source: 'server-proto' as const, vnum: 113137, dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 10 }] },
+      { id: 'stone', name: 'Antyczny Smoczy Diament', quantity: 1, source: 'server-proto' as const, vnum: 113137, expiresAt: Date.now() - 1, dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 10 }] },
       { id: 'bean', name: 'Zielona Smocza Fasola', quantity: 2, source: 'server-proto' as const, vnum: 100300 }
     ];
     const success = refineDragonSoulStrength(inventory, 'stone', 100300, 10000, () => 0.49);
@@ -93,12 +93,14 @@ describe('Smocza Alchemia', () => {
     expect(success.yang).toBe(0);
     expect(success.inventory.find(item => item.id === 'stone')?.vnum).toBe(113147);
     expect(success.inventory.find(item => item.id === 'stone')?.dragonSoulAdditionalApplies).toEqual([{ type: 'BLOCK', value: 10 }]);
+    expect(success.inventory.find(item => item.id === 'stone')?.expiresAt).toBeUndefined();
     expect(success.inventory.find(item => item.id === 'bean')?.quantity).toBe(1);
 
     const failure = refineDragonSoulStrength(inventory, 'stone', 100300, 10000, () => 0.99);
     expect(failure.success).toBe(false);
     expect(failure.result).toMatchObject({ strength: 3, vnum: 113137 });
     expect(failure.inventory.find(item => item.id === 'stone')?.vnum).toBe(113137);
+    expect(failure.inventory.find(item => item.id === 'stone')?.expiresAt).toBeUndefined();
     expect(failure.inventory.find(item => item.id === 'bean')?.quantity).toBe(1);
   });
 
