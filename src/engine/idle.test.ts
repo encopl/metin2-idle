@@ -1032,6 +1032,12 @@ describe('silnik walki i nagród', () => {
     expect(result.inventory).toContainEqual(expect.objectContaining({ vnum: 50255, quantity: 1 }));
   });
 
+  it('nie generuje odłamka przy nieprawidłowym źródle losowania', () => {
+    const result = rollMobDrops([], mob(), 1, () => 1, () => Number.NaN, 50_000, emptyAlchemySave(50_000));
+    expect(result.dropped.some(item => item.vnum === 30270 || item.vnum === 50255)).toBe(false);
+    expect(result.inventory).toHaveLength(0);
+  });
+
   it('migruje zapisane pełne pakiety odłamków przy pierwszej symulacji na dowolnym poziomie', () => {
     const now = 55_000;
     const fragments = [{ id: 'legacy-fragments', name: 'Odłamek Smocz. Kamienia', quantity: 25, source: 'server-proto' as const, vnum: 30270 }];
