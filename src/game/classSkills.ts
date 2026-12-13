@@ -1,5 +1,27 @@
 import type { CharacterSave, SkillProgressSave } from '../database/db';
 
+const SKILL_ATTRIBUTE_BY_CLASS = {
+  warrior: { key: 'str', base: 6, apply: 'APPLY_STR' },
+  ninja: { key: 'dex', base: 6, apply: 'APPLY_DEX' },
+  shaman: { key: 'int', base: 6, apply: 'APPLY_INT' },
+  sura: { key: 'int', base: 5, apply: 'APPLY_INT' }
+} as const;
+
+// Autorski balans Idle: każdy punkt głównej statystyki ponad wartość bazową
+// zwiększa premię obrażeń umiejętności o 1,5%. Nie jest to wzór serwerowy.
+export const SKILL_ATTRIBUTE_DAMAGE_PER_POINT = 0.015;
+
+export function skillAttributeDamageMultiplier(character: CharacterSave): number {
+  const scaling = SKILL_ATTRIBUTE_BY_CLASS[character.classId];
+  if (!scaling) return 1;
+  const equipmentPoints = Object.values(character.equipment ?? {}).reduce((sum, item) =>
+    sum + (item?.applies ?? []).reduce((value, apply) =>
+      value + (apply.type === scaling.apply && Number.isFinite(apply.value) ? apply.value : 0), 0), 0);
+  const current = character.status?.[scaling.key] ?? scaling.base;
+  const investedPoints = Math.max(0, current + equipmentPoints - scaling.base);
+  return 1 + investedPoints * SKILL_ATTRIBUTE_DAMAGE_PER_POINT;
+}
+
 export type SkillRole = 'attack' | 'heal' | 'passive';
 export interface ClassSkill {
   id: string;
