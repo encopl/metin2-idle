@@ -53,7 +53,7 @@ test('wszystkie stałe nagrody przedmiotowe wypraw mają zgodny VNUM i nazwę w 
   for (const [vnum, expectedName] of rewards) {
     const item = itemByVnum.get(vnum) ?? items.find(row => {
       if (typeof row.id !== 'string') return false;
-      const match = /^(\\d+)~(\\d+)$/.exec(row.id);
+      const match = /^(\d+)~(\d+)$/.exec(row.id);
       return Boolean(match && vnum >= Number(match[1]) && vnum <= Number(match[2]));
     });
     assert.ok(item, `Brak item_proto dla nagrody wyprawy VNUM ${vnum}`);
