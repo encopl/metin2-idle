@@ -324,7 +324,7 @@ export function rankHuntTargets(
           ? skillDamageRatio(candidate, level) * skillAttributeDamageMultiplier(character) * (1 + bonuses.skillDamageBonusPercent / 100)
           : 0 };
       })
-      .filter(entry => entry.level > 0 && entry.ratio > 0 && entry.candidate.manaCostWiki > 0);
+      .filter(entry => entry.level > 0 && entry.ratio > 0 && entry.candidate.manaCostWiki > 0 && character.maxMp + bonuses.maxMp >= entry.candidate.manaCostWiki);
     let remainingAttackSlotsPerSecond = attacksPerSecond;
     let remainingManaPerSecond = 1 / IDLE_BALANCE.mpRegenEvery;
     let skillDamagePerSecond = 0;
