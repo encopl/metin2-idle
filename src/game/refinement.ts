@@ -33,7 +33,7 @@ export function attemptRefinement(
 ): RefineAttemptResult {
   const step = refineStep(level);
   if (!step) return { ok: false, success: false, nextLevel: Math.max(0, Math.min(REFINE_MAX_LEVEL, Math.floor(level || 0))), yangSpent: 0, reason: 'Przedmiot osiągnął maksymalny poziom +9 lub ma nieprawidłowy poziom.' };
-  if (!Number.isFinite(yang) || yang < step.yangCost) {
+  if (!Number.isSafeInteger(yang) || yang < step.yangCost) {
     return { ok: false, success: false, nextLevel: level, yangSpent: 0, reason: `Potrzeba ${step.yangCost.toLocaleString('pl-PL')} Yang.` };
   }
   const normalizedRoll = Number.isFinite(roll) ? Math.max(0, Math.min(0.999999999, roll)) : 1;
