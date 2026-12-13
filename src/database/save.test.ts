@@ -178,13 +178,14 @@ describe('import zapisu – zegary walki i wypraw', () => {
         enemyClock: Number.POSITIVE_INFINITY,
         respawn: 1.5,
         poisonSeconds: 1e308,
+        playerPoisonTicksRemaining: -3,
         skillClocks: { valid: 1.5, unsafe: Number.MAX_SAFE_INTEGER + 1 }
       },
       bossCooldowns: { valid: 1_900_000_000_000, unsafe: Number.MAX_SAFE_INTEGER + 1, negative: -1 },
       skillNextBookAt: Number.MAX_SAFE_INTEGER + 1,
       skillProgress: { 'mw:366': { basicPoints: 1, mastery: 'master', bookSuccesses: 1, stoneSuccesses: 0, nextAttemptAt: Number.MAX_SAFE_INTEGER + 1 } }
     }));
-    expect(character.combatState).toMatchObject({ enemyHp: 47, playerClock: 0, enemyClock: 0, respawn: 0, poisonSeconds: 0 });
+    expect(character.combatState).toMatchObject({ enemyHp: 47, playerClock: 0, enemyClock: 0, respawn: 0, poisonSeconds: 0, playerPoisonTicksRemaining: 0 });
     expect(character.combatState.skillClocks).toEqual({});
     expect(character.bossCooldowns).toEqual({ valid: 1_900_000_000_000 });
     expect(character.skillNextBookAt).toBe(0);
@@ -264,4 +265,16 @@ it('zachowuje wszystkie aktywne zwierzaki i Błogosławieństwo Łowcy przy impo
   }));
   expect(character.timedExpeditionBuffs?.map(buff => buff.id)).toEqual(['boczus', 'fenek', 'hunters-appearance']);
   expect(character.timedExpeditionBuffs?.find(buff => buff.id === 'fenek')).toMatchObject({ maxHp: 800, monsterDamagePercent: 15 });
+});
+
+
+it('normalizuje ujemne liczniki punktów per-umiejętność do zera', () => {
+  const character = normalizeCharacter(validSave({
+    skillProgress: {
+      'mw:366': { basicPoints: -5, mastery: 'basic', bookSuccesses: -10, stoneSuccesses: -2, nextAttemptAt: 0 }
+    }
+  }));
+  expect(character.skillProgress?.['mw:366']).toMatchObject({
+    basicPoints: 0, bookSuccesses: 0, stoneSuccesses: 0
+  });
 });
