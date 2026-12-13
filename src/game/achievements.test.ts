@@ -42,7 +42,7 @@ describe('osiągnięcia', () => {
   });
 
   it('pozwala odebrać nagrodę raz i odrzuca ponowne lub nieodblokowane roszczenie', () => {
-    const unlocked = { unlockedIds: ['first-blood'], claimedIds: [] };
+    const unlocked = { unlockedIds: ['first-blood'], claimedIds: [], claimedItemIds: [] };
     const claim = claimAchievementReward(unlocked, 'first-blood', 'warrior');
     expect(claim?.achievement.rewardExp).toBe(20);
     expect(claim?.rewardItems).toEqual([{vnum:70009,name:'Szkatułka',quantity:1}]);
@@ -52,7 +52,7 @@ describe('osiągnięcia', () => {
   });
 
   it('odbiera wszystkie dostępne nagrody zbiorczo i nie pozwala odebrać ich ponownie', () => {
-    const save = { unlockedIds: ['first-blood','hundred-blades'], claimedIds: ['first-blood'] };
+    const save = { unlockedIds: ['first-blood','hundred-blades'], claimedIds: ['first-blood'], claimedItemIds: ['first-blood'] };
     const result = claimAllAchievementRewards(save);
     expect(result?.achievements.map(row => row.id)).toEqual(['hundred-blades']);
     expect(result?.save.claimedIds).toEqual(['first-blood','hundred-blades']);
@@ -60,8 +60,17 @@ describe('osiągnięcia', () => {
     expect(claimAllAchievementRewards(result?.save)).toBeNull();
   });
 
+  it('pozwala starym zapisom odebrać nowe przedmioty bez ponownego wypłacania EXP i Yang', () => {
+    const legacy = { unlockedIds: ['hundred-blades'], claimedIds: ['hundred-blades'], claimedItemIds: [] };
+    const claim = claimAchievementReward(legacy,'hundred-blades','warrior');
+    expect(claim?.grantBaseReward).toBe(false);
+    expect(claim?.rewardItems).toEqual([{vnum:25040,name:'Zwój Błogosławieństwa',quantity:2}]);
+    expect(claim?.save.claimedIds).toEqual(['hundred-blades']);
+    expect(claim?.save.claimedItemIds).toEqual(['hundred-blades']);
+  });
+
   it('daje broń do wyboru zgodną z klasą na 30 i 75 poziomie', () => {
-    const unlocked = { unlockedIds: ['weapon-30','weapon-75'], claimedIds: [] };
+    const unlocked = { unlockedIds: ['weapon-30','weapon-75'], claimedIds: [], claimedItemIds: [] };
     const ninja30 = achievementWeaponChoices('weapon-30','ninja');
     expect(ninja30.map(row=>row.vnum)).toEqual([1170,2150]);
     const bow = claimAchievementReward(unlocked,'weapon-30','ninja','bow');
@@ -75,12 +84,12 @@ describe('osiągnięcia', () => {
   });
 
   it('nie pozwala odebrać broni klasowej bez wskazania konkretnego wyboru', () => {
-    const unlocked = { unlockedIds: ['weapon-30'], claimedIds: [] };
+    const unlocked = { unlockedIds: ['weapon-30'], claimedIds: [], claimedItemIds: [] };
     expect(claimAchievementReward(unlocked,'weapon-30','warrior')).toBeNull();
     expect(claimAchievementReward(unlocked,'weapon-30','ninja','not-a-weapon')).toBeNull();
   });
 
   it('inicjalizuje pusty zapis osiągnięć bez naruszania innych danych', () => {
-    expect(emptyAchievementSave()).toEqual({ unlockedIds: [], claimedIds: [] });
+    expect(emptyAchievementSave()).toEqual({ unlockedIds: [], claimedIds: [], claimedItemIds: [] });
   });
 });
