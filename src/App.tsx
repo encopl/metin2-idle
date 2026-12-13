@@ -101,6 +101,25 @@ export default function App() {
     if (enriched.some((boss, index) => boss !== bosses[index])) setBosses(enriched);
   }, [protoMobs, bosses]);
   useEffect(() => {
+    const savedTarget = character?.targetMob;
+    if (!savedTarget || !protoMobs.length) return;
+    const source = protoMobs.find(mob => mob.id === savedTarget.id);
+    if (!source) return;
+    const regenCycle = source.regenCycle ?? undefined;
+    const regenPercent = source.regenPercent ?? undefined;
+    if (savedTarget.regenCycle === regenCycle && savedTarget.regenPercent === regenPercent) return;
+    void updateCharacter(current => {
+      const target = current.targetMob;
+      if (!target || target.id !== source.id ||
+          (target.regenCycle === regenCycle && target.regenPercent === regenPercent)) return current;
+      return {
+        ...current,
+        targetMob: { ...target, regenCycle, regenPercent },
+        combatState: { ...current.combatState, enemyRegenClock: 0 }
+      };
+    }).then(next => { if (next) setCharacter(next); });
+  }, [character?.targetMob?.id, character?.targetMob?.regenCycle, character?.targetMob?.regenPercent, protoMobs]);
+  useEffect(() => {
     const weapon = character?.equipment?.weapon;
     if (!character || !weapon || weapon.weaponType || !protoItems.length) return;
     const sourceWeapon = protoItems.find(item => item.id === weapon.vnum);
