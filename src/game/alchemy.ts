@@ -32,6 +32,55 @@ export const DRAGON_SOUL_TYPES: readonly DragonSoulDefinition[] = [
   { type: 'onyx', vnumPrefix: 16, name: 'Smoczy Onyks', apply: 'CON', value: 10, resistance: 'dark' }
 ] as const;
 
+export interface DragonSoulAdditionalApply { type: string; value: number; }
+
+/** AdditionalApplys imported from dragon_soul_table.txt. All source weights are 10. */
+export const DRAGON_SOUL_ADDITIONAL_APPLIES: Readonly<Record<DragonSoulType, readonly DragonSoulAdditionalApply[]>> = {
+  diamond: [
+    { type: 'MAGIC_ATT_GRADE', value: 15 }, { type: 'MAGIC_DEF_GRADE', value: 15 },
+    { type: 'SKILL_DAMAGE_BONUS', value: 15 }, { type: 'SKILL_DEFEND_BONUS', value: 15 }
+  ],
+  ruby: [
+    { type: 'ATT_BONUS', value: 300 }, { type: 'DEF_BONUS', value: 200 },
+    { type: 'NORMAL_HIT_DAMAGE_BONUS', value: 15 }, { type: 'NORMAL_HIT_DEFEND_BONUS', value: 15 }
+  ],
+  jade: [
+    { type: 'MAX_HP', value: 3000 }, { type: 'HP_REGEN', value: 10 }, { type: 'STEAL_HP', value: 10 },
+    { type: 'KILL_HP_RECOVER', value: 5 }, { type: 'MAX_HP_PCT', value: 20 }
+  ],
+  sapphire: [
+    { type: 'ATT_BONUS_TO_WARRIOR', value: 15 }, { type: 'ATT_BONUS_TO_ASSASSIN', value: 15 },
+    { type: 'ATT_BONUS_TO_SURA', value: 15 }, { type: 'ATT_BONUS_TO_SHAMAN', value: 15 },
+    { type: 'RESIST_WARRIOR', value: 15 }, { type: 'RESIST_ASSASSIN', value: 15 },
+    { type: 'RESIST_SURA', value: 15 }, { type: 'RESIST_SHAMAN', value: 15 }
+  ],
+  garnet: [
+    { type: 'MAX_SP', value: 1500 }, { type: 'SP_REGEN', value: 10 }, { type: 'STEAL_SP', value: 10 },
+    { type: 'KILL_SP_RECOVER', value: 5 }, { type: 'MAX_SP_PCT', value: 20 }
+  ],
+  onyx: [
+    { type: 'BLOCK', value: 10 }, { type: 'DODGE', value: 10 }, { type: 'REFLECT_MELEE', value: 10 },
+    { type: 'RESIST_CRITICAL', value: 10 }, { type: 'RESIST_PENETRATE', value: 10 }
+  ]
+};
+
+/** ApplyNumSettings: add_min=0; add_max is 0/1/2/2/3 for grades 0..4. */
+export const DRAGON_SOUL_ADDITIONAL_APPLY_MAX: readonly number[] = [0, 1, 2, 2, 3];
+
+export function rollDragonSoulAdditionalApplies(type: DragonSoulType, grade: number, random: () => number = Math.random): DragonSoulAdditionalApply[] {
+  const max = DRAGON_SOUL_ADDITIONAL_APPLY_MAX[Math.max(0, Math.min(4, Math.floor(grade)))];
+  if (!max) return [];
+  const safeRoll = () => { const raw = random(); return Math.max(0, Math.min(0.999999999, Number.isFinite(raw) ? raw : 0)); };
+  const count = Math.floor(safeRoll() * (max + 1));
+  const pool = [...DRAGON_SOUL_ADDITIONAL_APPLIES[type]];
+  const selected: DragonSoulAdditionalApply[] = [];
+  while (selected.length < count && pool.length) {
+    const index = Math.floor(safeRoll() * pool.length);
+    selected.push(pool.splice(index, 1)[0]);
+  }
+  return selected;
+}
+
 export interface AlchemySave {
   dailyResetAt: number;
   dailyFragmentsExchanged: number;
@@ -134,7 +183,7 @@ export function openRawCor(input: { inventory: InventoryEntry[]; alchemy?: Alche
   if (!stone) return { ok: false, reason: 'missing-cor', inventory: input.inventory, alchemy };
   return {
     ok: true,
-    inventory: [...inventory, { id: crypto.randomUUID(), name: stone.name, quantity: 1, source: 'server-proto', vnum }],
+    inventory: [...inventory, { id: crypto.randomUUID(), name: stone.name, quantity: 1, source: 'server-proto', vnum, dragonSoulAdditionalApplies: rollDragonSoulAdditionalApplies(stone.type, stone.grade, safeRoll) }],
     alchemy,
     stone
   };
@@ -155,7 +204,7 @@ export function openBossCor(inventory: InventoryEntry[], random = Math.random): 
   const vnum = type.vnumPrefix * 10_000 + grade * 1_000 + variant;
   const stone = dragonSoulStoneForVnum(vnum);
   if (!stone) return { ok: false, inventory, reason: 'missing-cor' };
-  return { ok: true, inventory: [...nextInventory, { id: crypto.randomUUID(), name: stone.name, quantity: 1, source: 'server-proto', vnum }], stone };
+  return { ok: true, inventory: [...nextInventory, { id: crypto.randomUUID(), name: stone.name, quantity: 1, source: 'server-proto', vnum, dragonSoulAdditionalApplies: rollDragonSoulAdditionalApplies(stone.type, stone.grade, roll) }], stone };
 }
 export function equipDragonSoul(save: AlchemySave, inventory: InventoryEntry[], stoneId: string): AlchemySave | null {
   const entry = inventory.find(item => item.id === stoneId && item.quantity > 0 && (item.expiresAt === undefined || item.expiresAt > Date.now()));
