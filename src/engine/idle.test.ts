@@ -1271,6 +1271,16 @@ describe('walki z bossami', () => {
     source: { url: 'https://example.invalid/wiki', page_id: null }
   };
 
+  it('stosuje regenerację HP bossa zgodnie z mob_proto podczas walki', () => {
+    const now = 100_000;
+    const regeneratingBoss = { ...boss, hp: 100, attack_min: 0, attack_max: 0, regenCycle: 2, regenPercent: 10 };
+    const fighter = character({ attack: 20, hp: 100_000, maxHp: 100_000 });
+    const started = startBossFight(fighter, regeneratingBoss, now);
+    const result = simulateBossFight(started, regeneratingBoss, 4, now + 4_000);
+    expect(result.activeBossFight?.bossHp).toBe(70);
+    expect(result.activeBossFight?.bossRegenClock).toBe(0);
+  });
+
   it('dodaje odporność z aktywnego Smoczego Jadeitu także przeciw bossowi', () => {
     const now = Date.now();
     const jade = character({
