@@ -1175,6 +1175,16 @@ describe('walki z bossami', () => {
 describe('łączenie dropów w ekwipunku', () => {
   afterEach(() => vi.restoreAllMocks());
 
+  it('nigdy nie przyznaje Księgi Zapomnienia nawet gdy znajduje się w tabeli dropu', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const result = rollDropGroups([], [{ type: 'drop', killDrop: null, entries: [
+      { itemVnum: 70037, itemName: 'Księga Zapomnienia', quantity: 1, chanceRaw: 400, extraRaw: [] },
+      { itemVnum: 500, itemName: 'Zwykły przedmiot', quantity: 1, chanceRaw: 400, extraRaw: [] }
+    ] }]);
+    expect(result.dropped.map(item => item.vnum)).toEqual([500]);
+    expect(result.inventory.some(item => item.vnum === 70037)).toBe(false);
+  });
+
   it('nie scala dropu +0 z tym samym VNUM ulepszonym przedmiotem', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const inventory = [
