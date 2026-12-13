@@ -190,13 +190,14 @@ function readHuntQuests(value: unknown): NonNullable<CharacterSave['huntQuests']
       Number.isSafeInteger(raw.progress) && (raw.progress as number) >= 0 &&
       Number.isSafeInteger(raw.rewardExp) && (raw.rewardExp as number) >= 0 &&
       Number.isSafeInteger(raw.rewardYang) && (raw.rewardYang as number) >= 0) {
+    const requiredKills = Math.min(100_000, raw.requiredKills as number);
     active = {
       id: raw.id.slice(0, 160),
       mobId: raw.mobId as number,
       mobName: raw.mobName.slice(0, 120),
       mobLevel: raw.mobLevel as number,
-      requiredKills: Math.min(100_000, raw.requiredKills as number),
-      progress: Math.min(raw.requiredKills as number, raw.progress as number),
+      requiredKills,
+      progress: Math.min(requiredKills, raw.progress as number),
       rewardExp: raw.rewardExp as number,
       rewardYang: raw.rewardYang as number
     };
