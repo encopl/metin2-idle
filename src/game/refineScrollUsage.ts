@@ -38,9 +38,20 @@ export function attemptScrollRefinement(input: {
   yang: number;
 }): ScrollRefineResult {
   const { inventory, targetEntryId, scrollEntryId, protoItems, scrollProto, recipe, roll, yang } = input;
+  if (!Array.isArray(inventory) || !Array.isArray(protoItems) ||
+      !Number.isSafeInteger(yang) || yang < 0 ||
+      !recipe || !Number.isSafeInteger(recipe.successChance) || recipe.successChance < 0 || recipe.successChance > 100 ||
+      !Number.isSafeInteger(recipe.yangCost) || recipe.yangCost < 0 ||
+      !Array.isArray(recipe.materials) || recipe.materials.length > 5) {
+    return { ok: false, reason: 'Nieprawidłowe dane próby ulepszania.' };
+  }
+  if (inventory.some(item => !item || !Number.isSafeInteger(item.quantity) || item.quantity < 0 ||
+      (item.refineLevel !== undefined && (!Number.isSafeInteger(item.refineLevel) || item.refineLevel < 0)))) {
+    return { ok: false, reason: 'Ekwipunek zawiera nieprawidłową ilość lub poziom ulepszenia.' };
+  }
   const target = inventory.find(entry => entry.id === targetEntryId && entry.quantity > 0);
   const scroll = inventory.find(entry => entry.id === scrollEntryId && entry.quantity > 0);
-  if (!target?.vnum || !scroll?.vnum) return { ok: false, reason: 'Nie znaleziono przedmiotu lub zwoju w plecaku.' };
+  if (!target?.vnum || !scroll?.vnum || !Number.isSafeInteger(target.vnum) || !Number.isSafeInteger(scroll.vnum)) return { ok: false, reason: 'Nie znaleziono przedmiotu lub zwoju w plecaku.' };
   if (target.id === scroll.id || target.vnum === scroll.vnum) return { ok: false, reason: 'Nie można użyć zwoju na nim samym.' };
   const kind = refineScrollKindFromProto(scrollProto);
   if (!kind || scrollProto.id !== scroll.vnum) return { ok: false, reason: 'Ten przedmiot nie jest obsługiwanym zwojem ulepszania.' };
@@ -53,6 +64,7 @@ export function attemptScrollRefinement(input: {
   );
   if (!nextProto) return { ok: false, reason: 'Brak zgodnego docelowego VNUM w item_proto.' };
   const level = target.refineLevel ?? 0;
+  if (!Number.isSafeInteger(level) || level < 0) return { ok: false, reason: 'Nieprawidłowy poziom ulepszenia przedmiotu.' };
   // Downgrade musi pozostać w tej samej rodzinie ulepszania; różne typy/sety
   // mogą wskazywać ten sam wynik w niestandardowych prototypach.
   const lowerProto = protoItems.find(item => item.refine === proto.id && item.refineSet === proto.refineSet && item.type === proto.type) ?? null;
@@ -74,8 +86,7 @@ export function attemptScrollRefinement(input: {
   const afterMaterials = consumeRefineMaterials(inventory, recipe.materials);
   if (!afterMaterials) return { ok: false, reason: 'Brakuje materiałów wymaganych przez recepturę.' };
   if (inventory.filter(item => item.id === target.id).reduce((sum, item) => sum + item.quantity, 0) < 1) return { ok: false, reason: 'Brakuje ulepszanego przedmiotu.' };
-  if (!Number.isFinite(recipe.yangCost) || recipe.yangCost < 0) return { ok: false, reason: 'Nieprawidłowy koszt receptury.' };
-  if (!Number.isFinite(yang) || yang < recipe.yangCost) return { ok: false, reason: `Potrzeba ${recipe.yangCost.toLocaleString('pl-PL')} Yang.` };
+  if (yang < recipe.yangCost) return { ok: false, reason: `Potrzeba ${recipe.yangCost.toLocaleString('pl-PL')} Yang.` };
 
   // TMP4: materiały, scroll i opłata są pobierane przy prawidłowej próbie.
   let nextInventory = afterMaterials.map(entry => ({ ...entry }));
