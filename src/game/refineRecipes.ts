@@ -77,3 +77,38 @@ export function findRefineRecipe(recipes: RefineRecipe[], refineSet: number | nu
   if (!isPositiveInt(refineSet)) return null;
   return recipes.find(recipe => recipe.refineSet === refineSet) ?? null;
 }
+
+
+export type RefineMaterialInventoryEntry = { vnum?: number; quantity: number };
+export type ImportedRefineAttempt =
+  | { ok: true; success: boolean; yangSpent: number; roll: number }
+  | { ok: false; reason: string };
+
+export function attemptImportedRefinement(recipe: RefineRecipe, yang: number, roll: number): ImportedRefineAttempt {
+  if (!Number.isFinite(yang) || yang < recipe.yangCost) return { ok: false, reason: 'Brakuje Yang. Potrzeba ' + recipe.yangCost.toLocaleString('pl-PL') + '.' };
+  if (!Number.isInteger(roll) || roll < 1 || roll > 100) return { ok: false, reason: 'Nieprawidłowy wynik losowania.' };
+  return { ok: true, success: roll <= recipe.successChance, yangSpent: recipe.yangCost, roll };
+}
+
+export function consumeRefineMaterials<T extends RefineMaterialInventoryEntry>(
+  inventory: T[],
+  materials: RefineMaterial[]
+): T[] | null {
+  const required = new Map<number, number>();
+  for (const material of materials) required.set(material.vnum, (required.get(material.vnum) ?? 0) + material.quantity);
+  for (const [vnum, quantity] of required) {
+    const available = inventory.filter(item => item.vnum === vnum).reduce((sum, item) => sum + item.quantity, 0);
+    if (available < quantity) return null;
+  }
+  const next = inventory.map(item => ({ ...item }));
+  for (const [vnum, needed] of required) {
+    let remaining = needed;
+    for (const item of next) {
+      if (item.vnum !== vnum || remaining <= 0) continue;
+      const used = Math.min(item.quantity, remaining);
+      item.quantity -= used;
+      remaining -= used;
+    }
+  }
+  return next.filter(item => item.quantity > 0);
+}
