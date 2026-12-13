@@ -19,7 +19,7 @@ Silnik Idle przyznaje drop po pokonaniu zwykłego potwora lub bossa, jeżeli rek
 - `Type=drop`: każdy wpis jest losowany niezależnie z prawdopodobieństwem bazowym `chanceRaw / 400` jako ułamek, z ograniczeniem do 100%. Przykład: `0.2` oznacza bazowo `0.05%`.
 - `Type=kill`: grupa uruchamia się z częstością `1 / killDrop`; po aktywacji dokładnie jeden wpis jest wybierany proporcjonalnie do `chanceRaw`. Wartości wpisów są wagami, a nie procentami dropu.
 - `Kill_drop = 0` z pustą listą wpisów oznacza wyłączoną grupę i nie przyznaje przedmiotu.
-- Ilość przedmiotu pochodzi z pola `quantity`; przedmioty o tym samym VNUM i poziomie ulepszenia 0 są łączone w plecaku.
+- Ilość przedmiotu pochodzi z pola `quantity`. Zwykłe dropy łączą się tylko ze stosami +0 bez terminu ważności i bez dodatkowych bonusów smoczego kamienia. Stosy z dodatkowymi właściwościami lub terminem ważności pozostają oddzielne.
 - Przedmiot resetowania umiejętności VNUM 70037 oraz jego nazwy są wyłączone z dropów.
 
 ## Walidacja i niekompletne rekordy
