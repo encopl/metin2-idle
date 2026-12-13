@@ -26,7 +26,7 @@ export interface DragonSoulStone {
 
 /** Decodes the real TMP4 ITEM_DS VNUM ranges: type, grade, step, refine and variant digits. */
 export function dragonSoulStoneForVnum(vnum: number | undefined): DragonSoulStone | null {
-  if (!Number.isSafeInteger(vnum)) return null;
+  if (typeof vnum !== 'number' || !Number.isSafeInteger(vnum)) return null;
   for (const type of DRAGON_SOUL_TYPES) {
     for (const grade of DRAGON_SOUL_GRADES) {
       const firstVnum = type.baseVnum + grade.vnumOffset;
