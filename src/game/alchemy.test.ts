@@ -21,7 +21,7 @@ describe('Dragon Soul alchemy', () => {
     expect(result.inventory.some(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM)).toBe(false);
   });
 
-  it('converts every ten fragments without any daily limit', () => {
+  it('manual exchange converts one ten-fragment bundle and leaves the remaining fragments', () => {
     const now = new Date('2026-12-13T12:00:00Z').getTime();
     const result = exchangeDragonSoulFragments({ level: 30, inventory: fragments(60), alchemy: emptyAlchemySave(now), now });
     expect(result.ok).toBe(true);
@@ -29,6 +29,21 @@ describe('Dragon Soul alchemy', () => {
     expect(result.corCreated).toBe(1);
     expect(result.inventory.filter(item => item.vnum === RAW_COR_DRACONIS_VNUM)).toHaveLength(1);
     expect(result.inventory.find(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM)?.quantity).toBe(50);
+  });
+
+  it('automatically converts legacy expired fragments across multiple stacks despite a high daily counter', () => {
+    const now = 40_000;
+    const inventory: InventoryEntry[] = [
+      { id: 'legacy-fragments-a', name: 'Odłamek Smocz. Kamienia', quantity: 4, source: 'server-proto', vnum: DRAGON_SOUL_FRAGMENT_VNUM, expiresAt: now - 1 },
+      { id: 'legacy-fragments-b', name: 'Odłamek Smocz. Kamienia', quantity: 7, source: 'server-proto', vnum: DRAGON_SOUL_FRAGMENT_VNUM }
+    ];
+    const legacySave = { ...emptyAlchemySave(now), dailyFragmentsExchanged: Number.MAX_SAFE_INTEGER };
+    const converted = autoConvertDragonSoulFragments(inventory, legacySave, 1, now);
+    expect(converted.corCreated).toBe(1);
+    expect(converted.inventory.some(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM)).toBe(true);
+    expect(converted.inventory.find(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM)?.quantity).toBe(1);
+    expect(converted.inventory.find(item => item.vnum === RAW_COR_DRACONIS_VNUM)?.quantity).toBe(1);
+    expect(converted.alchemy.dailyFragmentsExchanged).toBe(Number.MAX_SAFE_INTEGER);
   });
 
   it('preserves unrelated expired inventory items during automatic fragment conversion', () => {
