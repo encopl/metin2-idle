@@ -19,10 +19,13 @@ export const PET_CHEST_TOTAL_DROP_CHANCE = COMPANIONS.reduce((sum, companion) =>
 
 export function rollCompanion(randomValue: number): CompanionDefinition | null {
   if (!Number.isFinite(randomValue) || randomValue < 0 || randomValue >= 1) return null;
+  // Porównuj całkowite punkty bazowe (1/10 000), aby uniknąć błędów
+  // zmiennoprzecinkowych na granicach przedziałów, np. 0.16.
+  const roll = Math.floor(randomValue * 10_000);
   let threshold = 0;
   for (const companion of COMPANIONS) {
-    threshold += companion.dropChance;
-    if (randomValue < threshold) return companion;
+    threshold += Math.round(companion.dropChance * 10_000);
+    if (roll < threshold) return companion;
   }
   return null;
 }
