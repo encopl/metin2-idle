@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
 import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, startBossFight } from './bosses';
-import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, rollDropGroups, rollMobDrops, rollYangReward, simulate, startExpedition, elapsedSimulationSeconds, expeditionRewards, applyExpeditionBonusReward, IDLE_BALANCE } from './idle';
+import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, rollDropGroups, rollMobDrops, rollYangReward, simulate, startExpedition, elapsedSimulationSeconds, expeditionRewards, applyExpeditionBonusReward, openPetChest, IDLE_BALANCE } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { dodgeFromDexterity, initialStatus, statusBonuses } from '../game/status';
 
@@ -1284,6 +1284,34 @@ describe('łączenie dropów w ekwipunku', () => {
     });
     expect(characterBonuses(reward.character).maxHp - characterBonuses(character()).maxHp).toBe(2000);
     expect(mobRaceDamageBonus(reward.character, { raceBonus: 'APPLY_ATTBONUS_UNDEAD' })).toBe(10);
+  });
+
+  it('dodaje Skrzynię Zwierzaka do bonusów każdej wyprawy i po otwarciu daje Boczusia na 7 dni', () => {
+    const now = 1_000_000;
+    for (const kind of ['training', 'exploration', 'hunt'] as const) {
+      const expedition = startExpedition(character(), 'Wyprawa', 1800, now, kind).expedition!;
+      let roll = 0;
+      const chestReward = applyExpeditionBonusReward(character(), expedition, now, () => roll++ === 0 ? 0 : 0.8);
+      expect(chestReward.reward).toBe('Skrzynia Zwierzaka');
+      const chest = chestReward.character.inventory.find(item => item.name === 'Skrzynia Zwierzaka');
+      expect(chest).toBeDefined();
+      const opened = openPetChest(chestReward.character, chest!.id, now);
+      expect(opened.reward).toBe('Boczuś (7 dni)');
+      expect(opened.character.inventory.some(item => item.name === 'Skrzynia Zwierzaka')).toBe(false);
+      expect(opened.character.timedExpeditionBuffs?.find(buff => buff.id === 'boczus')).toMatchObject({
+        maxHp: 1500, monsterDamagePercent: 10, expiresAt: now + 7 * 24 * 60 * 60 * 1000
+      });
+      expect(characterBonuses(opened.character).maxHp - characterBonuses(character()).maxHp).toBe(1500);
+      expect(mobRaceDamageBonus(opened.character, { raceBonus: 'APPLY_ATTBONUS_UNDEAD' })).toBe(10);
+    }
+  });
+
+  it('przedłuża aktywnego Boczusia o kolejne siedem dni po ponownym otwarciu skrzyni', () => {
+    const now = 2_000_000;
+    const first = openPetChest(character({ inventory: [{ id: 'chest-1', name: 'Skrzynia Zwierzaka', quantity: 1, source: 'game-balance' }] }), 'chest-1', now);
+    const second = openPetChest({ ...first.character, inventory: [{ id: 'chest-2', name: 'Skrzynia Zwierzaka', quantity: 1, source: 'game-balance' }] }, 'chest-2', now + 1000);
+    expect(second.character.timedExpeditionBuffs?.filter(buff => buff.id === 'boczus')).toHaveLength(1);
+    expect(second.character.timedExpeditionBuffs?.find(buff => buff.id === 'boczus')?.expiresAt).toBe(now + 14 * 24 * 60 * 60 * 1000);
   });
 
   it('wymaga odpowiedniego poziomu trudności i skaluje nagrody wyprawy jawnie', () => {
