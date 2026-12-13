@@ -1,4 +1,5 @@
 import type { CharacterSave, SkillProgressSave } from '../database/db';
+import { activeDragonSoulBonuses } from './alchemy';
 
 const SKILL_ATTRIBUTE_BY_CLASS = {
   warrior: { key: 'str', base: 6, apply: 'APPLY_STR' },
