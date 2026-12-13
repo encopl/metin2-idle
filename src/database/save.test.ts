@@ -366,3 +366,22 @@ describe('import zapisu – ograniczenia dziennika walki', () => {
     expect(normalized[29].text).toHaveLength(500);
   });
 });
+
+
+describe('import zapisu – regeneracja potworów', () => {
+  it('akceptuje tylko całkowite i ograniczone parametry regeneracji celu', () => {
+    const baseTarget = {
+      id: 101, name: 'Potwór', level: 10, hp: 100, damageMin: 5, damageMax: 10,
+      defense: 2, exp: 30, goldMin: 4, goldMax: 6
+    };
+    const valid = normalizeCharacter(validSave({
+      targetMob: { ...baseTarget, regenCycle: 30, regenPercent: 15 }
+    }));
+    expect(valid.targetMob).toMatchObject({ regenCycle: 30, regenPercent: 15 });
+
+    const invalid = normalizeCharacter(validSave({
+      targetMob: { ...baseTarget, regenCycle: 1.5, regenPercent: 101 }
+    }));
+    expect(invalid.targetMob).toMatchObject({ regenCycle: null, regenPercent: null });
+  });
+});
