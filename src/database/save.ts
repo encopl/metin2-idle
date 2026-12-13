@@ -163,12 +163,12 @@ function readBiologist(value: unknown): BiologistSave {
 function readBattleLog(value: unknown): BattleEvent[] {
   if (value === undefined) return [];
   if (!Array.isArray(value)) throw new Error('Nieprawidłowy dziennik walki w pliku zapisu.');
-  return value.map(event => {
+  return value.slice(-30).map(event => {
     if (!isRecord(event) || !requiredText(event.at) || typeof event.text !== 'string' ||
       !['hit', 'damage', 'heal', 'critical', 'loot', 'reward', 'level', 'death', 'info'].includes(String(event.kind))) {
       throw new Error('Plik zawiera nieprawidłowy wpis dziennika walki.');
     }
-    return { at: event.at, text: event.text, kind: event.kind as BattleEvent['kind'] };
+    return { at: event.at, text: event.text.slice(0, 500), kind: event.kind as BattleEvent['kind'] };
   });
 }
 
