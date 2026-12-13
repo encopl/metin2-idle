@@ -395,10 +395,11 @@ export function applyDragonSoulKillRecovery(c: CharacterSave, at: number, random
   return events.length ? { ...c, hp, mp, battleLog: addLog(c.battleLog, `✚ Smocza Alchemia po zabiciu: odzyskano ${events.join(' i ')}.`, 'heal', at) } : c;
 }
 
-// Neutral-rate interpretation verified against the source server code:
- // Type=drop: chanceRaw is a percentage scaled by 10,000 and compared with a 4,000,000 range.
- // Type=kill: one weighted entry is selected after a 1/killDrop trigger.
- // Level-difference modifiers, premium bonuses and server event rates are intentionally not simulated.
+// Source loader converts decimal percentages to dwPct by multiplying by 10,000.
+// At neutral iDeltaPercent=100 and base 4,000,000 roll range, Type=drop uses chanceRaw / 400;
+// Type=kill triggers at 1 / killDrop and then selects one entry by its dwPct weight;
+// Type=limit uses a separate 1,000,000 roll range, so its neutral chance is chanceRaw / 100.
+// Level-difference modifiers, premium bonuses and server event rates are intentionally not simulated.
 export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup[], characterLevel = 0, random = Math.random): { inventory: InventoryEntry[]; dropped: InventoryEntry[] } {
   const next = inventory.map(item => ({ ...item }));
   const dropped: InventoryEntry[] = [];
