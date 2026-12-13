@@ -20,7 +20,7 @@ export const DRAGON_SOUL_TYPES = [
 export type DragonSoulType = typeof DRAGON_SOUL_TYPES[number]['id'];
 export interface DragonSoulStone {
   type: DragonSoulType; typeName: string; grade: number; gradeName: string;
-  vnum: number; name: string; nextVnum: number | null; variant: number; step: number;
+  vnum: number; name: string; nextVnum: number | null; variant: number; step: number; strength: number;
 }
 
 /** Decodes the real TMP4 ITEM_DS VNUM ranges: type, grade, step, refine and variant digits. */
@@ -28,12 +28,14 @@ export function dragonSoulStoneForVnum(vnum: number | undefined): DragonSoulSton
   if (typeof vnum !== 'number' || !Number.isSafeInteger(vnum)) return null;
   for (const type of DRAGON_SOUL_TYPES) {
     for (const grade of DRAGON_SOUL_GRADES) {
-      const firstVnum = type.baseVnum + grade.vnumOffset;
-      if (vnum >= firstVnum && vnum <= firstVnum + 99) {
+      const gradeBaseVnum = type.baseVnum + grade.vnumOffset;
+      if (vnum >= gradeBaseVnum && vnum <= gradeBaseVnum + 999) {
+        const suffix = vnum - gradeBaseVnum;
+        const step = Math.floor(suffix / 100);
+        const strength = Math.floor((suffix % 100) / 10);
+        const variant = suffix % 10;
         const name = `${grade.name} Smoczy ${type.name}`;
-        const variant = vnum - firstVnum;
-        const step = Math.floor(variant / 10);
-        return { type: type.id, typeName: type.name, grade: grade.id, gradeName: grade.name, vnum, name, nextVnum: grade.id < 4 ? vnum + 1_000 : null, variant, step };
+        return { type: type.id, typeName: type.name, grade: grade.id, gradeName: grade.name, vnum, name, nextVnum: grade.id < 4 ? vnum + 1_000 : null, step, strength, variant };
       }
     }
   }
@@ -69,8 +71,7 @@ export function combineDragonSoulStones(inventory: InventoryEntry[], entryId: st
     remaining -= used;
     return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
   });
-  const nextVnum = DRAGON_SOUL_TYPES.find(type => type.id === stone.type)!.baseVnum + DRAGON_SOUL_GRADES[stone.grade + 1].vnumOffset;
-  const next = dragonSoulStoneForVnum(nextVnum);
+  const next = dragonSoulStoneForVnum(stone.nextVnum ?? undefined);
   if (!next) return { inventory, result: null, reason: 'max-grade' };
   const upgraded = [...consumed, {
     id: crypto.randomUUID(),
