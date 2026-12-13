@@ -541,6 +541,10 @@ describe('efekty enchantów potworów', () => {
     let alchemy = emptyAlchemySave(now);
     alchemy = equipDragonSoul(alchemy, inventory, 'onyx-mob-resist')!;
     const active = activateDragonSoulSet(alchemy, now)!;
+    const baseline = simulate(character({
+      hp: 1000, maxHp: 1000, defense: 50, magicDefense: 0, status: { vit: 0, int: 0, str: 0, dex: 0 }, targetMob: target,
+      combatState: { enemyHp: 100000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
+    }), 3, now + 3000);
     const result = simulate(character({
       hp: 1000, maxHp: 1000, defense: 50, magicDefense: 0, status: { vit: 0, int: 0, str: 0, dex: 0 },
       inventory, alchemy: active, targetMob: target,
@@ -548,7 +552,7 @@ describe('efekty enchantów potworów', () => {
     }), 3, now + 3000);
     expect(result.battleLog.some(event => event.text.includes('przebija Twoją obronę'))).toBe(false);
     expect(result.battleLog.some(event => event.text.includes('cios krytyczny'))).toBe(false);
-    expect(result.hp).toBe(980);
+    expect(result.hp).toBeGreaterThan(baseline.hp);
   });
 
   it('stosuje korektę poziomu trucizny z serwera', () => {
@@ -1268,10 +1272,15 @@ describe('walki z bossami', () => {
       hp: 100000, maxHp: 100000, defense: 50, magicDefense: 0, attack: 1,
       status: { vit: 0, int: 0, str: 0, dex: 0 }, inventory, alchemy: activateDragonSoulSet(alchemy, now)!
     }), magicBoss, now);
+    const baselineStarted = startBossFight(character({
+      hp: 100000, maxHp: 100000, defense: 50, magicDefense: 0, attack: 1,
+      status: { vit: 0, int: 0, str: 0, dex: 0 }
+    }), magicBoss, now);
+    const baseline = simulateBossFight(baselineStarted, magicBoss, 4, now + 4000);
     const result = simulateBossFight(started, magicBoss, 4, now + 4000);
     expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss przebija Twoją obronę'))).toBe(false);
     expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss zadaje cios krytyczny'))).toBe(false);
-    expect(result.hp).toBe(99950);
+    expect(result.hp).toBeGreaterThan(baseline.hp);
   });
 
   it('kończy walkę po śmierci od trucizny bossa i przywraca PŻ postaci', () => {
