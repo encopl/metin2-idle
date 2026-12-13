@@ -249,7 +249,8 @@ export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup
 
 export function rollMobDrops(inventory: InventoryEntry[], target: Pick<MobCombatTarget, 'id' | 'drops'>, characterLevel = 0): { inventory: InventoryEntry[]; dropped: InventoryEntry[] } {
   const normal = rollDropGroups(inventory, target.drops ?? [], characterLevel);
-  return rollDemonMemorialDrop(normal.inventory, target.id);
+  const special = rollDemonMemorialDrop(normal.inventory, target.id);
+  return { inventory: special.inventory, dropped: [...normal.dropped, ...special.dropped] };
 }
 
 const expNeeded = (level: number) => 80 + level * 45;
