@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+import {
+  activateDragonSoulSet, activeDragonSoulBonuses, DRAGON_SOUL_DAILY_FRAGMENT_LIMIT,
+  DRAGON_SOUL_FRAGMENT_VNUM, emptyAlchemySave, equipDragonSoul, exchangeDragonSoulFragments,
+  nextDragonSoulDailyReset, openRawCor, RAW_COR_DRACONIS_VNUM, unequipDragonSoul
+} from './alchemy';
+import type { InventoryEntry } from '../database/db';
+
+const fragments = (quantity: number): InventoryEntry[] => [{
+  id: 'fragments', name: 'Odłamek Smocz. Kamienia', quantity, source: 'server-proto', vnum: DRAGON_SOUL_FRAGMENT_VNUM
+}];
+
+describe('Dragon Soul alchemy', () => {
+  it('exchanges 10 real proto fragments for one raw Cor from level 30', () => {
+    const now = new Date('2026-12-13T12:00:00Z').getTime();
+    const result = exchangeDragonSoulFragments({ level: 30, inventory: fragments(10), alchemy: emptyAlchemySave(now), now });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.alchemy.dailyFragmentsExchanged).toBe(10);
+    expect(result.inventory).toContainEqual(expect.objectContaining({ vnum: RAW_COR_DRACONIS_VNUM, quantity: 1 }));
+    expect(result.inventory.some(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM)).toBe(false);
+  });
+
+  it('caps the daily exchange at 50 fragments and resets at midnight UTC', () => {
+    const now = new Date('2026-12-13T12:00:00Z').getTime();
+    let inventory = fragments(60);
+    let alchemy = emptyAlchemySave(now);
+    for (let i = 0; i < 5; i++) {
+      const result = exchangeDragonSoulFragments({ level: 30, inventory, alchemy, now });
+      expect(result.ok).toBe(true);
+      inventory = result.inventory;
+      alchemy = result.alchemy;
+    }
+    const blocked = exchangeDragonSoulFragments({ level: 30, inventory, alchemy, now });
+    expect(blocked.ok).toBe(false);
+    if (!blocked.ok) expect(blocked.reason).toBe('daily-limit');
+    const reset = exchangeDragonSoulFragments({ level: 30, inventory, alchemy: { ...alchemy, dailyResetAt: now - 1 }, now });
+    expect(reset.ok).toBe(true);
+    expect(DRAGON_SOUL_DAILY_FRAGMENT_LIMIT).toBe(50);
+    expect(nextDragonSoulDailyReset(now)).toBe(new Date('2026-12-14T00:00:00Z').getTime());
+  });
+
+  it('requires level 30 and ten fragments for the daily exchange', () => {
+    const now = 1000;
+    const lowLevel = exchangeDragonSoulFragments({ level: 29, inventory: fragments(10), now });
+    expect(lowLevel.ok).toBe(false);
+    if (!lowLevel.ok) expect(lowLevel.reason).toBe('level');
+    const missing = exchangeDragonSoulFragments({ level: 30, inventory: fragments(9), now });
+    expect(missing.ok).toBe(false);
+    if (!missing.ok) expect(missing.reason).toBe('missing-fragments');
+  });
+
+  it('opens Cor into a real raw Dragon Stone VNUM range', () => {
+    const now = 2000;
+    const inventory: InventoryEntry[] = [{ id: 'cor', name: 'Cor Draconis (surowe)', quantity: 1, source: 'server-proto', vnum: RAW_COR_DRACONIS_VNUM }];
+    const rolls = [0.2, 0.5];
+    const result = openRawCor({ inventory, now, random: () => rolls.shift() ?? 0 });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.stone.type).toBe('ruby');
+    expect(result.stone.vnum).toBe(120050);
+    expect(result.inventory).toContainEqual(expect.objectContaining({ vnum: 120050, name: 'Surowy Smoczy Rubin' }));
+    expect(result.inventory.some(item => item.vnum === RAW_COR_DRACONIS_VNUM)).toBe(false);
+  });
+
+  it('applies equipped primary bonuses only while the 24-hour wheel is active', () => {
+    const now = 3000;
+    const cor: InventoryEntry[] = [{ id: 'cor', name: 'Cor Draconis (surowe)', quantity: 1, source: 'server-proto', vnum: RAW_COR_DRACONIS_VNUM }];
+    const opened = openRawCor({ inventory: cor, now, random: () => 0 });
+    expect(opened.ok).toBe(true);
+    if (!opened.ok) return;
+    const stone = opened.inventory.find(item => item.vnum === 110000)!;
+    const equipped = equipDragonSoul(opened.alchemy, opened.inventory, stone.id)!;
+    expect(activeDragonSoulBonuses(equipped, opened.inventory, now)).toEqual({ vit: 0, int: 0, str: 0, dex: 0, maxHp: 0, maxMp: 0 });
+    const active = activateDragonSoulSet(equipped, now)!;
+    expect(active.activeUntil).toBe(now + 24 * 60 * 60 * 1000);
+    expect(activeDragonSoulBonuses(active, opened.inventory, now).int).toBe(10);
+    expect(activeDragonSoulBonuses(active, opened.inventory, active.activeUntil).int).toBe(0);
+    expect(unequipDragonSoul(active, 'diamond').equippedStoneIds.diamond).toBeUndefined();
+  });
+});
