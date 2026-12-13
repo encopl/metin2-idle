@@ -88,6 +88,17 @@ describe('Smocza Alchemia', () => {
     expect(failure.inventory.find(item => item.id === 'bean')?.quantity).toBe(1);
   });
 
+  it('keeps Dragon Soul additional attributes when a stacked stone is split by a successful strength upgrade', () => {
+    const inventory = [
+      { id: 'stone-stack', name: 'Antyczny Smoczy Diament', quantity: 2, source: 'server-proto' as const, vnum: 113137, dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 10 }] },
+      { id: 'bean', name: 'Zielona Smocza Fasola', quantity: 1, source: 'server-proto' as const, vnum: 100300 }
+    ];
+    const result = refineDragonSoulStrength(inventory, 'stone-stack', 100300, 10000, () => 0.49);
+    expect(result.success).toBe(true);
+    expect(result.inventory.find(item => item.id === 'stone-stack')).toMatchObject({ quantity: 1, vnum: 113137, dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 10 }] });
+    expect(result.inventory.find(item => item.id !== 'stone-stack' && item.vnum === 113147)).toMatchObject({ quantity: 1, dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 10 }] });
+  });
+
   it('checks material, Yang, equipped protection and maximum strength before refining', () => {
     const inventory = [
       { id: 'stone', name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110167 },
