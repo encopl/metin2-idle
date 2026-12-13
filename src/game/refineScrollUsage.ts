@@ -67,6 +67,10 @@ export function attemptScrollRefinement(input: {
   if (!rule.valid) return { ok: false, reason: rule.reason ?? 'Ten zwój nie może być użyty na tym przedmiocie.' };
   if (!Number.isInteger(roll) || roll < 1 || roll > 100) return { ok: false, reason: 'Nieprawidłowy wynik losowania.' };
   if (inventory.filter(item => item.vnum === scroll.vnum).reduce((sum, item) => sum + item.quantity, 0) < 1) return { ok: false, reason: 'Brakuje zwoju.' };
+  // Target i zwój są osobnymi kosztami próby; receptura nie może pobrać ich ponownie jako materiałów.
+  if (recipe.materials.some(material => material.vnum === target.vnum || material.vnum === scroll.vnum)) {
+    return { ok: false, reason: 'Receptura materiałów koliduje z ulepszanym przedmiotem lub zwojem.' };
+  }
   const afterMaterials = consumeRefineMaterials(inventory, recipe.materials);
   if (!afterMaterials) return { ok: false, reason: 'Brakuje materiałów wymaganych przez recepturę.' };
   if (inventory.filter(item => item.id === target.id).reduce((sum, item) => sum + item.quantity, 0) < 1) return { ok: false, reason: 'Brakuje ulepszanego przedmiotu.' };
