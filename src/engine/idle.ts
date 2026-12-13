@@ -288,7 +288,8 @@ export interface HuntRecommendation {
 /**
  * Ranks ordinary hunting targets using the character's current combat stats.
  * This is an advisory estimate, not a replacement for the combat simulation:
- * it intentionally excludes random criticals, active skills and special procs.
+ * it models unlocked active skills with long-run MP/action budgets, but excludes
+ * unverified random procs, criticals and special combat effects.
  */
 export function rankHuntTargets(
   character: CharacterSave,
