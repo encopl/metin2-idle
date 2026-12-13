@@ -214,11 +214,14 @@ export default function App() {
   async function openCompanionChest(entryId: string) {
     if (!character) return;
     const nowMs = Date.now();
-    const result = await updateCharacter(current => openPetChest(current, entryId, nowMs).character);
-    if (result) {
-      setCharacter(result);
-      setMessage('Ze Skrzyni Zwierzaka dołącza do Ciebie Boczuś! Kompan działa przez 7 dni: +1500 PŻ i +10% obrażeń przeciwko potworom.');
-    }
+    let message = 'Nie znaleziono Skrzyni Zwierzaka.';
+    const result = await updateCharacter(current => {
+      const opened = openPetChest(current, entryId, nowMs);
+      if (opened.reward) message = 'Ze Skrzyni Zwierzaka dołącza do Ciebie Boczuś! Kompan działa przez 7 dni: +1500 PŻ i +10% obrażeń przeciwko potworom.';
+      return opened.character;
+    });
+    if (result) setCharacter(result);
+    setMessage(message);
   }
   async function equipItem(entryId: string) {
     if (!character) return;
