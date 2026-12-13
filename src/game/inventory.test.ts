@@ -6,9 +6,9 @@ describe('scalanie stosów ekwipunku', () => {
   it('zachowuje przedmioty ANTI_STACK jako osobne sztuki', () => {
     const nonStackable = { ...base, id: 'marmur', name: 'Marmur Błogosławieństwa', vnum: 39004, quantity: 3 };
     const next = addInventoryItem([nonStackable], { ...nonStackable, id: 'reward', quantity: 2 }, { stackable: false });
-    expect(next).toHaveLength(3);
-    expect(next.filter(item => item.vnum === 39004).map(item => item.quantity)).toEqual([3, 1, 1]);
-    expect(new Set(next.filter(item => item.id !== 'marmur').map(item => item.id)).size).toBe(2);
+    expect(next).toHaveLength(5);
+    expect(next.filter(item => item.vnum === 39004).map(item => item.quantity)).toEqual([1, 1, 1, 1, 1]);
+    expect(new Set(next.map(item => item.id)).size).toBe(5);
   });
 
   it('nadal scala przedmioty oznaczone jako stackable', () => {
