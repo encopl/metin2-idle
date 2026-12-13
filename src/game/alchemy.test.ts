@@ -58,8 +58,8 @@ describe('Dragon Soul alchemy', () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.stone.type).toBe('ruby');
-    expect(result.stone.vnum).toBe(120050);
-    expect(result.inventory).toContainEqual(expect.objectContaining({ vnum: 120050, name: 'Surowy Smoczy Rubin' }));
+    expect(result.stone.vnum).toBe(120005);
+    expect(result.inventory).toContainEqual(expect.objectContaining({ vnum: 120005, name: 'Surowy Smoczy Rubin' }));
     expect(result.inventory.some(item => item.vnum === RAW_COR_DRACONIS_VNUM)).toBe(false);
   });
 
