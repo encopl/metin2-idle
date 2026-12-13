@@ -1253,6 +1253,23 @@ describe('walki z bossami', () => {
   });
 
 
+  it('stosuje NORMAL_HIT_DEFEND_BONUS Smoczego Rubinu przeciw zwykłym atakom bossa', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    const now = Date.now();
+    const targetBoss = { ...boss, hp: 18000, attack_min: 100, attack_max: 100, defense: 0, battleType: 'MELEE' };
+    const ruby = { id: 'ruby-defense', name: 'Szlifowany Smoczy Rubin', quantity: 1, source: 'server-proto' as const, vnum: 121000 };
+    const alchemy = { dailyResetAt: now + 60_000, dailyFragmentsExchanged: 0, activeUntil: now + 60_000, equippedStoneIds: { ruby: ruby.id } };
+    const makeFighter = (withDefense: boolean) => startBossFight(character({
+      hp: 1000, maxHp: 1000, attack: 0,
+      inventory: [withDefense ? { ...ruby, dragonSoulAdditionalApplies: [{ type: 'NORMAL_HIT_DEFEND_BONUS', value: 15 }] } : ruby],
+      alchemy
+    }), targetBoss, now);
+    const baseline = simulateBossFight(makeFighter(false), targetBoss, 4, now + 4000);
+    const defended = simulateBossFight(makeFighter(true), targetBoss, 4, now + 4000);
+    expect(characterBonuses(makeFighter(true)).normalHitDefendBonusPercent).toBe(15);
+    expect(baseline.hp - defended.hp).toBe(2);
+  });
+
   it('odbija część obrażeń ataków wręcz potworów i bossów dzięki Smoczej Alchemii', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.99);
     const now = Date.now();
