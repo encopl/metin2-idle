@@ -43,12 +43,12 @@ describe('long-form story quest chain', () => {
     const completedBefore = STORY_QUESTS.slice(0, 20).map(quest => quest.id);
     const accepted = acceptStoryQuest({ activeQuestId: null, progress: 0, completedIds: completedBefore }, 'chronicles-21', 30);
     expect(accepted?.activeQuestId).toBe('chronicles-21');
-    const item = { id: 'quest-item', name: 'Ząb Dzika', quantity: 1, source: 'server-proto' as const, vnum: 30004 };
-    const wrongTarget = recordStoryQuestKill(accepted, 33, 193, [item], [item]);
+    const item = { id: 'quest-item', name: 'Futro Wilka+', quantity: 1, source: 'server-proto' as const, vnum: 30070 };
+    const wrongTarget = recordStoryQuestKill(accepted, 30, 193, [item], [item]);
     expect(wrongTarget.completed).toBeNull();
     expect(wrongTarget.save.progress).toBe(0);
-    const correctTarget = recordStoryQuestKill(accepted, 33, 192, [item], [item]);
-    expect(correctTarget.completed?.id).toBe('chronicles-22');
+    const correctTarget = recordStoryQuestKill(accepted, 30, 191, [item], [item]);
+    expect(correctTarget.completed?.id).toBe('chronicles-21');
     expect(correctTarget.inventory).toEqual([]);
   });
 
