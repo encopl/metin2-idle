@@ -188,7 +188,7 @@ describe('import zapisu – zegary walki i wypraw', () => {
     expect(character.combatState.skillClocks).toEqual({});
     expect(character.bossCooldowns).toEqual({ valid: 1_900_000_000_000 });
     expect(character.skillNextBookAt).toBe(0);
-    expect(character.skillProgress['mw:366']?.nextAttemptAt).toBe(0);
+    expect(character.skillProgress?.['mw:366']?.nextAttemptAt).toBe(0);
   });
 
   it('odrzuca aktywne walki i wyprawy z niecałkowitymi lub niespójnymi czasami', () => {
