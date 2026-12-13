@@ -318,10 +318,6 @@ export function rankHuntTargets(
       // Runtime regeneration restores at least 1 HP per cycle, even at 0%.
       ? Math.max(1, Math.floor(mob.hp! * Math.max(0, mob.regenPercent!) / 100)) / mob.regenCycle!
       : 0;
-    const netDamagePerSecond = damagePerSecond - regenPerSecond;
-    const estimatedKillSeconds = netDamagePerSecond > 0
-      ? mob.hp! / netDamagePerSecond
-      : Number.MAX_SAFE_INTEGER;
     const battleType = String(mob.battleType ?? 'MELEE').toUpperCase();
     const specialEnemy = battleType === 'SPECIAL';
     const magic = battleType === 'MAGIC';
@@ -340,8 +336,17 @@ export function rankHuntTargets(
     // Runtime blocks melee hits and dodges ranged hits; magic attacks bypass both.
     const avoidanceChance = magic || specialEnemy ? 0 : Math.max(0, Math.min(100,
       battleType === 'RANGE' ? bonuses.dodge : bonuses.blockChance));
-    const expectedIncomingPerSecond = incomingPerHit * (1 - avoidanceChance / 100) / IDLE_BALANCE.enemyAttackEvery;
-    const estimatedSurvivalSeconds = expectedIncomingPerSecond > 0 ? playerHp / expectedIncomingPerSecond : Number.MAX_SAFE_INTEGER;
+    const successfulIncomingPerSecond = incomingPerHit * (1 - avoidanceChance / 100) / IDLE_BALANCE.enemyAttackEvery;
+    const estimatedSurvivalSeconds = successfulIncomingPerSecond > 0 ? playerHp / successfulIncomingPerSecond : Number.MAX_SAFE_INTEGER;
+    // Runtime reflect is a flat percentage of the damage actually received from melee hits.
+    const reflectedPerHit = battleType === 'MELEE'
+      ? Math.floor(incomingPerHit * bonuses.reflectMeleePercent / 100)
+      : 0;
+    const reflectedDamagePerSecond = reflectedPerHit * (1 - avoidanceChance / 100) / IDLE_BALANCE.enemyAttackEvery;
+    const netDamagePerSecond = damagePerSecond + reflectedDamagePerSecond - regenPerSecond;
+    const estimatedKillSeconds = netDamagePerSecond > 0
+      ? mob.hp! / netDamagePerSecond
+      : Number.MAX_SAFE_INTEGER;
     const sustainable = Number.isFinite(estimatedKillSeconds) && estimatedKillSeconds < Number.MAX_SAFE_INTEGER && estimatedKillSeconds <= estimatedSurvivalSeconds;
     // Ordinary mobs are replaced immediately after a kill; player respawn time is not part of this cycle.
     const cycleSeconds = estimatedKillSeconds;
