@@ -135,7 +135,7 @@ function refineDragonSoul(
   let remaining = rule.needCount;
   const consumed = inventory.flatMap(item => {
     const candidate = dragonSoulStoneForVnum(item.vnum);
-    if (!candidate || !match(candidate, selected) || remaining <= 0) return [item];
+    if (!candidate || !match(candidate, selected) || (item.expiresAt !== undefined && item.expiresAt <= Date.now()) || remaining <= 0) return [item];
     const used = Math.min(item.quantity, remaining);
     remaining -= used;
     return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
@@ -186,12 +186,13 @@ export function refineDragonSoulStrength(
   random = Math.random,
   protectedEntryIds: readonly string[] = []
 ): DragonSoulStrengthResult {
-  const entry = inventory.find(item => item.id === entryId && item.quantity > 0);
+  const entry = inventory.find(item => item.id === entryId && item.quantity > 0 && (item.expiresAt === undefined || item.expiresAt > Date.now()));
   const stone = dragonSoulStoneForVnum(entry?.vnum);
   const material = DRAGON_SOUL_STRENGTH_MATERIALS.find(item => item.vnum === materialVnum);
   if (!entry || !stone) return { inventory, result: null, yang, success: false, chance: 0, materialVnum, reason: 'missing' };
   if (stone.strength >= 5) return { inventory, result: stone, yang, success: false, chance: 0, materialVnum, reason: 'max-strength' };
-  if (!material || !inventory.some(item => item.vnum === materialVnum && item.quantity > 0)) {
+  const materialEntry = inventory.find(item => item.vnum === materialVnum && item.quantity > 0 && (item.expiresAt === undefined || item.expiresAt > Date.now()));
+  if (!material || !materialEntry) {
     return { inventory, result: stone, yang, success: false, chance: 0, materialVnum, reason: 'missing-material' };
   }
   if (protectedEntryIds.includes(entryId)) {
@@ -209,7 +210,7 @@ export function refineDragonSoulStrength(
   if (!resultStone) return { inventory, result: stone, yang, success: false, chance, materialVnum, reason: 'missing' };
   let materialRemaining = 1;
   const nextInventory = inventory.flatMap(item => {
-    if (item.vnum !== materialVnum || materialRemaining <= 0) return [item];
+    if (item.id !== materialEntry.id || materialRemaining <= 0) return [item];
     const used = Math.min(item.quantity, materialRemaining);
     materialRemaining -= used;
     return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
