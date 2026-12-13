@@ -369,7 +369,7 @@ describe('Dragon Soul invalid refinement rolls', () => {
 
 
 describe('Dragon Soul material stack integrity', () => {
-  it('does not consume modified or timed stones as class/step refinement materials', () => {
+  it('does not consume modified stones as class/step refinement materials', () => {
     const target = { id: 'target', name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110000, dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 10 }] };
     const modified = Array.from({ length: 14 }, (_, index) => ({
       id: 'modified-' + index, name: 'Diament', quantity: 1, source: 'server-proto' as const,
