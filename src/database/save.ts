@@ -3,6 +3,7 @@ import { initialStatus, statusPointsForLevel, type CharacterStatus } from '../ga
 import { isUnavailableItemVnum } from '../game/itemRules';
 import { emptyAlchemySave, normalizeAlchemySave, type AlchemySave, type DragonSoulType } from '../game/alchemy';
 import { dragonSoulStoneForVnum } from '../game/dragonSoulAlchemy';
+import { emptyBiologistSave, type BiologistSave } from '../game/biologist';
 
 const equipmentSlots: EquipmentSlot[] = ['weapon', 'body', 'head', 'shield', 'bracelet', 'boots', 'necklace', 'earrings', 'belt'];
 const classSpecs: Record<CharacterSave['classId'], string[]> = {
@@ -35,12 +36,25 @@ function readInventory(value: unknown): InventoryEntry[] {
       (entry.source !== 'game-balance' && entry.source !== 'wiki' && entry.source !== 'server-proto') ||
       (entry.vnum !== undefined && (typeof entry.vnum !== 'number' || !Number.isSafeInteger(entry.vnum) || entry.vnum <= 0)) ||
       (entry.refineLevel !== undefined && (typeof entry.refineLevel !== 'number' || !Number.isInteger(entry.refineLevel) || entry.refineLevel < 0 || entry.refineLevel > 9)) ||
-      (entry.expiresAt !== undefined && (typeof entry.expiresAt !== 'number' || !Number.isFinite(entry.expiresAt) || entry.expiresAt <= 0))) {
+      (entry.expiresAt !== undefined && (typeof entry.expiresAt !== 'number' || !Number.isSafeInteger(entry.expiresAt) || entry.expiresAt <= 0)) ||
+      (entry.dragonSoulAdditionalApplies !== undefined && (!Array.isArray(entry.dragonSoulAdditionalApplies) ||
+        !entry.dragonSoulAdditionalApplies.every(apply => isRecord(apply) && requiredText(apply.type) && typeof apply.value === 'number' && Number.isFinite(apply.value))))) {
       throw new Error('Plik zawiera nieprawidłowy przedmiot w plecaku.');
     }
     if (ids.has(entry.id)) throw new Error('Plik zawiera powtórzony identyfikator przedmiotu w plecaku.');
     ids.add(entry.id);
-    return { id: entry.id, name: entry.name, quantity: entry.quantity, source: entry.source, ...(typeof entry.vnum === 'number' ? { vnum: entry.vnum } : {}), refineLevel: typeof entry.refineLevel === 'number' ? entry.refineLevel : 0, ...(typeof entry.expiresAt === 'number' ? { expiresAt: entry.expiresAt } : {}) };
+    return {
+      id: entry.id, name: entry.name, quantity: entry.quantity, source: entry.source,
+      ...(typeof entry.vnum === 'number' ? { vnum: entry.vnum } : {}),
+      refineLevel: typeof entry.refineLevel === 'number' ? entry.refineLevel : 0,
+      ...(typeof entry.expiresAt === 'number' ? { expiresAt: entry.expiresAt } : {}),
+      ...(Array.isArray(entry.dragonSoulAdditionalApplies) ? {
+        dragonSoulAdditionalApplies: entry.dragonSoulAdditionalApplies.map(apply => ({
+          type: String((apply as Record<string, unknown>).type),
+          value: (apply as Record<string, unknown>).value as number
+        }))
+      } : {})
+    };
   }).filter(entry => !isUnavailableItemVnum(entry.vnum) && !/^(ksi[eę]ga|opaska) zapomnienia$/i.test(entry.name.trim()));
 }
 
@@ -88,6 +102,30 @@ function readAlchemy(value: unknown, inventory: InventoryEntry[], now: number): 
     activeUntil: finite(value.activeUntil, 0),
     equippedStoneIds
   }, now);
+}
+
+function readBiologist(value: unknown): BiologistSave {
+  if (value === undefined || value === null) return emptyBiologistSave();
+  if (!isRecord(value)) throw new Error('Plik zawiera nieprawidłowy postęp Biologa.');
+  const rawBonus = isRecord(value.permanentBonus) ? value.permanentBonus : {};
+  const bonusKeys = ['attack', 'attackPercent', 'defense', 'maxHp', 'maxMp', 'moveSpeedPercent', 'attackSpeedPercent', 'monsterDamageReductionPercent', 'playerDamageReductionPercent', 'playerDamageBonusPercent'] as const;
+  const permanentBonus = Object.fromEntries(bonusKeys.map(key => [key, safeInteger(rawBonus[key], 0)])) as BiologistSave['permanentBonus'];
+  const completedTaskIds = Array.isArray(value.completedTaskIds)
+    ? [...new Set(value.completedTaskIds.filter((id): id is string => requiredText(id)))]
+    : [];
+  const taskId = value.taskId === null || value.taskId === undefined
+    ? null
+    : requiredText(value.taskId) ? value.taskId : null;
+  const acceptedCount = taskId === null ? 0 : safeInteger(value.acceptedCount, 0);
+  const awaitingCompletionItem = taskId !== null && value.awaitingCompletionItem === true;
+  return {
+    taskId,
+    acceptedCount,
+    nextAttemptAt: safeInteger(value.nextAttemptAt, 0),
+    completedTaskIds,
+    ...(awaitingCompletionItem ? { awaitingCompletionItem: true } : {}),
+    permanentBonus
+  };
 }
 
 function readBattleLog(value: unknown): BattleEvent[] {
@@ -181,6 +219,7 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     battleLog: readBattleLog(raw.battleLog),
     inventory,
     alchemy,
+    biologist: readBiologist(raw.biologist),
     equipment,
     timedExpeditionBuffs: Array.isArray(raw.timedExpeditionBuffs) ? raw.timedExpeditionBuffs.filter((buff): buff is Record<string, unknown> => isRecord(buff) && buff.id === 'hunters-appearance' && typeof buff.expiresAt === 'number' && Number.isSafeInteger(buff.expiresAt) && buff.expiresAt > now).slice(0, 1).map(buff => ({ id: 'hunters-appearance', name: 'Pakiet Łowcy', expiresAt: buff.expiresAt as number, maxHp: 2000, monsterDamagePercent: 10 })) : [],
     expedition: raw.expedition === null || raw.expedition === undefined ? null : isRecord(raw.expedition) &&
@@ -289,6 +328,7 @@ export async function saveCharacter(character: CharacterSave) {
   });
 }
 export async function exportSave() {
+  await flushCharacterWrites();
   const payload = { format: 'metin2-idle-save', version: 2, exportedAt: new Date().toISOString(), characters: await db.characters.toArray() };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'metin2-idle-save.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
