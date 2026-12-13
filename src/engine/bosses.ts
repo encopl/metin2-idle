@@ -377,7 +377,8 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
           ? equipmentApplyResistance(n, 'APPLY_RESIST_MAGIC')
           : rangedBoss ? equipmentApplyResistance(n, 'APPLY_RESIST_BOW') : 0;
         const resistedIncoming = applyMobWeaponResistance(rawIncoming, attackResistance);
-        const incoming = applyBossElementResistance(resistedIncoming, bossElementResistance(n, boss));
+        const elementalIncoming = applyBossElementResistance(resistedIncoming, bossElementResistance(n, boss));
+        const incoming = Math.max(1, Math.floor(elementalIncoming * (1 - gear.monsterDamageReductionPercent / 100)));
         n.hp = Math.max(0, n.hp - incoming);
         if (incoming > 0) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🩸 ${boss.name} zadaje Ci ${incoming} obrażeń.`, kind: 'hit' as const }].slice(-30);
       }
