@@ -1303,6 +1303,25 @@ describe('walki z bossami', () => {
     expect(result.combatState.burnSeconds).toBe(0);
   });
 
+  it('czyści efekty przypisane do potwora po jego pokonaniu', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    const target = mob({ hp: 1, damageMin: 0, damageMax: 0, drops: [] });
+    const fighter = character({
+      targetMob: target,
+      combatState: { enemyHp: 1, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, poisonSeconds: 9, burnSeconds: 6, slowSeconds: 4, stunSeconds: 2, effectClock: 2 }
+    });
+
+    const result = simulate(fighter, 1, 1000);
+
+    expect(result.kills).toBe(1);
+    expect(result.combatState.enemyHp).toBeGreaterThan(1);
+    expect(result.combatState.poisonSeconds).toBe(0);
+    expect(result.combatState.burnSeconds).toBe(0);
+    expect(result.combatState.slowSeconds).toBe(0);
+    expect(result.combatState.stunSeconds).toBe(0);
+    expect(result.combatState.effectClock).toBe(0);
+  });
+
   it('przyznaje nagrody i nie atakuje nowego potwora, gdy trucizna dobija cel', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.99);
     const target = mob({ hp: 1, damageMin: 1, damageMax: 1, drops: [] });
