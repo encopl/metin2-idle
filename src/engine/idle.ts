@@ -614,9 +614,11 @@ function resolveMobDefeat(
     c = grantExp(c, enemy.exp, at);
     c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}: +${enemy.exp} EXP, +${yangReward} Yang.`, 'reward', at);
   }
+  let questDrops: InventoryEntry[] = [];
   if (!overleveled && c.targetMob) {
     const result = rollMobDrops(c.inventory, c.targetMob, c.level, Math.random, Math.random, at, c.alchemy);
     c.inventory = result.inventory;
+    questDrops = result.dropped;
     if (result.alchemy) c.alchemy = result.alchemy;
     if (result.dropped.length) {
       const summary = result.dropped.map(item => `${item.name} ×${item.quantity}`).join(', ');
@@ -642,8 +644,9 @@ function resolveMobDefeat(
       `📖 Ukończono rozdział „${campaignResult.completed.title}”: +${campaignResult.completed.rewardExp} EXP i +${campaignResult.completed.rewardYang} Yang.`,
       'reward', at);
   }
-  const storyResult = recordStoryQuestKill(c.storyQuests, c.level);
+  const storyResult = recordStoryQuestKill(c.storyQuests, c.level, c.targetMob?.id ?? null, questDrops, c.inventory);
   c.storyQuests = storyResult.save;
+  c.inventory = storyResult.inventory;
   if (storyResult.completed) {
     c = grantExp(c, storyResult.completed.rewardExp, at);
     c.yang = addYangReward(c.yang, storyResult.completed.rewardYang);
