@@ -24,13 +24,15 @@ describe('scalanie stosów ekwipunku', () => {
   });
 
   it('preserves same-VNUM items with a different name or source', () => {
-    const wiki = { ...base, id: 'wiki-item', name: 'Miecz z Wiki', source: 'wiki' as const, quantity: 2 };
-    const gameBalance = { ...base, id: 'balance-item', name: 'Miecz', source: 'game-balance' as const, quantity: 3 };
+    const differentName = { ...base, id: 'different-name', name: 'Stary Miecz', source: 'server-proto' as const, quantity: 2 };
+    const differentSource = { ...base, id: 'different-source', name: 'Miecz', source: 'wiki' as const, quantity: 3 };
+    const matching = { ...base, id: 'matching', quantity: 5 };
     const incoming = { ...base, id: 'incoming', quantity: 4 };
-    const result = addInventoryItem([wiki, gameBalance], incoming);
-    expect(result).toHaveLength(2);
-    expect(result.find(item => item.id === 'wiki-item')).toMatchObject({ name: 'Miecz z Wiki', source: 'wiki', quantity: 2 });
-    expect(result.find(item => item.id === 'balance-item')).toMatchObject({ name: 'Miecz', source: 'game-balance', quantity: 7 });
+    const result = addInventoryItem([differentName, differentSource, matching], incoming);
+    expect(result).toHaveLength(3);
+    expect(result.find(item => item.id === 'different-name')).toMatchObject({ name: 'Stary Miecz', source: 'server-proto', quantity: 2 });
+    expect(result.find(item => item.id === 'different-source')).toMatchObject({ name: 'Miecz', source: 'wiki', quantity: 3 });
+    expect(result.find(item => item.id === 'matching')).toMatchObject({ name: 'Miecz', source: 'server-proto', quantity: 9 });
   });
 
   it('nie scala Smoczych Kamieni z różnymi dodatkowymi bonusami', () => {
