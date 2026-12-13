@@ -374,6 +374,8 @@ Audyt jest tylko do odczytu. Wypisuje brakujące receptury, dodatkowe/osierocone
 - Otwarcie skrzyni przywołuje Boczusia na 7 dni: +1500 maksymalnych PŻ oraz +10% obrażeń przeciwko potworom.
 - Ponowne otwarcie skrzyni podczas aktywnego efektu przedłuża czas Boczusia o kolejne 7 dni zamiast tworzyć duplikat efektu.
 - Czas działania kompana jest przechowywany w lokalnym zapisie postaci i działa również podczas nieobecności.
+
+- Aktywny Boczuś jest widoczny także na karcie postaci wraz z odliczaniem pozostałego czasu i podsumowaniem bonusów.
 - Bonusy czasowe z wypraw są sumowane z innymi aktywnymi premiami czasowymi i wygasają według zapisanej daty.
 
 
