@@ -86,6 +86,23 @@ export function exchangeDragonSoulFragments(input: { level: number; inventory: I
     corCreated: 1
   };
 }
+export function autoConvertDragonSoulFragments(inventory: InventoryEntry[], now: number): { inventory: InventoryEntry[]; corCreated: number } {
+  const valid = inventory.filter(item => item.expiresAt === undefined || item.expiresAt > now);
+  const count = valid.reduce((sum, item) => sum + (item.vnum === DRAGON_SOUL_FRAGMENT_VNUM ? item.quantity : 0), 0);
+  const corCreated = Math.floor(count / DRAGON_SOUL_FRAGMENTS_PER_COR);
+  if (!corCreated) return { inventory: valid, corCreated: 0 };
+  const remaining = count - corCreated * DRAGON_SOUL_FRAGMENTS_PER_COR;
+  let toRemove = corCreated * DRAGON_SOUL_FRAGMENTS_PER_COR;
+  const next = valid.flatMap(item => {
+    if (item.vnum !== DRAGON_SOUL_FRAGMENT_VNUM || toRemove <= 0) return [item];
+    const used = Math.min(item.quantity, toRemove);
+    toRemove -= used;
+    return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
+  });
+  if (remaining > 0 && !next.some(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM)) next.push({ id: crypto.randomUUID(), name: 'Odłamek Smocz. Kamienia', quantity: remaining, source: 'server-proto', vnum: DRAGON_SOUL_FRAGMENT_VNUM, expiresAt: now + 24 * 60 * 60 * 1000 });
+  for (let i = 0; i < corCreated; i++) next.push({ id: crypto.randomUUID(), name: 'Cor Draconis (surowe)', quantity: 1, source: 'server-proto', vnum: RAW_COR_DRACONIS_VNUM });
+  return { inventory: next, corCreated };
+}
 export type OpenCorResult =
   | { ok: true; inventory: InventoryEntry[]; alchemy: AlchemySave; stone: NonNullable<ReturnType<typeof dragonSoulStoneForVnum>> }
   | { ok: false; reason: 'missing-cor'; inventory: InventoryEntry[]; alchemy: AlchemySave };
