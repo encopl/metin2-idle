@@ -2042,6 +2042,16 @@ describe('łączenie dropów w ekwipunku', () => {
     }
   });
 
+  it('nie otwiera skrzyń zwierzaka z nieprawidłową ilością', () => {
+    for (const quantity of [0, -1, 0.5, Number.NaN, Number.POSITIVE_INFINITY, Number.MAX_SAFE_INTEGER + 1]) {
+      const initial = character({ inventory: [{ id: 'invalid-chest', name: 'Skrzynia Zwierzaka', quantity, source: 'game-balance' }] });
+      const result = openPetChest(initial, 'invalid-chest', 2_000_000, () => 0);
+      expect(result.reward).toBeNull();
+      expect(result.character.inventory[0].quantity).toBe(quantity);
+      expect(result.character.timedExpeditionBuffs ?? []).toHaveLength(0);
+    }
+  });
+
   it('zużywa skrzynię, gdy nie wypadnie Boczuś, i nie przyznaje bonusu', () => {
     const now = 2_000_000;
     const initial = character({ inventory: [{ id: 'chest-fail', name: 'Skrzynia Zwierzaka', quantity: 1, source: 'game-balance' }] });
