@@ -1246,8 +1246,8 @@ describe('walki z bossami', () => {
     const makeBossFighter = (withReflect: boolean) => startBossFight(character({
       hp: 1000, maxHp: 1000, attack: 0, inventory: [withReflect ? { ...ruby, dragonSoulAdditionalApplies: [{ type: 'REFLECT_MELEE', value: 50 }] } : ruby], alchemy
     }), targetBoss, now);
-    const bossBase = simulateBossFight(makeBossFighter(false), targetBoss, 3, now + 3000);
-    const bossReflected = simulateBossFight(makeBossFighter(true), targetBoss, 3, now + 3000);
+    const bossBase = simulateBossFight(makeBossFighter(false), targetBoss, 4, now + 4000);
+    const bossReflected = simulateBossFight(makeBossFighter(true), targetBoss, 4, now + 4000);
     expect(bossReflected.activeBossFight?.bossHp).toBeLessThan(bossBase.activeBossFight?.bossHp ?? Infinity);
   });
 
