@@ -143,12 +143,13 @@ export function equipmentBossBonusSummary(c: CharacterSave): string[] {
   });
 }
 
-export function bossRaceDamageBonus(c: CharacterSave, boss: BossRecord): number {
+export function bossRaceDamageBonus(c: CharacterSave, boss: BossRecord, at = Date.now()): number {
   if (!boss.raceBonus) return 0;
   const total = Object.values(c.equipment ?? {}).reduce((sum, item) =>
     sum + (item?.applies ?? []).reduce((value, apply) =>
       value + ((apply.type === boss.raceBonus || apply.type === 'APPLY_ATTBONUS_MONSTER') && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
-  return Math.max(0, Math.min(BOSS_MAX_RACE_DAMAGE_BONUS, total));
+  const timedBonus = (c.timedExpeditionBuffs ?? []).filter(buff => Number.isFinite(buff.expiresAt) && buff.expiresAt > at && Number.isFinite(buff.monsterDamagePercent)).reduce((sum, buff) => sum + Math.max(0, buff.monsterDamagePercent), 0);
+  return Math.max(0, Math.min(BOSS_MAX_RACE_DAMAGE_BONUS, total + timedBonus));
 }
 
 export function bossElementResistance(c: CharacterSave, boss: BossRecord): number {
@@ -330,7 +331,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
       let damage = soloBossDamage(skillBase, isMagicalSkill || penetrates ? 0 : boss.defense!, boss.hp!, skillBonus);
       if (skill?.role !== 'attack') damage = Math.floor(damage * (1 + gear.normalHitDamageBonusPercent / 100));
       if (!isMagicalSkill) damage = applyMobWeaponResistance(damage, mobWeaponResistance(n, boss));
-      damage = Math.floor(damage * (1 + bossRaceDamageBonus(n, boss) / 100));
+      damage = Math.floor(damage * (1 + bossRaceDamageBonus(n, boss, at) / 100));
       if (penetrates) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: '🛡️ Przebicie obrony bossa!', kind: 'info' as const }].slice(-30);
       if (skill?.role === 'attack') {
         const signature = (skill.name + ' ' + skill.effect).toLowerCase();
