@@ -2124,8 +2124,8 @@ describe('łączenie dropów w ekwipunku', () => {
     expect(result.reward).not.toBeNull();
 
     const invalidRandom = applyExpeditionBonusReward(character(), valid, now, () => Number.NaN);
-    expect(invalidRandom.reward).not.toBeNull();
-    expect(invalidRandom.character.inventory.length).toBeGreaterThan(0);
+    expect(invalidRandom.reward).toBeNull();
+    expect(invalidRandom.character.inventory).toEqual(character().inventory);
   });
 
   it('przyznaje bonusowy przedmiot z szansą 20 procent tylko po ukończeniu wyprawy', () => {
