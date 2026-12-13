@@ -257,3 +257,21 @@ describe('bezpieczne obniżanie poziomu z prototypów TMP4', () => {
     }
   });
 });
+
+
+describe('walidacja ścieżki ulepszania przy użyciu zwoju', () => {
+  it('blokuje samowskazujący VNUM nawet wtedy, gdy rekord ma dodatni refineSet', () => {
+    const selfLinked = [
+      { id: 100, name: 'Miecz błędny', type: 'ITEM_WEAPON', refine: 100, refineSet: 10 }
+    ];
+    const result = attemptScrollRefinement({
+      inventory, targetEntryId: 'target', scrollEntryId: 'scroll',
+      protoItems: selfLinked,
+      scrollProto: { id: 25040, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [0] },
+      recipe, roll: 1, yang: 2_000
+    });
+    expect(result).toMatchObject({ ok: false, reason: 'Przedmiot nie ma zgodnej receptury ulepszania.' });
+    expect(inventory.find(item => item.id === 'target')?.quantity).toBe(1);
+    expect(inventory.find(item => item.id === 'scroll')?.quantity).toBe(1);
+  });
+});
