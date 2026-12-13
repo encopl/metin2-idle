@@ -480,8 +480,10 @@ Mnożnik głównej statystyki klasy jest stosowany również w osobnym silniku w
 
 ## Smocza Alchemia – pierwszy etap
 
-- Katalog TMP4 zawiera sześć rodzin Smoczych Kamieni (ITEM_DS): Diament (VNUM 110000), Rubin (120000), Jadeit (130000), Szafir (140000), Granat (150000) i Onyks (160000). Dla każdej rodziny prototyp definiuje pięć stopni: surowy, szlifowany, rzadki, antyczny i legendarny; kolejne stopnie używają bazowego VNUM + 1000, +2000, +3000 i +4000.
-- Zakładka Alchemia rozpoznaje te rodziny po VNUM i pokazuje posiadane kamienie. Trzy identyczne kamienie tego samego koloru i stopnia można połączyć w jeden kamień następnego stopnia.
-- Gwarantowana konwersja 3:1 jest autorską regułą balansu Idle, a nie oficjalną szansą ulepszania Metin2. Kamienie legendarne są maksymalnym stopniem dostępnym w zaimportowanym TMP4.
-- Eksploracja i polowanie mogą przyznać Odłamek Smoczego Kamienia (VNUM 30270) oraz surowe kamienie wszystkich sześciu rodzin. Są to dodatkowe nagrody z puli bonusowej wypraw; ogólna szansa na dodatkową nagrodę pozostaje na poziomie 20%.
-- W tym etapie działają katalog, rozpoznawanie VNUM i łączenie kamieni. Sloty aktywnej alchemii oraz wpływ atrybutów kamieni na statystyki postaci pozostają kolejnym krokiem.
+- Zaimportowano `dragon_soul_table.txt` z repozytorium źródłowego TMP4 oraz użyto rodzin ITEM_DS z `proto_items.json`. Dostępnych jest sześć typów: Diament (VNUM 110000), Rubin (120000), Jadeit (130000), Szafir (140000), Granat (150000) i Onyks (160000), każdy z pięcioma klasami: surowy, szlifowany, rzadki, antyczny i legendarny.
+- Od poziomu 30 można wymieniać 10 Odłamków Smoczego Kamienia (VNUM 30270) na 1 × Cor Draconis (surowe, VNUM 50255), do 50 odłamków na dobę. Reset o 00:00 UTC odpowiada 01:00 CET / 02:00 CEST.
+- Otwarcie Cor Draconis daje jeden z sześciu surowych kamieni. Równy rozkład 1/6 jest autorskim balansem Idle, ponieważ zaimportowana tabela źródłowa nie określa wag losowania. Wyprawy eksploracyjne i polowania mogą też dawać odłamki oraz surowe kamienie bezpośrednio.
+- Podstawowe atrybuty pochodzą z `dragon_soul_table.txt`: Diament +10 INT, Rubin +10 SIŁ, Jadeit +500 maks. PE, Szafir +10 ZR, Granat +1500 maks. PŻ, Onyks +10 WIT. Założenie jednego kamienia danego typu i aktywacja koła uruchamia premie na 24 godziny, zgodnie z `TIMER_BASED_ON_WEAR` w proto.
+- Wzrost bonusu wraz z klasą kamienia jest balansem Idle: +20% wartości podstawowej za każdy kolejny stopień. Trzy kamienie tego samego typu, klasy i poziomu można połączyć w jeden kamień następnej klasy; konwersja 3:1 jest gwarantowaną regułą Idle, a nie oficjalną szansą serwerową. Założone kamienie są chronione przed przypadkowym połączeniem.
+- Ulepszanie poziomu, dodatkowe atrybuty i pełna tabela szans ulepszania pozostają kolejnym etapem. Nie są jeszcze symulowane.
+
