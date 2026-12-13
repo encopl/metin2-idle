@@ -271,3 +271,25 @@ describe('Smocza Alchemia', () => {
   });
 
 });
+
+
+describe('Dragon Soul invalid refinement rolls', () => {
+  it('preserves stones, materials and Yang when class or step refinement gets an invalid roll', () => {
+    const inventory = [
+      { id: 'stone', name: 'Surowy Smoczy Diament', quantity: 1, source: 'server-proto' as const, vnum: 110000 },
+      { id: 'material', name: 'Surowy Smoczy Diament', quantity: 14, source: 'server-proto' as const, vnum: 110001 }
+    ];
+    const result = refineDragonSoulGrade(inventory, 'stone', 30_000, () => Number.NaN);
+    expect(result).toMatchObject({ reason: 'invalid-roll', inventory, yang: 30_000 });
+    expect(refineDragonSoulGrade(inventory, 'stone', 30_000, () => -0.1).reason).toBe('invalid-roll');
+  });
+
+  it('preserves the stone, bean and Yang when strength refinement gets an invalid roll', () => {
+    const inventory = [
+      { id: 'stone', name: 'Surowy Smoczy Diament', quantity: 1, source: 'server-proto' as const, vnum: 110000 },
+      { id: 'bean', name: 'Zielona Smocza Fasola', quantity: 1, source: 'server-proto' as const, vnum: 100300 }
+    ];
+    const result = refineDragonSoulStrength(inventory, 'stone', 100300, 10_000, () => 1);
+    expect(result).toMatchObject({ reason: 'invalid-roll', inventory, yang: 10_000, success: false });
+  });
+});
