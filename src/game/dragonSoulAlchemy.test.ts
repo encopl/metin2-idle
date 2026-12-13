@@ -36,24 +36,27 @@ describe('Smocza Alchemia', () => {
   it('refines Dragon Stone class using source weights, Yang and the selected VNUM step/strength', () => {
     const inventory = Array.from({ length: 15 }, (_, index) => ({
       id: `stone-${index}`, name: 'Surowy Smoczy Diament', quantity: 1,
-      source: 'server-proto' as const, vnum: index === 0 ? 110137 : 110001 + index
+      source: 'server-proto' as const, vnum: index === 0 ? 110137 : 110001 + index,
+      ...(index === 0 ? { dragonSoulAdditionalApplies: [{ type: 'MAGIC_ATT_GRADE', value: 15 }] } : {})
     }));
     const result = refineDragonSoulGrade(inventory, 'stone-0', 30000, () => 0.75);
     expect(result.result).toMatchObject({ type: 'diamond', grade: 1, step: 1, strength: 3, variant: 7, vnum: 111137 });
     expect(result.yang).toBe(0);
     expect(result.inventory).toHaveLength(1);
-    expect(result.inventory[0]).toMatchObject({ vnum: 111137, quantity: 1 });
+    expect(result.inventory[0]).toMatchObject({ vnum: 111137, quantity: 1, dragonSoulAdditionalApplies: [{ type: 'MAGIC_ATT_GRADE', value: 15 }] });
   });
 
   it('refines Dragon Stone step using the source outcome weights', () => {
     const inventory = Array.from({ length: 3 }, (_, index) => ({
       id: `step-${index}`, name: 'Surowy Smoczy Diament', quantity: 1,
-      source: 'server-proto' as const, vnum: 110137 + index * 10
+      source: 'server-proto' as const, vnum: 110137 + index * 10,
+      ...(index === 0 ? { dragonSoulAdditionalApplies: [{ type: 'NORMAL_HIT_DAMAGE_BONUS', value: 15 }] } : {})
     }));
     const result = refineDragonSoulStep(inventory, 'step-0', 30000, () => 0.96);
     expect(result.result).toMatchObject({ type: 'diamond', grade: 0, step: 2, strength: 3, variant: 7, vnum: 110237 });
     expect(result.yang).toBe(0);
     expect(result.inventory).toHaveLength(1);
+    expect(result.inventory[0]).toMatchObject({ dragonSoulAdditionalApplies: [{ type: 'NORMAL_HIT_DAMAGE_BONUS', value: 15 }] });
   });
 
   it('uses the three real MATERIAL_DS_REFINE items and their exact strength chances', () => {
@@ -66,7 +69,7 @@ describe('Smocza Alchemia', () => {
 
   it('upgrades Dragon Stone strength on success and preserves the stone on failure', () => {
     const inventory = [
-      { id: 'stone', name: 'Antyczny Smoczy Diament', quantity: 1, source: 'server-proto' as const, vnum: 113137 },
+      { id: 'stone', name: 'Antyczny Smoczy Diament', quantity: 1, source: 'server-proto' as const, vnum: 113137, dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 10 }] },
       { id: 'bean', name: 'Zielona Smocza Fasola', quantity: 2, source: 'server-proto' as const, vnum: 100300 }
     ];
     const success = refineDragonSoulStrength(inventory, 'stone', 100300, 10000, () => 0.49);
@@ -75,6 +78,7 @@ describe('Smocza Alchemia', () => {
     expect(success.result).toMatchObject({ grade: 3, step: 1, strength: 4, variant: 7, vnum: 113147 });
     expect(success.yang).toBe(0);
     expect(success.inventory.find(item => item.id === 'stone')?.vnum).toBe(113147);
+    expect(success.inventory.find(item => item.id === 'stone')?.dragonSoulAdditionalApplies).toEqual([{ type: 'BLOCK', value: 10 }]);
     expect(success.inventory.find(item => item.id === 'bean')?.quantity).toBe(1);
 
     const failure = refineDragonSoulStrength(inventory, 'stone', 100300, 10000, () => 0.99);
