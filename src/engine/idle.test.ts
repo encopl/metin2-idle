@@ -804,6 +804,16 @@ describe('kategorie rasowe i żywioły zwykłych potworów', () => {
     expect(mobElementResistance(character(), target)).toBe(0);
   });
 
+  it('stosuje odporność na ogień dla błędnej flagi ATT_FIREE z importowanego mob_proto', () => {
+    const target = mob(classifyMobRaceFlags('FIR,ATT_FIREE'));
+    const geared = character({ equipment: {
+      bracelet: { vnum: 63, name: 'Ognisty talizman', slot: 'bracelet', applies: [{ type: 'APPLY_RESIST_FIRE', value: 40 }], values: [] }
+    } });
+    expect(target.element).toBe('fire');
+    expect(mobElementResistance(geared, target)).toBe(40);
+    expect(applyMobElementResistance(100, mobElementResistance(geared, target))).toBe(60);
+  });
+
   it('dodaje odporność z aktywnego Smoczego Jadeitu', () => {
     const now = Date.now();
     const jade = character({
