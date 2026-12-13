@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  activeDragonSoulBonuses, autoConvertDragonSoulFragments, DRAGON_SOUL_DAILY_FRAGMENT_LIMIT,
+  activeDragonSoulBonuses, autoConvertDragonSoulFragments,
   DRAGON_SOUL_FRAGMENT_VNUM, emptyAlchemySave, equipDragonSoul, exchangeDragonSoulFragments, openBossCor, BOSS_COR_DRACONIS_NAME,
-  nextDragonSoulDailyReset, openRawCor, RAW_COR_DRACONIS_VNUM, unequipDragonSoul, dragonSoulBonusValue
+  openRawCor, RAW_COR_DRACONIS_VNUM, unequipDragonSoul, dragonSoulBonusValue
 } from './alchemy';
 import type { InventoryEntry } from '../database/db';
 
@@ -21,88 +21,45 @@ describe('Dragon Soul alchemy', () => {
     expect(result.inventory.some(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM)).toBe(false);
   });
 
-  it('caps the daily exchange at 50 fragments and resets at midnight UTC', () => {
+  it('converts every ten fragments without any daily limit', () => {
     const now = new Date('2026-12-13T12:00:00Z').getTime();
-    let inventory = fragments(60);
-    let alchemy = emptyAlchemySave(now);
-    for (let i = 0; i < 5; i++) {
-      const result = exchangeDragonSoulFragments({ level: 30, inventory, alchemy, now });
-      expect(result.ok).toBe(true);
-      inventory = result.inventory;
-      alchemy = result.alchemy;
-    }
-    const blocked = exchangeDragonSoulFragments({ level: 30, inventory, alchemy, now });
-    expect(blocked.ok).toBe(false);
-    if (!blocked.ok) expect(blocked.reason).toBe('daily-limit');
-    const reset = exchangeDragonSoulFragments({ level: 30, inventory, alchemy: { ...alchemy, dailyResetAt: now - 1 }, now });
-    expect(reset.ok).toBe(true);
-    expect(DRAGON_SOUL_DAILY_FRAGMENT_LIMIT).toBe(50);
-    expect(nextDragonSoulDailyReset(now)).toBe(new Date('2026-12-14T00:00:00Z').getTime());
+    const result = exchangeDragonSoulFragments({ level: 30, inventory: fragments(60), alchemy: emptyAlchemySave(now), now });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.corCreated).toBe(1);
+    expect(result.inventory.filter(item => item.vnum === RAW_COR_DRACONIS_VNUM)).toHaveLength(1);
+    expect(result.inventory.find(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM)?.quantity).toBe(50);
   });
 
-  it('does not exceed the daily cap when a legacy save has a partial exchange count', () => {
-    const now = new Date('2026-12-13T12:00:00Z').getTime();
-    const alchemy = { ...emptyAlchemySave(now), dailyFragmentsExchanged: 45 };
-    const result = exchangeDragonSoulFragments({ level: 30, inventory: fragments(10), alchemy, now });
-    expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.reason).toBe('daily-limit');
-    expect(result.inventory).toEqual(fragments(10));
+  it('automatically converts all complete bundles regardless of legacy daily counters', () => {
+    const now = 12_000;
+    const inventory = fragments(120);
+    const legacySave = { ...emptyAlchemySave(now), dailyFragmentsExchanged: 50 };
+    const converted = autoConvertDragonSoulFragments(inventory, legacySave, 30, now);
+    expect(converted.corCreated).toBe(12);
+    expect(converted.inventory.filter(item => item.vnum === RAW_COR_DRACONIS_VNUM)).toHaveLength(12);
+    expect(converted.inventory.some(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM)).toBe(false);
+    expect(converted.alchemy.dailyFragmentsExchanged).toBe(50);
   });
 
-  it('auto-converts mob fragments only from level 30 and within the 50-per-day cap', () => {
-    const now = new Date('2026-12-13T12:00:00Z').getTime();
-    const lowLevel = autoConvertDragonSoulFragments(fragments(10), emptyAlchemySave(now), 29, now);
-    expect(lowLevel.corCreated).toBe(0);
-    expect(lowLevel.inventory.reduce((sum, item) => sum + (item.vnum === DRAGON_SOUL_FRAGMENT_VNUM ? item.quantity : 0), 0)).toBe(10);
-
-    const dailySave = { ...emptyAlchemySave(now), dailyFragmentsExchanged: 40 };
-    const capped = autoConvertDragonSoulFragments(fragments(50), dailySave, 30, now);
-    expect(capped.corCreated).toBe(1);
-    expect(capped.alchemy.dailyFragmentsExchanged).toBe(50);
-    expect(capped.inventory.filter(item => item.vnum === RAW_COR_DRACONIS_VNUM)).toHaveLength(1);
-    expect(capped.inventory.find(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM)?.quantity).toBe(40);
-  });
-
-  it('rejects expired fragments and removes expired stacks during a successful exchange', () => {
+  it('keeps fragments permanently even when an old save contains an expired timestamp', () => {
     const now = 10_000;
     const expired: InventoryEntry[] = [{ id: 'expired', name: 'Odłamek', quantity: 10, source: 'server-proto', vnum: DRAGON_SOUL_FRAGMENT_VNUM, expiresAt: now - 1 }];
-    const blocked = exchangeDragonSoulFragments({ level: 30, inventory: expired, now });
-    expect(blocked.ok).toBe(false);
-    if (!blocked.ok) expect(blocked.reason).toBe('missing-fragments');
-
-    const mixed: InventoryEntry[] = [
-      ...expired,
-      { id: 'fresh', name: 'Odłamek', quantity: 10, source: 'server-proto', vnum: DRAGON_SOUL_FRAGMENT_VNUM, expiresAt: now + 60_000 }
-    ];
-    const exchanged = exchangeDragonSoulFragments({ level: 30, inventory: mixed, now });
-    expect(exchanged.ok).toBe(true);
-    if (exchanged.ok) expect(exchanged.inventory.some(item => item.id === 'expired')).toBe(false);
+    const converted = autoConvertDragonSoulFragments(expired, emptyAlchemySave(now), 30, now);
+    expect(converted.corCreated).toBe(1);
+    expect(converted.inventory.some(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM)).toBe(false);
+    expect(converted.inventory).toContainEqual(expect.objectContaining({ vnum: RAW_COR_DRACONIS_VNUM, quantity: 1 }));
   });
 
-  it('automatically converts every ten unexpired fragments into raw Cor', () => {
-    const now = 9000;
-    const inventory: InventoryEntry[] = [
-      { id: 'fragments', name: 'Odłamek Smocz. Kamienia', quantity: 25, source: 'server-proto', vnum: DRAGON_SOUL_FRAGMENT_VNUM, expiresAt: now + 60_000 },
-      { id: 'old-stone', name: 'Smoczy Diament', quantity: 1, source: 'server-proto', vnum: 110000, expiresAt: now - 1 }
-    ];
-    const result = autoConvertDragonSoulFragments(inventory, emptyAlchemySave(now), 30, now);
-    expect(result.corCreated).toBe(2);
-    expect(result.alchemy.dailyFragmentsExchanged).toBe(20);
-    expect(result.inventory.filter(item => item.vnum === RAW_COR_DRACONIS_VNUM).reduce((sum, item) => sum + item.quantity, 0)).toBe(2);
-    expect(result.inventory.find(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM)?.quantity).toBe(5);
-    expect(result.inventory.find(item => item.id === 'old-stone')).toBeDefined();
-  });
-
-  it('enforces level 30 and the daily fragment cap for automatic conversion', () => {
+  it('stores fragments below level 30 and converts them after reaching level 30', () => {
     const now = 12_000;
     const inventory = fragments(20);
     const lowLevel = autoConvertDragonSoulFragments(inventory, emptyAlchemySave(now), 29, now);
     expect(lowLevel.corCreated).toBe(0);
     expect(lowLevel.inventory).toEqual(inventory);
-    const cappedSave = { ...emptyAlchemySave(now), dailyFragmentsExchanged: DRAGON_SOUL_DAILY_FRAGMENT_LIMIT };
-    const capped = autoConvertDragonSoulFragments(inventory, cappedSave, 30, now);
-    expect(capped.corCreated).toBe(0);
-    expect(capped.inventory).toEqual(inventory);
+    const converted = autoConvertDragonSoulFragments(lowLevel.inventory, lowLevel.alchemy, 30, now);
+    expect(converted.corCreated).toBe(2);
+    expect(converted.inventory.some(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM)).toBe(false);
   });
 
   it('opens boss Cor into a legendary-or-better-class stone and consumes one Cor', async () => {
