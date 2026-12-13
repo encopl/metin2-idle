@@ -445,7 +445,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
     }
   }
   c.combatState = state;
-  c.lastSimulatedAt = now;
+  if (!c.activeBossFight) c.lastSimulatedAt = now;
   if (offline && seconds > 0) {
     c.totalOfflineSeconds += seconds;
     c.battleLog = addLog(c.battleLog, `Rozliczono ${formatDuration(seconds)} postępu offline.`, 'info', now);
