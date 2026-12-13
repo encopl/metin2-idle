@@ -759,6 +759,7 @@ describe('kategorie rasowe i żywioły zwykłych potworów', () => {
     expect(classifyMobRaceFlags('UNDEAD,ATT_DARK')).toEqual({ raceBonus: 'APPLY_ATTBONUS_UNDEAD', element: 'dark' });
     expect(classifyMobRaceFlags('DEVIL,ATT_ELEC')).toEqual({ raceBonus: 'APPLY_ATTBONUS_DEVIL', element: 'lightning' });
     expect(classifyMobRaceFlags('ANIMAL,ATT_WIND')).toEqual({ raceBonus: 'APPLY_ATTBONUS_ANIMAL', element: 'wind' });
+    expect(classifyMobRaceFlags('FIR,ATT_FIREE')).toEqual({ raceBonus: 'APPLY_ATTBONUS_MONSTER', element: 'fire' });
     expect(classifyMobRaceFlags(null, 'MONSTER')).toEqual({ raceBonus: 'APPLY_ATTBONUS_MONSTER', element: 'neutral' });
     expect(classifyMobRaceFlags(null, 'NPC')).toEqual({ raceBonus: null, element: 'neutral' });
   });
