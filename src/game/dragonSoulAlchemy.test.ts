@@ -11,6 +11,8 @@ describe('Smocza Alchemia', () => {
     expect(dragonSoulStoneForVnum(164000)).toMatchObject({ type: 'onyx', grade: 4, name: 'Legendarny Smoczy Onyks', nextVnum: null });
     expect(dragonSoulStoneForVnum(110037)).toMatchObject({ type: 'diamond', grade: 0, step: 0, strength: 3, variant: 7, nextVnum: 111037 });
     expect(dragonSoulStoneForVnum(110137)).toMatchObject({ type: 'diamond', grade: 0, step: 1, strength: 3, variant: 7, nextVnum: 111137 });
+    expect(dragonSoulStoneForVnum(110499)).toMatchObject({ type: 'diamond', grade: 0, step: 4, strength: 9, variant: 9 });
+    expect(dragonSoulStoneForVnum(110500)).toBeNull();
     expect(dragonSoulStoneForVnum(30270)).toBeNull();
   });
 
