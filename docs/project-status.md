@@ -24,6 +24,7 @@ Repozytorium: https://github.com/encopl/metin2-idle
 - Dane bossów i ich drop są łączone po dokładnym VNUM; regeneracja i enchanty pochodzą z prototypu.
 
 ### Odzyskiwanie i zapisy
+- Import zapisów: `normalizeCharacter` zachowuje teraz postęp sagi, decyzje fabularne, zadania poboczne, kampanię, aktywne/ukończone kontrakty polowania oraz stany osiągnięć; stare lub niekompletne zapisy otrzymują bezpieczne wartości domyślne. Dodano testy regresji i ograniczenia danych wejściowych.
 - Symulacja offline i watermark czasu symulacji.
 - Starsze cele polowania są odświeżane z aktualnego `mob_proto` przed dalszą symulacją: statystyki, rasa, żywioł, typ ataku, odporności, enchanty, regeneracja i drop.
 - Odświeżanie celu nie resetuje postępu walki; HP przeciwnika jest ograniczane do nowego maksymalnego HP.
@@ -90,6 +91,7 @@ Repozytorium: https://github.com/encopl/metin2-idle
    - Testy PWA na urządzeniach mobilnych i kontrola czytelności interfejsu.
 
 ## Ostatnie potwierdzone zmiany
+- `305bbc3`, `7ae3de9`, `6dbe7a0`, `e1bf411` — zachowanie i walidacja progresji zadań/osiągnięć podczas importu zapisu.
 - `5a090fc` — walidacja wszystkich pozycji w wieloelementowych nagrodach osiągnięć.
 - `e4217d4`, `eaaf21e`, `dcceb40`, `badfb57` — walidacja nagród przedmiotowych i broni osiągnięć w buildzie.
 
