@@ -1133,6 +1133,24 @@ describe('walki z bossami', () => {
     expect(damageValue(boosted)).toBeGreaterThan(damageValue(base));
   });
 
+  it('stosuje bonus zwykłych ciosów z Smoczego Rubinu także przeciw bossom', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    const now = Date.now();
+    const target = { ...boss, hp: 18000, attack_min: 0, attack_max: 0, defense: 0 };
+    const alchemy = { dailyResetAt: now + 60_000, dailyFragmentsExchanged: 0, activeUntil: now + 60_000, equippedStoneIds: { ruby: 'ruby' } };
+    const ruby = { id: 'ruby', name: 'Szlifowany Smoczy Rubin', quantity: 1, source: 'server-proto' as const, vnum: 121000 };
+    const makeFighter = (withBonus: boolean) => startBossFight(character({
+      specializationId: 'no-skills',
+      attack: 1000,
+      inventory: [withBonus ? { ...ruby, dragonSoulAdditionalApplies: [{ type: 'NORMAL_HIT_DAMAGE_BONUS', value: 15 }] } : ruby],
+      alchemy
+    }), target, now);
+    const base = simulateBossFight(makeFighter(false), target, 2, now + 2000);
+    const boosted = simulateBossFight(makeFighter(true), target, 2, now + 2000);
+    const damageValue = (result: CharacterSave) => Number(result.battleLog.map(event => event.text).filter(text => text.includes('Zadajesz bossowi')).at(-1)?.match(/([0-9]+) obrażeń/)?.[1] ?? 0);
+    expect(damageValue(boosted)).toBeGreaterThan(damageValue(base));
+  });
+
   it('stosuje bonus krytyczny i przebicie obrony także podczas walki z bossem', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.2);
     const criticalBoss = { ...boss, hp: 18000, attack_min: 0, attack_max: 0, defense: 0 };
