@@ -81,15 +81,20 @@ export function attemptScrollRefinement(input: {
   if (!proto || !Number.isSafeInteger(proto.id) || proto.id <= 0 || typeof proto.refine !== 'number' || !Number.isSafeInteger(proto.refine) || proto.refine <= 0 || typeof proto.refineSet !== 'number' || !Number.isSafeInteger(proto.refineSet) || proto.refineSet <= 0 || proto.refineSet !== recipe.refineSet) return { ok: false, reason: 'Przedmiot nie ma zgodnej receptury ulepszania.' };
   // Wynik ulepszania również musi należeć do tej samej rodziny i typu.
   // Chroni to przed kolizją VNUM w niestandardowych lub zmieszanych prototypach.
+  // TMP4 assigns a distinct refineSet to each upgrade step (+0 -> +1,
+  // +1 -> +2, ...). The refine VNUM is the authoritative next-item link;
+  // requiring equal refineSet values here would reject valid server chains.
   const nextProto = protoItems.find(
-    item => item.id === proto.refine && Number.isSafeInteger(item.id) && item.id > 0 && item.refineSet === proto.refineSet && item.type === proto.type
+    item => item.id === proto.refine && Number.isSafeInteger(item.id) && item.id > 0 && item.type === proto.type
   );
   if (!nextProto) return { ok: false, reason: 'Brak zgodnego docelowego VNUM w item_proto.' };
   const level = target.refineLevel ?? 0;
   if (!Number.isSafeInteger(level) || level < 0) return { ok: false, reason: 'Nieprawidłowy poziom ulepszenia przedmiotu.' };
   // Downgrade musi pozostać w tej samej rodzinie ulepszania; różne typy/sety
   // mogą wskazywać ten sam wynik w niestandardowych prototypach.
-  const lowerProto = protoItems.find(item => item.refine === proto.id && Number.isSafeInteger(item.id) && item.id > 0 && item.refineSet === proto.refineSet && item.type === proto.type) ?? null;
+  // The predecessor has its own refineSet as well; locate it by the
+  // reverse VNUM link and compatible item type, not by matching refineSet.
+  const lowerProto = protoItems.find(item => item.refine === proto.id && Number.isSafeInteger(item.id) && item.id > 0 && item.type === proto.type) ?? null;
   const memoRequiredLevel = typeof scrollProto.values?.[1] === 'number' ? scrollProto.values[1] as number : undefined;
   const rule = resolveRefineScrollRule(kind, {
     refineLevel: level,
