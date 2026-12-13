@@ -40,17 +40,21 @@ function validTask(task: BiologistTask): boolean {
 }
 
 function validInventory(inventory: InventoryEntry[]): boolean {
-  return Array.isArray(inventory) && inventory.every(item =>
-    Boolean(item && typeof item.id === 'string' && item.id.trim() &&
-      typeof item.name === 'string' && item.name.trim() &&
-      ['game-balance', 'wiki', 'server-proto'].includes(item.source) &&
-      Number.isSafeInteger(item.quantity) && item.quantity > 0 &&
-      (item.vnum === undefined || (Number.isSafeInteger(item.vnum) && item.vnum > 0)) &&
-      (item.refineLevel === undefined || (Number.isSafeInteger(item.refineLevel) && item.refineLevel >= 0 && item.refineLevel <= 9)) &&
-      (item.expiresAt === undefined || (Number.isSafeInteger(item.expiresAt) && item.expiresAt > 0)) &&
-      (item.dragonSoulAdditionalApplies === undefined || (Array.isArray(item.dragonSoulAdditionalApplies) &&
-        item.dragonSoulAdditionalApplies.every(apply => Boolean(apply && typeof apply.type === 'string' && Number.isFinite(apply.value)))))) &&
-    new Set(inventory.map(item => item.id)).size === inventory.length;
+  if (!Array.isArray(inventory)) return false;
+  const valid = inventory.every(item => {
+    if (!item || typeof item.id !== 'string' || !item.id.trim() ||
+        typeof item.name !== 'string' || !item.name.trim() ||
+        !['game-balance', 'wiki', 'server-proto'].includes(item.source) ||
+        !Number.isSafeInteger(item.quantity) || item.quantity <= 0) return false;
+    if (item.vnum !== undefined && (!Number.isSafeInteger(item.vnum) || item.vnum <= 0)) return false;
+    if (item.refineLevel !== undefined && (!Number.isSafeInteger(item.refineLevel) || item.refineLevel < 0 || item.refineLevel > 9)) return false;
+    if (item.expiresAt !== undefined && (!Number.isSafeInteger(item.expiresAt) || item.expiresAt <= 0)) return false;
+    if (item.dragonSoulAdditionalApplies !== undefined &&
+        (!Array.isArray(item.dragonSoulAdditionalApplies) ||
+         !item.dragonSoulAdditionalApplies.every(apply => Boolean(apply && typeof apply.type === 'string' && Number.isFinite(apply.value))))) return false;
+    return true;
+  });
+  return valid && new Set(inventory.map(item => item.id)).size === inventory.length;
 }
 
 function validProgress(progress: BiologistSave): boolean {
