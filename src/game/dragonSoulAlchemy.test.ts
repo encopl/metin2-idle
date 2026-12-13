@@ -212,4 +212,22 @@ describe('Smocza Alchemia', () => {
     expect(inventory[1].quantity).toBe(-2);
   });
 
+
+  it('preserves malformed stone stacks during successful class refinement', () => {
+    const malformed = [
+      { id: 'fractional', name: 'Nieprawidłowy Diament', quantity: 1.5, source: 'server-proto' as const, vnum: 110000 },
+      { id: 'negative', name: 'Nieprawidłowy Diament', quantity: -2, source: 'server-proto' as const, vnum: 110000 }
+    ];
+    const valid = Array.from({ length: 15 }, (_, index) => ({
+      id: `valid-${index}`, name: 'Surowy Diament', quantity: 1,
+      source: 'server-proto' as const, vnum: 110000
+    }));
+    const result = refineDragonSoulGrade([...malformed, ...valid], 'valid-0', 30000, () => 0.75);
+    expect(result.result).toMatchObject({ type: 'diamond', grade: 1 });
+    expect(result.inventory.find(item => item.id === 'fractional')?.quantity).toBe(1.5);
+    expect(result.inventory.find(item => item.id === 'negative')?.quantity).toBe(-2);
+    expect(result.inventory.filter(item => item.id.startsWith('valid-'))).toHaveLength(0);
+    expect(result.inventory.some(item => item.vnum === 111000)).toBe(true);
+  });
+
 });
