@@ -19,6 +19,46 @@ describe('Smocza Alchemia', () => {
   });
 
 
+  it('dekoduje wszystkie poprawne kombinacje VNUM typu, jakości, stopnia, siły i wariantu', () => {
+    for (const type of DRAGON_SOUL_TYPES) {
+      for (let grade = 0; grade < DRAGON_SOUL_GRADES.length; grade++) {
+        for (let step = 0; step < 5; step++) {
+          for (let strength = 0; strength <= 6; strength++) {
+            for (let variant = 0; variant < 10; variant++) {
+              const vnum = type.baseVnum + DRAGON_SOUL_GRADES[grade].vnumOffset + step * 100 + strength * 10 + variant;
+              expect(dragonSoulStoneForVnum(vnum)).toMatchObject({
+                type: type.id, grade, step, strength, variant, vnum
+              });
+            }
+          }
+          for (let invalidStrength = 7; invalidStrength <= 9; invalidStrength++) {
+            const vnum = type.baseVnum + DRAGON_SOUL_GRADES[grade].vnumOffset + step * 100 + invalidStrength * 10;
+            expect(dragonSoulStoneForVnum(vnum)).toBeNull();
+          }
+        }
+      }
+    }
+  });
+
+  it('ma kompletne i bezpieczne tabele siły dla sześciu typów kamieni', () => {
+    expect(DRAGON_SOUL_WEIGHT_TABLES).toHaveLength(5);
+    for (const gradeTable of DRAGON_SOUL_WEIGHT_TABLES) {
+      expect(gradeTable).toHaveLength(5);
+      for (const stepTable of gradeTable) {
+        expect(stepTable).toHaveLength(7);
+        for (const weight of stepTable) {
+          expect(Number.isSafeInteger(weight) && weight >= 0).toBe(true);
+        }
+      }
+    }
+    expect(DRAGON_SOUL_STRENGTH_MATERIALS).toHaveLength(3);
+    for (const material of DRAGON_SOUL_STRENGTH_MATERIALS) {
+      expect(material.chances).toHaveLength(6);
+      expect(material.chances.every(chance => Number.isFinite(chance) && chance >= 0 && chance <= 100)).toBe(true);
+    }
+  });
+
+
   it('honors WeightTables for whether the next strength can be attempted', () => {
     expect(DRAGON_SOUL_WEIGHT_TABLES[4][4][6]).toBe(120);
     expect(canRefineDragonSoulStrength(dragonSoulStoneForVnum(110127)!)).toBe(true);
