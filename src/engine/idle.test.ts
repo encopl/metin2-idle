@@ -2551,6 +2551,29 @@ describe('łączenie dropów w ekwipunku', () => {
     expect(mobRaceDamageBonus(reward.character, { raceBonus: 'APPLY_ATTBONUS_UNDEAD' })).toBe(10);
   });
 
+  it('przedłuża aktywne Błogosławieństwo Łowcy o kolejne siedem dni zamiast nadpisywać pozostały czas', () => {
+    const now = 1_800_000_000_000;
+    const expedition = startExpedition(character(), 'Polowanie', 1800, now, 'hunt').expedition!;
+    const existing = character({
+      timedExpeditionBuffs: [
+        { id: 'hunters-appearance', name: 'Błogosławieństwo Łowcy (7 dni)', expiresAt: now + 2 * 24 * 60 * 60 * 1000, maxHp: 2000, monsterDamagePercent: 10 },
+        { id: 'other-buff', name: 'Inny bonus', expiresAt: now + 60_000, maxHp: 100, monsterDamagePercent: 1 }
+      ]
+    });
+    let roll = 0;
+    const reward = applyExpeditionBonusReward(existing, expedition, now, () => roll++ === 0 ? 0.19 : 0.99);
+    expect(reward.reward).toBe('Błogosławieństwo Łowcy (7 dni)');
+    expect(reward.character.timedExpeditionBuffs).toHaveLength(2);
+    expect(reward.character.timedExpeditionBuffs).toContainEqual(expect.objectContaining({
+      id: 'hunters-appearance',
+      expiresAt: now + 9 * 24 * 60 * 60 * 1000,
+      maxHp: 2000,
+      monsterDamagePercent: 10
+    }));
+    expect(reward.character.timedExpeditionBuffs).toContainEqual(expect.objectContaining({ id: 'other-buff' }));
+    expect(existing.timedExpeditionBuffs?.[0].expiresAt).toBe(now + 2 * 24 * 60 * 60 * 1000);
+  });
+
   it('nie zużywa Skrzyni Zwierzaka przy nieprawidłowym losowaniu', () => {
     const initial = character({ inventory: [{ id: 'invalid-roll-chest', name: 'Skrzynia Zwierzaka', quantity: 2, source: 'game-balance' }] });
     const result = openPetChest(initial, 'invalid-roll-chest', 1_000_000, () => Number.NaN);
