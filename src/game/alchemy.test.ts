@@ -111,16 +111,16 @@ describe('Dragon Soul alchemy', () => {
   it('applies the elemental resistance paired with each Dragon Soul type', () => {
     const now = 5000;
     const inventory: InventoryEntry[] = [
-      { id: 'diamond', name: 'Diament', quantity: 1, source: 'server-proto', vnum: 110000 },
-      { id: 'ruby', name: 'Rubin', quantity: 1, source: 'server-proto', vnum: 120000 },
-      { id: 'jade', name: 'Jadeit', quantity: 1, source: 'server-proto', vnum: 130000 },
-      { id: 'sapphire', name: 'Szafir', quantity: 1, source: 'server-proto', vnum: 140000 },
-      { id: 'garnet', name: 'Granat', quantity: 1, source: 'server-proto', vnum: 150000 },
-      { id: 'onyx', name: 'Onyks', quantity: 1, source: 'server-proto', vnum: 160000 }
+      { id: 'diamond', name: 'Diament', quantity: 1, source: 'server-proto', vnum: 113000 },
+      { id: 'ruby', name: 'Rubin', quantity: 1, source: 'server-proto', vnum: 123000 },
+      { id: 'jade', name: 'Jadeit', quantity: 1, source: 'server-proto', vnum: 133000 },
+      { id: 'sapphire', name: 'Szafir', quantity: 1, source: 'server-proto', vnum: 143000 },
+      { id: 'garnet', name: 'Granat', quantity: 1, source: 'server-proto', vnum: 153000 },
+      { id: 'onyx', name: 'Onyks', quantity: 1, source: 'server-proto', vnum: 163000 }
     ];
     const equipped = inventory.reduce((save, item) => equipDragonSoul(save, inventory, item.id)!, emptyAlchemySave(now));
     const active = activateDragonSoulSet(equipped, now)!;
-    expect(activeDragonSoulBonuses(active, inventory, now).resistances).toEqual({ ice: 10, fire: 10, wind: 10, earth: 10, lightning: 10, dark: 10 });
+    expect(activeDragonSoulBonuses(active, inventory, now).resistances).toEqual({ ice: 16, fire: 16, wind: 16, earth: 16, lightning: 16, dark: 16 });
   });
 
   it('applies equipped primary bonuses only while the 24-hour wheel is active', () => {
