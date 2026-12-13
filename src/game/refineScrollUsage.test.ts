@@ -83,6 +83,33 @@ describe('używanie zwojów ulepszania', () => {
     expect(attemptScrollRefinement({ ...args, recipe: scrollCollision })).toMatchObject({ ok: false, reason: 'Receptura materiałów koliduje z ulepszanym przedmiotem lub zwojem.' });
   });
 
+  it('rejects duplicate legacy IDs before consuming a target, scroll or materials', () => {
+    const duplicateIds = [
+      ...inventory,
+      { id: 'target', name: 'Drugi przedmiot', quantity: 1, source: 'server-proto' as const, vnum: 777 }
+    ];
+    const result = attemptScrollRefinement({
+      inventory: duplicateIds, targetEntryId: 'target', scrollEntryId: 'scroll',
+      protoItems, scrollProto: { id: 25040, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [0] },
+      recipe, roll: 1, yang: 2_000
+    });
+    expect(result).toMatchObject({ ok: false, reason: 'Ekwipunek zawiera powtórzone identyfikatory przedmiotów.' });
+  });
+
+  it('creates a separate result stack when the existing refined stack is full or has distinct metadata', () => {
+    const fullStack = { id: 'full-result', name: 'Miecz +2', quantity: Number.MAX_SAFE_INTEGER, source: 'server-proto' as const, vnum: 101, refineLevel: 2 };
+    const result = attemptScrollRefinement({
+      inventory: [...inventory, fullStack], targetEntryId: 'target', scrollEntryId: 'scroll',
+      protoItems, scrollProto: { id: 25040, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [0] },
+      recipe, roll: 1, yang: 2_000
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.inventory.find(item => item.id === 'full-result')?.quantity).toBe(Number.MAX_SAFE_INTEGER);
+    expect(result.inventory.filter(item => item.vnum === 101 && item.refineLevel === 2)).toHaveLength(2);
+    expect(result.inventory.find(item => item.id !== 'full-result' && item.vnum === 101)?.quantity).toBe(1);
+  });
+
   it('blokuje użycie zwoju na przedmiocie o tym samym VNUM', () => {
     const result = attemptScrollRefinement({ inventory, targetEntryId: 'scroll', scrollEntryId: 'scroll', protoItems, scrollProto: { id: 25040, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [0] }, recipe, roll: 1, yang: 2000 });
     expect(result).toMatchObject({ ok: false, reason: 'Nie można użyć zwoju na nim samym.' });
