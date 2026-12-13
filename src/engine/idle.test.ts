@@ -3,6 +3,7 @@ import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db'
 import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, startBossFight } from './bosses';
 import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, rollDropGroups, rollMobDrops, rollYangReward, simulate, startExpedition, elapsedSimulationSeconds, expeditionRewards, applyExpeditionBonusReward, openPetChest, IDLE_BALANCE } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
+import { emptyBiologistSave } from '../game/biologist';
 import { dodgeFromDexterity, initialStatus, statusBonuses } from '../game/status';
 
 function character(overrides: Partial<CharacterSave> = {}): CharacterSave {
@@ -196,6 +197,28 @@ describe('bony przebicia, bloku i uniku', () => {
       combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
     });
     expect(simulate(equipped, 3, 3000).hp).toBe(100);
+  });
+});
+
+describe('stałe bonusy Biologa w walce', () => {
+  it('zwiększa atak procentowo i ogranicza obrażenia od potworów', () => {
+    const base = character({ attack: 100 });
+    const progress = emptyBiologistSave();
+    const researched = character({
+      attack: 100,
+      biologist: { ...progress, permanentBonus: { ...progress.permanentBonus, attackPercent: 10, monsterDamageReductionPercent: 10 } }
+    });
+    expect(characterBonuses(researched).attack).toBe(characterBonuses(base).attack + 10);
+    expect(characterBonuses(researched).monsterDamageReductionPercent).toBe(10);
+
+    const target = mob({ hp: 100000, damageMin: 20, damageMax: 20, drops: [] });
+    const combatState = { enemyHp: 100000, playerClock: 0, enemyClock: 2, skillClock: 0, respawn: 0 };
+    const unprotected = simulate(character({ hp: 100, maxHp: 100, attack: 0, targetMob: target, combatState }), 1, 1000);
+    const protectedResult = simulate(character({
+      hp: 100, maxHp: 100, attack: 0, targetMob: target, combatState,
+      biologist: { ...progress, permanentBonus: { ...progress.permanentBonus, monsterDamageReductionPercent: 10 } }
+    }), 1, 1000);
+    expect(protectedResult.hp).toBeGreaterThan(unprotected.hp);
   });
 });
 
