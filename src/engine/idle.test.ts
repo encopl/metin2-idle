@@ -1196,6 +1196,10 @@ describe('walki z bossami', () => {
     expect(mobRaceDamageBonus(fighter, target, 4_000)).toBe(0);
     expect(bossRaceDamageBonus(fighter, targetBoss, activeAt)).toBe(10);
     expect(bossRaceDamageBonus(fighter, targetBoss, 4_000)).toBe(0);
+    const unclassifiedMob = mob({ raceBonus: undefined });
+    const unclassifiedBoss = { ...boss, raceBonus: undefined };
+    expect(mobRaceDamageBonus(fighter, unclassifiedMob, activeAt)).toBe(10);
+    expect(bossRaceDamageBonus(fighter, unclassifiedBoss, activeAt)).toBe(10);
   });
 
   it('rzeczywiście zwiększa obrażenia w symulacji walki z bossem po założeniu bonusu rasowego', () => {
