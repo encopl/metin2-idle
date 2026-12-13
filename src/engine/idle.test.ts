@@ -2729,13 +2729,14 @@ describe('hunt target advisor', () => {
         weapon: { vnum: 10, name: 'Miecz', slot: 'weapon', weaponType: 'WEAPON_SWORD', applies: [{ type: 'APPLY_ATTBONUS_UNDEAD', value: 50 }], values: [] }
       }
     });
-    const [plain, resistant, undead] = rankHuntTargets(player, [
+    const recommendations = rankHuntTargets(player, [
       { id: 20, name: 'Zwykły', level: 30, hp: 1000, damageMin: 0, damageMax: 0, defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null, type: 'NPC' },
       { id: 21, name: 'Odporny na miecze', level: 30, hp: 1000, damageMin: 0, damageMax: 0, defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null, type: 'NPC', resistances: { sword: 50 } },
       { id: 22, name: 'Nieumarły', level: 30, hp: 1000, damageMin: 0, damageMax: 0, defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null, raceFlags: 'UNDEAD', type: 'MONSTER' }
     ]);
-    expect(resistant.estimatedKillSeconds).toBeCloseTo(plain.estimatedKillSeconds * 2);
-    expect(undead.estimatedKillSeconds).toBeCloseTo(plain.estimatedKillSeconds / 1.5);
+    const killTime = (id: number) => recommendations.find(row => row.mob.id === id)!.estimatedKillSeconds;
+    expect(killTime(21)).toBeCloseTo(killTime(20) * 2);
+    expect(killTime(22)).toBeCloseTo(killTime(20) / 1.5);
   });
 
   it('accounts for monster HP regeneration when estimating kill time', () => {
