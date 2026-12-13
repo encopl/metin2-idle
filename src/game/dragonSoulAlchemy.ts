@@ -29,7 +29,7 @@ export function dragonSoulStoneForVnum(vnum: number | undefined): DragonSoulSton
   for (const type of DRAGON_SOUL_TYPES) {
     for (const grade of DRAGON_SOUL_GRADES) {
       const gradeBaseVnum = type.baseVnum + grade.vnumOffset;
-      if (vnum >= gradeBaseVnum && vnum <= gradeBaseVnum + 999) {
+      if (vnum >= gradeBaseVnum && vnum <= gradeBaseVnum + 499) {
         const suffix = vnum - gradeBaseVnum;
         const step = Math.floor(suffix / 100);
         const strength = Math.floor((suffix % 100) / 10);
