@@ -213,7 +213,8 @@ export function refineDragonSoulGrade(
     inventory, entryId, yang, protectedEntryIds, rule,
     (candidate, stone) => candidate.type === stone.type && candidate.grade === stone.grade,
     (stone, grade) => DRAGON_SOUL_TYPES.find(type => type.id === stone.type)!.baseVnum + grade * 1_000 + stone.step * 100 + stone.strength * 10 + stone.variant,
-    random
+    random,
+    now
   );
 }
 
