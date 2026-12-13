@@ -135,6 +135,11 @@ describe('walidacja losowań dropu', () => {
     expect(result.inventory).toEqual([]);
   });
 
+  it('pomija grupę limit przy nieprawidłowym wyniku generatora', () => {
+    const group = { type: 'limit' as const, killDrop: null, levelLimit: 1, entries: [entry] };
+    expect(rollDropGroups([], [group], 1, () => Number.POSITIVE_INFINITY).dropped).toEqual([]);
+  });
+
   it('odrzuca nieprawidłowy rzut uruchamiający grupę kill', () => {
     const group = { type: 'kill' as const, killDrop: 1, entries: [entry] };
     expect(rollDropGroups([], [group], 1, () => Number.NaN).dropped).toEqual([]);
