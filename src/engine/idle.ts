@@ -722,7 +722,7 @@ export const PET_CHEST_BOCZUS_DROP_CHANCE = 0.10;
 export { PET_CHEST_TOTAL_DROP_CHANCE };
 
 export function openPetChest(c: CharacterSave, chestEntryId: string, at: number, random = Math.random): { character: CharacterSave; reward: string | null } {
-  const chest = c.inventory.find(item => item.id === chestEntryId && item.name === 'Skrzynia Zwierzaka' && item.quantity > 0);
+  const chest = c.inventory.find(item => item.id === chestEntryId && item.name === 'Skrzynia Zwierzaka' && Number.isSafeInteger(item.quantity) && item.quantity > 0);
   if (!chest) return { character: c, reward: null };
   const inventory = c.inventory.map(item => item.id === chest.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
   const companion = rollCompanion(random());
