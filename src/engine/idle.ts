@@ -4,7 +4,7 @@ import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecializatio
 import { statusBonuses } from '../game/status';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
 import { isUnavailableItemVnum } from '../game/itemRules';
-import { isDemonTowerMob, rollDemonMemorialDrop } from '../game/specialMaterialDrops';
+import { rollDemonMemorialDrop } from '../game/specialMaterialDrops';
 import { rollCompanion, PET_CHEST_TOTAL_DROP_CHANCE } from '../game/companions';
 import { activeDragonSoulBonuses, autoConvertDragonSoulFragments, type AlchemySave } from '../game/alchemy';
 
