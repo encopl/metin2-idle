@@ -11,6 +11,7 @@ export interface BossDropTableRow {
   mobId: number | null;
   type: string | null;
   killDrop: number | null;
+  levelLimit?: number;
   entries: MobDropEntry[];
 }
 
@@ -33,13 +34,14 @@ export function enrichBossesWithProto<T extends BossRecord>(
   });
 }
 
-/** Joins server drop groups to bosses by exact mob_proto VNUM; unsupported group types are intentionally ignored. */
+/** Joins server drop groups to bosses by exact mob_proto VNUM, retaining level-gated groups. */
 export function enrichBossesWithDropTables(bosses: BossRecord[], rows: BossDropTableRow[]): BossRecord[] {
   const groupsByMob = new Map<number, MobDropGroup[]>();
   for (const row of rows) {
-    if (!Number.isSafeInteger(row.mobId) || row.mobId === null || (row.type !== 'drop' && row.type !== 'kill')) continue;
+    if (!Number.isSafeInteger(row.mobId) || row.mobId === null || (row.type !== 'drop' && row.type !== 'kill' && row.type !== 'limit')) continue;
+    if (row.type === 'limit' && (!Number.isSafeInteger(row.levelLimit) || (row.levelLimit ?? -1) < 0)) continue;
     const groups = groupsByMob.get(row.mobId) ?? [];
-    groups.push({ type: row.type, killDrop: row.killDrop, entries: Array.isArray(row.entries) ? row.entries.filter(entry => !isUnavailableItemVnum(entry.itemVnum)) : [] });
+    groups.push({ type: row.type, killDrop: row.killDrop, levelLimit: row.type === 'limit' ? row.levelLimit : undefined, entries: Array.isArray(row.entries) ? row.entries.filter(entry => !isUnavailableItemVnum(entry.itemVnum)) : [] });
     groupsByMob.set(row.mobId, groups);
   }
   return bosses.map(boss => {
@@ -313,7 +315,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
     if (fight.bossHp <= 0) {
       n.kills++; n.yang = Math.max(0, n.yang + boss.yang!); n = grantBossExp(n, boss.exp!, at);
       n.bossCooldowns![boss.id] = at + BOSS_RESPAWN_MS; n.activeBossFight = null;
-      const loot = rollDropGroups(n.inventory, boss.drops ?? []);
+      const loot = rollDropGroups(n.inventory, boss.drops ?? [], n.level);
       n.inventory = loot.inventory;
       const scrollLoot = rollRefineScrollDrop(n.inventory, {
         source: 'boss',
