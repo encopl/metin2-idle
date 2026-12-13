@@ -123,3 +123,19 @@ describe('scalanie stosów ekwipunku', () => {
     expect(() => addInventoryUnitSafely([], { ...base, dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: Number.NaN }] })).toThrow();
   });
 });
+
+
+it('preserves malformed duplicate stacks when a separate valid stack is merged', () => {
+  const valid = { id: 'valid', name: 'Miecz', quantity: 2, source: 'server-proto' as const, vnum: 10, refineLevel: 0 };
+  const malformed = [
+    { ...valid, id: 'zero', quantity: 0 },
+    { ...valid, id: 'fraction', quantity: 1.5 },
+    { ...valid, id: 'negative', quantity: -2 },
+    { ...valid, id: 'unsafe', quantity: Number.MAX_SAFE_INTEGER + 1 }
+  ];
+  const result = addInventoryItem([valid, ...malformed], { ...valid, id: 'incoming', quantity: 3 });
+  expect(result).toHaveLength(5);
+  expect(result[0]).toMatchObject({ id: 'valid', quantity: 5 });
+  expect(result.slice(1).map(item => item.id)).toEqual(['zero', 'fraction', 'negative', 'unsafe']);
+  expect(result.slice(1).map(item => item.quantity)).toEqual([0, 1.5, -2, Number.MAX_SAFE_INTEGER + 1]);
+});
