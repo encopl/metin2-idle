@@ -64,7 +64,7 @@ const consumeVnum = (inventory: InventoryEntry[], vnum: number, quantity: number
   if (available < quantity) return null;
   let remaining = quantity;
   return inventory.flatMap(item => {
-    if (item.vnum !== vnum || item.expiresAt !== undefined || item.dragonSoulAdditionalApplies?.length || !Number.isSafeInteger(item.quantity) || item.quantity <= 0 || remaining <= 0) return [item];
+    if (item.vnum !== vnum || (vnum !== DRAGON_SOUL_FRAGMENT_VNUM && item.expiresAt !== undefined) || (item.refineLevel ?? 0) !== 0 || item.dragonSoulAdditionalApplies?.length || !Number.isSafeInteger(item.quantity) || item.quantity <= 0 || remaining <= 0) return [item];
     const used = Math.min(item.quantity, remaining);
     remaining -= used;
     return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
@@ -103,7 +103,7 @@ export function autoConvertDragonSoulFragments(
   const consumed = bundles * DRAGON_SOUL_FRAGMENTS_PER_COR;
   let toRemove = consumed;
   const next = valid.flatMap(item => {
-    if (item.vnum !== DRAGON_SOUL_FRAGMENT_VNUM || item.dragonSoulAdditionalApplies?.length || !Number.isSafeInteger(item.quantity) || item.quantity <= 0 || toRemove <= 0) return [item];
+    if (item.vnum !== DRAGON_SOUL_FRAGMENT_VNUM || (item.refineLevel ?? 0) !== 0 || item.dragonSoulAdditionalApplies?.length || !Number.isSafeInteger(item.quantity) || item.quantity <= 0 || toRemove <= 0) return [item];
     const used = Math.min(item.quantity, toRemove);
     toRemove -= used;
     return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
