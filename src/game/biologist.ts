@@ -40,7 +40,7 @@ export function turnInBiologistItem(input: { level: number; inventory: Inventory
   const roll = input.random?.() ?? Math.random(); if (!Number.isFinite(roll) || roll < 0 || roll >= 1) return fail('invalid-task');
   const accepted = roll < task.acceptanceChance / 100;
   const next: BiologistSave = { ...progress, taskId: task.id, acceptedCount: progress.taskId === task.id ? progress.acceptedCount : 0, completedTaskIds: [...progress.completedTaskIds], permanentBonus: { ...progress.permanentBonus } };
-  if (!accepted) { next.nextAttemptAt = now + task.cooldownMs; return { ok: true, inventory, progress: next, accepted: false, completed: false, chance }; }
+  if (!accepted) { next.nextAttemptAt = 0; return { ok: true, inventory, progress: next, accepted: false, completed: false, chance }; }
   next.acceptedCount += 1; const completed = next.acceptedCount >= task.requiredCount;
   if (completed && task.completionItemVnum !== undefined) { next.awaitingCompletionItem = true; next.nextAttemptAt = 0; }
   else if (completed) { next.completedTaskIds.push(task.id); next.taskId = null; next.acceptedCount = 0; next.nextAttemptAt = 0; for (const key of ['attack', 'defense', 'maxHp', 'maxMp', 'moveSpeedPercent', 'attackSpeedPercent'] as const) next.permanentBonus[key] += task.reward[key] ?? 0; }
