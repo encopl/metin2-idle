@@ -401,8 +401,8 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
           c = grantExp(c, enemy.exp, t);
           c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}: +${enemy.exp} EXP, +${yangReward} Yang.`, 'reward', t);
         }
-        if (!overleveled && c.targetMob && (c.targetMob.drops?.length || isDemonTowerMob(c.targetMob.id))) {
-          const result = rollMobDrops(c.inventory, c.targetMob, c.level);
+        if (!overleveled && c.targetMob) {
+          const result = rollMobDrops(c.inventory, c.targetMob, c.level, Math.random, Math.random, t);
           c.inventory = result.inventory;
           if (result.dropped.length) {
             const summary = result.dropped.map(item => `${item.name} ×${item.quantity}`).join(', ');
