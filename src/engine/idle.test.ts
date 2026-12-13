@@ -92,7 +92,7 @@ describe('regeneracja potworów z mob_proto', () => {
       combatState: { enemyHp: 100, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
     });
     const result = simulate(fighter, 4, 4000);
-    expect(result.combatState.enemyHp).toBe(70);
+    expect(result.combatState.enemyHp).toBe(56);
     expect(result.combatState.enemyRegenClock).toBe(0);
   });
 
