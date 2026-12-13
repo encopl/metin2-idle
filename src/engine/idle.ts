@@ -567,12 +567,19 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
   }
   return c;
 }
-function grantExp(c: CharacterSave, amount: number, at: number): CharacterSave {
+export function grantExp(c: CharacterSave, amount: number, at: number): CharacterSave {
   let next = { ...c, exp: c.exp + amount };
+  const previousLevel = next.level;
   while (next.exp >= expNeeded(next.level)) {
     next.exp -= expNeeded(next.level); next.level++; next.skillPoints = Math.min(119, next.skillPoints + 1);
     next.maxHp += 12; next.hp = next.maxHp + characterBonuses(next).maxHp; next.magicAttack += 2; next.magicDefense += 1; next.maxMp += IDLE_BALANCE.mpPerLevel; next.mp = Math.min(next.maxMp + characterBonuses(next).maxMp, next.mp + IDLE_BALANCE.mpPerLevel); next.statusPoints = Math.min(270, next.statusPoints + (next.level <= 90 ? 3 : 0)); next.attack += 2; next.defense += 1;
     next.battleLog = addLog(next.battleLog, `Awans na poziom ${next.level}! Statystyki wzrosły.`, 'level', at);
+  }
+  if (previousLevel < 30 && next.level >= 30) {
+    const converted = autoConvertDragonSoulFragments(next.inventory, next.alchemy, next.level, at);
+    next.inventory = converted.inventory;
+    next.alchemy = converted.alchemy;
+    if (converted.corCreated > 0) next.battleLog = addLog(next.battleLog, `Smocza Alchemia: automatycznie utworzono ${converted.corCreated} Cor Draconis z odłamków.`, 'loot', at);
   }
   return next;
 }
