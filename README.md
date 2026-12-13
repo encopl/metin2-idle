@@ -164,6 +164,10 @@ The current checked-in Metin2DB data is a four-record verified sample only. See 
 W `docs/drop-mechanics-tmp4.md` opisano semantykę `Type=drop`, `Type=kill` i `Type=limit` potwierdzoną w kodzie TMP4. Silnik wykonuje te trzy typy w neutralnym modelu bez modyfikatorów premium, eventów i tabel różnicy poziomów; nie jest to pełna emulacja serwera. Wpisy z nieznanym typem lub bez dopasowania VNUM pozostają nieaktywne. Dane TMP4 nie są oficjalną bazą Gameforge PL.
 
 
+## Audyt ekonomii Yang
+
+W `docs/yang-economy-audit.md` zestawiono źródła Yang z normalnego polowania i bossów, nagrody wypraw oraz oczekiwany koszt autorskiego ulepszania +0–+9. Audyt potwierdza, że wielomilionowe rekordy należą do bossów/królów wyłączonych ze zwykłego wyboru celu; wartości źródłowe pozostawiono bez zmian.
+
 ## Audyt ulepszania przedmiotów TMP4
 
 Dodano bezpieczny podgląd kolejnego poziomu ulepszania na podstawie pól `refine` i `refineSet` w item_proto. W zaimportowanym katalogu 2 724 przedmioty wskazują istniejący kolejny VNUM. W chwili wykonania audytu nie aktywowano jeszcze ulepszania: snapshot nie zawierał tabeli SQL `refine_proto`, która definiuje materiały, koszt Yang i prawdopodobieństwo. Późniejszy etap dodał jawny balans Idle oparty na Yang, bez fikcyjnych materiałów. Szczegóły audytu: `docs/refinement-audit-tmp4.md`.
