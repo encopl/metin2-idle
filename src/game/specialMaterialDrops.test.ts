@@ -25,6 +25,18 @@ describe('drop Pamiątki Po Demonie', () => {
     expect(rollDemonMemorialDrop([], 1137, random).dropped).toHaveLength(0);
   });
 
+  it('does not overflow or merge memorial drops into malformed legacy stacks', () => {
+    const inventory = [
+      { id: 'full', name: 'Pamiątka Po Demonie', quantity: Number.MAX_SAFE_INTEGER, source: 'server-proto' as const, vnum: DEMON_MEMORIAL_VNUM },
+      { id: 'fraction', name: 'Pamiątka Po Demonie', quantity: 1.5, source: 'server-proto' as const, vnum: DEMON_MEMORIAL_VNUM }
+    ];
+    const result = rollDemonMemorialDrop(inventory, 1001, () => 0);
+    expect(result.inventory).toHaveLength(3);
+    expect(result.inventory.find(item => item.id === 'full')?.quantity).toBe(Number.MAX_SAFE_INTEGER);
+    expect(result.inventory.find(item => item.id === 'fraction')?.quantity).toBe(1.5);
+    expect(result.inventory.find(item => item.id !== 'full' && item.id !== 'fraction')?.quantity).toBe(1);
+  });
+
   it('łączy drop ze stosem +0 i nie narusza ulepszonych stosów', () => {
     const inventory = [
       { id: 'base', name: 'Pamiątka Po Demonie', quantity: 2, source: 'server-proto' as const, vnum: DEMON_MEMORIAL_VNUM, refineLevel: 0 },
