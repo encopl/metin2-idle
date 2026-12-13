@@ -940,7 +940,7 @@ describe('walki z bossami', () => {
     const baseline = simulateBossFight(makeFighter(6), target, 2, 3000);
     const stronger = simulateBossFight(makeFighter(16), target, 2, 3000);
     const damageText = (result: CharacterSave) => result.battleLog.map(event => event.text).filter(text => text.includes('Zadajesz bossowi')).at(-1);
-    const damageValue = (result: CharacterSave) => Number(damageText(result)?.match(/(\\d+) obrażeń/)?.[1] ?? 0);
+    const damageValue = (result: CharacterSave) => Number(damageText(result)?.match(/([0-9]+) obrażeń/)?.[1] ?? 0);
     expect(damageValue(baseline)).toBeGreaterThan(0);
     expect(damageValue(stronger)).toBeGreaterThan(damageValue(baseline));
   });
