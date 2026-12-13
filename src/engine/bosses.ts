@@ -245,12 +245,15 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
     if (loot.dropped.length) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🎁 Zdobyto: ${loot.dropped.map(item => `${item.name} ×${item.quantity}`).join(', ')}.`, kind: 'loot' as const }].slice(-30);
     if (scrollLoot.dropped.length) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `📜 Zdobyto: ${scrollLoot.dropped[0].name} ×1.`, kind: 'loot' as const }].slice(-30);
   };
+  const seconds = Number.isFinite(elapsedSeconds)
+    ? Math.max(0, Math.min(IDLE_BALANCE.offlineCapSeconds, Math.floor(elapsedSeconds)))
+    : 0;
   const activeSkill = skillForSpecialization(n.specializationId);
   const activeSkills = skillsForSpecialization(n.specializationId);
   fight.skillClocks ??= {};
   if (activeSkill && fight.skillClocks[activeSkill.id] === undefined) fight.skillClocks[activeSkill.id] = fight.skillClock ?? 0;
-  for (let sec = 0; sec < Math.max(0, Math.min(28800, Math.floor(elapsedSeconds))); sec++) {
-    const at = now - (Math.max(0, Math.floor(elapsedSeconds)) - sec - 1) * 1000;
+  for (let sec = 0; sec < seconds; sec++) {
+    const at = now - (seconds - sec - 1) * 1000;
     if (!n.activeBossFight) break;
     const effectiveMaxHp = n.maxHp + characterBonuses(n, at).maxHp;
     if (n.hp > effectiveMaxHp) n.hp = effectiveMaxHp;
