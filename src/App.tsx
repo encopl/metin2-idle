@@ -881,12 +881,12 @@ export default function App() {
         ...Object.values(character.equipment ?? {}).filter((item): item is EquippedItem => item !== null && item !== undefined).map(item => item.vnum)
       ])].flatMap(vnum => {
         const item = protoItems.find(row => row.id === vnum);
-        if (!hasRefinePath(item)) return [];
+        if (!item || !hasRefinePath(item)) return [];
         const chain: ProtoItem[] = [item];
         const visited = new Set<number>([item.id]);
         let cursor: ProtoItem | undefined = item;
         let issue: string | null = null;
-        while (cursor && hasRefinePath(cursor)) {
+        while (cursor && typeof cursor.refine === 'number' && cursor.refine > 0 && cursor.refine !== cursor.id && typeof cursor.refineSet === 'number' && cursor.refineSet > 0) {
           const current: ProtoItem = cursor;
           if (visited.has(current.refine as number)) { issue = 'Wykryto cykl w łańcuchu VNUM'; break; }
           const nextItem: ProtoItem | undefined = protoItems.find(row => row.id === current.refine && row.type === current.type);
