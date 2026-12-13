@@ -1282,7 +1282,7 @@ describe('łączenie dropów w ekwipunku', () => {
     expect(reward.character.timedExpeditionBuffs?.[0]).toMatchObject({
       maxHp: 2000, monsterDamagePercent: 10, expiresAt: now + 7 * 24 * 60 * 60 * 1000
     });
-    expect(characterBonuses(reward.character).maxHp).toBe(2000);
+    expect(characterBonuses(reward.character).maxHp - characterBonuses(character()).maxHp).toBe(2000);
     expect(mobRaceDamageBonus(reward.character, { raceBonus: 'APPLY_ATTBONUS_UNDEAD' })).toBe(10);
   });
 
