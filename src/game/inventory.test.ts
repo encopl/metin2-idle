@@ -23,6 +23,16 @@ describe('scalanie stosów ekwipunku', () => {
     expect(next[0]).toMatchObject({ id: 'base', quantity: 8, refineLevel: 0 });
   });
 
+  it('preserves same-VNUM items with a different name or source', () => {
+    const wiki = { ...base, id: 'wiki-item', name: 'Miecz z Wiki', source: 'wiki' as const, quantity: 2 };
+    const gameBalance = { ...base, id: 'balance-item', name: 'Miecz', source: 'game-balance' as const, quantity: 3 };
+    const incoming = { ...base, id: 'incoming', quantity: 4 };
+    const result = addInventoryItem([wiki, gameBalance], incoming);
+    expect(result).toHaveLength(2);
+    expect(result.find(item => item.id === 'wiki-item')).toMatchObject({ name: 'Miecz z Wiki', source: 'wiki', quantity: 2 });
+    expect(result.find(item => item.id === 'balance-item')).toMatchObject({ name: 'Miecz', source: 'game-balance', quantity: 7 });
+  });
+
   it('nie scala Smoczych Kamieni z różnymi dodatkowymi bonusami', () => {
     const diamond = { id: 'diamond-a', name: 'Antyczny Smoczy Diament', quantity: 1, source: 'server-proto' as const, vnum: 113000, dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 10 }] };
     const different = { ...diamond, id: 'diamond-b', dragonSoulAdditionalApplies: [{ type: 'DODGE', value: 10 }] };
