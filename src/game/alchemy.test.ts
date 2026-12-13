@@ -320,6 +320,10 @@ describe('Cor Draconis invalid-roll protection', () => {
     const inventory = [{ id: 'boss-cor', name: BOSS_COR_DRACONIS_NAME, quantity: 2, source: 'game-balance' as const }];
     const result = openBossCor(inventory, () => 1);
     expect(result).toMatchObject({ ok: false, reason: 'invalid-roll', inventory });
+
+    const sequence = [0.2, 0.1, 0.1, Number.NaN];
+    const invalidApplyRoll = openBossCor(inventory, () => sequence.shift() ?? 0);
+    expect(invalidApplyRoll).toMatchObject({ ok: false, reason: 'invalid-roll', inventory });
   });
 
   it('does not use expired Cor or fragment stacks as permanent alchemy materials', () => {
