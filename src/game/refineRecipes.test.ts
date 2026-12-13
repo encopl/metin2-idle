@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { attemptImportedRefinement, consumeRefineMaterials, copyRefinementMetadata, findRefineRecipe, hasUniqueInventoryIds, loadRefineRecipes, validateRefineRecipe } from './refineRecipes';
+import { attemptImportedRefinement, consumeRefineMaterials, copyRefinementMetadata, findRefineRecipe, hasUniqueInventoryIds, isVerifiedRefineRecipeSource, loadRefineRecipes, validateRefineRecipe } from './refineRecipes';
 
 const sqlRow = {
   id: 12, material_count: 2, cost: 1000, prob: 75,
@@ -153,5 +153,16 @@ describe('zachowanie metadanych ulepszanego przedmiotu', () => {
     expect(metadata.dragonSoulAdditionalApplies).not.toBe(source.dragonSoulAdditionalApplies);
     expect(metadata.dragonSoulAdditionalApplies?.[0]).not.toBe(source.dragonSoulAdditionalApplies[0]);
     expect(copyRefinementMetadata({})).toEqual({});
+  });
+});
+
+
+describe('aktywacja zaimportowanych receptur', () => {
+  it('wymaga jawnego statusu verified dla źródła serwerowego', () => {
+    expect(isVerifiedRefineRecipeSource({ status: 'verified', records: [] })).toBe(true);
+    expect(isVerifiedRefineRecipeSource({ status: 'imported_unverified_gameplay', records: [sqlRow] })).toBe(false);
+    expect(isVerifiedRefineRecipeSource({ status: 'no_verified_refine_proto', records: [] })).toBe(false);
+    expect(isVerifiedRefineRecipeSource([sqlRow])).toBe(false);
+    expect(isVerifiedRefineRecipeSource(null)).toBe(false);
   });
 });
