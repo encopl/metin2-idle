@@ -114,3 +114,7 @@
 .achievement-claim{margin-top:8px;padding:7px 12px;font-size:12px}
 
 .achievement-claim-all{margin:12px 0 4px}
+
+.achievement-item-preview{display:block;margin-top:5px;color:var(--muted,#999);font-size:11px;line-height:1.45}
+.achievement-choice-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.achievement-choice-list .achievement-claim{margin-top:0;max-width:100%;white-space:normal;text-align:left}
