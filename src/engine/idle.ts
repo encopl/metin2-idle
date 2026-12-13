@@ -405,6 +405,8 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
   const offline = seconds > 8;
   for (let s = 0; s < seconds; s++) {
     const t = now - (seconds - s) * 1000;
+    const effectiveMaxHp = c.maxHp + characterBonuses(c, t).maxHp;
+    if (c.hp > effectiveMaxHp) c.hp = effectiveMaxHp;
     if (!c.activeBossFight) {
       state.mpRegenClock = (state.mpRegenClock ?? 0) + 1;
       if (state.mpRegenClock >= IDLE_BALANCE.mpRegenEvery) {
