@@ -24,7 +24,10 @@ export function emptyCampaignSave(): CampaignSave {
 
 export function currentCampaignChapter(save: CampaignSave | null | undefined, level: number): CampaignChapter | null {
   const state = save ?? emptyCampaignSave();
-  if (!Number.isSafeInteger(level) || level < 1) return null;
+  if (!Number.isSafeInteger(level) || level < 1 || !Array.isArray(state.completedChapterIds) ||
+      !state.completedChapterIds.every(id => typeof id === 'string') ||
+      !Number.isSafeInteger(state.progress) || state.progress < 0 ||
+      !(state.activeChapterId === null || typeof state.activeChapterId === 'string')) return null;
   return CAMPAIGN_CHAPTERS.find(chapter =>
     !state.completedChapterIds.includes(chapter.id) &&
     (!chapter.levelRequired || level >= chapter.levelRequired)
@@ -37,8 +40,7 @@ export function recordCampaignKill(
 ): { save: CampaignSave; completed: CampaignChapter | null; chapter: CampaignChapter | null } {
   const state = save ?? emptyCampaignSave();
   const chapter = currentCampaignChapter(state, level);
-  if (!chapter || !Number.isSafeInteger(state.progress) || state.progress < 0 ||
-      state.progress >= chapter.requiredKills || !Array.isArray(state.completedChapterIds)) {
+  if (!chapter || state.progress >= chapter.requiredKills) {
     return { save: state, completed: null, chapter };
   }
   const progress = state.progress + 1;
