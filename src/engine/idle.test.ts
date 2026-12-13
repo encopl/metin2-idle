@@ -1810,6 +1810,19 @@ describe('walki z bossami', () => {
   });
 
 
+  it('safely ignores malformed elapsed time in boss simulation', () => {
+    const started = startBossFight(character(), boss, 1000);
+    for (const invalid of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+      const result = simulateBossFight(started, boss, invalid, 2000);
+      expect(result.kills).toBe(0);
+      expect(result.activeBossFight?.bossId).toBe(boss.id);
+      expect(result.lastSimulatedAt).toBe(2000);
+    }
+    const capped = simulateBossFight(started, boss, Number.MAX_SAFE_INTEGER, 2000);
+    expect(capped.activeBossFight).toBeNull();
+    expect(capped.kills).toBe(1);
+  });
+
   it('zachowuje nierozliczony czas, gdy dane aktywnego bossa nie są dostępne', () => {
     const started = startBossFight(character(), boss, 1000);
     const withoutBoss = simulate(started, 20, 21000);
