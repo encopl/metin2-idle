@@ -42,6 +42,19 @@ describe('używanie zwojów ulepszania', () => {
     if (result.ok) expect(result.inventory.some(item => item.vnum === 99 && item.refineLevel === 0)).toBe(true);
   });
 
+  it('przy downgrade wybiera poprzedni przedmiot z tej samej rodziny refineSet i typu', () => {
+    const mixedProto = [
+      { id: 98, name: 'Obcy pancerz +0', type: 'ITEM_ARMOR', refine: 100, refineSet: 999 },
+      ...protoItems
+    ];
+    const result = attemptScrollRefinement({ inventory, targetEntryId: 'target', scrollEntryId: 'scroll', protoItems: mixedProto, scrollProto: { id: 25040, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [0] }, recipe, roll: 100, yang: 2000 });
+    expect(result).toMatchObject({ ok: true, success: false });
+    if (result.ok) {
+      expect(result.inventory.some(item => item.vnum === 99 && item.refineLevel === 0)).toBe(true);
+      expect(result.inventory.some(item => item.vnum === 98)).toBe(false);
+    }
+  });
+
   it('Magiczny Kamień niszczy przedmiot po porażce zgodnie z enumem HYUNIRON_CHN', () => {
     const ironInventory = inventory.map(item => item.id === 'scroll' ? { ...item, vnum: 25041 } : item);
     const result = attemptScrollRefinement({ inventory: ironInventory, targetEntryId: 'target', scrollEntryId: 'scroll', protoItems, scrollProto: { id: 25041, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [1] }, recipe, roll: 100, yang: 2000 });
