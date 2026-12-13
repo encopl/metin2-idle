@@ -206,7 +206,7 @@ export function startBossFight(c: CharacterSave, boss: BossRecord, now = Date.no
 function grantBossExp(c: CharacterSave, amount: number, at: number): CharacterSave {
   let n = { ...c, exp: c.exp + amount };
   const previousLevel = n.level;
-  while (n.exp >= 80 + n.level * 45) { n.exp -= 80 + n.level * 45; n.level++; n.skillPoints = Math.min(119, n.skillPoints + 1); n.maxHp += 12; n.hp = n.maxHp + characterBonuses(n).maxHp; n.magicAttack += 2; n.magicDefense += 1; n.maxMp += IDLE_BALANCE.mpPerLevel; n.mp = Math.min(n.maxMp + characterBonuses(n).maxMp, n.mp + IDLE_BALANCE.mpPerLevel); n.statusPoints = Math.min(270, n.statusPoints + (n.level <= 90 ? 3 : 0)); n.attack += 2; n.defense += 1; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Awans na poziom ${n.level}!`, kind: 'level' as const }].slice(-30); }
+  while (n.exp >= 80 + n.level * 45) { n.exp -= 80 + n.level * 45; n.level++; n.skillPoints = Math.min(119, n.skillPoints + 1); n.maxHp += 12; n.hp = n.maxHp + characterBonuses(n, at).maxHp; n.magicAttack += 2; n.magicDefense += 1; n.maxMp += IDLE_BALANCE.mpPerLevel; n.mp = Math.min(n.maxMp + characterBonuses(n, at).maxMp, n.mp + IDLE_BALANCE.mpPerLevel); n.statusPoints = Math.min(270, n.statusPoints + (n.level <= 90 ? 3 : 0)); n.attack += 2; n.defense += 1; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Awans na poziom ${n.level}!`, kind: 'level' as const }].slice(-30); }
   if (previousLevel < 30 && n.level >= 30) {
     const converted = autoConvertDragonSoulFragments(n.inventory, n.alchemy, n.level, at);
     n.inventory = converted.inventory;
