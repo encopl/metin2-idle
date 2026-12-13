@@ -53,7 +53,7 @@ describe('używanie zwojów ulepszania', () => {
       inventory, targetEntryId: 'target', scrollEntryId: 'scroll',
       protoItems: tmp4Chain,
       scrollProto: { id: 25040, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [0] },
-      recipe, roll: 1, yang: 2_000
+      recipe: { ...recipe, refineSet: 2 }, roll: 1, yang: 2_000
     });
     expect(result).toMatchObject({ ok: true, success: true });
     if (result.ok) expect(result.inventory.some(item => item.vnum === 101 && item.refineLevel === 2)).toBe(true);
@@ -62,7 +62,7 @@ describe('używanie zwojów ulepszania', () => {
       inventory, targetEntryId: 'target', scrollEntryId: 'scroll',
       protoItems: tmp4Chain,
       scrollProto: { id: 25040, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [0] },
-      recipe, roll: 100, yang: 2_000
+      recipe: { ...recipe, refineSet: 2 }, roll: 100, yang: 2_000
     });
     expect(downgrade).toMatchObject({ ok: true, success: false });
     if (downgrade.ok) expect(downgrade.inventory.some(item => item.vnum === 99 && item.refineLevel === 0)).toBe(true);
