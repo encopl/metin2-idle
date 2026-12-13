@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { attemptRefinement, REFINE_MAX_LEVEL, REFINE_STEPS, refineStep } from './refinement';
+import { attemptRefinement, hasRefinePath, REFINE_MAX_LEVEL, REFINE_STEPS, refineStep } from './refinement';
 
 describe('reguły ulepszania przedmiotów', () => {
   it('definiuje dziewięć przejść od +0 do +9 z malejącą szansą', () => {
@@ -42,5 +42,15 @@ describe('reguły ulepszania przedmiotów', () => {
     expect(attemptRefinement(0, 1_000, -10)).toMatchObject({ ok: false, yangSpent: 0 });
     expect(attemptRefinement(0, 1_000, 1)).toMatchObject({ ok: false, yangSpent: 0 });
     expect(attemptRefinement(0, 1_000, Number.NaN)).toMatchObject({ ok: false, yangSpent: 0 });
+  });
+});
+
+describe('ścieżki ulepszania w item_proto', () => {
+  it('wymaga dodatniego refineSet i docelowego VNUM różnego od źródłowego', () => {
+    expect(hasRefinePath({ id: 10, refine: 11, refineSet: 1 })).toBe(true);
+    expect(hasRefinePath({ id: 11300, refine: 11300, refineSet: 0 })).toBe(false);
+    expect(hasRefinePath({ id: 10, refine: 11, refineSet: 0 })).toBe(false);
+    expect(hasRefinePath({ id: 10, refine: 0, refineSet: 1 })).toBe(false);
+    expect(hasRefinePath({ id: -1, refine: 11, refineSet: 1 })).toBe(false);
   });
 });
