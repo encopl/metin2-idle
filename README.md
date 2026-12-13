@@ -416,3 +416,14 @@ Integracja z ekranami NPC i questów pozostaje zależna od dostarczenia zweryfik
 - Postęp, ukończone etapy, timer i bonusy są przeznaczone do przechowywania w zapisie postaci.
 - Katalog zadań i VNUM-y nie zostały jeszcze aktywowane: wymagają potwierdzonych danych źródłowych. Moduł nie udaje, że autorskie ID testowe są oficjalnymi przedmiotami Metin2.
 - Testy modułu obejmują poziom, zużycie przedmiotu, niepowodzenie, cooldown i ochronę przed podwójną nagrodą.
+
+
+### Biolog – pierwsze dwa badania (2026-12-13)
+
+- Dodano zakładkę Biolog z oddawaniem pojedynczych przedmiotów, licznikiem postępu, szansą przyjęcia, cooldownem, etapem oddania kamienia końcowego i listą ukończonych badań.
+- Badanie 1: poziom 30, 10 × Ząb Orka (VNUM 30006), 60% szansy przyjęcia, 22 h między próbami, następnie Kamień Duszy Jinunggyi (VNUM 30220); nagroda: +10% szybkości ruchu.
+- Badanie 2: poziom 40, odblokowuje się po badaniu 1; 15 × Księga Klątw (VNUM 30047), 60% szansy, 22 h między próbami, następnie Świątynny Kamień Duszy (VNUM 30221); nagroda: +5% szybkości ataku.
+- Wymagania, szanse, czasy i bonusy pochodzą z oficjalnych stron polskiej Metin2 Wiki. VNUM-y sprawdzono w dołączonym TMP4 2023 proto_items.json; nazwy prototypów mogą nieznacznie różnić się od nazw opisowych Wiki.
+- Kamienie końcowe dodano do bonusowej puli wypraw: Jinunggyi do wypraw treningowych, a Świątynny Kamień Duszy do eksploracji. Pula wypraw nadal uruchamia się z istniejącą szansą 20% na nagrodę dodatkową.
+- Szybkość ataku z nagrody biologa wpływa na częstotliwość ataków auto-walki. Szybkość ruchu jest już trwale zapisana i widoczna w premiach; ponieważ gra nie ma jeszcze symulacji przemieszczania postaci, nie zmienia jeszcze czasu walki.
+- Źródła: https://pl-wiki.metin2.gameforge.com/index.php/Badania_Biologa_1 oraz https://pl-wiki.metin2.gameforge.com/index.php/Badania_Biologa_2.
