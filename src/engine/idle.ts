@@ -5,6 +5,7 @@ import { statusBonuses } from '../game/status';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
 import { isUnavailableItemVnum } from '../game/itemRules';
 import { isDemonTowerMob, rollDemonMemorialDrop } from '../game/specialMaterialDrops';
+import { rollCompanion, PET_CHEST_TOTAL_DROP_CHANCE } from '../game/companions';
 
 // To są jawnie oznaczone parametry autorskiego balansu Idle, a nie statystyki z Wiki Metin2.
 export const IDLE_BALANCE = { offlineCapSeconds: 8 * 60 * 60, playerAttackEvery: 2, enemyAttackEvery: 3, respawnSeconds: 5, skillEvery: 12, mpRegenEvery: 5, mpPerLevel: 5 } as const;
@@ -552,21 +553,21 @@ export function applyExpeditionBonusReward(c: CharacterSave, expedition: Expedit
 }
 
 export const PET_CHEST_BOCZUS_DROP_CHANCE = 0.10;
+export { PET_CHEST_TOTAL_DROP_CHANCE };
 
 export function openPetChest(c: CharacterSave, chestEntryId: string, at: number, random = Math.random): { character: CharacterSave; reward: string | null } {
   const chest = c.inventory.find(item => item.id === chestEntryId && item.name === 'Skrzynia Zwierzaka' && item.quantity > 0);
   if (!chest) return { character: c, reward: null };
   const inventory = c.inventory.map(item => item.id === chest.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
-  const roll = random();
-  if (!Number.isFinite(roll) || roll < 0 || roll >= 1 || roll >= PET_CHEST_BOCZUS_DROP_CHANCE) {
-    return { character: { ...c, inventory }, reward: null };
-  }
-  const current = (c.timedExpeditionBuffs ?? []).find(buff => buff.id === 'boczus' && buff.expiresAt > at);
-  const expiresAt = Math.max(at, current?.expiresAt ?? at) + 7 * 24 * 60 * 60 * 1000;
-  const timedExpeditionBuffs = [...(c.timedExpeditionBuffs ?? []).filter(buff => buff.id !== 'boczus'), {
-    id: 'boczus', name: 'Boczuś (7 dni)', expiresAt, maxHp: 1500, monsterDamagePercent: 10
+  const companion = rollCompanion(random());
+  if (!companion) return { character: { ...c, inventory }, reward: null };
+  const current = (c.timedExpeditionBuffs ?? []).find(buff => buff.id === companion.id && buff.expiresAt > at);
+  const expiresAt = Math.max(at, current?.expiresAt ?? at) + companion.durationDays * 24 * 60 * 60 * 1000;
+  const timedExpeditionBuffs = [...(c.timedExpeditionBuffs ?? []).filter(buff => buff.id !== companion.id), {
+    id: companion.id, name: `${companion.name} (${companion.durationDays} dni)`, expiresAt,
+    maxHp: companion.maxHp, monsterDamagePercent: companion.monsterDamagePercent
   }];
-  return { character: { ...c, inventory, timedExpeditionBuffs }, reward: 'Boczuś (7 dni)' };
+  return { character: { ...c, inventory, timedExpeditionBuffs }, reward: `${companion.name} (${companion.durationDays} dni)` };
 }
 
 export function startExpedition(c: CharacterSave, name: string, durationSeconds: number, now = Date.now(), kind: keyof typeof EXPEDITION_KINDS = 'training', difficulty: keyof typeof EXPEDITION_DIFFICULTIES = 'normal'): CharacterSave {
