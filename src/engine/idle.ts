@@ -768,6 +768,7 @@ const EXPEDITION_BONUS_ITEMS: Record<keyof typeof EXPEDITION_KINDS, { vnum?: num
 };
 
 export function applyExpeditionBonusReward(c: CharacterSave, expedition: ExpeditionSave, at: number, random = Math.random): { character: CharacterSave; reward: string | null } {
+  if (!Number.isSafeInteger(at) || at < 0) return { character: c, reward: null };
   const kind = Object.prototype.hasOwnProperty.call(EXPEDITION_BONUS_ITEMS, expedition?.kind) ? expedition.kind! : 'training';
   const roll = () => {
     const value = random();
@@ -808,6 +809,7 @@ export const PET_CHEST_BOCZUS_DROP_CHANCE = 0.10;
 export { PET_CHEST_TOTAL_DROP_CHANCE };
 
 export function openPetChest(c: CharacterSave, chestEntryId: string, at: number, random = Math.random): { character: CharacterSave; reward: string | null } {
+  if (!Number.isSafeInteger(at) || at < 0) return { character: c, reward: null };
   const chest = c.inventory.find(item => item.id === chestEntryId && item.name === 'Skrzynia Zwierzaka' && Number.isSafeInteger(item.quantity) && item.quantity > 0 && item.expiresAt === undefined && !item.dragonSoulAdditionalApplies?.length && (item.refineLevel ?? 0) === 0);
   if (!chest) return { character: c, reward: null };
   const rewardRoll = random();
