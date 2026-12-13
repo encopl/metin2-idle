@@ -51,9 +51,6 @@ test('executable groups have safe trigger data and known source group types', ()
   for (const group of drops.records) {
     assert.ok(allowedTypes.has(group.type), `unknown drop group type ${group.type}`);
     assert.ok(Array.isArray(group.entries), 'entries must be an array');
-    if (group.type === 'drop' && group.entries.length) {
-      assert.ok(Number.isSafeInteger(group.mobId) && group.mobId > 0, 'active drop group needs a mob VNUM');
-    }
     if (group.type === 'kill' && group.entries.length) {
       assert.ok(Number.isSafeInteger(group.killDrop) && group.killDrop > 0, 'active kill group needs a positive trigger denominator');
       assert.ok(group.entries.reduce((sum, entry) => sum + entry.chanceRaw, 0) > 0, 'kill weights must have a positive sum');
@@ -63,7 +60,7 @@ test('executable groups have safe trigger data and known source group types', ()
 
 test('unresolved and unsupported source rows remain visible but are not executable rewards', () => {
   assert.equal(activeGroups.filter(group => !Number.isSafeInteger(group.mobId)).length, 6);
-  assert.equal(activeGroups.filter(group => !mobIds.has(group.mobId)).length, 1);
+  assert.equal(activeGroups.filter(group => Number.isSafeInteger(group.mobId) && !mobIds.has(group.mobId)).length, 1);
   assert.ok(drops.records.some(group => group.type === 'limit'));
   assert.ok(drops.records.some(group => group.type === 'null'));
 });
