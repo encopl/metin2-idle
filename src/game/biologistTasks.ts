@@ -37,4 +37,38 @@ export const BIOLOGIST_TASKS: BiologistTask[] = [
     source: 'wiki',
     sourceUrl: 'https://pl-wiki.metin2.gameforge.com/index.php/Badania_Biologa_2'
   }
+  ,{
+    id: 'biologist-research-3',
+    title: 'Badania Biologa 3 – Pamiątki Po Demonie',
+    levelRequired: 50,
+    itemVnum: 30015,
+    itemName: 'Pamiątka Po Demonie',
+    requiredCount: 15,
+    acceptanceChance: 60,
+    cooldownMs: 22 * 60 * 60 * 1000,
+    completionItemVnum: 30222,
+    completionItemName: 'Kamień Duszy Sagyi',
+    requiresTaskId: 'biologist-research-2',
+    reward: { defense: 60 },
+    rewardItems: [{ vnum: 50111, name: 'Żółta Ebonit. Szkatułka', quantity: 1 }],
+    source: 'wiki',
+    sourceUrl: 'https://pl-wiki.metin2.gameforge.com/index.php/Badania_Biologa_3'
+  },
+  {
+    id: 'biologist-research-4',
+    title: 'Badania Biologa 4 – Matowe Lody',
+    levelRequired: 60,
+    itemVnum: 30050,
+    itemName: 'Matowy Lód',
+    requiredCount: 20,
+    acceptanceChance: 60,
+    cooldownMs: 22 * 60 * 60 * 1000,
+    completionItemVnum: 30223,
+    completionItemName: 'Kamień Duszy Aurtumryu',
+    requiresTaskId: 'biologist-research-3',
+    reward: { attack: 50 },
+    rewardItems: [{ vnum: 50112, name: 'J.Ziel. Ebon. Szkat.', quantity: 1 }],
+    source: 'wiki',
+    sourceUrl: 'https://pl-wiki.metin2.gameforge.com/index.php/Badania_Biologa_4'
+  }
 ];
