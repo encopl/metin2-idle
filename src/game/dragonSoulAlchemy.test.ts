@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DRAGON_SOUL_ADDITIONAL_APPLIES } from './dragonSoulApplies';
 import { dragonSoulStoneForVnum, DRAGON_SOUL_GRADES, DRAGON_SOUL_TYPES, DRAGON_SOUL_GRADE_REFINE_RULES, DRAGON_SOUL_STEP_REFINE_RULES, DRAGON_SOUL_STRENGTH_MATERIALS, DRAGON_SOUL_WEIGHT_TABLES, canRefineDragonSoulStrength, refineDragonSoulGrade, refineDragonSoulStep, refineDragonSoulStrength } from './dragonSoulAlchemy';
 
 describe('Smocza Alchemia', () => {
@@ -153,12 +154,13 @@ describe('Smocza Alchemia', () => {
 
   it('allows the final +5 to +6 attempt from RefineStrengthTables', () => {
     const inventory = [
-      { id: 'stone-plus-five', name: 'Legendarny Onyks +5', quantity: 1, source: 'server-proto' as const, vnum: 164457 },
+      { id: 'stone-plus-five', name: 'Legendarny Onyks +5', quantity: 1, source: 'server-proto' as const, vnum: 164457, dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 10 }] },
       { id: 'bean', name: 'Zielona Smocza Fasola', quantity: 1, source: 'server-proto' as const, vnum: 100300 }
     ];
     const finalUpgrade = refineDragonSoulStrength(inventory, 'stone-plus-five', 100300, 10000, () => 0.19);
     expect(finalUpgrade.success).toBe(true);
     expect(finalUpgrade.result).toMatchObject({ strength: 6, vnum: 164467 });
+    expect(finalUpgrade.inventory.find(item => item.id === 'stone-plus-five')?.dragonSoulAdditionalApplies).toEqual(DRAGON_SOUL_ADDITIONAL_APPLIES.onyx);
     expect(refineDragonSoulStrength(finalUpgrade.inventory, 'stone-plus-five', 100300, 10000, () => 0).reason).toBe('max-strength');
   });
 
