@@ -68,6 +68,21 @@ function mob(overrides: Partial<MobCombatTarget> = {}): MobCombatTarget {
 beforeEach(() => { vi.spyOn(Math, 'random').mockReturnValue(0.99); });
 afterEach(() => vi.restoreAllMocks());
 
+describe('migracja ekwipunku wyłączonych przedmiotów', () => {
+  it('usuwa stare Księgi i Opaski Zapomnienia z zapisu postaci podczas symulacji', () => {
+    const saved = character({
+      inventory: [
+        { id: 'legacy-book', name: 'Księga Zapomnienia', quantity: 1, source: 'server-proto', vnum: 70037 },
+        { id: 'legacy-band', name: 'Opaska Zapomnienia', quantity: 2, source: 'server-proto', vnum: 70039 },
+        { id: 'normal-book', name: 'Księga Umiejętności', quantity: 3, source: 'server-proto', vnum: 50300 }
+      ]
+    });
+    const migrated = simulate(saved, 0, 1000);
+    expect(migrated.inventory.map(item => item.id)).toEqual(['normal-book']);
+    expect(saved.inventory).toHaveLength(3);
+  });
+});
+
 describe('czas symulacji', () => {
   it('wylicza czas od ostatniego zapisu, obsługuje cofnięty zegar i limit offline', () => {
     expect(elapsedSimulationSeconds(1000, 6500)).toBe(5);
