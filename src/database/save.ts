@@ -397,6 +397,8 @@ function readTargetMob(value: unknown): MobCombatTarget {
   return {
     ...(value as unknown as MobCombatTarget),
     battleType: requiredText(value.battleType) ? value.battleType : 'MELEE',
+    regenCycle: Number.isSafeInteger(value.regenCycle) && (value.regenCycle as number) > 0 ? value.regenCycle as number : null,
+    regenPercent: Number.isSafeInteger(value.regenPercent) && (value.regenPercent as number) >= 0 && (value.regenPercent as number) <= 100 ? value.regenPercent as number : null,
     raceBonus: raceBonuses.includes(value.raceBonus as NonNullable<MobCombatTarget['raceBonus']>) ? value.raceBonus as NonNullable<MobCombatTarget['raceBonus']> : null,
     element: elements.includes(value.element as NonNullable<MobCombatTarget['element']>) ? value.element as NonNullable<MobCombatTarget['element']> : 'neutral',
     resistances,
