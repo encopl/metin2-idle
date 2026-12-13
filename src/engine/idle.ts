@@ -6,6 +6,7 @@ import { statusBonuses, statusPointsForLevel } from '../game/status';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
 import { isUnavailableItemVnum } from '../game/itemRules';
 import { rollDemonMemorialDrop } from '../game/specialMaterialDrops';
+import { addInventoryUnitSafely } from '../game/inventory';
 import { rollCompanion, PET_CHEST_TOTAL_DROP_CHANCE } from '../game/companions';
 import { activeDragonSoulBonuses, autoConvertDragonSoulFragments, DRAGON_SOUL_FRAGMENT_DROP_CHANCE, DRAGON_SOUL_FRAGMENT_VNUM, RAW_COR_DRACONIS_VNUM, type AlchemySave } from '../game/alchemy';
 
@@ -782,27 +783,13 @@ export function applyExpeditionBonusReward(c: CharacterSave, expedition: Expedit
       reward: selected.name
     };
   }
-  if (!selected.vnum) {
-    const inventory = c.inventory.map(item => ({ ...item }));
-    const existing = inventory.find(item => item.name === selected.name && !item.vnum && Number.isSafeInteger(item.quantity) && item.quantity > 0 && item.quantity < Number.MAX_SAFE_INTEGER);
-    if (existing) existing.quantity += 1;
-    else inventory.push({ id: crypto.randomUUID(), name: selected.name, quantity: 1, source: selected.source ?? 'game-balance' });
-    return { character: { ...c, inventory }, reward: selected.name };
-  }
-  const inventory = c.inventory.map(item => ({ ...item }));
-  const isDragonSoulStone = selected.vnum >= 110000 && selected.vnum <= 164499;
-  const expiresAt = undefined;
-  const existing = isDragonSoulStone ? undefined : inventory.find(item =>
-    item.vnum === selected.vnum &&
-    (item.refineLevel ?? 0) === 0 &&
-    item.expiresAt === expiresAt &&
-    !item.dragonSoulAdditionalApplies?.length &&
-    Number.isSafeInteger(item.quantity) &&
-    item.quantity > 0 &&
-    item.quantity < Number.MAX_SAFE_INTEGER
-  );
-  if (existing) existing.quantity += 1;
-  else inventory.push({ id: crypto.randomUUID(), name: selected.name, quantity: 1, source: 'server-proto', vnum: selected.vnum, ...(expiresAt ? { expiresAt } : {}) });
+  const inventory = addInventoryUnitSafely(c.inventory, {
+    id: '',
+    name: selected.name,
+    quantity: 1,
+    source: selected.source ?? (selected.vnum ? 'server-proto' : 'game-balance'),
+    ...(selected.vnum ? { vnum: selected.vnum } : {})
+  });
   if (selected.vnum === DRAGON_SOUL_FRAGMENT_VNUM) {
     const converted = autoConvertDragonSoulFragments(inventory, c.alchemy, c.level, at);
     return {
