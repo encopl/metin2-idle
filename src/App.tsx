@@ -29,7 +29,7 @@ import { dragonSoulStoneForVnum, refineDragonSoulGrade, refineDragonSoulStep, re
 
 type Tab = 'postac' | 'wyprawy' | 'ekwipunek' | 'alchemia' | 'bestiariusz' | 'questy' | 'biolog' | 'swiat' | 'ustawienia';
 type ProtoItem = { id:number; name:string|null; type:string; subtype:string; antiFlag?:string; wear?:string; size:number|null; refine:number|null; refineSet:number|null; values:(number|string|null)[]; applies:{type:string;value:number|string|null}[]; limits:{type:string;value:number|string|null}[] };
-type ProtoDropEntry = { itemVnum:number; itemName:string|null; quantity:number; chanceRaw:number; extraRaw:number[] };
+type ProtoDropEntry = { itemVnum:number; itemName:string|null; quantity:number; chanceRaw:number; extraRaw:number[]; stackable?:boolean };
 type ProtoDropGroup = { type:'drop'|'kill'|'limit'; killDrop:number|null; levelLimit?:number; entries:ProtoDropEntry[] };
 type ProtoMob = { id:number; name:string|null; rank:string; type:string; battleType:string; level:number|null; hp:number|null; damageMin:number|null; damageMax:number|null; defense:number|null; exp:number|null; goldMin:number|null; goldMax:number|null; regenCycle:number|null; regenPercent:number|null; dropItem:number|null; resistances:Record<string,number|null>; enchant?:{curse:number;slow:number;poison:number;stun:number;critical:number;penetrate:number}; raceFlags?:string|null; drops?:ProtoDropGroup[] };
 type WikiRecord = { id:string; name:string; source_url?:string; normalized?:Record<string, unknown> };
@@ -143,7 +143,7 @@ export default function App() {
     }).then(next => { if (next) setCharacter(next); });
   }, [character, protoItems]);
   useEffect(() => {
-    Promise.all([getCharacter(), fetch('./data/bosses.json').then(r => r.ok ? r.json() : []).catch(() => []), fetch('./data/wiki/monsters.json').then(r => r.ok ? r.json() : []).catch(() => []), fetch('./data/drop_tables.json').then(r => r.ok ? r.json() : null).catch(() => null), fetch('./data/drop_level_limits.json').then(r => r.ok ? r.json() : null).catch(() => null), fetch('./data/proto_mobs.json').then(r => r.ok ? r.json() : null).catch(() => null)]).then(async ([saved, bossRows, wikiMonsterRows, dropData, levelLimitsData, protoMobData]) => {
+    Promise.all([getCharacter(), fetch('./data/bosses.json').then(r => r.ok ? r.json() : []).catch(() => []), fetch('./data/wiki/monsters.json').then(r => r.ok ? r.json() : []).catch(() => []), fetch('./data/drop_tables.json').then(r => r.ok ? r.json() : null).catch(() => null), fetch('./data/drop_level_limits.json').then(r => r.ok ? r.json() : null).catch(() => null), fetch('./data/proto_mobs.json').then(r => r.ok ? r.json() : null).catch(() => null), fetch('./data/proto_items.json').then(r => r.ok ? r.json() : null).catch(() => null)]).then(async ([saved, bossRows, wikiMonsterRows, dropData, levelLimitsData, protoMobData, protoItemData]) => {
       const wikiEnrichedBosses = enrichBossesFromWiki(Array.isArray(bossRows) ? bossRows : [], Array.isArray(wikiMonsterRows) ? wikiMonsterRows : []);
       const enrichedBosses = enrichBossesWithProto(wikiEnrichedBosses, Array.isArray(protoMobData?.records) ? protoMobData.records : []);
       const bossLevelLimits = new Map<number, number>((Array.isArray(levelLimitsData?.records) ? levelLimitsData.records : []).map((row: {mobId:number;levelLimit:number}) => [row.mobId, row.levelLimit]));
@@ -151,6 +151,8 @@ export default function App() {
       const bossesWithDrops = enrichBossesWithDropTables(enrichedBosses, bossDropRows);
       setBosses(bossesWithDrops);
       const protoMobRows = Array.isArray(protoMobData?.records) ? protoMobData.records : [];
+      const protoItemRows = Array.isArray(protoItemData?.records) ? protoItemData.records.filter(isAvailableItemData) : [];
+      setProtoItems(protoItemRows);
       const dropIndex = new Map<number, ProtoDropGroup[]>();
       for (const group of (Array.isArray(dropData?.records) ? dropData.records : [])) {
         const list = dropIndex.get(group.mobId) ?? [];
@@ -158,7 +160,10 @@ export default function App() {
           type: group.type,
           killDrop: group.killDrop ?? null,
           levelLimit: group.type === 'limit' ? bossLevelLimits.get(group.mobId) : undefined,
-          entries: (group.entries ?? []).filter((entry: ProtoDropEntry) => isAvailableItemData({ id: entry.itemVnum, name: entry.itemName }))
+          entries: (group.entries ?? []).filter((entry: ProtoDropEntry) => isAvailableItemData({ id: entry.itemVnum, name: entry.itemName })).map((entry: ProtoDropEntry) => {
+            const protoItem = protoItemRows.find((item: ProtoItem) => item.id === entry.itemVnum);
+            return { ...entry, stackable: protoItem ? isStackableItem(protoItem.antiFlag, protoItem.type, protoItem.wear) : false };
+          })
         });
         dropIndex.set(group.mobId, list);
       }
@@ -187,9 +192,6 @@ export default function App() {
       setWikiManifest(manifest);
       if (manifest.counts) setDataCounts(prev => ({ ...prev, ...Object.fromEntries(Object.entries(manifest.counts ?? {}).map(([kind, count]) => ['wiki_' + kind, count])) }));
     }).catch(() => setWikiManifest({}));
-    fetch('./data/proto_items.json').then(r => r.ok ? r.json() : null).catch(() => null).then(itemsData => {
-      setProtoItems(Array.isArray(itemsData?.records) ? itemsData.records.filter(isAvailableItemData) : []);
-    });
     return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
   }, []);
   useEffect(() => { setSpecId(selectedClass.specs[0].id); }, [classId]);
