@@ -172,6 +172,15 @@ describe('Dragon Soul alchemy', () => {
     }
   });
 
+  it('activates the complete bonus set on legacy legendary stones with partial saved attributes', async () => {
+    const { DRAGON_SOUL_ADDITIONAL_APPLIES } = await import('./dragonSoulApplies');
+    const now = 5000;
+    const inventory: InventoryEntry[] = [{ id: 'legacy-legendary-diamond', name: 'Legendarny Smoczy Diament', quantity: 1, source: 'server-proto', vnum: 114000, dragonSoulAdditionalApplies: [{ type: 'MAGIC_ATT_GRADE', value: 15 }] }];
+    const equipped = equipDragonSoul(emptyAlchemySave(now), inventory, 'legacy-legendary-diamond')!;
+    const bonuses = activeDragonSoulBonuses(equipped, inventory, now);
+    expect(bonuses.additionalApplies).toEqual(Object.fromEntries(DRAGON_SOUL_ADDITIONAL_APPLIES.diamond.map(apply => [apply.type, apply.value])));
+  });
+
   it('scales primary bonuses with Dragon Stone grade', () => {
     expect(dragonSoulBonusValue(10, 0)).toBe(10);
     expect(dragonSoulBonusValue(10, 1)).toBe(12);
