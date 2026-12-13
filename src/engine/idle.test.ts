@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
 import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, startBossFight } from './bosses';
-import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, rollDropGroups, rollMobDrops, rollYangReward, simulate, startExpedition } from './idle';
+import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, rollDropGroups, rollMobDrops, rollYangReward, simulate, startExpedition, elapsedSimulationSeconds, IDLE_BALANCE } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { dodgeFromDexterity, initialStatus, statusBonuses } from '../game/status';
 
@@ -64,6 +64,15 @@ function mob(overrides: Partial<MobCombatTarget> = {}): MobCombatTarget {
 
 beforeEach(() => { vi.spyOn(Math, 'random').mockReturnValue(0.99); });
 afterEach(() => vi.restoreAllMocks());
+
+describe('czas symulacji', () => {
+  it('wylicza czas od ostatniego zapisu, obsługuje cofnięty zegar i limit offline', () => {
+    expect(elapsedSimulationSeconds(1000, 6500)).toBe(5);
+    expect(elapsedSimulationSeconds(6500, 1000)).toBe(0);
+    expect(elapsedSimulationSeconds(0, (IDLE_BALANCE.offlineCapSeconds + 300) * 1000)).toBe(IDLE_BALANCE.offlineCapSeconds);
+    expect(elapsedSimulationSeconds(Number.NaN, 5000)).toBe(0);
+  });
+});
 
 describe('punkty statusu', () => {
   it('ustawia prawidłowe statystyki startowe czterech klas', () => {
