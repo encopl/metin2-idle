@@ -16,7 +16,7 @@ import { attemptScrollRefinement, refineScrollKindFromProto } from './game/refin
 import { resolveRefineScrollRule } from './game/refineScrolls';
 import { addInventoryItem } from './game/inventory';
 import { biologistCooldownLeft, emptyBiologistSave, turnInBiologistItem } from './game/biologist';
-import { activateDragonSoulSet, DRAGON_SOUL_FRAGMENT_VNUM, DRAGON_SOUL_TYPES, emptyAlchemySave, equipDragonSoul, exchangeDragonSoulFragments, openRawCor, RAW_COR_DRACONIS_VNUM, unequipDragonSoul } from './game/alchemy';
+import { activateDragonSoulSet, activeDragonSoulBonuses, DRAGON_SOUL_FRAGMENT_VNUM, DRAGON_SOUL_TYPES, emptyAlchemySave, equipDragonSoul, exchangeDragonSoulFragments, openRawCor, RAW_COR_DRACONIS_VNUM, unequipDragonSoul } from './game/alchemy';
 import { BIOLOGIST_TASKS } from './game/biologistTasks';
 import { combineDragonSoulStones, dragonSoulStoneForVnum } from './game/dragonSoulAlchemy';
 
@@ -570,6 +570,54 @@ export default function App() {
       return alchemy ? { ...current, alchemy } : current;
     });
     if (next) { setCharacter(next); setMessage(next.alchemy?.activeUntil && next.alchemy.activeUntil > now ? 'Koło Smoczej Alchemii aktywowane na 24 godziny.' : 'Najpierw załóż co najmniej jeden Smoczy Kamień.'); }
+  }
+  async function exchangeAlchemyFragments() {
+    if (!character) return;
+    let outcome: ReturnType<typeof exchangeDragonSoulFragments> | null = null;
+    const next = await updateCharacter(current => {
+      outcome = exchangeDragonSoulFragments({ level: current.level, inventory: current.inventory, alchemy: current.alchemy, now: Date.now() });
+      return { ...current, inventory: outcome.inventory, alchemy: outcome.alchemy };
+    });
+    if (next) setCharacter(next);
+    const result = outcome as ReturnType<typeof exchangeDragonSoulFragments> | null;
+    setMessage(result?.ok ? 'Wymieniono 10 odłamków na Cor Draconis (surowe).' : result?.reason === 'level' ? 'Wymagany poziom 30.' : result?.reason === 'daily-limit' ? 'Osiągnięto dzienny limit wymiany odłamków.' : 'Potrzebujesz 10 Odłamków Smoczego Kamienia.');
+  }
+  async function openAlchemyCor(entryId: string) {
+    if (!character) return;
+    let outcome: ReturnType<typeof openRawCor> | null = null;
+    const next = await updateCharacter(current => {
+      outcome = openRawCor({ inventory: current.inventory, alchemy: current.alchemy, now: Date.now() });
+      return outcome.ok ? { ...current, inventory: outcome.inventory, alchemy: outcome.alchemy } : current;
+    });
+    if (next) setCharacter(next);
+    const result = outcome as ReturnType<typeof openRawCor> | null;
+    setMessage(result?.ok ? 'Cor Draconis otwarty: ' + result.stone.name + '.' : 'Nie znaleziono surowego Cor Draconis.');
+  }
+  async function equipAlchemyStone(entryId: string) {
+    if (!character) return;
+    const next = await updateCharacter(current => {
+      const alchemy = equipDragonSoul(current.alchemy ?? emptyAlchemySave(), current.inventory, entryId);
+      return alchemy ? { ...current, alchemy } : current;
+    });
+    if (next) setCharacter(next);
+    setMessage('Kamień przypisano do odpowiedniego slotu Smoczej Alchemii. Aktywuj zestaw, aby uruchomić bonusy na 24 godziny.');
+  }
+  async function unequipAlchemyStone(type: (typeof DRAGON_SOUL_TYPES)[number]['type']) {
+    if (!character) return;
+    const next = await updateCharacter(current => ({ ...current, alchemy: unequipDragonSoul(current.alchemy ?? emptyAlchemySave(), type) }));
+    if (next) setCharacter(next);
+    setMessage('Kamień zdjęty ze slotu Smoczej Alchemii.');
+  }
+  async function activateAlchemySet() {
+    if (!character) return;
+    let activated = false;
+    const next = await updateCharacter(current => {
+      const alchemy = activateDragonSoulSet(current.alchemy ?? emptyAlchemySave(), Date.now());
+      activated = Boolean(alchemy);
+      return alchemy ? { ...current, alchemy } : current;
+    });
+    if (next) setCharacter(next);
+    setMessage(activated ? 'Smocza Alchemia aktywowana na 24 godziny.' : 'Najpierw załóż co najmniej jeden Smoczy Kamień.');
   }
   const nav: {id:Tab,label:string,icon:string}[] = [{id:'postac',label:'Postać',icon:'♟'},{id:'wyprawy',label:'Wyprawy',icon:'⚔'},{id:'ekwipunek',label:'Ekwipunek',icon:'▦'},{id:'alchemia',label:'Alchemia',icon:'💎'},{id:'bestiariusz',label:'Bestiariusz',icon:'☠'},{id:'questy',label:'Questy',icon:'📜'},{id:'biolog',label:'Biolog',icon:'🧪'},{id:'swiat',label:'Świat',icon:'🌍'},{id:'ustawienia',label:'Opcje',icon:'⚙'}];
   const alchemySave = character?.alchemy ?? emptyAlchemySave(now);
