@@ -92,3 +92,8 @@
 .story-choice:hover{border-color:#d6b879;background:#24201a}
 .story-choice strong{font-size:13px;color:#e8c990}
 .story-choice span{font-size:11px;line-height:1.6;color:#b9b0a4;white-space:normal}
+
+.side-quest-journal{margin-top:16px}
+.side-quest-journal .story-card{border-color:#648b8060;background:linear-gradient(145deg,#315b4a20,#15161d 72%)}
+.side-quest-journal .story-objective>strong{color:#a7c7b5}
+.side-quest-journal .story-note{border-left-color:#6e9a83}
