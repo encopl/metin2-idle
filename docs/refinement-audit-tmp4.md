@@ -43,3 +43,14 @@ Powyższy audyt opisuje stan danych źródłowych z 2026-12-12. W późniejszej 
 - importer JSON `scripts/import-refine-proto.mjs`, który zapisuje kanoniczny `public/data/refine_recipes.json` i przerywa import, jeśli choć jeden rekord jest niepoprawny lub zduplikowany.
 
 Kod TMP4 `CHARACTER::DoRefine` potwierdza standardową porażkę jako zniszczenie przedmiotu bazowego po wcześniejszym zużyciu materiałów oraz pobranie Yang. Wartość `prob` jest porównywana z losowaniem 1–100. Ulepszanie ze zwojem (`DoRefineWithScroll`) to odrębna ścieżka. Dopóki nie zostanie dostarczony eksport tabeli SQL `refine_proto` z kompatybilnego snapshotu, gra nie pobiera materiałów na podstawie zgadywanych receptur.
+
+
+## Dodatkowe zabezpieczenia transakcji (2026-12-13)
+
+- Próba ulepszania ponownie waliduje recepturę oraz saldo Yang na granicy funkcji rozliczającej; nie polega wyłącznie na poprawności importera.
+- Materiały mogą być pobierane wyłącznie z prawidłowych stosów +0 bez terminu ważności i bez indywidualnych dodatkowych bonusów. Stosy czasowe, ulepszone i zmodyfikowane pozostają nietknięte.
+- Dodawanie wyniku ulepszania nie przepełnia stosów do wartości poza bezpiecznym zakresem JavaScript. Pełny lub nieprawidłowy stos pozostaje bez zmian, a wynik trafia do osobnego stosu.
+- Te same reguły bezpieczeństwa obejmują alternatywną ścieżkę rozliczania usług ulepszania.
+- Zapis celu polowania odrzuca ujemne, ułamkowe, niebezpieczne i odwrócone zakresy obrażeń/Yang.
+- Przydzielanie punktów statusu i umiejętności waliduje dostępne punkty oraz aktualną wartość statystyki/umiejętności ponownie wewnątrz mutacji zapisu.
+- Nie zmieniono szans, kosztów ani zasad porażki wynikających z tabeli receptur.
