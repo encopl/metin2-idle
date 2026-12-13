@@ -59,6 +59,7 @@ Każdy ekran ma wspierać tę pętlę. Katalog danych bez aktywnej mechaniki nie
 - [x] Pierwsza długa saga fabularna: 30 autorskich zadań w 6 rozdziałach, dialogi i zakończenia, zleceniodawcy, wymagania poziomu, cele walki, zapis aktywnego zadania, automatyczne nagrody i dziennik postępu. Treść jest wyraźnie oddzielona od misji źródłowych Wiki.
 - [x] Pierwsza decyzja fabularna w połowie sagi: trzy drogi (ujawnienie prawdy, ochrona niewinnych, niezależna wspólnota), trwały zapis wyboru, blokada dalszej misji do czasu decyzji i trzy różne epilogi.
 - [x] Cele polowań w sadze powiązane z konkretnymi mobami z danych serwerowych: 16 misji wskazuje nazwany gatunek i automatycznie ustawia właściwy cel; postęp nalicza wyłącznie pokonanie wskazanego potwora. Cztery inne misje wymagają zdobycia konkretnych dropów.
+- [x] Pierwsze cztery autorskie łańcuchy zadań pobocznych (12 misji): Listy z pogranicza, Echo starej kopalni, Głosy spod świątyni i Drogi bez powrotu. Każdy ma osobną historię, NPC, wymagania poziomu, zależności, konkretne cele potworów, nagrody i zakończenia. Zadania mają oddzielny zapis i mogą być wykonywane niezależnie od głównej sagi.
 - [ ] Metiny, zwykłe potwory, bossowie i eventowe cele są rozróżnione mechanicznie.
 - [ ] Drop jest czytelny, możliwy do audytu i powiązany z faktycznym źródłem.
 - [ ] Bestiariusz, atlas i dziennik zadań są interfejsem do mechanik, a nie samym katalogiem.
