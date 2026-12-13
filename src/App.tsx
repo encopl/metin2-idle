@@ -20,7 +20,7 @@ import { BIOLOGIST_TASKS } from './game/biologistTasks';
 type Tab = 'postac' | 'wyprawy' | 'ekwipunek' | 'bestiariusz' | 'questy' | 'biolog' | 'swiat' | 'ustawienia';
 type ProtoItem = { id:number; name:string|null; type:string; subtype:string; antiFlag?:string; wear?:string; size:number|null; refine:number|null; refineSet:number|null; values:(number|string|null)[]; applies:{type:string;value:number|string|null}[]; limits:{type:string;value:number|string|null}[] };
 type ProtoDropEntry = { itemVnum:number; itemName:string|null; quantity:number; chanceRaw:number; extraRaw:number[] };
-type ProtoDropGroup = { type:'drop'|'kill'; killDrop:number|null; entries:ProtoDropEntry[] };
+type ProtoDropGroup = { type:'drop'|'kill'|'limit'; killDrop:number|null; levelLimit?:number; entries:ProtoDropEntry[] };
 type ProtoMob = { id:number; name:string|null; rank:string; type:string; battleType:string; level:number|null; hp:number|null; damageMin:number|null; damageMax:number|null; defense:number|null; exp:number|null; goldMin:number|null; goldMax:number|null; dropItem:number|null; resistances:Record<string,number|null>; enchant?:{curse:number;slow:number;poison:number;stun:number;critical:number;penetrate:number}; raceFlags?:string|null; drops?:ProtoDropGroup[] };
 type WikiRecord = { id:string; name:string; source_url?:string; normalized?:Record<string, unknown> };
 const equipmentSlots: { id: EquipmentSlot; label: string; wear: string }[] = [
@@ -126,7 +126,7 @@ export default function App() {
     }).catch(() => setMessage('Nie udało się odczytać lokalnego zapisu lub danych bossów.'));
     const on = () => setOnline(true), off = () => setOnline(false);
     window.addEventListener('online', on); window.addEventListener('offline', off);
-    const files = ['items','weapons','armors','monsters','maps','quests','skills','npcs','drop_tables','bosses','proto_items','proto_mobs'];
+    const files = ['items','weapons','armors','monsters','maps','quests','skills','npcs','drop_tables','drop_level_limits','bosses','proto_items','proto_mobs'];
     Promise.all(files.map(async file => { try { const r = await fetch(`./data/${file}.json`); const j = await r.json(); return [file, Array.isArray(j) ? j.length : Array.isArray(j.records) ? j.records.length : 0] as const; } catch { return [file, 0] as const; } })).then(rows => setDataCounts(Object.fromEntries(rows)));
     fetch('./data/wiki/manifest.json').then(r => r.ok ? r.json() : {}).then((manifest: { imported_at?: string; counts?: Record<string, number> }) => {
       setWikiManifest(manifest);
@@ -138,10 +138,11 @@ export default function App() {
       fetch('./data/drop_tables.json').then(r => r.ok ? r.json() : null).catch(() => null)
     ]).then(([itemsData, mobsData, dropsData]) => {
       setProtoItems(Array.isArray(itemsData?.records) ? itemsData.records.filter(isAvailableItemData) : []);
+      const levelLimitIndex = new Map<number, number>((Array.isArray(levelLimitsData?.records) ? levelLimitsData.records : []).filter((row: {mobId:number;levelLimit:number}) => Number.isSafeInteger(row.mobId) && Number.isSafeInteger(row.levelLimit)).map((row: {mobId:number;levelLimit:number}) => [row.mobId, row.levelLimit]));
       const dropIndex = new Map<number, ProtoDropGroup[]>();
       for (const group of (Array.isArray(dropsData?.records) ? dropsData.records : [])) {
         const list = dropIndex.get(group.mobId) ?? [];
-        list.push({ type: group.type, killDrop: group.killDrop ?? null, entries: (group.entries ?? []).filter((entry: ProtoDropEntry) => !isUnavailableItemVnum(entry.itemVnum)) });
+        list.push({ type: group.type, killDrop: group.killDrop ?? null, levelLimit: group.type === 'limit' ? levelLimitIndex.get(group.mobId) : undefined, entries: (group.entries ?? []).filter((entry: ProtoDropEntry) => !isUnavailableItemVnum(entry.itemVnum)) });
         dropIndex.set(group.mobId, list);
       }
       setProtoMobs(Array.isArray(mobsData?.records) ? mobsData.records.map((mob: ProtoMob) => ({ ...mob, drops: dropIndex.get(mob.id) ?? [] })) : []);
