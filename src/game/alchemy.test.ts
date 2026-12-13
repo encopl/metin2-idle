@@ -189,4 +189,36 @@ describe('Dragon Soul alchemy', () => {
     expect(activeDragonSoulBonuses(equipped, opened.inventory, now + 365 * 24 * 60 * 60 * 1000).int).toBe(10);
     expect(unequipDragonSoul(equipped, 'diamond').equippedStoneIds.diamond).toBeUndefined();
   });
+
+  it('ignores malformed fragment quantities without deleting unrelated inventory entries', () => {
+    const now = 15_000;
+    const inventory: InventoryEntry[] = [
+      { id: 'bad-fraction', name: 'Odłamek', quantity: 9.5, source: 'server-proto', vnum: DRAGON_SOUL_FRAGMENT_VNUM },
+      { id: 'bad-negative', name: 'Odłamek', quantity: -20, source: 'server-proto', vnum: DRAGON_SOUL_FRAGMENT_VNUM },
+      { id: 'good', name: 'Odłamek', quantity: 9, source: 'server-proto', vnum: DRAGON_SOUL_FRAGMENT_VNUM },
+      { id: 'other', name: 'Zwykły przedmiot', quantity: 1, source: 'server-proto', vnum: 200 }
+    ];
+    const converted = autoConvertDragonSoulFragments(inventory, emptyAlchemySave(now), 1, now);
+    expect(converted.corCreated).toBe(0);
+    expect(converted.inventory).toEqual(inventory);
+
+    const exchanged = exchangeDragonSoulFragments({ level: 1, inventory: [
+      ...inventory,
+      { id: 'one-more', name: 'Odłamek', quantity: 1, source: 'server-proto', vnum: DRAGON_SOUL_FRAGMENT_VNUM }
+    ], now });
+    expect(exchanged.ok).toBe(true);
+    if (!exchanged.ok) return;
+    expect(exchanged.inventory.find(item => item.id === 'bad-fraction')?.quantity).toBe(9.5);
+    expect(exchanged.inventory.find(item => item.id === 'bad-negative')?.quantity).toBe(-20);
+    expect(exchanged.inventory.find(item => item.id === 'good')?.quantity).toBeUndefined();
+  });
+
+  it('does not open a boss Cor with fractional or non-positive stack quantity', () => {
+    for (const quantity of [0, -1, 1.5]) {
+      const inventory: InventoryEntry[] = [{ id: 'invalid-cor', name: BOSS_COR_DRACONIS_NAME, quantity, source: 'game-balance' }];
+      expect(openBossCor(inventory).ok).toBe(false);
+      expect(inventory[0].quantity).toBe(quantity);
+    }
+  });
+
 });
