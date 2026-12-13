@@ -103,6 +103,16 @@ describe('scalanie stosów ekwipunku', () => {
     expect(result[2].quantity).toBe(1);
   });
 
+  it('does not merge upgrade rewards when the item has no VNUM', () => {
+    const first = { id: 'generic-a', name: 'Zwój', quantity: 2, source: 'game-balance' as const, refineLevel: 0 };
+    const second = { id: 'generic-b', name: 'Zwój', quantity: 3, source: 'game-balance' as const, refineLevel: 0 };
+    const result = addInventoryUnitSafely([first], { ...second, id: '', quantity: 1 });
+    expect(result).toHaveLength(2);
+    expect(result[0]).toEqual(first);
+    expect(result[1]).toMatchObject({ name: 'Zwój', quantity: 1, refineLevel: 0 });
+    expect(result[1].id).not.toBe('generic-b');
+  });
+
   it('odrzuca nieprawidłowe ilości, VNUM i poziomy ulepszenia', () => {
     expect(() => addInventoryItem([], { ...base, quantity: 0 })).toThrow();
     expect(() => addInventoryItem([], { ...base, vnum: 0 })).toThrow();
