@@ -217,7 +217,7 @@ export default function App() {
       const requiredLevel = proto.limits.filter(limit => limit.type === 'LEVEL' && typeof limit.value === 'number')
         .reduce((highest, limit) => Math.max(highest, limit.value as number), 0);
       if (current.level < requiredLevel) { message = `Ten przedmiot wymaga poziomu ${requiredLevel}. Twoja postać ma poziom ${current.level}.`; return current; }
-      const inventory = current.inventory.map(item => item.id === owned.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
+      let inventory = current.inventory.map(item => item.id === owned.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
       const old = current.equipment?.[slot];
       if (old) {
         inventory = addInventoryItem(inventory, { id: crypto.randomUUID(), name: old.name, quantity: 1, source: 'server-proto', vnum: old.vnum, refineLevel: old.refineLevel ?? 0 });
