@@ -745,7 +745,7 @@ describe('silnik walki i nagród', () => {
   it('upuszcza odłamek smoczego kamienia i automatycznie tworzy Cor po dziesiątym', () => {
     const now = 50_000;
     const fragments = Array.from({ length: 9 }, (_, index) => ({ id: `fragment-${index}`, name: 'Odłamek Smocz. Kamienia', quantity: 1, source: 'server-proto' as const, vnum: 30270, expiresAt: now + 60_000 }));
-    const result = rollMobDrops(fragments, mob(), 1, () => 1, () => 0, now);
+    const result = rollMobDrops(fragments, mob(), 30, () => 1, () => 0, now, emptyAlchemySave(now));
     expect(result.dropped).toContainEqual(expect.objectContaining({ vnum: 30270, quantity: 1 }));
     expect(result.dropped).toContainEqual(expect.objectContaining({ vnum: 50255, name: 'Cor Draconis (surowe)', quantity: 1 }));
     expect(result.inventory.filter(item => item.vnum === 30270)).toHaveLength(0);
