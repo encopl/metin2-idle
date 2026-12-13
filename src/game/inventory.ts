@@ -41,3 +41,29 @@ export function addInventoryItem(inventory: InventoryEntry[], item: InventoryEnt
     return [];
   });
 }
+
+
+/**
+ * Adds exactly one refined item. Existing malformed/full/modified stacks are
+ * preserved and never receive the new unit.
+ */
+export function addInventoryUnitSafely(inventory: InventoryEntry[], item: InventoryEntry): InventoryEntry[] {
+  const level = item.refineLevel ?? 0;
+  if (!Number.isSafeInteger(level) || level < 0 || level > 9) {
+    throw new RangeError('Inventory refinement level must be between 0 and 9.');
+  }
+  const canMerge = item.expiresAt === undefined && !item.dragonSoulAdditionalApplies?.length;
+  const existing = canMerge ? inventory.find(entry =>
+    entry.vnum === item.vnum &&
+    entry.name === item.name &&
+    entry.source === item.source &&
+    (entry.refineLevel ?? 0) === level &&
+    entry.expiresAt === undefined &&
+    !entry.dragonSoulAdditionalApplies?.length &&
+    Number.isSafeInteger(entry.quantity) &&
+    entry.quantity > 0 &&
+    entry.quantity < Number.MAX_SAFE_INTEGER
+  ) : undefined;
+  if (existing) return inventory.map(entry => entry.id === existing.id ? { ...entry, quantity: entry.quantity + 1 } : entry);
+  return [...inventory, { ...item, id: crypto.randomUUID(), quantity: 1, refineLevel: level }];
+}
