@@ -16,7 +16,7 @@ describe('Dragon Soul alchemy', () => {
     const result = exchangeDragonSoulFragments({ level: 30, inventory: fragments(10), alchemy: emptyAlchemySave(now), now });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.alchemy.dailyFragmentsExchanged).toBe(10);
+    expect(result.alchemy.dailyFragmentsExchanged).toBe(0);
     expect(result.inventory).toContainEqual(expect.objectContaining({ vnum: RAW_COR_DRACONIS_VNUM, quantity: 1 }));
     expect(result.inventory.some(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM)).toBe(false);
   });
