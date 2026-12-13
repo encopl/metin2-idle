@@ -991,7 +991,6 @@ export default function App() {
                 <p className="muted tiny">Zleceniodawca: {active.giver}{active.targetMobName ? ` · wymagany cel: ${active.targetMobName}` : ''}</p>
                 <p>{active.introduction}</p>
                 <div className="story-objective"><strong>Aktualny cel</strong><span>{active.objectiveText}</span><div className="mini-track"><i style={{width:`${Math.min(100,save.progress/active.requiredKills*100)}%`}} /></div><small>{save.progress} / {active.requiredKills} · nagroda: +{fmt(active.rewardExp)} EXP · +{fmt(active.rewardYang)} Yang</small></div>
-                <div className="story-note"><strong>Po wykonaniu zadania</strong><p>{active.conclusion}</p></div>
               </div> : next ? <div className="story-card">
                 <div className="section-kicker">ROZDZIAŁ {next.chapter} · {next.chapterTitle}</div>
                 <h3>{next.title}</h3>
@@ -1022,6 +1021,7 @@ export default function App() {
             const save = character.sideQuests ?? emptySideQuestSave();
             const active = SIDE_QUESTS.find(row => row.id === save.activeQuestId);
             const next = currentSideQuest(save, character.level);
+            const latestCompleted = [...SIDE_QUESTS].reverse().find(row => save.completedIds.includes(row.id));
             return <>
               {active ? <div className="story-card">
                 <div className="section-kicker">{active.chainTitle.toUpperCase()}</div>
@@ -1038,6 +1038,7 @@ export default function App() {
                 <div className="story-objective"><strong>Cel zadania</strong><span>{next.objectiveText}</span><small>Nagroda: +{fmt(next.rewardExp)} EXP · +{fmt(next.rewardYang)} Yang</small></div>
                 <button className="primary-button" onClick={()=>void acceptSideQuestFromJournal(next.id)}>Przyjmij zadanie poboczne</button>
               </div> : <div className="empty-state"><strong>Na razie nie ma nowego wątku</strong><p>Ukończ aktywne łańcuchy i osiągnij wymagany poziom, aby odkryć kolejne historie.</p></div>}
+              {latestCompleted ? <div className="story-note"><strong>Ostatni zapis w kronice · {latestCompleted.title}</strong><p>{latestCompleted.conclusion}</p></div> : null}
               <div className="stat-grid"><div><small>WYKONANE</small><strong>{save.completedIds.length}/{SIDE_QUESTS.length}</strong></div><div><small>ŁAŃCUCHY</small><strong>{new Set(save.completedIds.map(id=>SIDE_QUESTS.find(row=>row.id===id)?.chain).filter(Boolean)).size}/4</strong></div><div><small>AKTYWNE</small><strong>{active ? '1' : '0'}</strong></div></div>
               <div className="section-kicker spaced">DZIENNIK WĄTKÓW</div>
               {Array.from(new Set(SIDE_QUESTS.map(row=>row.chain))).map(chain=> {
