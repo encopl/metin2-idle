@@ -166,7 +166,7 @@ W `docs/drop-mechanics-tmp4.md` opisano semantykę `Type=drop` i `Type=kill` pot
 
 ## Audyt ulepszania przedmiotów TMP4
 
-Dodano bezpieczny podgląd kolejnego poziomu ulepszania na podstawie pól `refine` i `refineSet` w item_proto. W zaimportowanym katalogu 2 724 przedmioty wskazują istniejący kolejny VNUM. Nie aktywowano ulepszania: snapshot nie zawiera tabeli SQL `refine_proto`, która definiuje materiały, koszt Yang i prawdopodobieństwo. Szczegóły audytu: `docs/refinement-audit-tmp4.md`. Nie zgadujemy skutków niepowodzenia ani szans powodzenia.
+Dodano bezpieczny podgląd kolejnego poziomu ulepszania na podstawie pól `refine` i `refineSet` w item_proto. W zaimportowanym katalogu 2 724 przedmioty wskazują istniejący kolejny VNUM. W chwili wykonania audytu nie aktywowano jeszcze ulepszania: snapshot nie zawierał tabeli SQL `refine_proto`, która definiuje materiały, koszt Yang i prawdopodobieństwo. Późniejszy etap dodał jawny balans Idle oparty na Yang, bez fikcyjnych materiałów. Szczegóły audytu: `docs/refinement-audit-tmp4.md`.
 
 ## Umiejętności klasowe i specjalizacje
 
