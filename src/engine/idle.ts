@@ -6,7 +6,7 @@ import { rollRefineScrollDrop } from '../game/refineScrollDrops';
 import { isUnavailableItemVnum } from '../game/itemRules';
 import { rollDemonMemorialDrop } from '../game/specialMaterialDrops';
 import { rollCompanion, PET_CHEST_TOTAL_DROP_CHANCE } from '../game/companions';
-import { activeDragonSoulBonuses, autoConvertDragonSoulFragments, type AlchemySave } from '../game/alchemy';
+import { activeDragonSoulBonuses, autoConvertDragonSoulFragments, DRAGON_SOUL_FRAGMENT_DROP_CHANCE, type AlchemySave } from '../game/alchemy';
 
 // To są jawnie oznaczone parametry autorskiego balansu Idle, a nie statystyki z Wiki Metin2.
 export const IDLE_BALANCE = { offlineCapSeconds: 8 * 60 * 60, playerAttackEvery: 2, enemyAttackEvery: 3, respawnSeconds: 5, skillEvery: 12, mpRegenEvery: 5, mpPerLevel: 5 } as const;
