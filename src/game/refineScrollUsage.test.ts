@@ -208,3 +208,52 @@ describe('metadane przedmiotu po ulepszaniu zwojem', () => {
     expect(result.inventory.filter(item => item.vnum === 101 && item.refineLevel === 2)).toHaveLength(2);
   });
 });
+
+describe('bezpieczne obniżanie poziomu z prototypów TMP4', () => {
+  it('nie traktuje poprzednich rodzin +9 jako downgrade dla nowego przedmiotu +0', () => {
+    const convergingChain = [
+      { id: 209, name: 'Brzegowe Ostrze+9', type: 'ITEM_WEAPON', refine: 470, refineSet: 610 },
+      { id: 289, name: 'Święty Miecz+9', type: 'ITEM_WEAPON', refine: 470, refineSet: 610 },
+      { id: 470, name: 'Klinga Smoczego Kła+0', type: 'ITEM_WEAPON', refine: 471, refineSet: 601 },
+      { id: 471, name: 'Klinga Smoczego Kła+1', type: 'ITEM_WEAPON', refine: 472, refineSet: 602 },
+      { id: 472, name: 'Klinga Smoczego Kła+2', type: 'ITEM_WEAPON', refine: 0, refineSet: 0 }
+    ];
+    const targetInventory = inventory.map(item => item.id === 'target'
+      ? { ...item, name: 'Klinga Smoczego Kła+0', vnum: 470, refineLevel: 0 }
+      : item);
+    const result = attemptScrollRefinement({
+      inventory: targetInventory, targetEntryId: 'target', scrollEntryId: 'scroll',
+      protoItems: convergingChain,
+      scrollProto: { id: 25040, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [0] },
+      recipe: { ...recipe, refineSet: 601 }, roll: 100, yang: 2_000
+    });
+    expect(result).toMatchObject({ ok: true, success: false });
+    if (result.ok) {
+      expect(result.inventory.some(item => item.vnum === 470 && item.refineLevel === 0)).toBe(true);
+      expect(result.inventory.some(item => item.vnum === 209 || item.vnum === 289)).toBe(false);
+    }
+  });
+
+  it('zachowuje przedmiot przy niejednoznacznym poprzedniku VNUM', () => {
+    const ambiguous = [
+      { id: 209, name: 'Brzegowe Ostrze+9', type: 'ITEM_WEAPON', refine: 470, refineSet: 610 },
+      { id: 289, name: 'Święty Miecz+9', type: 'ITEM_WEAPON', refine: 470, refineSet: 610 },
+      { id: 470, name: 'Klinga Smoczego Kła+0', type: 'ITEM_WEAPON', refine: 471, refineSet: 601 },
+      { id: 471, name: 'Klinga Smoczego Kła+1', type: 'ITEM_WEAPON', refine: 0, refineSet: 0 }
+    ];
+    const targetInventory = inventory.map(item => item.id === 'target'
+      ? { ...item, name: 'Klinga Smoczego Kła+0', vnum: 470, refineLevel: 1 }
+      : item);
+    const result = attemptScrollRefinement({
+      inventory: targetInventory, targetEntryId: 'target', scrollEntryId: 'scroll',
+      protoItems: ambiguous,
+      scrollProto: { id: 25040, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [0] },
+      recipe: { ...recipe, refineSet: 601 }, roll: 100, yang: 2_000
+    });
+    expect(result).toMatchObject({ ok: true, success: false });
+    if (result.ok) {
+      expect(result.inventory.some(item => item.vnum === 470 && item.refineLevel === 1)).toBe(true);
+      expect(result.inventory.some(item => item.vnum === 209 || item.vnum === 289)).toBe(false);
+    }
+  });
+});
