@@ -108,3 +108,35 @@ describe('deterministyczne losowanie tabel dropu', () => {
     expect(rollDropGroups([], groups, 50, () => 0.0056).dropped).toEqual([]);
   });
 });
+
+
+describe('walidacja losowań dropu', () => {
+  const entry = { itemVnum: 30006, itemName: 'Ząb Orka', quantity: 1, chanceRaw: 1, extraRaw: [] };
+
+  it('pomija zwykły drop przy nieprawidłowym wyniku generatora', () => {
+    for (const invalidRoll of [Number.NaN, Number.POSITIVE_INFINITY, -0.01, 1]) {
+      const result = rollDropGroups([], [{ type: 'drop', killDrop: null, entries: [entry] }], 1, () => invalidRoll);
+      expect(result.dropped).toEqual([]);
+      expect(result.inventory).toEqual([]);
+    }
+  });
+
+  it('nie wybiera ostatniego przedmiotu z grupy kill, gdy losowanie ważone jest nieprawidłowe', () => {
+    const group = {
+      type: 'kill' as const,
+      killDrop: 1,
+      entries: [entry, { ...entry, itemVnum: 30050, itemName: 'Matowy Lód', chanceRaw: 3 }]
+    };
+    const result = rollDropGroups([], [group], 1, (() => {
+      const rolls = [0, Number.NaN];
+      return () => rolls.shift() ?? 0;
+    })());
+    expect(result.dropped).toEqual([]);
+    expect(result.inventory).toEqual([]);
+  });
+
+  it('odrzuca nieprawidłowy rzut uruchamiający grupę kill', () => {
+    const group = { type: 'kill' as const, killDrop: 1, entries: [entry] };
+    expect(rollDropGroups([], [group], 1, () => Number.NaN).dropped).toEqual([]);
+  });
+});
