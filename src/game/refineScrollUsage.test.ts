@@ -110,6 +110,19 @@ describe('używanie zwojów ulepszania', () => {
     expect(result.inventory.find(item => item.id !== 'full-result' && item.vnum === 101)?.quantity).toBe(1);
   });
 
+  it('rejects invalid refine-set and prototype identifiers without spending items', () => {
+    const args = {
+      inventory, targetEntryId: 'target', scrollEntryId: 'scroll', protoItems,
+      scrollProto: { id: 25040, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [0] },
+      recipe, roll: 1, yang: 2_000
+    };
+    expect(attemptScrollRefinement({ ...args, recipe: { ...recipe, refineSet: -1 } })).toMatchObject({ ok: false });
+    const invalidProto = protoItems.map(item => item.id === 100 ? { ...item, refine: Number.MAX_SAFE_INTEGER + 1 } : item);
+    expect(attemptScrollRefinement({ ...args, protoItems: invalidProto })).toMatchObject({ ok: false, reason: 'Przedmiot nie ma zgodnej receptury ulepszania.' });
+    const invalidInventory = inventory.map(item => item.id === 'mat' ? { ...item, vnum: 0 } : item);
+    expect(attemptScrollRefinement({ ...args, inventory: invalidInventory })).toMatchObject({ ok: false });
+  });
+
   it('blokuje użycie zwoju na przedmiocie o tym samym VNUM', () => {
     const result = attemptScrollRefinement({ inventory, targetEntryId: 'scroll', scrollEntryId: 'scroll', protoItems, scrollProto: { id: 25040, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [0] }, recipe, roll: 1, yang: 2000 });
     expect(result).toMatchObject({ ok: false, reason: 'Nie można użyć zwoju na nim samym.' });
