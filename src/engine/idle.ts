@@ -4,7 +4,7 @@ import { dragonSoulStoneForVnum } from '../game/dragonSoulAlchemy';
 import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { statusBonuses, statusPointsForLevel } from '../game/status';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
-import { isUnavailableItemVnum } from '../game/itemRules';
+import { isAvailableItemData } from '../game/itemRules';
 import { rollDemonMemorialDrop } from '../game/specialMaterialDrops';
 import { addInventoryUnitSafely } from '../game/inventory';
 import { rollCompanion, PET_CHEST_TOTAL_DROP_CHANCE } from '../game/companions';
@@ -303,7 +303,7 @@ export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup
   const next = inventory.map(item => ({ ...item }));
   const dropped: InventoryEntry[] = [];
   const add = (entry: MobDropEntry) => {
-    if (!Number.isSafeInteger(entry.itemVnum) || entry.itemVnum <= 0 || isUnavailableItemVnum(entry.itemVnum) || !Number.isSafeInteger(entry.quantity) || entry.quantity <= 0) return;
+    if (!Number.isSafeInteger(entry.itemVnum) || entry.itemVnum <= 0 || !isAvailableItemData({ id: entry.itemVnum, name: entry.itemName }) || !Number.isSafeInteger(entry.quantity) || entry.quantity <= 0) return;
     const name = entry.itemName?.trim() || `Przedmiot VNUM ${entry.itemVnum}`;
     const matching = next.filter(item =>
       item.vnum === entry.itemVnum &&
@@ -326,7 +326,7 @@ export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup
     else dropped.push({ id: crypto.randomUUID(), name, quantity: entry.quantity, source: 'server-proto', vnum: entry.itemVnum });
   };
   const validEntry = (entry: MobDropEntry) =>
-    Number.isSafeInteger(entry.itemVnum) && entry.itemVnum > 0 && !isUnavailableItemVnum(entry.itemVnum) &&
+    Number.isSafeInteger(entry.itemVnum) && entry.itemVnum > 0 && !!isAvailableItemData({ id: entry.itemVnum, name: entry.itemName }) &&
     Number.isSafeInteger(entry.quantity) && entry.quantity > 0 &&
     Number.isFinite(entry.chanceRaw) && entry.chanceRaw >= 0 && entry.chanceRaw <= Number.MAX_SAFE_INTEGER;
   for (const group of groups) {
