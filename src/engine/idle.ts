@@ -362,7 +362,7 @@ export function rankHuntTargets(
       const healCastRate = Math.min(
         1 / Math.max(1, healSkill.cooldownSeconds!),
         remainingManaPerSecond / healSkill.manaCostWiki,
-        attacksPerSecond
+        remainingAttackSlotsPerSecond
       );
       healingPerSecond = healAmount * Math.max(0, healCastRate);
     }
@@ -391,7 +391,7 @@ export function rankHuntTargets(
       battleType === 'RANGE' ? bonuses.dodge : bonuses.blockChance));
     const successfulIncomingPerSecond = incomingPerHit * (1 - avoidanceChance / 100) / IDLE_BALANCE.enemyAttackEvery;
     const netIncomingPerSecond = successfulIncomingPerSecond - healingPerSecond;
-    const healThresholdHp = playerHpMax * 0.8;
+    const healThresholdHp = effectiveMaxHp * 0.8;
     const timeToHealingThreshold = successfulIncomingPerSecond > 0
       ? Math.max(0, playerHp - healThresholdHp) / successfulIncomingPerSecond
       : 0;
