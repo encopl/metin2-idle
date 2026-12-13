@@ -7,6 +7,11 @@ import { isUnavailableItemVnum } from '../game/itemRules';
 
 // To są jawnie oznaczone parametry autorskiego balansu Idle, a nie statystyki z Wiki Metin2.
 export const IDLE_BALANCE = { offlineCapSeconds: 8 * 60 * 60, playerAttackEvery: 2, enemyAttackEvery: 3, respawnSeconds: 5, skillEvery: 12, mpRegenEvery: 5, mpPerLevel: 5 } as const;
+
+export function elapsedSimulationSeconds(lastSimulatedAt: number, now = Date.now()): number {
+  if (!Number.isFinite(lastSimulatedAt) || !Number.isFinite(now)) return 0;
+  return Math.min(IDLE_BALANCE.offlineCapSeconds, Math.max(0, Math.floor((now - lastSimulatedAt) / 1000)));
+}
 export const MOB_MAX_ELEMENTAL_RESISTANCE = 75;
 export const MOB_MAX_RACE_DAMAGE_BONUS = 100;
 export const POISON_LEVEL_ADJUST = [100, 90, 80, 70, 50, 30, 10, 5, 0] as const;
