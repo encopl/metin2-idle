@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CharacterSave } from '../database/db';
-import { ACHIEVEMENTS, claimAchievementReward, emptyAchievementSave, evaluateAchievements } from './achievements';
+import { ACHIEVEMENTS, claimAchievementReward, claimAllAchievementRewards, emptyAchievementSave, evaluateAchievements } from './achievements';
 
 function player(overrides: Partial<CharacterSave> = {}): CharacterSave {
   return {
@@ -48,6 +48,14 @@ describe('osiągnięcia', () => {
     expect(claim?.save.claimedIds).toEqual(['first-blood']);
     expect(claimAchievementReward(claim?.save, 'first-blood')).toBeNull();
     expect(claimAchievementReward(unlocked, 'champion')).toBeNull();
+  });
+
+  it('odbiera wszystkie dostępne nagrody zbiorczo i nie pozwala odebrać ich ponownie', () => {
+    const save = { unlockedIds: ['first-blood','hundred-blades'], claimedIds: ['first-blood'] };
+    const result = claimAllAchievementRewards(save);
+    expect(result?.achievements.map(row => row.id)).toEqual(['hundred-blades']);
+    expect(result?.save.claimedIds).toEqual(['first-blood','hundred-blades']);
+    expect(claimAllAchievementRewards(result?.save)).toBeNull();
   });
 
   it('inicjalizuje pusty zapis osiągnięć bez naruszania innych danych', () => {
