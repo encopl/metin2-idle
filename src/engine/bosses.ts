@@ -1,6 +1,6 @@
 import type { BossFightSave, BossRecord, CharacterSave, MobCombatTarget, MobDropEntry, MobDropGroup } from '../database/db';
 import { applyDragonSoulKillRecovery, applyDragonSoulSteal, applyMobWeaponResistance, characterBonuses, combatChanceAfterResistance, equipmentApplyResistance, IDLE_BALANCE, metin2CombatChance, mobWeaponResistance, POISON_LEVEL_ADJUST, rollDropGroups } from './idle';
-import { activeDragonSoulBonuses, BOSS_COR_DRACONIS_NAME, BOSS_COR_DRACONIS_DROP_CHANCE } from '../game/alchemy';
+import { activeDragonSoulBonuses, autoConvertDragonSoulFragments, BOSS_COR_DRACONIS_NAME, BOSS_COR_DRACONIS_DROP_CHANCE } from '../game/alchemy';
 import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
 import { isUnavailableItemVnum } from '../game/itemRules';
@@ -205,7 +205,14 @@ export function startBossFight(c: CharacterSave, boss: BossRecord, now = Date.no
 }
 function grantBossExp(c: CharacterSave, amount: number, at: number): CharacterSave {
   let n = { ...c, exp: c.exp + amount };
+  const previousLevel = n.level;
   while (n.exp >= 80 + n.level * 45) { n.exp -= 80 + n.level * 45; n.level++; n.skillPoints = Math.min(119, n.skillPoints + 1); n.maxHp += 12; n.hp = n.maxHp + characterBonuses(n).maxHp; n.magicAttack += 2; n.magicDefense += 1; n.maxMp += IDLE_BALANCE.mpPerLevel; n.mp = Math.min(n.maxMp + characterBonuses(n).maxMp, n.mp + IDLE_BALANCE.mpPerLevel); n.statusPoints = Math.min(270, n.statusPoints + (n.level <= 90 ? 3 : 0)); n.attack += 2; n.defense += 1; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Awans na poziom ${n.level}!`, kind: 'level' as const }].slice(-30); }
+  if (previousLevel < 30 && n.level >= 30) {
+    const converted = autoConvertDragonSoulFragments(n.inventory, n.alchemy, n.level, at);
+    n.inventory = converted.inventory;
+    n.alchemy = converted.alchemy;
+    if (converted.corCreated > 0) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Smocza Alchemia: automatycznie utworzono ${converted.corCreated} Cor Draconis z odłamków.`, kind: 'loot' as const }].slice(-30);
+  }
   return n;
 }
 export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined, elapsedSeconds: number, now = Date.now()): CharacterSave {
