@@ -333,3 +333,16 @@ describe('Cor Draconis invalid-roll protection', () => {
     if (exchanged.ok) expect(exchanged.corCreated).toBe(1);
   });
 });
+
+
+it('preserves individually modified Dragon Soul fragment stacks during automatic conversion', () => {
+  const now = 1_000_000;
+  const modified = {
+    id: 'modified-fragments', name: 'Odłamek Smocz. Kamienia', quantity: 10,
+    source: 'server-proto' as const, vnum: DRAGON_SOUL_FRAGMENT_VNUM,
+    dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 5 }]
+  };
+  const result = autoConvertDragonSoulFragments([modified], emptyAlchemySave(now), 1, now);
+  expect(result.corCreated).toBe(0);
+  expect(result.inventory).toEqual([modified]);
+});
