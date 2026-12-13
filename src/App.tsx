@@ -13,6 +13,7 @@ import { attemptRefinement, refineStep } from './game/refinement';
 import { attemptImportedRefinement, consumeRefineMaterials, findRefineRecipe, loadRefineRecipes, type RefineRecipe } from './game/refineRecipes';
 import { attemptScrollRefinement, refineScrollKindFromProto } from './game/refineScrollUsage';
 import { resolveRefineScrollRule } from './game/refineScrolls';
+import { addInventoryItem } from './game/inventory';
 
 type Tab = 'postac' | 'wyprawy' | 'ekwipunek' | 'bestiariusz' | 'questy' | 'swiat' | 'ustawienia';
 type ProtoItem = { id:number; name:string|null; type:string; subtype:string; antiFlag?:string; wear?:string; size:number|null; refine:number|null; refineSet:number|null; values:(number|string|null)[]; applies:{type:string;value:number|string|null}[]; limits:{type:string;value:number|string|null}[] };
@@ -219,9 +220,7 @@ export default function App() {
       const inventory = current.inventory.map(item => item.id === owned.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
       const old = current.equipment?.[slot];
       if (old) {
-        const existing = inventory.find(item => item.vnum === old.vnum);
-        if (existing) existing.quantity += 1;
-        else inventory.push({ id: crypto.randomUUID(), name: old.name, quantity: 1, source: 'server-proto', vnum: old.vnum, refineLevel: old.refineLevel ?? 0 });
+        inventory = addInventoryItem(inventory, { id: crypto.randomUUID(), name: old.name, quantity: 1, source: 'server-proto', vnum: old.vnum, refineLevel: old.refineLevel ?? 0 });
       }
       const nextBase = { ...current, inventory, equipment: { ...(current.equipment ?? {}), [slot]: { ...equipped, refineLevel: owned.refineLevel ?? 0 } }, lastSimulatedAt: Date.now() };
       message = 'Założono: ' + equipped.name + '.';
@@ -236,10 +235,7 @@ export default function App() {
     const next = await updateCharacter(current => {
       const item = current.equipment?.[slot];
       if (!item) return current;
-      const existing = current.inventory.some(entry => entry.vnum === item.vnum);
-      const inventory = existing
-        ? current.inventory.map(entry => entry.vnum === item.vnum ? { ...entry, quantity: entry.quantity + 1 } : entry)
-        : [...current.inventory, { id: crypto.randomUUID(), name: item.name, quantity: 1, source: 'server-proto' as const, vnum: item.vnum, refineLevel: item.refineLevel ?? 0 }];
+      const inventory = addInventoryItem(current.inventory, { id: crypto.randomUUID(), name: item.name, quantity: 1, source: 'server-proto', vnum: item.vnum, refineLevel: item.refineLevel ?? 0 });
       const nextBase = { ...current, inventory, equipment: { ...(current.equipment ?? {}), [slot]: null }, lastSimulatedAt: Date.now() };
       message = 'Zdjęto: ' + item.name + '.';
       return { ...nextBase, ...clampVitalsToEquipment(nextBase) };
