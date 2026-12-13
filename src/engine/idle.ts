@@ -150,10 +150,14 @@ export function rollYangReward(min: number, max: number, random = Math.random): 
   return lower + Math.floor(normalizedRoll * range);
 }
 
+export function addSafeIntegerCount(currentValue: number, increment = 1): number {
+  const current = Number.isSafeInteger(currentValue) ? Math.max(0, currentValue) : 0;
+  const safeIncrement = Number.isSafeInteger(increment) ? Math.max(0, increment) : 0;
+  return Math.min(Number.MAX_SAFE_INTEGER, current + safeIncrement);
+}
+
 export function addYangReward(currentYang: number, rewardYang: number): number {
-  const current = Number.isSafeInteger(currentYang) ? Math.max(0, currentYang) : 0;
-  const reward = Number.isSafeInteger(rewardYang) ? Math.max(0, rewardYang) : 0;
-  return Math.min(Number.MAX_SAFE_INTEGER, current + reward);
+  return addSafeIntegerCount(currentYang, rewardYang);
 }
 export function equipmentBonuses(c: CharacterSave) {
   const result = { attack: 0, defense: 0, maxHp: 0, maxMp: 0, magicAttack: 0, magicDefense: 0, dodge: 0, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0 };
@@ -371,7 +375,7 @@ function resolveMobDefeat(
   at: number
 ): CharacterSave {
   let c = { ...character };
-  c.kills++;
+  c.kills = addSafeIntegerCount(c.kills, 1);
   c = applyDragonSoulKillRecovery(c, at);
   const yangReward = rollYangReward(enemy.yangMin, enemy.yangMax);
   c.yang = addYangReward(c.yang, yangReward);
