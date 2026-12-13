@@ -141,7 +141,7 @@ export function rollYangReward(min: number, max: number, random = Math.random): 
   const lower = Number.isFinite(min) ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.ceil(min))) : 0;
   const upper = Number.isFinite(max) ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(lower, Math.floor(max))) : lower;
   const rawRoll = random();
-  const normalizedRoll = Number.isFinite(rawRoll) ? Math.min(0.999999999999, Math.max(0, rawRoll)) : 0;
+  const normalizedRoll = Number.isFinite(rawRoll) && rawRoll >= 0 && rawRoll < 1 ? rawRoll : 0;
   // Game data uses small integer ranges; reject an unsafe range width rather than
   // silently producing imprecise Yang values for malformed imported records.
   const range = upper - lower + 1;
@@ -235,7 +235,11 @@ export function applyDragonSoulSteal(c: CharacterSave, actualDamage: number, at:
   if (!damage) return c;
   let next = c;
   const hpPercent = Math.max(0, Math.min(50, applies.STEAL_HP ?? 0));
-  if (hpPercent > 0 && random() < 0.1) {
+  const succeeds = () => {
+    const roll = random();
+    return Number.isFinite(roll) && roll >= 0 && roll < 0.1;
+  };
+  if (hpPercent > 0 && succeeds()) {
     const amount = Math.floor(damage * hpPercent / 100);
     const maximum = c.maxHp + characterBonuses(c, at).maxHp;
     const healed = Math.min(amount, Math.max(0, maximum - next.hp));
@@ -244,7 +248,7 @@ export function applyDragonSoulSteal(c: CharacterSave, actualDamage: number, at:
     }
   }
   const spPercent = Math.max(0, Math.min(50, applies.STEAL_SP ?? 0));
-  if (spPercent > 0 && random() < 0.1) {
+  if (spPercent > 0 && succeeds()) {
     const amount = Math.floor(damage * spPercent / 100);
     const maximum = c.maxMp + characterBonuses(c, at).maxMp;
     const healed = Math.min(amount, Math.max(0, maximum - next.mp));
@@ -260,7 +264,9 @@ export function applyDragonSoulKillRecovery(c: CharacterSave, at: number, random
   const applies = activeDragonSoulBonuses(c.alchemy, c.inventory).additionalApplies;
   const hpPercent = Math.max(0, Math.min(100, applies.KILL_HP_RECOVER ?? 0));
   const spPercent = Math.max(0, Math.min(100, applies.KILL_SP_RECOVER ?? 0));
-  if ((!hpPercent && !spPercent) || random() >= 0.1) return c;
+  if (!hpPercent && !spPercent) return c;
+  const roll = random();
+  if (!Number.isFinite(roll) || roll < 0 || roll >= 0.1) return c;
   const bonuses = characterBonuses(c, at);
   const hpAmount = Math.floor((c.maxHp + bonuses.maxHp) * hpPercent / 100);
   const spAmount = Math.floor((c.maxMp + bonuses.maxMp) * spPercent / 100);
@@ -339,7 +345,8 @@ export function rollMobDrops(inventory: InventoryEntry[], target: Pick<MobCombat
   const special = rollDemonMemorialDrop(normal.inventory, target.id, specialDropRandom);
   let nextInventory = special.inventory;
   const dropped = [...normal.dropped, ...special.dropped];
-  if (fragmentRandom() < DRAGON_SOUL_FRAGMENT_DROP_CHANCE) {
+  const fragmentRoll = fragmentRandom();
+  if (Number.isFinite(fragmentRoll) && fragmentRoll >= 0 && fragmentRoll < DRAGON_SOUL_FRAGMENT_DROP_CHANCE) {
     const fragment = { id: crypto.randomUUID(), name: 'Odłamek Smocz. Kamienia', quantity: 1, source: 'server-proto' as const, vnum: DRAGON_SOUL_FRAGMENT_VNUM };
     nextInventory = [...nextInventory, fragment];
     dropped.push(fragment);
@@ -810,10 +817,12 @@ export const PET_CHEST_BOCZUS_DROP_CHANCE = 0.10;
 export { PET_CHEST_TOTAL_DROP_CHANCE };
 
 export function openPetChest(c: CharacterSave, chestEntryId: string, at: number, random = Math.random): { character: CharacterSave; reward: string | null } {
-  const chest = c.inventory.find(item => item.id === chestEntryId && item.name === 'Skrzynia Zwierzaka' && Number.isSafeInteger(item.quantity) && item.quantity > 0);
+  const chest = c.inventory.find(item => item.id === chestEntryId && item.name === 'Skrzynia Zwierzaka' && Number.isSafeInteger(item.quantity) && item.quantity > 0 && item.expiresAt === undefined && !item.dragonSoulAdditionalApplies?.length && (item.refineLevel ?? 0) === 0);
   if (!chest) return { character: c, reward: null };
+  const rewardRoll = random();
+  if (!Number.isFinite(rewardRoll) || rewardRoll < 0 || rewardRoll >= 1) return { character: c, reward: null };
   const inventory = c.inventory.map(item => item.id === chest.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
-  const companion = rollCompanion(random());
+  const companion = rollCompanion(rewardRoll);
   if (!companion) return { character: { ...c, inventory }, reward: null };
   const current = (c.timedExpeditionBuffs ?? []).find(buff => buff.id === companion.id && buff.expiresAt > at);
   const expiresAt = Math.max(at, current?.expiresAt ?? at) + companion.durationDays * 24 * 60 * 60 * 1000;
