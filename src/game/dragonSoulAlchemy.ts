@@ -169,20 +169,6 @@ export function refineDragonSoulGrade(
 }
 
 
-export interface DragonSoulStrengthMaterial {
-  vnum: number;
-  name: string;
-  fee: number;
-  chances: readonly number[];
-}
-
-/** MATERIAL_DS_REFINE_* items and RefineStrengthTables from the imported TMP4 proto. */
-export const DRAGON_SOUL_STRENGTH_MATERIALS: readonly DragonSoulStrengthMaterial[] = [
-  { vnum: 100300, name: 'Zielona Smocza Fasola', fee: 10_000, chances: [100, 80, 70, 50, 30, 20] },
-  { vnum: 100400, name: 'Niebieska Smocza Fasola', fee: 20_000, chances: [100, 88, 77, 55, 33, 22] },
-  { vnum: 100500, name: 'Różowa Smocza Fasola', fee: 30_000, chances: [100, 90, 80, 60, 40, 30] }
-];
-
 export interface DragonSoulStrengthResult {
   inventory: InventoryEntry[];
   result: DragonSoulStone | null;
@@ -251,48 +237,5 @@ export function refineDragonSoulStep(
   );
 }
 
-
-export function refineDragonSoulStrength(
-  inventory: InventoryEntry[],
-  entryId: string,
-  materialVnum: number,
-  yang: number,
-  random = Math.random,
-  protectedEntryIds: readonly string[] = []
-): DragonSoulRefineResult {
-  const entry = inventory.find(item => item.id === entryId && item.quantity > 0);
-  const stone = dragonSoulStoneForVnum(entry?.vnum);
-  if (!entry || !stone) return { inventory, result: null, yang, reason: 'missing' };
-  if (protectedEntryIds.includes(entry.id)) return { inventory, result: null, yang, reason: 'equipped' };
-  if (stone.strength >= 5) return { inventory, result: null, yang, reason: 'max-strength' };
-  const strengthRule = DRAGON_SOUL_STRENGTH_MATERIALS.find(rule => rule.vnum === materialVnum);
-  if (!strengthRule) return { inventory, result: null, yang, reason: 'missing-material' };
-  if (!Number.isSafeInteger(yang) || yang < strengthRule.fee) return { inventory, result: null, yang, reason: 'yang', strengthRule };
-  const material = inventory.find(item => item.vnum === materialVnum && item.quantity > 0 && (item.expiresAt === undefined || item.expiresAt > Date.now()));
-  if (!material) return { inventory, result: null, yang, reason: 'missing-material', strengthRule };
-  const chance = strengthRule.chances[stone.strength];
-  const rawRoll = random();
-  const success = Math.max(0, Math.min(0.999999999, Number.isFinite(rawRoll) ? rawRoll : 0)) < chance / 100;
-  const afterMaterial = inventory.flatMap(item => {
-    if (item.id !== material.id) return [item];
-    return item.quantity > 1 ? [{ ...item, quantity: item.quantity - 1 }] : [];
-  });
-  if (!success) return { inventory: afterMaterial, result: stone, yang: yang - strengthRule.fee, strengthRule, success, chance };
-  const nextVnum = stone.vnum + 10;
-  const nextStone = dragonSoulStoneForVnum(nextVnum);
-  if (!nextStone) return { inventory, result: null, yang, reason: 'missing' };
-  const withoutOldStone = afterMaterial.flatMap(item => {
-    if (item.id !== entry.id) return [item];
-    return item.quantity > 1 ? [{ ...item, quantity: item.quantity - 1 }] : [];
-  });
-  return {
-    inventory: [...withoutOldStone, { id: crypto.randomUUID(), name: nextStone.name, quantity: 1, source: 'server-proto', vnum: nextVnum }],
-    result: nextStone,
-    yang: yang - strengthRule.fee,
-    strengthRule,
-    success,
-    chance
-  };
-}
 
 
