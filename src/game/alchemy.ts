@@ -54,12 +54,16 @@ export function normalizeAlchemySave(save: AlchemySave | undefined, now: number)
   const current = save ?? emptyAlchemySave(now);
   return { ...current, equippedStoneIds: current.equippedStoneIds ?? {} };
 }
-const consumeVnum = (inventory: InventoryEntry[], vnum: number, quantity: number, now: number): InventoryEntry[] | null => {
-  const validInventory = inventory.filter(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM || item.expiresAt === undefined || item.expiresAt > now || dragonSoulStoneForVnum(item.vnum) !== null);
-  const available = validInventory.reduce((sum, item) => sum + (item.vnum === vnum && Number.isSafeInteger(item.quantity) && item.quantity > 0 ? item.quantity : 0), 0);
+const consumeVnum = (inventory: InventoryEntry[], vnum: number, quantity: number, _now: number): InventoryEntry[] | null => {
+  // Consuming one item family must never delete unrelated expired inventory entries.
+  // Dragon Soul fragments are permanent, including legacy saves with old expiry fields.
+  const available = inventory.reduce((sum, item) => {
+    if (item.vnum !== vnum || !Number.isSafeInteger(item.quantity) || item.quantity <= 0) return sum;
+    return Math.min(quantity, sum + item.quantity);
+  }, 0);
   if (available < quantity) return null;
   let remaining = quantity;
-  return validInventory.flatMap(item => {
+  return inventory.flatMap(item => {
     if (item.vnum !== vnum || !Number.isSafeInteger(item.quantity) || item.quantity <= 0 || remaining <= 0) return [item];
     const used = Math.min(item.quantity, remaining);
     remaining -= used;
@@ -88,7 +92,7 @@ export function autoConvertDragonSoulFragments(
   now: number
 ): { inventory: InventoryEntry[]; alchemy: AlchemySave; corCreated: number } {
   const alchemy = normalizeAlchemySave(alchemyInput, now);
-  const valid = inventory.filter(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM || item.expiresAt === undefined || item.expiresAt > now || dragonSoulStoneForVnum(item.vnum) !== null);
+  const valid = inventory;
   // Fragment exchange is automatic and has no level gate or daily cap.
   const count = valid.reduce((sum, item) => {
     if (item.vnum !== DRAGON_SOUL_FRAGMENT_VNUM || !Number.isSafeInteger(item.quantity) || item.quantity <= 0) return sum;
