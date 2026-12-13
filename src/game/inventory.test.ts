@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addInventoryItem } from './inventory';
+import { addInventoryItem, addInventoryUnitSafely } from './inventory';
 
 describe('scalanie stosów ekwipunku', () => {
   const base = { id: 'base', name: 'Miecz', quantity: 2, source: 'server-proto' as const, vnum: 10, refineLevel: 0 };
@@ -60,6 +60,35 @@ describe('scalanie stosów ekwipunku', () => {
     expect(next.find(item => item.id === 'fraction')?.quantity).toBe(1.5);
     expect(next.find(item => item.id === 'negative')?.quantity).toBe(-2);
     expect(next.find(item => item.id === 'unsafe')?.quantity).toBe(Number.MAX_SAFE_INTEGER + 1);
+  });
+
+  it('bezpiecznie dodaje wynik ulepszania do pełnych i uszkodzonych stosów', () => {
+    const full = { ...base, quantity: Number.MAX_SAFE_INTEGER };
+    const malformed = { ...base, id: 'bad', quantity: 1.5 };
+    const result = addInventoryUnitSafely([full, malformed], { ...base, id: '', quantity: 1 });
+    expect(result).toHaveLength(3);
+    expect(result[0]).toEqual(full);
+    expect(result[1]).toEqual(malformed);
+    expect(result[2]).toMatchObject({ name: 'Miecz', quantity: 1, vnum: 10, refineLevel: 0 });
+    expect(result[2].id).not.toBe('');
+  });
+
+  it('scala prawidłowy stos tylko wtedy, gdy pozostaje bezpieczna ilość', () => {
+    const result = addInventoryUnitSafely([base], { ...base, id: '', quantity: 1 });
+    expect(result).toHaveLength(1);
+    expect(result[0]).toMatchObject({ id: 'base', quantity: 3 });
+  });
+
+  it('nie łączy wyniku ulepszania z przedmiotem o innych bonusach lub czasie wygaśnięcia', () => {
+    const modified = { ...base, dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 10 }] };
+    const expiring = { ...base, id: 'expiring', expiresAt: 123456 };
+    const result = addInventoryUnitSafely([modified, expiring], {
+      ...base, id: '', quantity: 1, dragonSoulAdditionalApplies: [{ type: 'DODGE', value: 10 }]
+    });
+    expect(result).toHaveLength(3);
+    expect(result[0].quantity).toBe(2);
+    expect(result[1].quantity).toBe(2);
+    expect(result[2].quantity).toBe(1);
   });
 
   it('odrzuca nieprawidłowe ilości, VNUM i poziomy ulepszenia', () => {
