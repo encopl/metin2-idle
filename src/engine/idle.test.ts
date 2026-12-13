@@ -987,6 +987,27 @@ describe('silnik walki i nagród', () => {
     expect(characterBonuses(equipped)).toMatchObject({ maxHp: 386, maxMp: 232 });
   });
 
+  it('przenosi bonusy obrażeń umiejętności i zwykłych ciosów z wyposażenia do walki', () => {
+    const equipped = character({
+      equipment: {
+        earrings: { vnum: 17560, name: 'Szafirowe Kolczyki', slot: 'earrings', applies: [
+          { type: 'APPLY_SKILL_DAMAGE_BONUS', value: 12 }
+        ], values: [] },
+        necklace: { vnum: 17540, name: 'Szmaragdowe Kolczyki', slot: 'necklace', applies: [
+          { type: 'APPLY_NORMAL_HIT_DAMAGE_BONUS', value: 8 }
+        ], values: [] },
+        bracelet: { vnum: 17520, name: 'Granatowe Kolczyki', slot: 'bracelet', applies: [
+          { type: 'APPLY_NORMAL_HIT_DEFEND_BONUS', value: 6 }
+        ], values: [] }
+      }
+    });
+    expect(characterBonuses(equipped)).toMatchObject({
+      skillDamageBonusPercent: 12,
+      normalHitDamageBonusPercent: 8,
+      normalHitDefendBonusPercent: 6
+    });
+  });
+
   it('przelicza bonusy statusu z ekwipunku, w tym INT, WIT, ZRĘ i uniki', () => {
     const equipped = character({
       equipment: {
