@@ -22,6 +22,7 @@ import { abandonHuntContract as abandonHuntContractSave, acceptHuntContract as a
 import { CAMPAIGN_CHAPTERS, currentCampaignChapter, emptyCampaignSave } from './game/campaign';
 import { findNpcQuestGiver, npcDestinationFor } from './game/npcInteractions';
 import { acceptStoryQuest as acceptStoryQuestSave, chooseStoryDecision, currentStoryQuest, emptyStoryQuestSave, endingForDecision, STORY_DECISIONS, STORY_QUESTS } from './game/storyQuests';
+import { acceptSideQuest as acceptSideQuestSave, currentSideQuest, emptySideQuestSave, SIDE_QUESTS } from './game/sideQuests';
 import { dragonSoulAdditionalAppliesForStone } from './game/dragonSoulApplies';
 import { dragonSoulStoneForVnum, refineDragonSoulGrade, refineDragonSoulStep, refineDragonSoulStrength, canRefineDragonSoulStrength, DRAGON_SOUL_GRADE_REFINE_RULES, DRAGON_SOUL_STEP_REFINE_RULES, DRAGON_SOUL_STRENGTH_MATERIALS } from './game/dragonSoulAlchemy';
 
@@ -615,6 +616,36 @@ export default function App() {
     if (next) setCharacter(next);
     if (accepted) setMessage(`Przyjęto zadanie „${quest.title}”. ${questTarget ? `Cel polowania ustawiono na ${questTarget.name}.` : 'Ruszaj w drogę!'}`);
   }
+  async function acceptSideQuestFromJournal(questId: string) {
+    if (!character) return;
+    const quest = SIDE_QUESTS.find(row => row.id === questId);
+    if (!quest) return;
+    const mob = protoMobs.find(row => row.id === quest.targetMobId);
+    if (!mob || mob.hp === null || mob.damageMin === null || mob.damageMax === null || mob.defense === null || mob.exp === null || mob.goldMin === null || mob.goldMax === null) {
+      setMessage(`Nie można rozpocząć zadania pobocznego: brak kompletnych danych potwora ${quest.targetMobName}.`);
+      return;
+    }
+    const questTarget = hydrateMobCombatTarget({
+      id: mob.id, name: mob.name ?? quest.targetMobName, level: mob.level, hp: mob.hp,
+      damageMin: mob.damageMin, damageMax: mob.damageMax, defense: mob.defense,
+      exp: mob.exp, goldMin: mob.goldMin, goldMax: mob.goldMax
+    }, mob);
+    let accepted = false;
+    const next = await updateCharacter(current => {
+      const sideQuests = acceptSideQuestSave(current.sideQuests, questId, current.level);
+      if (!sideQuests) return current;
+      accepted = true;
+      return {
+        ...current,
+        sideQuests,
+        targetMob: questTarget,
+        combatState: { ...current.combatState, enemyHp: questTarget.hp, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 0 },
+        lastSimulatedAt: Date.now()
+      };
+    });
+    if (next) setCharacter(next);
+    if (accepted) setMessage(`Przyjęto zadanie poboczne „${quest.title}”. Cel polowania ustawiono na ${questTarget.name}.`);
+  }
   async function chooseStoryDecisionFromJournal(decisionId: string, choiceId: string) {
     if (!character) return;
     let chosen = false;
@@ -978,6 +1009,44 @@ export default function App() {
                   <div className="story-chapter-heading"><strong>Rozdział {chapter}: {rows[0].chapterTitle}</strong><span>{done}/{rows.length}</span></div>
                   <div className="mini-track"><i style={{width:`${done/rows.length*100}%`}} /></div>
                   {rows.map(row=><div className="log-entry" key={row.id}>{save.completedIds.includes(row.id) ? '✓' : active?.id===row.id ? '◉' : '🔒'} {row.title} <small> · {row.giver}</small></div>)}
+                </div>;
+              })}
+            </>;
+          })()}
+        </section>
+        <section className="panel side-quest-journal">
+          <div className="section-kicker">ZADANIA POBLOCZNE · OPOWIEŚCI ŚWIATA</div>
+          <h2>Wątki poboczne</h2>
+          <p className="muted">Niezależne historie, które odkrywasz obok głównej sagi. Każdy łańcuch ma własnych bohaterów, tajemnice i finał.</p>
+          {(() => {
+            const save = character.sideQuests ?? emptySideQuestSave();
+            const active = SIDE_QUESTS.find(row => row.id === save.activeQuestId);
+            const next = currentSideQuest(save, character.level);
+            return <>
+              {active ? <div className="story-card">
+                <div className="section-kicker">{active.chainTitle.toUpperCase()}</div>
+                <h3>{active.title}</h3>
+                <p className="muted tiny">Zleceniodawca: {active.giver} · cel: {active.targetMobName}</p>
+                <p>{active.introduction}</p>
+                <div className="story-objective"><strong>Aktualny cel</strong><span>{active.objectiveText}</span><div className="mini-track"><i style={{width:`${Math.min(100,save.progress/active.requiredKills*100)}%`}} /></div><small>{save.progress} / {active.requiredKills} · nagroda: +{fmt(active.rewardExp)} EXP · +{fmt(active.rewardYang)} Yang</small></div>
+                <div className="story-note"><strong>Po wykonaniu zadania</strong><p>{active.conclusion}</p></div>
+              </div> : next ? <div className="story-card">
+                <div className="section-kicker">{next.chainTitle.toUpperCase()}</div>
+                <h3>{next.title}</h3>
+                <p className="muted tiny">Zleceniodawca: {next.giver} · wymagany poziom {next.levelRequired} · cel: {next.targetMobName}</p>
+                <p>{next.introduction}</p>
+                <div className="story-objective"><strong>Cel zadania</strong><span>{next.objectiveText}</span><small>Nagroda: +{fmt(next.rewardExp)} EXP · +{fmt(next.rewardYang)} Yang</small></div>
+                <button className="primary-button" onClick={()=>void acceptSideQuestFromJournal(next.id)}>Przyjmij zadanie poboczne</button>
+              </div> : <div className="empty-state"><strong>Na razie nie ma nowego wątku</strong><p>Ukończ aktywne łańcuchy i osiągnij wymagany poziom, aby odkryć kolejne historie.</p></div>}
+              <div className="stat-grid"><div><small>WYKONANE</small><strong>{save.completedIds.length}/{SIDE_QUESTS.length}</strong></div><div><small>ŁAŃCUCHY</small><strong>{new Set(save.completedIds.map(id=>SIDE_QUESTS.find(row=>row.id===id)?.chain).filter(Boolean)).size}/4</strong></div><div><small>AKTYWNE</small><strong>{active ? '1' : '0'}</strong></div></div>
+              <div className="section-kicker spaced">DZIENNIK WĄTKÓW</div>
+              {Array.from(new Set(SIDE_QUESTS.map(row=>row.chain))).map(chain=> {
+                const rows = SIDE_QUESTS.filter(row=>row.chain===chain);
+                const done = rows.filter(row=>save.completedIds.includes(row.id)).length;
+                return <div className="story-chapter" key={chain}>
+                  <div className="story-chapter-heading"><strong>{rows[0].chainTitle}</strong><span>{done}/{rows.length}</span></div>
+                  <div className="mini-track"><i style={{width:`${done/rows.length*100}%`}} /></div>
+                  {rows.map(row=><div className="log-entry" key={row.id}>{save.completedIds.includes(row.id) ? '✓' : active?.id===row.id ? '◉' : row.levelRequired<=character.level && row.prerequisiteIds.every(id=>save.completedIds.includes(id)) ? '◆' : '🔒'} {row.title} <small> · {row.giver}</small></div>)}
                 </div>;
               })}
             </>;
