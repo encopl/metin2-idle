@@ -34,7 +34,7 @@ export function dragonSoulStoneForVnum(vnum: number | undefined): DragonSoulSton
         const step = Math.floor(suffix / 100);
         const strength = Math.floor((suffix % 100) / 10);
         const variant = suffix % 10;
-        if (strength > 5) continue;
+        if (strength > 6) continue;
         const name = `${grade.name} Smoczy ${type.name}`;
         return { type: type.id, typeName: type.name, grade: grade.id, gradeName: grade.name, vnum, name, nextVnum: grade.id < 4 ? vnum + 1_000 : null, step, strength, variant };
       }
@@ -190,7 +190,7 @@ export function refineDragonSoulStrength(
   const stone = dragonSoulStoneForVnum(entry?.vnum);
   const material = DRAGON_SOUL_STRENGTH_MATERIALS.find(item => item.vnum === materialVnum);
   if (!entry || !stone) return { inventory, result: null, yang, success: false, chance: 0, materialVnum, reason: 'missing' };
-  if (stone.strength >= 5) return { inventory, result: stone, yang, success: false, chance: 0, materialVnum, reason: 'max-strength' };
+  if (stone.strength >= 6) return { inventory, result: stone, yang, success: false, chance: 0, materialVnum, reason: 'max-strength' };
   if (protectedEntryIds.includes(entryId)) {
     return { inventory, result: stone, yang, success: false, chance: material?.chances[stone.strength] ?? 0, materialVnum, reason: 'equipped' };
   }
