@@ -4,7 +4,7 @@
   "sourceVersion": "TMP4 gamefiles 2023-08-05",
   "locale": "pl",
   "importedAt": "2026-12-12",
-  "note": "Raw chanceRaw values and all source groups are retained. Runtime uses only drop/kill groups linked by exact mob VNUM; limit/null groups are not granted. Counts distinguish all source records from active reward groups. Source snapshot: TMP4 2023-08-05.",
+  "note": "Raw chanceRaw values and all source groups are retained. Runtime executes drop/kill groups linked by exact mob VNUM and limit groups only when a verified player-level threshold exists in drop_level_limits.json; null groups remain archived and non-executable. The activeGroups, activeEntries and activeMobVnums counters cover non-empty drop/kill groups; limit groups are counted separately in groupsByType. Source snapshot: TMP4 2023-08-05.",
   "counts": {
     "groups": 578,
     "mobsWithDrops": 348,
