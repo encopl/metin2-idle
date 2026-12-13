@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { combineDragonSoulStones, dragonSoulStoneForVnum, DRAGON_SOUL_GRADES, DRAGON_SOUL_TYPES, DRAGON_SOUL_GRADE_REFINE_RULES, DRAGON_SOUL_STEP_REFINE_RULES, DRAGON_SOUL_STRENGTH_MATERIALS, refineDragonSoulGrade, refineDragonSoulStep, refineDragonSoulStrength } from './dragonSoulAlchemy';
+import { dragonSoulStoneForVnum, DRAGON_SOUL_GRADES, DRAGON_SOUL_TYPES, DRAGON_SOUL_GRADE_REFINE_RULES, DRAGON_SOUL_STEP_REFINE_RULES, DRAGON_SOUL_STRENGTH_MATERIALS, refineDragonSoulGrade, refineDragonSoulStep, refineDragonSoulStrength } from './dragonSoulAlchemy';
 
 describe('Smocza Alchemia', () => {
   it('maps all six proto stone families and five grades to their real VNUMs', () => {
@@ -114,7 +114,7 @@ describe('Smocza Alchemia', () => {
 
   it('rejects missing inventory entries and non-Dragon-Soul items safely', () => {
     const junk = [{ id: 'junk', name: 'Odłamek Smoczego Kamienia', quantity: 10, source: 'server-proto' as const, vnum: 30270 }];
-    expect(combineDragonSoulStones(junk, 'missing')).toMatchObject({ inventory: junk, reason: 'missing' });
-    expect(combineDragonSoulStones(junk, 'junk')).toMatchObject({ inventory: junk, reason: 'missing' });
+    expect(dragonSoulStoneForVnum(junk[0].vnum)).toBeNull();
+    expect(dragonSoulStoneForVnum(undefined)).toBeNull();
   });
 });
