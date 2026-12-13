@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blockedClassesByAntiFlag, canClassUseItem, canEquipItemData, formatBlockedClasses, compareItemBonuses } from './itemRules';
+import { blockedClassesByAntiFlag, canClassUseItem, canEquipItemData, formatBlockedClasses, compareItemBonuses, isAvailableItemData, isUnavailableItemVnum } from './itemRules';
 
 describe('ograniczenia klas przedmiotów z antiFlag', () => {
   it('mapuje flagi profesji na klasy gry', () => {
@@ -50,5 +50,16 @@ describe('porównanie bonusów wyposażenia', () => {
   });
   it('informuje o pustym slocie', () => {
     expect(compareItemBonuses({ applies: [] }, null)).toEqual(['Slot jest pusty — brak przedmiotu do porównania.']);
+  });
+});
+
+describe('wyłączone przedmioty cofania punktów umiejętności', () => {
+  it('blokuje Księgę Zapomnienia po VNUM, typie i nazwie oraz przyszłą Opaskę Zapomnienia', () => {
+    expect(isUnavailableItemVnum(70037)).toBe(true);
+    expect(isUnavailableItemVnum(70038)).toBe(false);
+    expect(isAvailableItemData({ id: 70037, name: 'Księga Zapomnienia', type: 'ITEM_SKILLFORGET' })).toBe(false);
+    expect(isAvailableItemData({ id: 70038, name: 'Księga Zapomnienia', type: 'ITEM_USE' })).toBe(false);
+    expect(isAvailableItemData({ id: 70039, name: 'Opaska Zapomnienia', type: 'ITEM_USE' })).toBe(false);
+    expect(isAvailableItemData({ id: 70040, name: 'Księga Umiejętności', type: 'ITEM_USE' })).toBe(true);
   });
 });
