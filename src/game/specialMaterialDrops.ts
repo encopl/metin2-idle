@@ -27,10 +27,18 @@ export function rollDemonMemorialDrop(
     return { inventory, dropped: [] };
   }
   const next = inventory.map(item => ({ ...item }));
-  const existing = next.find(item => item.vnum === DEMON_MEMORIAL_VNUM && (item.refineLevel ?? 0) === 0);
+  const existing = next.find(item =>
+    item.vnum === DEMON_MEMORIAL_VNUM &&
+    (item.refineLevel ?? 0) === 0 &&
+    Number.isSafeInteger(item.quantity) &&
+    item.quantity > 0 &&
+    item.quantity < Number.MAX_SAFE_INTEGER &&
+    item.expiresAt === undefined &&
+    !item.dragonSoulAdditionalApplies?.length
+  );
   if (existing) existing.quantity += 1;
   else next.push({
-    id: 'proto:30015',
+    id: crypto.randomUUID(),
     name: DEMON_MEMORIAL_NAME,
     quantity: 1,
     source: 'server-proto',
@@ -38,6 +46,6 @@ export function rollDemonMemorialDrop(
   });
   return {
     inventory: next,
-    dropped: [{ id: 'proto:30015', name: DEMON_MEMORIAL_NAME, quantity: 1, source: 'server-proto', vnum: DEMON_MEMORIAL_VNUM }]
+    dropped: [{ id: crypto.randomUUID(), name: DEMON_MEMORIAL_NAME, quantity: 1, source: 'server-proto', vnum: DEMON_MEMORIAL_VNUM }]
   };
 }
