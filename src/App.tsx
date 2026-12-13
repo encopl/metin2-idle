@@ -198,8 +198,9 @@ export default function App() {
   async function equipItem(entryId: string) {
     if (!character) return;
     const selected = character.inventory.find(item => item.id === entryId && item.quantity > 0);
-    const vnum = selected?.vnum;
-    const proto = typeof vnum === 'number' ? protoItems.find(item => item.id === vnum) : undefined;
+    if (!selected?.vnum) { setMessage('Nie znaleziono przedmiotu w plecaku.'); return; }
+    const vnum = selected.vnum;
+    const proto = protoItems.find(item => item.id === vnum);
     const slot = proto ? slotForItem(proto) : null;
     if (!proto || !slot) { setMessage('Przedmiot nie może być założony.'); return; }
     const equipped: EquippedItem = {
