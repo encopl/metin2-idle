@@ -521,6 +521,7 @@ const EXPEDITION_BONUS_ITEMS: Record<keyof typeof EXPEDITION_KINDS, { vnum?: num
     { vnum: 71026, name: 'Magiczny Metal' },
     { vnum: 30221, name: 'Świątynny Kamień Duszy' },
     { vnum: 30050, name: 'Matowy Lód' },
+    { vnum: 30167, name: 'Czerw. Konar Duchodrzewa' },
     { name: 'Skrzynia Zwierzaka', source: 'game-balance' }
   ],
   hunt: [
@@ -529,6 +530,7 @@ const EXPEDITION_BONUS_ITEMS: Record<keyof typeof EXPEDITION_KINDS, { vnum?: num
     { vnum: 71001, name: 'Zwój Egzorcyzmu' },
     { vnum: 30086, name: 'Pamiątka Po Demonie+' },
     { vnum: 30166, name: 'Certyfikat Tugyisa' },
+    { vnum: 30168, name: 'Notatka Przywódcy' },
     { name: 'Skrzynia Zwierzaka', source: 'game-balance' }
   ]
 };
