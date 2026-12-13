@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
 import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, startBossFight } from './bosses';
-import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, rollDropGroups, rollMobDrops, rollYangReward, simulate, startExpedition, elapsedSimulationSeconds, expeditionRewards, applyExpeditionBonusReward, openPetChest, IDLE_BALANCE } from './idle';
+import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, combatChanceAfterResistance, rollDropGroups, rollMobDrops, rollYangReward, simulate, startExpedition, elapsedSimulationSeconds, expeditionRewards, applyExpeditionBonusReward, openPetChest, IDLE_BALANCE } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { emptyBiologistSave } from '../game/biologist';
 import { activateDragonSoulSet, activeDragonSoulBonuses, emptyAlchemySave, equipDragonSoul, BOSS_COR_DRACONIS_NAME } from '../game/alchemy';
@@ -199,6 +199,28 @@ describe('bony przebicia, bloku i uniku', () => {
       combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
     });
     expect(simulate(equipped, 3, 3000).hp).toBe(100);
+  });
+});
+
+describe('odporności Smoczej Alchemii na krytyki i przebicie', () => {
+  it('odejmuje punkty odporności od efektywnej szansy ataku specjalnego przeciwnika', () => {
+    expect(combatChanceAfterResistance(30, 10)).toBe(10);
+    expect(combatChanceAfterResistance(30, 100)).toBe(0);
+    expect(combatChanceAfterResistance(0, 10)).toBe(0);
+    expect(combatChanceAfterResistance(30, -10)).toBe(20);
+  });
+
+  it('przekazuje RESIST_CRITICAL i RESIST_PENETRATE aktywnego Onyksu do statystyk obronnych', () => {
+    const inventory = [{
+      id: 'onyx-resist', name: 'Antyczny Smoczy Onyks', quantity: 1, source: 'server-proto' as const, vnum: 163000,
+      dragonSoulAdditionalApplies: [{ type: 'RESIST_CRITICAL', value: 10 }, { type: 'RESIST_PENETRATE', value: 10 }]
+    }];
+    const now = Date.now();
+    let alchemy = emptyAlchemySave(now);
+    alchemy = equipDragonSoul(alchemy, inventory, 'onyx-resist')!;
+    const active = character({ inventory, alchemy: activateDragonSoulSet(alchemy, now)! });
+    expect(characterBonuses(active).resistCriticalChance).toBe(10);
+    expect(characterBonuses(active).resistPenetrateChance).toBe(10);
   });
 });
 
