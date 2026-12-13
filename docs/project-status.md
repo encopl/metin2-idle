@@ -44,6 +44,13 @@ Repozytorium: https://github.com/encopl/metin2-idle
 - Zwój Błogosławieństwa, Magiczny Kamień i pozostałe obsługiwane zwoje mają osobne reguły porażki.
 - Nagrody wypraw mają test zgodności VNUM/nazw z `item_proto`.
 
+### Osiągnięcia i nagrody
+- Katalog osiągnięć obejmuje walkę, poziomy, sagę, zadania poboczne, kampanię, kontrakty łowieckie i sekretny epilog.
+- Nagrody obsługują EXP, Yang, przedmioty oraz wybór broni klasowej na poziomach 30 i 75.
+- Odbiór pojedynczy i zbiorczy rozdziela stan wypłaty EXP/Yang od stanu wypłaty przedmiotów, aby starsze zapisy mogły odebrać nowe przedmioty bez podwójnego przyznania waluty.
+- Walidatory builda sprawdzają wszystkie warianty broni osiągnięć względem item_proto (VNUM, nazwa, typ, poziom i ograniczenia klasowe) oraz wszystkie pozycje w blokach nagród przedmiotowych.
+- Kontrola bieżącego katalogu: 14 opcji broni i 29 pozycji nagród przedmiotowych zgodnych z item_proto.
+
 ### Rozwój postaci i systemy poboczne
 - Klasy i specjalizacje, katalog umiejętności, punkty statusu i progresja ksiąg/kamieni duchowych.
 - Ekwipunek, porównywanie bonusów, ograniczenia klasowe i poziomowe.
@@ -83,6 +90,8 @@ Repozytorium: https://github.com/encopl/metin2-idle
    - Testy PWA na urządzeniach mobilnych i kontrola czytelności interfejsu.
 
 ## Ostatnie potwierdzone zmiany
+- `5a090fc` — walidacja wszystkich pozycji w wieloelementowych nagrodach osiągnięć.
+- `e4217d4`, `eaaf21e`, `dcceb40`, `badfb57` — walidacja nagród przedmiotowych i broni osiągnięć w buildzie.
 
 - `f315fbb` — hydratacja starszego celu polowania przed symulacją offline.
 - `bcde931` — regeneracja bossów przy wznowieniu walki offline.
