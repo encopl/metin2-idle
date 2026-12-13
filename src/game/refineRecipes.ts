@@ -91,8 +91,9 @@ export type ImportedRefineAttempt =
   | { ok: false; reason: string };
 
 export function attemptImportedRefinement(recipe: RefineRecipe, yang: number, roll: number): ImportedRefineAttempt {
+  if (!validateRefineRecipe(recipe)) return { ok: false, reason: 'Nieprawidłowa receptura ulepszania.' };
   if (!Number.isSafeInteger(yang) || yang < recipe.yangCost) return { ok: false, reason: 'Brakuje prawidłowej ilości Yang. Potrzeba ' + recipe.yangCost.toLocaleString('pl-PL') + '.' };
-  if (!Number.isInteger(roll) || roll < 1 || roll > 100) return { ok: false, reason: 'Nieprawidłowy wynik losowania.' };
+  if (!Number.isSafeInteger(roll) || roll < 1 || roll > 100) return { ok: false, reason: 'Nieprawidłowy wynik losowania.' };
   return { ok: true, success: roll <= recipe.successChance, yangSpent: recipe.yangCost, roll };
 }
 
