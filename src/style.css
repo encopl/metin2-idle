@@ -85,3 +85,10 @@
 .story-chapter .log-entry{font-size:11px}
 .story-chapter .log-entry small{color:#8e8a85;font-size:9px}
 .story-journal .stat-grid{margin:16px 0}
+
+.story-decision{border-color:#b99a5c66;background:linear-gradient(145deg,#8b6a2b25,#15161d 72%)}
+.story-choices{display:grid;gap:10px;margin-top:16px}
+.story-choice{display:grid;gap:6px;width:100%;padding:14px;text-align:left;border:1px solid #b99a5c55;border-radius:10px;background:#0d0e13;color:#eee4d4;cursor:pointer;transition:border-color .15s,background .15s}
+.story-choice:hover{border-color:#d6b879;background:#24201a}
+.story-choice strong{font-size:13px;color:#e8c990}
+.story-choice span{font-size:11px;line-height:1.6;color:#b9b0a4;white-space:normal}
