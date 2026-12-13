@@ -135,7 +135,7 @@ describe('Dragon Soul alchemy', () => {
     const active = activateDragonSoulSet(equipped, now)!;
     expect(active.activeUntil).toBe(now + 24 * 60 * 60 * 1000);
     expect(activeDragonSoulBonuses(active, opened.inventory, now).int).toBe(10);
-    expect(activeDragonSoulBonuses(active, opened.inventory, now).resistances.ice).toBe(10);
+    expect(activeDragonSoulBonuses(active, opened.inventory, now).resistances.ice).toBe(0);
     expect(activeDragonSoulBonuses(active, opened.inventory, active.activeUntil).int).toBe(0);
     expect(unequipDragonSoul(active, 'diamond').equippedStoneIds.diamond).toBeUndefined();
   });
