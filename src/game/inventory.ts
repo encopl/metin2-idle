@@ -48,6 +48,24 @@ export function addInventoryItem(inventory: InventoryEntry[], item: InventoryEnt
  * preserved and never receive the new unit.
  */
 export function addInventoryUnitSafely(inventory: InventoryEntry[], item: InventoryEntry): InventoryEntry[] {
+  if (!Number.isSafeInteger(item.quantity) || item.quantity <= 0) {
+    throw new RangeError('Inventory quantity must be a positive safe integer.');
+  }
+  if (typeof item.name !== 'string' || !item.name.trim() ||
+      !['game-balance', 'wiki', 'server-proto'].includes(item.source)) {
+    throw new TypeError('Inventory item identity is invalid.');
+  }
+  if (item.vnum !== undefined && (!Number.isSafeInteger(item.vnum) || item.vnum <= 0)) {
+    throw new RangeError('Inventory VNUM must be a positive safe integer.');
+  }
+  if (item.expiresAt !== undefined && (!Number.isSafeInteger(item.expiresAt) || item.expiresAt <= 0)) {
+    throw new RangeError('Inventory expiry must be a positive safe timestamp.');
+  }
+  if (item.dragonSoulAdditionalApplies !== undefined &&
+      (!Array.isArray(item.dragonSoulAdditionalApplies) ||
+       !item.dragonSoulAdditionalApplies.every(apply => Boolean(apply && typeof apply.type === 'string' && Number.isFinite(apply.value))))) {
+    throw new TypeError('Inventory additional applies are invalid.');
+  }
   const level = item.refineLevel ?? 0;
   if (!Number.isSafeInteger(level) || level < 0 || level > 9) {
     throw new RangeError('Inventory refinement level must be between 0 and 9.');
