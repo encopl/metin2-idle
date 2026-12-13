@@ -2,6 +2,7 @@ import type { BossFightSave, BossRecord, CharacterSave, MobCombatTarget, MobDrop
 import { applyMobWeaponResistance, characterBonuses, equipmentApplyResistance, IDLE_BALANCE, metin2CombatChance, mobWeaponResistance, POISON_LEVEL_ADJUST, rollDropGroups } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
+import { isUnavailableItemVnum } from '../game/itemRules';
 
 export const BOSS_MAX_ELEMENTAL_RESISTANCE = 75;
 export const BOSS_MAX_RACE_DAMAGE_BONUS = 100;
@@ -38,7 +39,7 @@ export function enrichBossesWithDropTables(bosses: BossRecord[], rows: BossDropT
   for (const row of rows) {
     if (!Number.isSafeInteger(row.mobId) || row.mobId === null || (row.type !== 'drop' && row.type !== 'kill')) continue;
     const groups = groupsByMob.get(row.mobId) ?? [];
-    groups.push({ type: row.type, killDrop: row.killDrop, entries: Array.isArray(row.entries) ? row.entries : [] });
+    groups.push({ type: row.type, killDrop: row.killDrop, entries: Array.isArray(row.entries) ? row.entries.filter(entry => !isUnavailableItemVnum(entry.itemVnum)) : [] });
     groupsByMob.set(row.mobId, groups);
   }
   return bosses.map(boss => {
