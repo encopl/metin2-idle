@@ -134,7 +134,7 @@ export function rollYangReward(min: number, max: number, random = Math.random): 
   return lower + Math.floor(Math.min(0.999999999999, Math.max(0, random())) * (upper - lower + 1));
 }
 export function equipmentBonuses(c: CharacterSave) {
-  const result = { attack: 0, defense: 0, maxHp: 0, maxMp: 0, magicAttack: 0, magicDefense: 0, dodge: 0, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0 };
+  const result = { attack: 0, attackPercent: 0, defense: 0, maxHp: 0, maxMp: 0, magicAttack: 0, magicDefense: 0, dodge: 0, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0 };
   const statAdds = { vit: 0, int: 0, str: 0, dex: 0 };
   for (const item of Object.values(c.equipment ?? {})) {
     if (!item) continue;
@@ -193,7 +193,7 @@ export function characterBonuses(c: CharacterSave) {
   }, { attack: 0, defense: 0, magicDefense: 0, maxHp: 0 });
   const timedHp = (c.timedExpeditionBuffs ?? []).filter(buff => buff.expiresAt > Date.now()).reduce((sum, buff) => sum + buff.maxHp, 0);
   const biologist = c.biologist?.permanentBonus ?? { attack: 0, defense: 0, maxHp: 0, maxMp: 0, moveSpeedPercent: 0, attackSpeedPercent: 0, monsterDamageReductionPercent: 0 };
-  return { attack: gear.attack + spec.attack + status.attack + passive.attack + biologist.attack, defense: gear.defense + spec.defense + status.defense + passive.defense + biologist.defense, maxHp: gear.maxHp + spec.maxHp + status.maxHp + passive.maxHp + timedHp + biologist.maxHp, maxMp: gear.maxMp + status.maxMp + biologist.maxMp, magicAttack: gear.magicAttack + status.magicAttack, magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense, dodge: gear.dodge + status.dodge, blockChance: gear.blockChance, stunChance: gear.stunChance, penetrateChance: gear.penetrateChance, criticalChance: gear.criticalChance, moveSpeedPercent: biologist.moveSpeedPercent ?? 0, attackSpeedPercent: biologist.attackSpeedPercent ?? 0, monsterDamageReductionPercent: Math.max(0, Math.min(90, biologist.monsterDamageReductionPercent ?? 0)) };
+  return { attack: gear.attack + spec.attack + status.attack + passive.attack + biologist.attack + Math.floor(c.attack * (biologist.attackPercent ?? 0) / 100), defense: gear.defense + spec.defense + status.defense + passive.defense + biologist.defense, maxHp: gear.maxHp + spec.maxHp + status.maxHp + passive.maxHp + timedHp + biologist.maxHp, maxMp: gear.maxMp + status.maxMp + biologist.maxMp, magicAttack: gear.magicAttack + status.magicAttack, magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense, dodge: gear.dodge + status.dodge, blockChance: gear.blockChance, stunChance: gear.stunChance, penetrateChance: gear.penetrateChance, criticalChance: gear.criticalChance, moveSpeedPercent: biologist.moveSpeedPercent ?? 0, attackSpeedPercent: biologist.attackSpeedPercent ?? 0, monsterDamageReductionPercent: Math.max(0, Math.min(90, biologist.monsterDamageReductionPercent ?? 0)) };
 }
 // Neutral-rate interpretation verified against the source server code:
  // Type=drop: chanceRaw is a percentage scaled by 10,000 and compared with a 4,000,000 range.
