@@ -296,7 +296,8 @@ export function rankHuntTargets(
 ): HuntRecommendation[] {
   const bonuses = characterBonuses(character, at);
   const playerAttack = Math.max(1, character.attack + bonuses.attack);
-  const playerHp = Math.max(1, character.maxHp + bonuses.maxHp);
+  const effectiveMaxHp = Math.max(1, character.maxHp + bonuses.maxHp);
+  const playerHp = Math.max(1, Math.min(effectiveMaxHp, Number.isSafeInteger(character.hp) ? character.hp : effectiveMaxHp));
   const attackSpeed = Math.max(1, 100 + bonuses.attackSpeedPercent);
   const attacksPerSecond = attackSpeed / 200;
   const rows: HuntRecommendation[] = [];
