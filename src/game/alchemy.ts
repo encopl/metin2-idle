@@ -71,7 +71,7 @@ export type FragmentExchangeResult =
 export function exchangeDragonSoulFragments(input: { level: number; inventory: InventoryEntry[]; alchemy?: AlchemySave; now: number }): FragmentExchangeResult {
   const alchemy = normalizeAlchemySave(input.alchemy, input.now);
   if (input.level < 30) return { ok: false, reason: 'level', inventory: input.inventory, alchemy, corCreated: 0 };
-  if (alchemy.dailyFragmentsExchanged >= DRAGON_SOUL_DAILY_FRAGMENT_LIMIT) return { ok: false, reason: 'daily-limit', inventory: input.inventory, alchemy, corCreated: 0 };
+  if (alchemy.dailyFragmentsExchanged + DRAGON_SOUL_FRAGMENTS_PER_COR > DRAGON_SOUL_DAILY_FRAGMENT_LIMIT) return { ok: false, reason: 'daily-limit', inventory: input.inventory, alchemy, corCreated: 0 };
   const inventory = consumeVnum(input.inventory, DRAGON_SOUL_FRAGMENT_VNUM, DRAGON_SOUL_FRAGMENTS_PER_COR);
   if (!inventory) return { ok: false, reason: 'missing-fragments', inventory: input.inventory, alchemy, corCreated: 0 };
   return {
