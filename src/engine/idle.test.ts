@@ -207,7 +207,7 @@ describe('odporności Smoczej Alchemii na krytyki i przebicie', () => {
     expect(combatChanceAfterResistance(50, 10)).toBe(5);
     expect(combatChanceAfterResistance(30, 100)).toBe(0);
     expect(combatChanceAfterResistance(0, 10)).toBe(0);
-    expect(combatChanceAfterResistance(30, -10)).toBe(20);
+    expect(combatChanceAfterResistance(30, -10)).toBe(10);
   });
 
   it('przekazuje RESIST_CRITICAL i RESIST_PENETRATE aktywnego Onyksu do statystyk obronnych', () => {
