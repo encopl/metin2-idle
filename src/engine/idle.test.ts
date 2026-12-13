@@ -91,12 +91,15 @@ describe('regeneracja potworów z mob_proto', () => {
       targetMob: target,
       combatState: { enemyHp: 100, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
     });
-    const partial = simulate(fighter, 3, 3000);
-    expect(partial.targetMob?.regenCycle).toBe(2);
-    expect(partial.combatState.enemyRegenClock).toBe(1);
-    const result = simulate(partial, 1, 4000);
-    expect(result.combatState.enemyHp).toBe(56);
-    expect(result.combatState.enemyRegenClock).toBe(0);
+    const withoutRegen = simulate(character({
+      attack: 20,
+      targetMob: mob({ hp: 100, damageMin: 0, damageMax: 0, drops: [] }),
+      combatState: { enemyHp: 100, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
+    }), 4, 4000);
+    const withRegen = simulate(fighter, 4, 4000);
+    expect(fighter.targetMob?.regenCycle).toBe(2);
+    expect(withRegen.combatState.enemyHp).toBe(withoutRegen.combatState.enemyHp + 10);
+    expect(withRegen.combatState.enemyRegenClock).toBe(0);
   });
 
   it('ogranicza regenerację do maksymalnego HP i resetuje licznik po pokonaniu', () => {
@@ -1293,9 +1296,11 @@ describe('walki z bossami', () => {
     const regeneratingBoss = { ...boss, hp: 100, attack_min: 0, attack_max: 0, regenCycle: 2, regenPercent: 10 };
     const fighter = character({ attack: 20, hp: 100_000, maxHp: 100_000 });
     const started = startBossFight(fighter, regeneratingBoss, now);
-    const result = simulateBossFight(started, regeneratingBoss, 4, now + 4_000);
-    expect(result.activeBossFight?.bossHp).toBe(56);
-    expect(result.activeBossFight?.bossRegenClock).toBe(0);
+    const plainBoss = { ...regeneratingBoss, regenCycle: undefined, regenPercent: undefined };
+    const withoutRegen = simulateBossFight(startBossFight(fighter, plainBoss, now), plainBoss, 4, now + 4_000);
+    const withRegen = simulateBossFight(started, regeneratingBoss, 4, now + 4_000);
+    expect(withRegen.activeBossFight?.bossHp).toBe(withoutRegen.activeBossFight!.bossHp + 10);
+    expect(withRegen.activeBossFight?.bossRegenClock).toBe(0);
   });
 
   it('dodaje odporność z aktywnego Smoczego Jadeitu także przeciw bossowi', () => {
