@@ -137,12 +137,12 @@ describe('Smocza Alchemia', () => {
 
   it('allows the final +5 to +6 attempt from RefineStrengthTables', () => {
     const inventory = [
-      { id: 'stone-plus-five', name: 'Diament +5', quantity: 1, source: 'server-proto' as const, vnum: 110155 },
+      { id: 'stone-plus-five', name: 'Legendarny Onyks +5', quantity: 1, source: 'server-proto' as const, vnum: 164457 },
       { id: 'bean', name: 'Zielona Smocza Fasola', quantity: 1, source: 'server-proto' as const, vnum: 100300 }
     ];
     const finalUpgrade = refineDragonSoulStrength(inventory, 'stone-plus-five', 100300, 10000, () => 0.19);
     expect(finalUpgrade.success).toBe(true);
-    expect(finalUpgrade.result).toMatchObject({ strength: 6, vnum: 110165 });
+    expect(finalUpgrade.result).toMatchObject({ strength: 6, vnum: 164467 });
     expect(refineDragonSoulStrength(finalUpgrade.inventory, 'stone-plus-five', 100300, 10000, () => 0).reason).toBe('max-strength');
   });
 
