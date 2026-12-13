@@ -39,11 +39,16 @@ Nie wszystkie wejścia tych modyfikatorów są obecne w danych prototypu. Są za
 
 ## Implementacja w Metin2 Idle
 
-Silnik gry wykorzystuje neutralną interpretację formuły źródłowej bez modyfikatorów zależnych od poziomu, konta, eventów i premium:
+Silnik gry wykorzystuje neutralną interpretację formuł źródłowych bez modyfikatorów zależnych od poziomu zabójcy, konta, eventów i premium:
 - `Type=drop`: `chanceRaw / 400` jako prawdopodobieństwo, ograniczone do 100%; każdy wpis jest losowany niezależnie.
 - `Type=kill`: bramka `1 / Kill_drop`, a następnie losowanie jednego wpisu proporcjonalnie do wag.
+- `Type=limit`: wpis jest losowany tylko wtedy, gdy poziom postaci osiąga próg z `drop_level_limits.json`; prawdopodobieństwo wynosi `chanceRaw / 100`.
 - Grupy łączone są wyłącznie po dokładnym VNUM potwora; brak dopasowania nie jest uzupełniany na podstawie nazwy.
-- Typy `limit` i `null` nie są wykonywane. Grupy bez VNUM potwora i wpisy bez istniejącego VNUM przedmiotu nie mogą być bezpiecznie przyznane.
+- Typ `null`, grupy bez VNUM potwora i grupy z nieznanym VNUM-em pozostają nieaktywne. Wpisy bez istniejącego VNUM przedmiotu nie mogą być bezpiecznie przyznane.
 - Drop nie jest przyznawany za zwykłego potwora, gdy różnica poziomów wynosi co najmniej 16.
+
+### Stan aktualnego importu
+
+W aktualnym snapshotcie `drop_tables.json` znajduje się 578 grup i 4 342 wpisy: 227 grup `drop`, 119 `kill`, 71 `limit` oraz 161 rekordów z typem `null`. Spośród 417 grup z rozpoznanym typem osiem nie może zostać przypisanych do potwora z `proto_mobs.json`: sześć nie ma VNUM-u, jedna wskazuje VNUM 11041, a jedna grupa `limit` wskazuje VNUM 2475 (próg 85). Nie dopasowujemy ich po nazwie ani nie przenosimy do innych potworów. Rekordy z typem `null` również pozostają archiwalne i niewykonywane.
 
 To jest jawny neutralny model Idle, a nie pełna emulacja serwera ani konfiguracja oficjalnego serwera Gameforge. Regresje danych kontroluje `scripts/validate-drop-tables.node-test.mjs`.
