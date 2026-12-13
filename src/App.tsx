@@ -23,7 +23,7 @@ import { CAMPAIGN_CHAPTERS, currentCampaignChapter, emptyCampaignSave } from './
 import { findNpcQuestGiver, npcDestinationFor } from './game/npcInteractions';
 import { acceptStoryQuest as acceptStoryQuestSave, chooseStoryDecision, currentStoryQuest, emptyStoryQuestSave, endingForDecision, STORY_DECISIONS, STORY_QUESTS } from './game/storyQuests';
 import { acceptSideQuest as acceptSideQuestSave, currentSideQuest, emptySideQuestSave, SIDE_QUESTS } from './game/sideQuests';
-import { ACHIEVEMENTS, claimAchievementReward as claimAchievementRewardSave, emptyAchievementSave } from './game/achievements';
+import { ACHIEVEMENTS, claimAchievementReward as claimAchievementRewardSave, claimAllAchievementRewards as claimAllAchievementRewardsSave, emptyAchievementSave } from './game/achievements';
 import { dragonSoulAdditionalAppliesForStone } from './game/dragonSoulApplies';
 import { dragonSoulStoneForVnum, refineDragonSoulGrade, refineDragonSoulStep, refineDragonSoulStrength, canRefineDragonSoulStrength, DRAGON_SOUL_GRADE_REFINE_RULES, DRAGON_SOUL_STEP_REFINE_RULES, DRAGON_SOUL_STRENGTH_MATERIALS } from './game/dragonSoulAlchemy';
 
@@ -639,6 +639,29 @@ export default function App() {
       if (achievement) setMessage(`Odebrano nagrodę za „${achievement.title}”: +${fmt(achievement.rewardExp)} EXP i +${fmt(achievement.rewardYang)} Yang.`);
     }
   }
+  async function claimAllAchievementRewards() {
+    if (!character) return;
+    let claimedCount = 0;
+    let totalExp = 0;
+    let totalYang = 0;
+    const at = Date.now();
+    const next = await updateCharacter(current => {
+      const result = claimAllAchievementRewardsSave(current.achievements);
+      if (!result) return current;
+      claimedCount = result.achievements.length;
+      totalExp = result.achievements.reduce((sum,row)=>sum+row.rewardExp,0);
+      totalYang = result.achievements.reduce((sum,row)=>sum+row.rewardYang,0);
+      const rewarded = grantExp(current, totalExp, at);
+      return {
+        ...rewarded,
+        yang: addYangReward(rewarded.yang, totalYang),
+        achievements: result.save,
+        lastSimulatedAt: at
+      };
+    });
+    if (next) setCharacter(next);
+    if (claimedCount) setMessage(`Odebrano ${claimedCount} nagród za osiągnięcia: +${fmt(totalExp)} EXP i +${fmt(totalYang)} Yang.`);
+  }
   async function acceptSideQuestFromJournal(questId: string) {
     if (!character) return;
     const quest = SIDE_QUESTS.find(row => row.id === questId);
@@ -1087,6 +1110,7 @@ export default function App() {
             const categories = ['Walka','Postęp','Odkrywanie','Łowca'] as const;
             return <>
               <div className="stat-grid"><div><small>ODKRYTE</small><strong>{save.unlockedIds.length}/{ACHIEVEMENTS.length}</strong></div><div><small>DO ODKRYCIA</small><strong>{ACHIEVEMENTS.length-save.unlockedIds.length}</strong></div><div><small>NAGRODY</small><strong>{fmt(ACHIEVEMENTS.filter(row=>claimed.has(row.id)).reduce((sum,row)=>sum+row.rewardYang,0))} Yang</strong></div></div>
+              {ACHIEVEMENTS.some(row=>unlocked.has(row.id)&&!claimed.has(row.id)) ? <button className="primary-button achievement-claim-all" onClick={()=>void claimAllAchievementRewards()}>Odbierz wszystkie dostępne nagrody</button> : null}
               {categories.map(category => {
                 const rows = ACHIEVEMENTS.filter(row=>row.category===category);
                 return <div className="achievement-category" key={category}>
