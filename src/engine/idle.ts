@@ -592,6 +592,13 @@ export function applyExpeditionBonusReward(c: CharacterSave, expedition: Expedit
   const existing = isDragonSoulStone ? undefined : inventory.find(item => item.vnum === selected.vnum && (item.refineLevel ?? 0) === 0 && item.expiresAt === expiresAt);
   if (existing) existing.quantity += 1;
   else inventory.push({ id: crypto.randomUUID(), name: selected.name, quantity: 1, source: 'server-proto', vnum: selected.vnum, ...(expiresAt ? { expiresAt } : {}) });
+  if (selected.vnum === DRAGON_SOUL_FRAGMENT_VNUM) {
+    const converted = autoConvertDragonSoulFragments(inventory, c.alchemy, c.level, at);
+    return {
+      character: { ...c, inventory: converted.inventory, ...(converted.corCreated > 0 ? { alchemy: converted.alchemy } : {}) },
+      reward: converted.corCreated > 0 ? `${selected.name} + Cor Draconis (surowe) ×${converted.corCreated}` : selected.name
+    };
+  }
   return { character: { ...c, inventory }, reward: selected.name };
 }
 
