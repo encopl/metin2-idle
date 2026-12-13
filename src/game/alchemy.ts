@@ -6,7 +6,7 @@ export const DRAGON_SOUL_FRAGMENT_VNUM = 30270;
 export const RAW_COR_DRACONIS_VNUM = 50255;
 export const DRAGON_SOUL_FRAGMENTS_PER_COR = 10;
 export const DRAGON_SOUL_DAILY_FRAGMENT_LIMIT = 50;
-export const DRAGON_SOUL_DAILY_RESET_HOUR = 2;
+export const DRAGON_SOUL_DAILY_RESET_HOUR_UTC = 0;
 export const DRAGON_SOUL_ACTIVE_DURATION_MS = 24 * 60 * 60 * 1000;
 
 export type DragonSoulType = 'diamond' | 'ruby' | 'jade' | 'sapphire' | 'garnet' | 'onyx';
@@ -31,8 +31,8 @@ export interface AlchemySave {
 }
 export const nextDragonSoulDailyReset = (now: number): number => {
   const reset = new Date(now);
-  reset.setHours(DRAGON_SOUL_DAILY_RESET_HOUR, 0, 0, 0);
-  if (reset.getTime() <= now) reset.setDate(reset.getDate() + 1);
+  reset.setUTCHours(DRAGON_SOUL_DAILY_RESET_HOUR_UTC, 0, 0, 0);
+  if (reset.getTime() <= now) reset.setUTCDate(reset.getUTCDate() + 1);
   return reset.getTime();
 };
 export const emptyAlchemySave = (now = Date.now()): AlchemySave => ({
