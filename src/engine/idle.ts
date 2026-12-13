@@ -189,7 +189,7 @@ export function clampVitalsToEquipment(c: CharacterSave): Pick<CharacterSave, 'h
     mp: Math.min(c.mp, Math.max(1, c.maxMp + bonuses.maxMp))
   };
 }
-export function characterBonuses(c: CharacterSave) {
+export function characterBonuses(c: CharacterSave, at = Date.now()) {
   const gear = equipmentBonuses(c);
   const spec = specializationBonuses(c);
   const status = statusBonuses(c);
@@ -204,7 +204,7 @@ export function characterBonuses(c: CharacterSave) {
     sum.maxHp += Math.floor(c.maxHp * (skill.passiveBonus?.maxHp ?? 0) * ratio);
     return sum;
   }, { attack: 0, defense: 0, magicDefense: 0, maxHp: 0 });
-  const timedHp = (c.timedExpeditionBuffs ?? []).filter(buff => buff.expiresAt > Date.now()).reduce((sum, buff) => sum + buff.maxHp, 0);
+  const timedHp = (c.timedExpeditionBuffs ?? []).filter(buff => Number.isFinite(buff.expiresAt) && buff.expiresAt > at && Number.isFinite(buff.maxHp)).reduce((sum, buff) => sum + Math.max(0, buff.maxHp), 0);
   const biologist = c.biologist?.permanentBonus ?? { attack: 0, attackPercent: 0, defense: 0, maxHp: 0, maxMp: 0, moveSpeedPercent: 0, attackSpeedPercent: 0, monsterDamageReductionPercent: 0, playerDamageReductionPercent: 0, playerDamageBonusPercent: 0 };
   const additional = alchemy.additionalApplies;
   const attack = gear.attack + spec.attack + status.attack + passive.attack + biologist.attack + (alchemyStatus.attack - status.attack) + Math.floor(c.attack * (biologist.attackPercent ?? 0) / 100) + (additional.ATT_BONUS ?? 0);
@@ -409,7 +409,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
       state.mpRegenClock = (state.mpRegenClock ?? 0) + 1;
       if (state.mpRegenClock >= IDLE_BALANCE.mpRegenEvery) {
         state.mpRegenClock = 0;
-        c.mp = Math.min(c.maxMp + characterBonuses(c).maxMp, c.mp + 1);
+        c.mp = Math.min(c.maxMp + characterBonuses(c, t).maxMp, c.mp + 1);
       }
     }
     if (c.expedition && t >= c.expedition.endsAt) {
@@ -427,7 +427,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
     if (c.expedition) continue;
     if (c.activeBossFight) continue; // boss hunt replaces normal training combat
     if (!c.autoCombat) continue;
-    if (state.respawn > 0) { state.respawn--; if (state.respawn === 0) c.hp = c.maxHp + characterBonuses(c).maxHp; continue; }
+    if (state.respawn > 0) { state.respawn--; if (state.respawn === 0) c.hp = c.maxHp + characterBonuses(c, t).maxHp; continue; }
     if ((state.playerStunSeconds ?? 0) > 0) state.playerStunSeconds = Math.max(0, state.playerStunSeconds! - 1);
     if ((state.playerPoisonTicksRemaining ?? 0) > 0) {
       state.playerPoisonClock = (state.playerPoisonClock ?? 0) + 1;
@@ -435,7 +435,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
         state.playerPoisonClock = 0;
         state.playerPoisonTicksRemaining = Math.max(0, state.playerPoisonTicksRemaining! - 1);
         const poisonRate = Math.max(0, 50 - equipmentApplyResistance(c, 'APPLY_POISON_REDUCE'));
-        const poisonDamage = Math.floor((c.maxHp + characterBonuses(c).maxHp) * poisonRate / 1000);
+        const poisonDamage = Math.floor((c.maxHp + characterBonuses(c, t).maxHp) * poisonRate / 1000);
         if (poisonDamage > 0) {
           c.hp = Math.max(0, c.hp - poisonDamage);
           c.battleLog = addLog(c.battleLog, `☠️ Trucizna odbiera Ci ${poisonDamage} PŻ.`, 'hit', t);
@@ -447,7 +447,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
         }
       }
     }
-    const enemy = enemyFor(c.level, c.targetMob); const gear = characterBonuses(c); state.enemyHp = Math.min(state.enemyHp, enemy.hp);
+    const enemy = enemyFor(c.level, c.targetMob); const gear = characterBonuses(c, t); state.enemyHp = Math.min(state.enemyHp, enemy.hp);
     state.playerClock += (100 + gear.attackSpeedPercent) / 100; state.enemyClock++; state.skillClock++;
     state.effectClock = (state.effectClock ?? 0) + 1;
     if (state.stunSeconds && state.stunSeconds > 0) state.stunSeconds--;
@@ -471,7 +471,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
         if (candidate.role === 'passive' || candidate.cooldownSeconds === null) return false;
         const progress = skillProgressFor(c, candidate);
         if (progress.basicPoints <= 0 || c.mp < candidate.manaCostWiki || (state.skillClocks![candidate.id] ?? 0) < candidate.cooldownSeconds) return false;
-        if (candidate.role === 'heal' && c.hp >= (c.maxHp + characterBonuses(c).maxHp) * 0.8) return false;
+        if (candidate.role === 'heal' && c.hp >= (c.maxHp + characterBonuses(c, t).maxHp) * 0.8) return false;
         return true;
       }) ?? null;
       const skillProgress = skill ? skillProgressFor(c, skill) : null;
@@ -481,11 +481,11 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
         c.mp -= skill.manaCostWiki;
         c.battleLog = addLog(c.battleLog, `Użyto umiejętności: ${skill.name} (-${skill.manaCostWiki} PE).`, 'hit', t);
       }
-      const effectiveAttack = c.attack + characterBonuses(c).attack;
-      const effectiveMagicAttack = c.magicAttack + characterBonuses(c).magicAttack;
+      const effectiveAttack = c.attack + characterBonuses(c, t).attack;
+      const effectiveMagicAttack = c.magicAttack + characterBonuses(c, t).magicAttack;
       if (skill?.role === 'heal') {
         const beforeHeal = c.hp;
-        c.hp = Math.min(c.maxHp + characterBonuses(c).maxHp, c.hp + Math.max(20, effectiveMagicAttack * 3 + (skillProgress?.basicPoints ?? 0) * 5));
+        c.hp = Math.min(c.maxHp + characterBonuses(c, t).maxHp, c.hp + Math.max(20, effectiveMagicAttack * 3 + (skillProgress?.basicPoints ?? 0) * 5));
         const healed = c.hp - beforeHeal;
         if (healed > 0) c.battleLog = addLog(c.battleLog, `✚ Leczenie: odzyskano ${healed} PŻ.`, 'heal', t);
       }
@@ -531,7 +531,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
       const magicEnemy = battleType === 'MAGIC';
       const rangedEnemy = battleType === 'RANGE';
       const specialEnemy = battleType === 'SPECIAL';
-      const defensiveBonuses = characterBonuses(c);
+      const defensiveBonuses = characterBonuses(c, t);
       const blockChance = Math.max(0, Math.min(100, gear.blockChance));
       const dodgeChance = Math.max(0, Math.min(100, defensiveBonuses.dodge));
       const enchant = c.targetMob?.enchant;
@@ -610,7 +610,7 @@ export function grantExp(c: CharacterSave, amount: number, at: number): Characte
   const previousLevel = next.level;
   while (next.exp >= expNeeded(next.level)) {
     next.exp -= expNeeded(next.level); next.level++; next.skillPoints = Math.min(119, next.skillPoints + 1);
-    next.maxHp += 12; next.hp = next.maxHp + characterBonuses(next).maxHp; next.magicAttack += 2; next.magicDefense += 1; next.maxMp += IDLE_BALANCE.mpPerLevel; next.mp = Math.min(next.maxMp + characterBonuses(next).maxMp, next.mp + IDLE_BALANCE.mpPerLevel); next.statusPoints = Math.min(270, next.statusPoints + (next.level <= 90 ? 3 : 0)); next.attack += 2; next.defense += 1;
+    next.maxHp += 12; next.hp = next.maxHp + characterBonuses(next, at).maxHp; next.magicAttack += 2; next.magicDefense += 1; next.maxMp += IDLE_BALANCE.mpPerLevel; next.mp = Math.min(next.maxMp + characterBonuses(next, at).maxMp, next.mp + IDLE_BALANCE.mpPerLevel); next.statusPoints = Math.min(270, next.statusPoints + (next.level <= 90 ? 3 : 0)); next.attack += 2; next.defense += 1;
     next.battleLog = addLog(next.battleLog, `Awans na poziom ${next.level}! Statystyki wzrosły.`, 'level', at);
   }
   if (previousLevel < 30 && next.level >= 30) {
