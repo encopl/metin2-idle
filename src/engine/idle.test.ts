@@ -1398,7 +1398,9 @@ describe('łączenie dropów w ekwipunku', () => {
     for (const kind of ['training', 'exploration', 'hunt'] as const) {
       const expedition = startExpedition(character(), 'Wyprawa', 1800, now, kind).expedition!;
       let roll = 0;
-      const chestReward = applyExpeditionBonusReward(character(), expedition, now, () => roll++ === 0 ? 0 : 0.8);
+      const optionCount = kind === 'training' ? 7 : kind === 'exploration' ? 16 : 15;
+      const chestRoll = (optionCount - 0.5) / optionCount;
+      const chestReward = applyExpeditionBonusReward(character(), expedition, now, () => roll++ === 0 ? 0 : chestRoll);
       expect(chestReward.reward).toBe('Skrzynia Zwierzaka');
       const chest = chestReward.character.inventory.find(item => item.name === 'Skrzynia Zwierzaka');
       expect(chest).toBeDefined();
