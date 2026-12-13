@@ -18,7 +18,7 @@ import { addInventoryItem } from './game/inventory';
 import { biologistCooldownLeft, emptyBiologistSave, turnInBiologistItem } from './game/biologist';
 import { activateDragonSoulSet, dragonSoulBonusValue, DRAGON_SOUL_FRAGMENT_VNUM, DRAGON_SOUL_TYPES, emptyAlchemySave, equipDragonSoul, openRawCor, openBossCor, BOSS_COR_DRACONIS_NAME, RAW_COR_DRACONIS_VNUM, normalizeAlchemySave, unequipDragonSoul } from './game/alchemy';
 import { BIOLOGIST_TASKS } from './game/biologistTasks';
-import { combineDragonSoulStones, dragonSoulStoneForVnum, refineDragonSoulGrade, refineDragonSoulStep, DRAGON_SOUL_GRADE_REFINE_RULES, DRAGON_SOUL_STEP_REFINE_RULES } from './game/dragonSoulAlchemy';
+import { dragonSoulStoneForVnum, refineDragonSoulGrade, refineDragonSoulStep, refineDragonSoulStrength, DRAGON_SOUL_GRADE_REFINE_RULES, DRAGON_SOUL_STEP_REFINE_RULES, DRAGON_SOUL_STRENGTH_REFINE_RULES } from './game/dragonSoulAlchemy';
 
 type Tab = 'postac' | 'wyprawy' | 'ekwipunek' | 'alchemia' | 'bestiariusz' | 'questy' | 'biolog' | 'swiat' | 'ustawienia';
 type ProtoItem = { id:number; name:string|null; type:string; subtype:string; antiFlag?:string; wear?:string; size:number|null; refine:number|null; refineSet:number|null; values:(number|string|null)[]; applies:{type:string;value:number|string|null}[]; limits:{type:string;value:number|string|null}[] };
@@ -516,18 +516,6 @@ export default function App() {
       else setMessage(`Biolog odrzucił przedmiot. Został zużyty. Szansa przyjęcia: ${result.chance}%.`);
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Nie udało się zapisać postępu Biologa.'); }
   }
-  async function upgradeDragonSoulStone(entryId: string) {
-    if (!character) return;
-    let outcome: ReturnType<typeof combineDragonSoulStones> | null = null;
-    const next = await updateCharacter(current => {
-      if (Object.values(current.alchemy?.equippedStoneIds ?? {}).includes(entryId)) { outcome = { inventory: current.inventory, result: null, reason: 'equipped' }; return current; }
-      outcome = combineDragonSoulStones(current.inventory, entryId, Object.values(current.alchemy?.equippedStoneIds ?? {}).filter((id): id is string => Boolean(id)));
-      return outcome.result ? { ...current, inventory: outcome.inventory } : current;
-    });
-    if (next) setCharacter(next);
-    const result = outcome as ReturnType<typeof combineDragonSoulStones> | null;
-    setMessage(result?.result ? 'Alchemia udana: ' + result.result.name + '. Zużyto 3 kamienie.' : result?.reason === 'quantity' ? 'Potrzebujesz 3 kamieni tego samego typu, klasy i kroku.' : result?.reason === 'max-grade' ? 'Kamień osiągnął maksymalny stopień.' : result?.reason === 'equipped' ? 'Zdejmij kamień z koła przed połączeniem.' : 'Nie znaleziono prawidłowego kamienia alchemii.');
-  }
   async function refineAlchemyGrade(entryId: string) {
     if (!character) return;
     let outcome: ReturnType<typeof refineDragonSoulGrade> | null = null;
@@ -549,6 +537,17 @@ export default function App() {
     if (next) setCharacter(next);
     const result = outcome as ReturnType<typeof refineDragonSoulStep> | null;
     setMessage(result?.result ? `Krok kamienia: ${result.result.step + 1}. Koszt: ${result.rule?.fee.toLocaleString('pl-PL')} Yang.` : result?.reason === 'quantity' ? `Za mało kamieni tego kroku. Wymagane: ${result.rule?.needCount}.` : result?.reason === 'yang' ? `Za mało Yang. Wymagane: ${result.rule?.fee.toLocaleString('pl-PL')}.` : result?.reason === 'equipped' ? 'Zdejmij kamień z koła przed ulepszaniem.' : result?.reason === 'max-step' ? 'Kamień ma najwyższy krok.' : 'Nie można ulepszyć kroku tego kamienia.');
+  }
+  async function refineAlchemyStrength(entryId: string, materialVnum: number) {
+    if (!character) return;
+    let outcome: ReturnType<typeof refineDragonSoulStrength> | null = null;
+    const next = await updateCharacter(current => {
+      outcome = refineDragonSoulStrength(current.inventory, entryId, current.yang, materialVnum, Math.random, Object.values(current.alchemy?.equippedStoneIds ?? {}).filter((id): id is string => Boolean(id)));
+      return outcome.reason ? current : { ...current, inventory: outcome.inventory, yang: outcome.yang };
+    });
+    if (next) setCharacter(next);
+    const result = outcome as ReturnType<typeof refineDragonSoulStrength> | null;
+    setMessage(result?.reason === 'yang' ? 'Za mało Yang na wzmocnienie.' : result?.reason === 'missing-material' ? 'Brakuje wymaganej Smoczej Fasoli.' : result?.reason === 'max-strength' ? 'Kamień osiągnął maksymalne wzmocnienie.' : result?.reason === 'equipped' ? 'Zdejmij kamień z koła przed wzmocnieniem.' : result?.reason ? 'Nie można wzmocnić tego kamienia.' : result?.success ? 'Wzmocnienie udane: ' + result.stone?.name + ' (' + result.chance + '% szansy).' : 'Wzmocnienie nieudane. Kamień zachowany, Fasola i Yang zużyte (' + result?.chance + '% szansy).');
   }
   async function openAlchemyCor() {
     if (!character) return;
