@@ -1,0 +1,94 @@
+# Metin2 Idle — status projektu
+
+Stan na: 2026-12-13
+
+Repozytorium: https://github.com/encopl/metin2-idle
+
+## Zasady pracy
+
+- Nie dopisywać fikcyjnych danych źródłowych ani nie przedstawiać autorskiego balansu Idle jako oficjalnej mechaniki Gameforge.
+- Zachowywać zgodność ze starszymi zapisami postaci i dodawać testy migracji/regresji przy zmianach silnika.
+- Po każdej zmianie uruchamiać workflow `Build and type-check`; nie oznaczać pracy jako zakończonej bez potwierdzonego sukcesu.
+- Przed zmianami ekonomii EXP/Yang weryfikować jakość źródła i anomalia w danych.
+
+## Zaimplementowane obszary
+
+### Walka i potwory
+- Walka z celami z `mob_proto`, obsługa typów ataku, regeneracji HP, odporności broni, żywiołów i ras.
+- Bonusy rasowe oraz żywioły są przypisywane zwykłym potworom i bossom.
+- Bonus `APPLY_ATTBONUS_MONSTER` łączy się z bonusem konkretnej rasy; bonus obrażeń ma limit 100%.
+- Odporności żywiołów gracza są uwzględniane w walce z mobami i bossami; limit po stronie gracza 75%.
+- Obsługa krytyków, przebić obrony, trucizny, ogłuszenia, spowolnienia, blokowania i uniku.
+- Bonusy Onyksu `BLOCK` i `DODGE` są uwzględnione w obronie przed atakami wręcz/dystansowymi; są testy dla mobów i bossów.
+- Naprawiono stosowanie enchantów krytyka/przebicia przez zwykłe potwory niezależnie od typu ataku.
+- Dane bossów i ich drop są łączone po dokładnym VNUM; regeneracja i enchanty pochodzą z prototypu.
+
+### Odzyskiwanie i zapisy
+- Symulacja offline i watermark czasu symulacji.
+- Starsze cele polowania są odświeżane z aktualnego `mob_proto` przed dalszą symulacją: statystyki, rasa, żywioł, typ ataku, odporności, enchanty, regeneracja i drop.
+- Odświeżanie celu nie resetuje postępu walki; HP przeciwnika jest ograniczane do nowego maksymalnego HP.
+- Starsze zapisy są filtrowane z wyłączonych przedmiotów.
+
+### Smocza Alchemia
+- Sześć typów kamieni, pięć klas, pięć stopni/czystości oraz poziomy siły z dekodowaniem zakresów VNUM `ITEM_DS`.
+- Dodatkowe pule bonusów `AdditionalApplys` dla wszystkich typów kamieni.
+- Bonusy są zachowywane podczas ulepszania klasy, stopnia, siły i dzielenia stosów.
+- Odłamki Smoczego Kamienia VNUM 30270 są automatycznie wymieniane na Cor Draconis VNUM 50255 po zebraniu pełnych pakietów po 10 sztuk.
+- Brak limitu dobowego i minimalnego poziomu; liczniki historyczne są zachowane tylko dla zgodności starych zapisów.
+- Konwersja obsługuje stare wygasłe wpisy odłamków i nie usuwa niezwiązanych przedmiotów.
+
+### Drop i przedmioty
+- Księga Zapomnienia i Opaska Zapomnienia są wyłączone z katalogu, dropów mobów/bossów i migracji zapisów.
+- Dropy `drop`, `kill` i `limit` są walidowane względem `item_proto`; boss drop jest łączony po dokładnym VNUM.
+- Zwoje ulepszania są rozpoznawane po danych prototypu, nie po nazwie.
+- Zwój Błogosławieństwa, Magiczny Kamień i pozostałe obsługiwane zwoje mają osobne reguły porażki.
+- Nagrody wypraw mają test zgodności VNUM/nazw z `item_proto`.
+
+### Rozwój postaci i systemy poboczne
+- Klasy i specjalizacje, katalog umiejętności, punkty statusu i progresja ksiąg/kamieni duchowych.
+- Ekwipunek, porównywanie bonusów, ograniczenia klasowe i poziomowe.
+- Wyprawy, nagrody, chowańce, Biolog i dziennik walki.
+
+## Ważne ograniczenia źródeł i balansu
+
+- `public/data/proto_mobs.json` i `public/data/proto_items.json` pochodzą z repozytorium upstream `giosoares101/metin2-server`, migawka TMP4 z 2023-08-05, locale PL. To nie jest potwierdzony oficjalny dump Gameforge PL.
+- `public/data/refine_recipes.json` ma status `no_verified_refine_proto` i pustą listę receptur. To celowe: nie wolno dopisywać niezweryfikowanych materiałów, kosztów ani szans.
+- Uproszczone ulepszanie Idle do +9 działa jako fallback: Yang, szansa autorskiego balansu, porażka nie niszczy przedmiotu. Nie jest to wierna emulacja TMP4.
+- Niektóre rekordy mobów (np. nazwy `??`, nietypowe relacje EXP/HP/Yang) wymagają weryfikacji przed zmianą balansu.
+
+## Backlog
+
+1. **Ulepszanie wyposażenia +0–+9**
+   - Pozyskać wiarygodną tabelę `refine_proto` dla zgodnego źródła.
+   - Zweryfikować wszystkie `refineSet`, materiały, koszty, szanse, docelowe VNUM-y i politykę porażki.
+   - Dopiero potem uzupełnić `refine_recipes.json` i włączyć receptury dla potwierdzonych rodzin.
+
+2. **Walka i umiejętności**
+   - Kontynuować audyt wzorów obrażeń, obrony, odporności, krytyków, przebić i efektów statusu.
+   - Zweryfikować zachowanie aktywnych i pasywnych umiejętności, koszty PE, cooldowny i skalowanie atrybutów.
+   - Dodać dalsze testy integracyjne dla mobów i bossów.
+
+3. **Ekonomia i progresja**
+   - Przeprowadzić analizę EXP/Yang według poziomu, rangi, mapy i typu źródła.
+   - Odrzucać lub oznaczać anomalie danych zamiast arbitralnie zmieniać nagrody.
+   - Zweryfikować tempo rozwoju postaci, kosztów i nagród wypraw.
+
+4. **Drop i nagrody**
+   - Kontynuować audyt wszystkich ścieżek przyznawania przedmiotów, skrzyń, bossów, wypraw i receptur.
+   - Weryfikować VNUM-y, nazwy, stackowanie, ograniczenia poziomowe i brak wyłączonych przedmiotów.
+
+5. **Jakość techniczna**
+   - Rozszerzać testy migracji i odporności na niekompletne/stare zapisy.
+   - Przeprowadzić audyt zależności npm i naprawiać podatności bez wymuszania ryzykownych aktualizacji major.
+   - Testy PWA na urządzeniach mobilnych i kontrola czytelności interfejsu.
+
+## Ostatnie potwierdzone zmiany
+
+- `f315fbb` — hydratacja starszego celu polowania przed symulacją offline.
+- `bcde931` — regeneracja bossów przy wznowieniu walki offline.
+- `89d6508` — ponowne wykorzystanie danych mobów/dropów w bestiariuszu i odzyskiwaniu offline.
+- `24ee0f4`, `231cd0b`, `be87304` — pełna hydratacja zapisanych celów z mob_proto i test regresji.
+- `2e8740a`, `41c10a6` — usunięcie mutacji wejściowego ekwipunku przy automatycznej konwersji Cor oraz test niezmienności.
+- `e43c4ab`, `ef06c4f` — test zgodności nagród wypraw z item_proto; poprawka walidacji zakresów VNUM Smoczych Kamieni.
+
+Ostatni sprawdzony workflow: **1369 — success** (Build PWA, type-check i testy).
