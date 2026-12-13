@@ -6,7 +6,7 @@ import { rollRefineScrollDrop } from '../game/refineScrollDrops';
 import { isUnavailableItemVnum } from '../game/itemRules';
 import { isDemonTowerMob, rollDemonMemorialDrop } from '../game/specialMaterialDrops';
 import { rollCompanion, PET_CHEST_TOTAL_DROP_CHANCE } from '../game/companions';
-import { activeDragonSoulBonuses } from '../game/alchemy';
+import { activeDragonSoulBonuses, autoConvertDragonSoulFragments, type AlchemySave } from '../game/alchemy';
 
 // To są jawnie oznaczone parametry autorskiego balansu Idle, a nie statystyki z Wiki Metin2.
 export const IDLE_BALANCE = { offlineCapSeconds: 8 * 60 * 60, playerAttackEvery: 2, enemyAttackEvery: 3, respawnSeconds: 5, skillEvery: 12, mpRegenEvery: 5, mpPerLevel: 5 } as const;
@@ -252,7 +252,7 @@ export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup
   return { inventory: next, dropped };
 }
 
-export function rollMobDrops(inventory: InventoryEntry[], target: Pick<MobCombatTarget, 'id' | 'drops'>, characterLevel = 0, specialDropRandom: () => number = Math.random, fragmentRandom: () => number = Math.random, now = Date.now()): { inventory: InventoryEntry[]; dropped: InventoryEntry[] } {
+export function rollMobDrops(inventory: InventoryEntry[], target: Pick<MobCombatTarget, 'id' | 'drops'>, characterLevel = 0, specialDropRandom: () => number = Math.random, fragmentRandom: () => number = Math.random, now = Date.now(), alchemy?: AlchemySave): { inventory: InventoryEntry[]; dropped: InventoryEntry[]; alchemy?: AlchemySave } {
   const normal = rollDropGroups(inventory, target.drops ?? [], characterLevel);
   const special = rollDemonMemorialDrop(normal.inventory, target.id, specialDropRandom);
   let nextInventory = special.inventory;
@@ -261,11 +261,14 @@ export function rollMobDrops(inventory: InventoryEntry[], target: Pick<MobCombat
     const fragment = { id: crypto.randomUUID(), name: 'Odłamek Smocz. Kamienia', quantity: 1, source: 'server-proto' as const, vnum: DRAGON_SOUL_FRAGMENT_VNUM, expiresAt: now + 24 * 60 * 60 * 1000 };
     nextInventory = [...nextInventory, fragment];
     dropped.push(fragment);
-    const converted = autoConvertDragonSoulFragments(nextInventory, now);
+    const converted = autoConvertDragonSoulFragments(nextInventory, alchemy, characterLevel, now);
     nextInventory = converted.inventory;
-    if (converted.corCreated > 0) dropped.push({ id: crypto.randomUUID(), name: 'Cor Draconis (surowe)', quantity: converted.corCreated, source: 'server-proto', vnum: RAW_COR_DRACONIS_VNUM });
+    if (converted.corCreated > 0) {
+      alchemy = converted.alchemy;
+      for (let i = 0; i < converted.corCreated; i++) dropped.push({ id: crypto.randomUUID(), name: 'Cor Draconis (surowe)', quantity: 1, source: 'server-proto', vnum: RAW_COR_DRACONIS_VNUM });
+    }
   }
-  return { inventory: nextInventory, dropped };
+  return { inventory: nextInventory, dropped, ...(alchemy ? { alchemy } : {}) };
 }
 
 const expNeeded = (level: number) => 80 + level * 45;
@@ -402,8 +405,9 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
           c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}: +${enemy.exp} EXP, +${yangReward} Yang.`, 'reward', t);
         }
         if (!overleveled && c.targetMob) {
-          const result = rollMobDrops(c.inventory, c.targetMob, c.level, Math.random, Math.random, t);
+          const result = rollMobDrops(c.inventory, c.targetMob, c.level, Math.random, Math.random, t, c.alchemy);
           c.inventory = result.inventory;
+          if (result.alchemy) c.alchemy = result.alchemy;
           if (result.dropped.length) {
             const summary = result.dropped.map(item => `${item.name} ×${item.quantity}`).join(', ');
             c.battleLog = addLog(c.battleLog, `🎁 Zdobyto: ${summary}.`, 'loot', t);
