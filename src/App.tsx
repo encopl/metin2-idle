@@ -193,135 +193,156 @@ export default function App() {
     if (!character) return;
     const proto = protoItems.find(item => item.id === vnum);
     const slot = proto ? slotForItem(proto) : null;
-    const owned = character.inventory.find(item => item.vnum === vnum && item.quantity > 0);
-    if (!proto || !slot || !owned) { setMessage('Przedmiot nie znajduje się w plecaku lub nie może być założony.'); return; }
-    if (!canClassUseItem(proto.antiFlag, character.classId)) {
-      setMessage(`Ta klasa nie może używać tego przedmiotu. Ograniczenie: ${formatBlockedClasses(proto.antiFlag)}.`);
-      return;
-    }
-    const requiredLevel = proto.limits
-      .filter(limit => limit.type === 'LEVEL' && typeof limit.value === 'number')
-      .reduce((highest, limit) => Math.max(highest, limit.value as number), 0);
-    if (character.level < requiredLevel) {
-      setMessage(`Ten przedmiot wymaga poziomu ${requiredLevel}. Twoja postać ma poziom ${character.level}.`);
-      return;
-    }
-    const current = character.equipment?.[slot];
-    const inventory = character.inventory.map(item => item.id === owned.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
-    if (current) {
-      const existing = inventory.find(item => item.vnum === current.vnum);
-      if (existing) existing.quantity += 1;
-      else inventory.push({ id: crypto.randomUUID(), name: current.name, quantity: 1, source: 'server-proto', vnum: current.vnum, refineLevel: current.refineLevel ?? 0 });
-    }
-    const equipped: EquippedItem = { vnum, name: proto.name ?? 'Przedmiot ' + vnum, slot, refineLevel: owned.refineLevel ?? 0, ...(slot === 'weapon' ? { weaponType: proto.subtype } : {}), applies: proto.applies.filter(a => a.type !== 'APPLY_NONE' && typeof a.value === 'number' && a.value !== 0).map(a => ({ type: a.type, value: a.value as number })), values: proto.values.map(value => typeof value === 'number' ? value : 0) };
-    const equipment = { ...(character.equipment ?? {}), [slot]: equipped };
-    const nextBase = { ...character, inventory, equipment, lastSimulatedAt: Date.now() };
-    const next = { ...nextBase, ...clampVitalsToEquipment(nextBase) };
-    setCharacter(next); await saveCharacter(next); setMessage('Założono: ' + equipped.name + '.');
+    if (!proto || !slot) { setMessage('Przedmiot nie może być założony.'); return; }
+    const equipped: EquippedItem = {
+      vnum, name: proto.name ?? 'Przedmiot ' + vnum, slot,
+      ...(slot === 'weapon' ? { weaponType: proto.subtype } : {}),
+      applies: proto.applies.filter(a => a.type !== 'APPLY_NONE' && typeof a.value === 'number' && a.value !== 0).map(a => ({ type: a.type, value: a.value as number })),
+      values: proto.values.map(value => typeof value === 'number' ? value : 0)
+    };
+    let message = 'Nie udało się założyć przedmiotu.';
+    const next = await updateCharacter(current => {
+      const owned = current.inventory.find(item => item.vnum === vnum && item.quantity > 0);
+      if (!owned) { message = 'Przedmiot nie znajduje się w plecaku.'; return current; }
+      if (!canClassUseItem(proto.antiFlag, current.classId)) {
+        message = `Ta klasa nie może używać tego przedmiotu. Ograniczenie: ${formatBlockedClasses(proto.antiFlag)}.`;
+        return current;
+      }
+      const requiredLevel = proto.limits.filter(limit => limit.type === 'LEVEL' && typeof limit.value === 'number')
+        .reduce((highest, limit) => Math.max(highest, limit.value as number), 0);
+      if (current.level < requiredLevel) { message = `Ten przedmiot wymaga poziomu ${requiredLevel}. Twoja postać ma poziom ${current.level}.`; return current; }
+      const inventory = current.inventory.map(item => item.id === owned.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
+      const old = current.equipment?.[slot];
+      if (old) {
+        const existing = inventory.find(item => item.vnum === old.vnum);
+        if (existing) existing.quantity += 1;
+        else inventory.push({ id: crypto.randomUUID(), name: old.name, quantity: 1, source: 'server-proto', vnum: old.vnum, refineLevel: old.refineLevel ?? 0 });
+      }
+      const nextBase = { ...current, inventory, equipment: { ...(current.equipment ?? {}), [slot]: { ...equipped, refineLevel: owned.refineLevel ?? 0 } }, lastSimulatedAt: Date.now() };
+      message = 'Założono: ' + equipped.name + '.';
+      return { ...nextBase, ...clampVitalsToEquipment(nextBase) };
+    });
+    if (next) setCharacter(next);
+    setMessage(message);
   }
   async function unequipItem(slot: EquipmentSlot) {
     if (!character) return;
-    const current = character.equipment?.[slot];
-    if (!current) return;
-    const existing = character.inventory.some(item => item.vnum === current.vnum);
-    const inventory = existing
-      ? character.inventory.map(item => item.vnum === current.vnum ? { ...item, quantity: item.quantity + 1 } : item)
-      : [...character.inventory, { id: crypto.randomUUID(), name: current.name, quantity: 1, source: 'server-proto' as const, vnum: current.vnum, refineLevel: current.refineLevel ?? 0 }];
-    const equipment = { ...(character.equipment ?? {}), [slot]: null };
-    const nextBase = { ...character, inventory, equipment, lastSimulatedAt: Date.now() };
-    const next = { ...nextBase, ...clampVitalsToEquipment(nextBase) };
-    setCharacter(next); await saveCharacter(next); setMessage('Zdjęto: ' + current.name + '.');
+    let message = 'Nie znaleziono przedmiotu w tym slocie.';
+    const next = await updateCharacter(current => {
+      const item = current.equipment?.[slot];
+      if (!item) return current;
+      const existing = current.inventory.some(entry => entry.vnum === item.vnum);
+      const inventory = existing
+        ? current.inventory.map(entry => entry.vnum === item.vnum ? { ...entry, quantity: entry.quantity + 1 } : entry)
+        : [...current.inventory, { id: crypto.randomUUID(), name: item.name, quantity: 1, source: 'server-proto' as const, vnum: item.vnum, refineLevel: item.refineLevel ?? 0 }];
+      const nextBase = { ...current, inventory, equipment: { ...(current.equipment ?? {}), [slot]: null }, lastSimulatedAt: Date.now() };
+      message = 'Zdjęto: ' + item.name + '.';
+      return { ...nextBase, ...clampVitalsToEquipment(nextBase) };
+    });
+    if (next) setCharacter(next);
+    setMessage(message);
   }
   async function refineInventoryItem(entryId: string) {
     if (!character) return;
-    const entry = character.inventory.find(item => item.id === entryId && item.quantity > 0);
-    if (!entry?.vnum) { setMessage('Nie znaleziono przedmiotu do ulepszenia.'); return; }
-    const proto = protoItems.find(item => item.id === entry.vnum);
-    if (!proto?.refine) { setMessage('Prototyp nie wskazuje kolejnego poziomu ulepszenia.'); return; }
-    const nextProto = protoItems.find(item => item.id === proto.refine && item.refineSet === proto.refineSet && item.type === proto.type);
-    if (!nextProto) { setMessage(`Brak zgodnego docelowego VNUM ${proto.refine} w tej samej rodzinie ulepszania.`); return; }
-    const level = entry.refineLevel ?? 0;
-    const recipe = findRefineRecipe(refineRecipes, proto.refineSet);
-    if (recipe) {
-      if (recipe.materials.some(material => material.vnum === entry.vnum)) {
-        setMessage('Receptura materiałów koliduje z ulepszanym przedmiotem. Próba została zablokowana.');
-        return;
+    const roll = Math.floor(Math.random() * 100) + 1;
+    let message = 'Nie udało się ulepszyć przedmiotu.';
+    const next = await updateCharacter(current => {
+      const entry = current.inventory.find(item => item.id === entryId && item.quantity > 0);
+      if (!entry?.vnum) { message = 'Nie znaleziono przedmiotu do ulepszenia.'; return current; }
+      const proto = protoItems.find(item => item.id === entry.vnum);
+      if (!proto?.refine) { message = 'Prototyp nie wskazuje kolejnego poziomu ulepszenia.'; return current; }
+      const nextProto = protoItems.find(item => item.id === proto.refine && item.refineSet === proto.refineSet && item.type === proto.type);
+      if (!nextProto) { message = `Brak zgodnego docelowego VNUM ${proto.refine} w tej samej rodzinie ulepszania.`; return current; }
+      const level = entry.refineLevel ?? 0;
+      const recipe = findRefineRecipe(refineRecipes, proto.refineSet);
+      if (recipe) {
+        if (recipe.materials.some(material => material.vnum === entry.vnum)) {
+          message = 'Receptura materiałów koliduje z ulepszanym przedmiotem. Próba została zablokowana.'; return current;
+        }
+        const afterMaterials = consumeRefineMaterials(current.inventory, recipe.materials);
+        if (!afterMaterials) { message = 'Brakuje materiałów wymaganych przez recepturę RefineSet ' + recipe.refineSet + '.'; return current; }
+        const result = attemptImportedRefinement(recipe, current.yang, roll);
+        if (!result.ok) { message = result.reason; return current; }
+        let inventory = afterMaterials.map(item => item.id === entry.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
+        if (result.success) {
+          const existing = inventory.find(item => item.vnum === nextProto.id && (item.refineLevel ?? 0) === level + 1);
+          if (existing) inventory = inventory.map(item => item.id === existing.id ? { ...item, quantity: item.quantity + 1 } : item);
+          else inventory.push({ id: crypto.randomUUID(), name: nextProto.name ?? `Przedmiot ${nextProto.id}`, quantity: 1, source: 'server-proto', vnum: nextProto.id, refineLevel: level + 1 });
+        }
+        message = result.success
+          ? `Ulepszanie udane: ${nextProto.name ?? 'przedmiot'} +${level + 1}. Zużyto materiały i ${fmt(result.yangSpent)} Yang.`
+          : 'Ulepszanie nieudane. Zgodnie ze standardowym TMP4 przedmiot bazowy został zniszczony; materiały i Yang zostały zużyte.';
+        return { ...current, inventory, yang: current.yang - result.yangSpent, lastSimulatedAt: Date.now() };
       }
-      const afterMaterials = consumeRefineMaterials(character.inventory, recipe.materials);
-      if (!afterMaterials) {
-        setMessage('Brakuje materiałów wymaganych przez recepturę RefineSet ' + recipe.refineSet + '.');
-        return;
-      }
-      const roll = Math.floor(Math.random() * 100) + 1;
-      const result = attemptImportedRefinement(recipe, character.yang, roll);
-      if (!result.ok) { setMessage(result.reason); return; }
-      let inventory = afterMaterials.map(item => item.id === entry.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
+      const step = refineStep(level);
+      if (!step) { message = 'Przedmiot osiągnął maksymalny poziom +9.'; return current; }
+      const result = attemptRefinement(level, current.yang);
+      if (!result.ok) { message = result.reason; return current; }
+      let inventory = current.inventory.map(item => item.id === entry.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
       if (result.success) {
-        const existing = inventory.find(item => item.vnum === nextProto.id && (item.refineLevel ?? 0) === level + 1);
+        const existing = inventory.find(item => item.vnum === nextProto.id && (item.refineLevel ?? 0) === result.nextLevel);
         if (existing) inventory = inventory.map(item => item.id === existing.id ? { ...item, quantity: item.quantity + 1 } : item);
-        else inventory.push({ id: crypto.randomUUID(), name: nextProto.name ?? `Przedmiot ${nextProto.id}`, quantity: 1, source: 'server-proto', vnum: nextProto.id, refineLevel: level + 1 });
+        else inventory.push({ id: crypto.randomUUID(), name: nextProto.name ?? `Przedmiot ${nextProto.id}`, quantity: 1, source: 'server-proto', vnum: nextProto.id, refineLevel: result.nextLevel });
+      } else {
+        const existing = inventory.find(item => item.vnum === entry.vnum && (item.refineLevel ?? 0) === level);
+        if (existing) inventory = inventory.map(item => item.id === existing.id ? { ...item, quantity: item.quantity + 1 } : item);
+        else inventory.push({ ...entry, id: crypto.randomUUID(), quantity: 1, refineLevel: level });
       }
-      const next = { ...character, inventory, yang: character.yang - result.yangSpent, lastSimulatedAt: Date.now() };
-      setCharacter(next); await saveCharacter(next);
-      setMessage(result.success
-        ? `Ulepszanie udane: ${nextProto.name ?? 'przedmiot'} +${level + 1}. Zużyto materiały i ${fmt(result.yangSpent)} Yang.`
-        : `Ulepszanie nieudane. Zgodnie ze standardowym TMP4 przedmiot bazowy został zniszczony; materiały i Yang zostały zużyte.`);
-      return;
-    }
-    const step = refineStep(level);
-    if (!step) { setMessage('Przedmiot osiągnął maksymalny poziom +9.'); return; }
-    const result = attemptRefinement(level, character.yang);
-    if (!result.ok) { setMessage(result.reason); return; }
-    let inventory = character.inventory.map(item => item.id === entry.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
-    if (result.success) {
-      const existing = inventory.find(item => item.vnum === nextProto.id && (item.refineLevel ?? 0) === result.nextLevel);
-      if (existing) inventory = inventory.map(item => item.id === existing.id ? { ...item, quantity: item.quantity + 1 } : item);
-      else inventory.push({ id: crypto.randomUUID(), name: nextProto.name ?? `Przedmiot ${nextProto.id}`, quantity: 1, source: 'server-proto', vnum: nextProto.id, refineLevel: result.nextLevel });
-    } else {
-      const existing = inventory.find(item => item.vnum === entry.vnum && (item.refineLevel ?? 0) === level);
-      if (existing) inventory = inventory.map(item => item.id === existing.id ? { ...item, quantity: item.quantity + 1 } : item);
-      else inventory.push({ ...entry, id: crypto.randomUUID(), quantity: 1, refineLevel: level });
-    }
-    const next = { ...character, inventory, yang: character.yang - result.yangSpent, lastSimulatedAt: Date.now() };
-    setCharacter(next); await saveCharacter(next); setMessage(result.message);
+      message = result.message;
+      return { ...current, inventory, yang: current.yang - result.yangSpent, lastSimulatedAt: Date.now() };
+    });
+    if (next) setCharacter(next);
+    setMessage(message);
   }
   async function useRefineScroll(targetEntryId: string, scrollEntryId: string) {
     if (!character) return;
-    const target = character.inventory.find(item => item.id === targetEntryId && item.quantity > 0);
-    const scroll = character.inventory.find(item => item.id === scrollEntryId && item.quantity > 0);
-    if (!target?.vnum || !scroll?.vnum) { setMessage('Nie znaleziono przedmiotu lub zwoju.'); return; }
-    const scrollProto = protoItems.find(item => item.id === scroll.vnum);
-    const targetProto = protoItems.find(item => item.id === target.vnum);
-    const recipe = findRefineRecipe(refineRecipes, targetProto?.refineSet);
-    if (!scrollProto || !refineScrollKindFromProto(scrollProto)) { setMessage('Nie znaleziono prawidłowego prototypu zwoju.'); return; }
-    if (!recipe) { setMessage('Brak zaimportowanej receptury refine_proto dla tego przedmiotu.'); return; }
-    const result = attemptScrollRefinement({ inventory: character.inventory, targetEntryId, scrollEntryId, protoItems, scrollProto, recipe, roll: Math.floor(Math.random() * 100) + 1, yang: character.yang });
-    if (!result.ok) { setMessage(result.reason); return; }
-    const next = { ...character, inventory: result.inventory, yang: result.yang, lastSimulatedAt: Date.now(), battleLog: [...character.battleLog, { at: new Date().toISOString(), text: result.message, kind: 'info' as const }].slice(-30) };
-    setCharacter(next); await saveCharacter(next); setMessage(result.message);
+    const roll = Math.floor(Math.random() * 100) + 1;
+    let message = 'Nie udało się użyć zwoju.';
+    const next = await updateCharacter(current => {
+      const target = current.inventory.find(item => item.id === targetEntryId && item.quantity > 0);
+      const scroll = current.inventory.find(item => item.id === scrollEntryId && item.quantity > 0);
+      if (!target?.vnum || !scroll?.vnum) { message = 'Nie znaleziono przedmiotu lub zwoju.'; return current; }
+      const scrollProto = protoItems.find(item => item.id === scroll.vnum);
+      const targetProto = protoItems.find(item => item.id === target.vnum);
+      const recipe = findRefineRecipe(refineRecipes, targetProto?.refineSet);
+      if (!scrollProto || !refineScrollKindFromProto(scrollProto)) { message = 'Nie znaleziono prawidłowego prototypu zwoju.'; return current; }
+      if (!recipe) { message = 'Brak zaimportowanej receptury refine_proto dla tego przedmiotu.'; return current; }
+      const result = attemptScrollRefinement({ inventory: current.inventory, targetEntryId, scrollEntryId, protoItems, scrollProto, recipe, roll, yang: current.yang });
+      if (!result.ok) { message = result.reason; return current; }
+      message = result.message;
+      return { ...current, inventory: result.inventory, yang: result.yang, lastSimulatedAt: Date.now(), battleLog: [...current.battleLog, { at: new Date().toISOString(), text: result.message, kind: 'info' as const }].slice(-30) };
+    });
+    if (next) setCharacter(next);
+    setMessage(message);
   }
-    async function refineEquippedItem(slot: EquipmentSlot) {
+  async function refineEquippedItem(slot: EquipmentSlot) {
     if (!character) return;
-    const equipped = character.equipment?.[slot];
-    if (!equipped) return;
-    const proto = protoItems.find(item => item.id === equipped.vnum);
-    if (!proto?.refine) { setMessage('Prototyp tego wyposażenia nie wskazuje kolejnego poziomu.'); return; }
-    const nextProto = protoItems.find(item => item.id === proto.refine && item.refineSet === proto.refineSet && item.type === proto.type);
-    if (!nextProto || slotForItem(nextProto) !== slot) { setMessage('Brak zgodnego przedmiotu docelowego w tej samej rodzinie i typie prototypu dla tego slotu.'); return; }
-    const level = equipped.refineLevel ?? 0;
-    if (findRefineRecipe(refineRecipes, proto.refineSet)) { setMessage('Ta receptura wymaga ulepszania z plecaka. Zdejmij przedmiot, aby użyć materiałów i reguł źródłowych.'); return; }
-    const result = attemptRefinement(level, character.yang);
-    if (!result.ok) { setMessage(result.reason); return; }
-    let equipment = { ...(character.equipment ?? {}) };
-    if (result.success) equipment = { ...equipment, [slot]: {
-      vnum: nextProto.id, name: nextProto.name ?? ('Przedmiot ' + nextProto.id), slot, refineLevel: result.nextLevel,
-      ...(slot === 'weapon' ? { weaponType: nextProto.subtype } : {}),
-      applies: nextProto.applies.filter(a => a.type !== 'APPLY_NONE' && typeof a.value === 'number' && a.value !== 0).map(a => ({ type: a.type, value: a.value as number })),
-      values: nextProto.values.map(value => typeof value === 'number' ? value : 0)
-    } };
-    const nextBase = { ...character, equipment, yang: character.yang - result.yangSpent, lastSimulatedAt: Date.now() };
-    const next = { ...nextBase, ...clampVitalsToEquipment(nextBase) };
-    setCharacter(next); await saveCharacter(next); setMessage(result.message);
+    const roll = Math.floor(Math.random() * 100) + 1;
+    let message = 'Nie udało się ulepszyć wyposażenia.';
+    const next = await updateCharacter(current => {
+      const equipped = current.equipment?.[slot];
+      if (!equipped) return current;
+      const proto = protoItems.find(item => item.id === equipped.vnum);
+      if (!proto?.refine) { message = 'Prototyp tego wyposażenia nie wskazuje kolejnego poziomu.'; return current; }
+      const nextProto = protoItems.find(item => item.id === proto.refine && item.refineSet === proto.refineSet && item.type === proto.type);
+      if (!nextProto || slotForItem(nextProto) !== slot) { message = 'Brak zgodnego przedmiotu docelowego w tej samej rodzinie i typie prototypu dla tego slotu.'; return current; }
+      const level = equipped.refineLevel ?? 0;
+      if (findRefineRecipe(refineRecipes, proto.refineSet)) { message = 'Ta receptura wymaga ulepszania z plecaka. Zdejmij przedmiot, aby użyć materiałów i reguł źródłowych.'; return current; }
+      const result = attemptRefinement(level, current.yang, roll);
+      if (!result.ok) { message = result.reason; return current; }
+      let equipment = { ...(current.equipment ?? {}) };
+      if (result.success) equipment = { ...equipment, [slot]: {
+        vnum: nextProto.id, name: nextProto.name ?? ('Przedmiot ' + nextProto.id), slot, refineLevel: result.nextLevel,
+        ...(slot === 'weapon' ? { weaponType: nextProto.subtype } : {}),
+        applies: nextProto.applies.filter(a => a.type !== 'APPLY_NONE' && typeof a.value === 'number' && a.value !== 0).map(a => ({ type: a.type, value: a.value as number })),
+        values: nextProto.values.map(value => typeof value === 'number' ? value : 0)
+      } };
+      const nextBase = { ...current, equipment, yang: current.yang - result.yangSpent, lastSimulatedAt: Date.now() };
+      message = result.message;
+      return { ...nextBase, ...clampVitalsToEquipment(nextBase) };
+    });
+    if (next) setCharacter(next);
+    setMessage(message);
   }
   async function beginBossFight(boss: BossRecord) {
     if (!character || !canFightBoss(character, boss, Date.now())) return;
