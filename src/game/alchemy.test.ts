@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   activateDragonSoulSet, activeDragonSoulBonuses, DRAGON_SOUL_DAILY_FRAGMENT_LIMIT,
   DRAGON_SOUL_FRAGMENT_VNUM, emptyAlchemySave, equipDragonSoul, exchangeDragonSoulFragments,
-  nextDragonSoulDailyReset, openRawCor, RAW_COR_DRACONIS_VNUM, unequipDragonSoul
+  nextDragonSoulDailyReset, openRawCor, RAW_COR_DRACONIS_VNUM, unequipDragonSoul, dragonSoulBonusValue
 } from './alchemy';
 import type { InventoryEntry } from '../database/db';
 
@@ -61,6 +61,17 @@ describe('Dragon Soul alchemy', () => {
     expect(result.stone.vnum).toBe(120050);
     expect(result.inventory).toContainEqual(expect.objectContaining({ vnum: 120050, name: 'Surowy Smoczy Rubin' }));
     expect(result.inventory.some(item => item.vnum === RAW_COR_DRACONIS_VNUM)).toBe(false);
+  });
+
+  it('scales primary bonuses with Dragon Stone grade', () => {
+    expect(dragonSoulBonusValue(10, 0)).toBe(10);
+    expect(dragonSoulBonusValue(10, 1)).toBe(12);
+    expect(dragonSoulBonusValue(10, 4)).toBe(18);
+    const now = 4000;
+    const inventory: InventoryEntry[] = [{ id: 'antique-diamond', name: 'Antyczny Smoczy Diament', quantity: 1, source: 'server-proto', vnum: 113050 }];
+    const equipped = equipDragonSoul(emptyAlchemySave(now), inventory, 'antique-diamond')!;
+    const active = activateDragonSoulSet(equipped, now)!;
+    expect(activeDragonSoulBonuses(active, inventory, now).int).toBe(16);
   });
 
   it('applies equipped primary bonuses only while the 24-hour wheel is active', () => {
