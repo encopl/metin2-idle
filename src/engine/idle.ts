@@ -435,7 +435,7 @@ export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup
   const validEntry = (entry: MobDropEntry) =>
     Number.isSafeInteger(entry.itemVnum) && entry.itemVnum > 0 && !!isAvailableItemData({ id: entry.itemVnum, name: entry.itemName }) &&
     Number.isSafeInteger(entry.quantity) && entry.quantity > 0 &&
-    Number.isFinite(entry.chanceRaw) && entry.chanceRaw >= 0 && entry.chanceRaw <= Number.MAX_SAFE_INTEGER;
+    Number.isFinite(entry.chanceRaw) && entry.chanceRaw > 0 && entry.chanceRaw <= Number.MAX_SAFE_INTEGER;
   for (const group of groups) {
     if (group.type === 'drop') {
       for (const entry of group.entries) {
