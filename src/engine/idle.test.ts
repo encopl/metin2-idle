@@ -267,6 +267,23 @@ describe('bony przebicia, bloku i uniku', () => {
     expect(magical.hp).toBeLessThan(100);
   });
 
+  it('aktywny Onyks dodaje szansę bloku w zwykłej walce wręcz', () => {
+    const inventory = [{
+      id: 'onyx-block', name: 'Antyczny Smoczy Onyks', quantity: 1,
+      source: 'server-proto' as const, vnum: 163000,
+      dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 100 }]
+    }];
+    const now = Date.now();
+    const alchemy = equipDragonSoul(emptyAlchemySave(now), inventory, 'onyx-block')!;
+    const target = mob({ hp: 10000, damageMin: 20, damageMax: 20, battleType: 'MELEE', drops: [] });
+    const equipped = character({
+      inventory, alchemy, hp: 100, maxHp: 100, attack: 0, targetMob: target,
+      combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
+    });
+    expect(characterBonuses(equipped).blockChance).toBeGreaterThanOrEqual(100);
+    expect(simulate(equipped, 3, 3000).hp).toBe(100);
+  });
+
   it('APPLY_DODGE unika ataków dystansowych', () => {
     const target = mob({ hp: 10000, damageMin: 20, damageMax: 20, battleType: 'RANGE', drops: [] });
     const equipped = character({
