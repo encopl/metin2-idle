@@ -164,7 +164,7 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     skillClock: safeFinite(combat.skillClock, 0),
     respawn: safeInteger(combat.respawn, 0),
     mpRegenClock: safeFinite(combat.mpRegenClock, 0),
-    skillClocks: isRecord(combat.skillClocks) ? Object.fromEntries(Object.entries(combat.skillClocks).filter(([,v]) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= Number.MAX_SAFE_INTEGER).map(([k,v]) => [k, v as number])) : {},
+    skillClocks: isRecord(combat.skillClocks) ? Object.fromEntries(Object.entries(combat.skillClocks).filter(([,v]) => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0).map(([k,v]) => [k, v as number])) : {},
     poisonSeconds: safeFinite(combat.poisonSeconds, 0), burnSeconds: safeFinite(combat.burnSeconds, 0), stunSeconds: safeFinite(combat.stunSeconds, 0), effectClock: safeFinite(combat.effectClock, 0), playerPoisonTicksRemaining: Math.min(10, Math.floor(finite(combat.playerPoisonTicksRemaining, 0))), playerPoisonClock: safeFinite(combat.playerPoisonClock, 0), playerStunSeconds: safeFinite(combat.playerStunSeconds, 0)
   };
   const skillProgress: Record<string, SkillProgressSave> = {};
