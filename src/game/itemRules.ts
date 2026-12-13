@@ -7,6 +7,10 @@ export function isUnavailableItemVnum(vnum: number | null | undefined): boolean 
   return typeof vnum === 'number' && UNAVAILABLE_ITEM_VNUMS.has(vnum);
 }
 
+export function isStackableItem(antiFlag: string | null | undefined): boolean {
+  return !(antiFlag ?? '').split('|').some(flag => flag.trim() === 'ANTI_STACK');
+}
+
 export function isAvailableItemData(item: { id?: number; type?: string; name?: string | null }): boolean {
   if (isUnavailableItemVnum(item.id) || item.type === 'ITEM_SKILLFORGET') return false;
   return !/^(ksi[eę]ga|opaska) zapomnienia$/i.test(item.name?.trim() ?? '');
