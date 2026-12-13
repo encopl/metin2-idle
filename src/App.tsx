@@ -345,7 +345,11 @@ export default function App() {
       if (!nextProto) { message = `Brak zgodnego docelowego VNUM ${proto.refine} w tej samej rodzinie ulepszania.`; return current; }
       const level = entry.refineLevel ?? 0;
       const recipe = findRefineRecipe(refineRecipes, proto.refineSet);
-      if (recipe) {
+      if (!recipe) {
+        message = `Brak zweryfikowanej receptury refine_proto dla RefineSet ${proto.refineSet}. Ulepszanie zostało zablokowane, aby nie zgadywać kosztów ani szans.`;
+        return current;
+      }
+      {
         if (recipe.materials.some(material => material.vnum === entry.vnum)) {
           message = 'Receptura materiałów koliduje z ulepszanym przedmiotem. Próba została zablokowana.'; return current;
         }
@@ -419,7 +423,13 @@ export default function App() {
       const nextProto = protoItems.find(item => item.id === proto.refine && item.type === proto.type);
       if (!nextProto || slotForItem(nextProto) !== slot) { message = 'Brak zgodnego przedmiotu docelowego w tej samej rodzinie i typie prototypu dla tego slotu.'; return current; }
       const level = equipped.refineLevel ?? 0;
-      if (findRefineRecipe(refineRecipes, proto.refineSet)) { message = 'Ta receptura wymaga ulepszania z plecaka. Zdejmij przedmiot, aby użyć materiałów i reguł źródłowych.'; return current; }
+      const recipe = findRefineRecipe(refineRecipes, proto.refineSet);
+      if (!recipe) {
+        message = `Brak zweryfikowanej receptury refine_proto dla RefineSet ${proto.refineSet}. Ulepszanie wyposażenia zostało zablokowane.`;
+        return current;
+      }
+      message = 'Ta receptura wymaga ulepszania z plecaka. Zdejmij przedmiot, aby użyć materiałów i reguł źródłowych.';
+      return current;
       const result = attemptRefinement(level, current.yang, roll);
       if (!result.ok) { message = result.reason; return current; }
       let equipment = { ...(current.equipment ?? {}) };
