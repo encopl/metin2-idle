@@ -49,6 +49,7 @@ function normalizeRecipe(value: unknown): RefineRecipe | null {
     }
   }
 
+  if (materials.length > 5) return null;
   return { refineSet, successChance, yangCost, materials, failurePolicy: 'destroy' };
 }
 
