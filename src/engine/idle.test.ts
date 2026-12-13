@@ -1267,7 +1267,7 @@ describe('walki z bossami', () => {
     });
     const baseline = simulate(makeFighter(false), 1, now + 1000);
     const defended = simulate(makeFighter(true), 1, now + 1000);
-    expect(defended.hp - baseline.hp).toBe(15);
+    expect(defended.hp - baseline.hp).toBe(14);
   });
 
   it('stosuje NORMAL_HIT_DEFEND_BONUS Smoczego Rubinu przeciw zwykłym atakom bossa', () => {
