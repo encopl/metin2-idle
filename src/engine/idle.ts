@@ -197,7 +197,7 @@ export function characterBonuses(c: CharacterSave) {
  // Type=drop: chanceRaw is a percentage scaled by 10,000 and compared with a 4,000,000 range.
  // Type=kill: one weighted entry is selected after a 1/killDrop trigger.
  // Level-difference modifiers, premium bonuses and server event rates are intentionally not simulated.
-export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup[]): { inventory: InventoryEntry[]; dropped: InventoryEntry[] } {
+export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup[], characterLevel = 0): { inventory: InventoryEntry[]; dropped: InventoryEntry[] } {
   const next = inventory.map(item => ({ ...item }));
   const dropped: InventoryEntry[] = [];
   const add = (entry: MobDropEntry) => {
@@ -235,13 +235,19 @@ export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup
           add(selected);
         }
       }
+    } else if (group.type === 'limit' && Number.isSafeInteger(group.levelLimit) && (group.levelLimit ?? -1) >= 0 && characterLevel >= group.levelLimit!) {
+      for (const entry of group.entries) {
+        if (!validEntry(entry)) continue;
+        // Source C++: level-limit groups roll dwPct (raw percentage × 10,000) against 1..1,000,000.
+        if (Math.random() < Math.min(1, entry.chanceRaw / 100)) add(entry);
+      }
     }
   }
   return { inventory: next, dropped };
 }
 
-export function rollMobDrops(inventory: InventoryEntry[], target: Pick<MobCombatTarget, 'drops'>): { inventory: InventoryEntry[]; dropped: InventoryEntry[] } {
-  return rollDropGroups(inventory, target.drops ?? []);
+export function rollMobDrops(inventory: InventoryEntry[], target: Pick<MobCombatTarget, 'drops'>, characterLevel = 0): { inventory: InventoryEntry[]; dropped: InventoryEntry[] } {
+  return rollDropGroups(inventory, target.drops ?? [], characterLevel);
 }
 
 const expNeeded = (level: number) => 80 + level * 45;
@@ -374,7 +380,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
           c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}: +${enemy.exp} EXP, +${yangReward} Yang.`, 'reward', t);
         }
         if (!overleveled && c.targetMob?.drops?.length) {
-          const result = rollMobDrops(c.inventory, c.targetMob);
+          const result = rollMobDrops(c.inventory, c.targetMob, c.level);
           c.inventory = result.inventory;
           if (result.dropped.length) {
             const summary = result.dropped.map(item => `${item.name} ×${item.quantity}`).join(', ');
