@@ -206,7 +206,7 @@ export function characterBonuses(c: CharacterSave) {
   const maxMpBase = gear.maxMp + status.maxMp + biologist.maxMp + alchemy.maxMp + (alchemyStatus.maxMp - status.maxMp);
   const maxMpFlat = Math.max(0, additional.MAX_SP ?? 0);
   const maxMp = maxMpBase + maxMpFlat + Math.floor((maxMpBase + maxMpFlat) * Math.max(0, additional.MAX_SP_PCT ?? 0) / 100);
-  return { attack, defense, maxHp, maxMp, magicAttack: gear.magicAttack + status.magicAttack + (alchemyStatus.magicAttack - status.magicAttack) + (additional.MAGIC_ATT_GRADE ?? 0), magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense + (alchemyStatus.magicDefense - status.magicDefense) + (additional.MAGIC_DEF_GRADE ?? 0), dodge: gear.dodge + status.dodge + alchemy.dodge, blockChance: gear.blockChance + alchemy.blockChance, stunChance: gear.stunChance, penetrateChance: gear.penetrateChance, criticalChance: gear.criticalChance, moveSpeedPercent: biologist.moveSpeedPercent ?? 0, attackSpeedPercent: biologist.attackSpeedPercent ?? 0, monsterDamageReductionPercent: Math.max(0, Math.min(90, biologist.monsterDamageReductionPercent ?? 0)), playerDamageReductionPercent: biologist.playerDamageReductionPercent ?? 0, playerDamageBonusPercent: biologist.playerDamageBonusPercent ?? 0 };
+  return { attack, defense, maxHp, maxMp, magicAttack: gear.magicAttack + status.magicAttack + (alchemyStatus.magicAttack - status.magicAttack) + (additional.MAGIC_ATT_GRADE ?? 0), magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense + (alchemyStatus.magicDefense - status.magicDefense) + (additional.MAGIC_DEF_GRADE ?? 0), skillDamageBonusPercent: Math.max(0, additional.SKILL_DAMAGE_BONUS ?? 0), normalHitDamageBonusPercent: Math.max(0, additional.NORMAL_HIT_DAMAGE_BONUS ?? 0), dodge: gear.dodge + status.dodge + alchemy.dodge, blockChance: gear.blockChance + alchemy.blockChance, stunChance: gear.stunChance, penetrateChance: gear.penetrateChance, criticalChance: gear.criticalChance, moveSpeedPercent: biologist.moveSpeedPercent ?? 0, attackSpeedPercent: biologist.attackSpeedPercent ?? 0, monsterDamageReductionPercent: Math.max(0, Math.min(90, biologist.monsterDamageReductionPercent ?? 0)), playerDamageReductionPercent: biologist.playerDamageReductionPercent ?? 0, playerDamageBonusPercent: biologist.playerDamageBonusPercent ?? 0 };
 }
 // Neutral-rate interpretation verified against the source server code:
  // Type=drop: chanceRaw is a percentage scaled by 10,000 and compared with a 4,000,000 range.
@@ -367,7 +367,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
         c.battleLog = addLog(c.battleLog, `Użyto umiejętności: ${skill.name} (-${skill.manaCostWiki} PE).`, 'hit', t);
       }
       const effectiveAttack = c.attack + characterBonuses(c).attack;
-      const effectiveMagicAttack = c.magicAttack + gear.magicAttack;
+      const effectiveMagicAttack = c.magicAttack + characterBonuses(c).magicAttack;
       if (skill?.role === 'heal') {
         const beforeHeal = c.hp;
         c.hp = Math.min(c.maxHp + characterBonuses(c).maxHp, c.hp + Math.max(20, effectiveMagicAttack * 3 + (skillProgress?.basicPoints ?? 0) * 5));
@@ -378,11 +378,12 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
       const penetrates = penetrateChance > 0 && Math.random() * 100 < penetrateChance;
       const skillLevel = (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0);
       const skillRatio = skill && skill.role === 'attack'
-        ? skillDamageRatio(skill, skillLevel) * skillAttributeDamageMultiplier(c)
+        ? skillDamageRatio(skill, skillLevel) * skillAttributeDamageMultiplier(c) * (1 + gear.skillDamageBonusPercent / 100)
         : 0;
       let damage = skill && skill.role === 'attack' && skill.damageType === 'magical'
         ? (() => { const resistance = Math.max(0, Math.min(100, enemy.magicResistance)); const resisted = Math.max(1, effectiveMagicAttack - Math.floor(effectiveMagicAttack * resistance / 100)); return resisted + Math.floor(resisted * skillRatio); })()
         : Math.max(1, effectiveAttack - (penetrates ? 0 : enemy.defense) + (skill?.role === 'attack' && skill.damageType === 'physical' ? Math.floor(effectiveAttack * skillRatio) : 0));
+      if (!(skill && skill.role === 'attack')) damage = Math.floor(damage * (1 + gear.normalHitDamageBonusPercent / 100));
       if (c.targetMob && !(skill && skill.role === 'attack' && skill.damageType === 'magical')) {
         damage = applyMobWeaponResistance(damage, mobWeaponResistance(c, c.targetMob));
       }
