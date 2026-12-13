@@ -74,12 +74,12 @@ function readEquipment(value: unknown): CharacterSave['equipment'] {
     }
     if (isUnavailableItemVnum(raw.vnum as number) || /^(ksi[eę]ga|opaska) zapomnienia$/i.test(String(raw.name).trim())) continue;
     const applies = raw.applies.map(apply => {
-      if (!isRecord(apply) || !requiredText(apply.type) || typeof apply.value !== 'number' || !Number.isFinite(apply.value)) {
+      if (!isRecord(apply) || !requiredText(apply.type) || typeof apply.value !== 'number' || !Number.isFinite(apply.value) || Math.abs(apply.value) > Number.MAX_SAFE_INTEGER) {
         throw new Error('Plik zawiera nieprawidłowy bonus wyposażenia.');
       }
       return { type: apply.type, value: apply.value };
     });
-    if (!raw.values.every(v => typeof v === 'number' && Number.isFinite(v))) throw new Error('Plik zawiera nieprawidłowe wartości przedmiotu.');
+    if (!raw.values.every(v => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= Number.MAX_SAFE_INTEGER)) throw new Error('Plik zawiera nieprawidłowe wartości przedmiotu.');
     const item: EquippedItem = { vnum: raw.vnum as number, name: raw.name, slot, ...(requiredText(raw.weaponType) ? { weaponType: raw.weaponType } : {}), refineLevel: typeof raw.refineLevel === 'number' ? raw.refineLevel : 0, applies, values: raw.values as number[] };
     result[slot] = item;
   }
@@ -158,7 +158,7 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     ? raw.statusPoints : statusPointsForLevel(level);
   const combat = isRecord(raw.combatState) ? raw.combatState : {};
   const combatState = {
-    enemyHp: finite(combat.enemyHp, 47, 1),
+    enemyHp: safeInteger(combat.enemyHp, 47, 1),
     playerClock: safeFinite(combat.playerClock, 0),
     enemyClock: safeFinite(combat.enemyClock, 0),
     skillClock: safeFinite(combat.skillClock, 0),
@@ -179,8 +179,8 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     if (mastery === 'grand-master' && stoneSuccesses >= 10) mastery = 'perfect';
     skillProgress[id] = { basicPoints, mastery, bookSuccesses, stoneSuccesses, nextAttemptAt: safeInteger(value.nextAttemptAt, 0) };
   }
-  const maxHp = finite(raw.maxHp, 100, 1);
-  const maxMp = finite(raw.maxMp, 100 + level * 5 + status.int * 20, 1);
+  const maxHp = safeFinite(raw.maxHp, 100, 1);
+  const maxMp = safeFinite(raw.maxMp, 100 + level * 5 + status.int * 20, 1);
   const equipment = readEquipment(raw.equipment);
   const inventory = readInventory(raw.inventory);
   const alchemy = readAlchemy(raw.alchemy, inventory, now);
@@ -204,16 +204,16 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     skillProgress,
     createdAt: requiredText(raw.createdAt) ? raw.createdAt : new Date(now).toISOString(),
     updatedAt: new Date(now).toISOString(),
-    hp: Math.min(finite(raw.hp, 100), maxHp + gearHpBonus + statusHpBonus),
+    hp: Math.min(safeFinite(raw.hp, 100), maxHp + gearHpBonus + statusHpBonus),
     maxHp,
-    mp: Math.min(finite(raw.mp, maxMp), maxMp),
+    mp: Math.min(safeFinite(raw.mp, maxMp), maxMp),
     maxMp,
     status,
     statusPoints,
-    attack: finite(raw.attack, 10),
-    defense: finite(raw.defense, 2),
-    magicAttack: finite(raw.magicAttack, level * 2, 0),
-    magicDefense: finite(raw.magicDefense, level, 0),
+    attack: safeFinite(raw.attack, 10),
+    defense: safeFinite(raw.defense, 2),
+    magicAttack: safeFinite(raw.magicAttack, level * 2, 0),
+    magicDefense: safeFinite(raw.magicDefense, level, 0),
     yang: safeInteger(raw.yang, 0),
     kills: safeInteger(raw.kills, 0),
     lastSimulatedAt: now,
@@ -226,9 +226,11 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     timedExpeditionBuffs: Array.isArray(raw.timedExpeditionBuffs) ? raw.timedExpeditionBuffs.filter((buff): buff is Record<string, unknown> => isRecord(buff) && buff.id === 'hunters-appearance' && typeof buff.expiresAt === 'number' && Number.isSafeInteger(buff.expiresAt) && buff.expiresAt > now).slice(0, 1).map(buff => ({ id: 'hunters-appearance', name: 'Pakiet Łowcy', expiresAt: buff.expiresAt as number, maxHp: 2000, monsterDamagePercent: 10 })) : [],
     expedition: raw.expedition === null || raw.expedition === undefined ? null : isRecord(raw.expedition) &&
       requiredText(raw.expedition.id) && requiredText(raw.expedition.name) &&
-      typeof raw.expedition.startedAt === 'number' && Number.isFinite(raw.expedition.startedAt) &&
-      typeof raw.expedition.endsAt === 'number' && Number.isFinite(raw.expedition.endsAt) &&
-      typeof raw.expedition.durationSeconds === 'number' && Number.isFinite(raw.expedition.durationSeconds) &&
+      Number.isSafeInteger(raw.expedition.startedAt) && raw.expedition.startedAt >= 0 &&
+      Number.isSafeInteger(raw.expedition.endsAt) && raw.expedition.endsAt > raw.expedition.startedAt &&
+      Number.isSafeInteger(raw.expedition.durationSeconds) && raw.expedition.durationSeconds > 0 &&
+      Number.isSafeInteger(raw.expedition.durationSeconds * 1000) &&
+      raw.expedition.endsAt - raw.expedition.startedAt === raw.expedition.durationSeconds * 1000 &&
       (raw.expedition.kind === undefined || ['training', 'exploration', 'hunt'].includes(String(raw.expedition.kind))) &&
       (raw.expedition.difficulty === undefined || ['normal', 'hard', 'elite'].includes(String(raw.expedition.difficulty)))
         ? { id: raw.expedition.id, name: raw.expedition.name, kind: raw.expedition.kind === 'exploration' || raw.expedition.kind === 'hunt' ? raw.expedition.kind : 'training', difficulty: raw.expedition.difficulty === 'hard' || raw.expedition.difficulty === 'elite' ? raw.expedition.difficulty : 'normal', startedAt: raw.expedition.startedAt, endsAt: raw.expedition.endsAt, durationSeconds: raw.expedition.durationSeconds }
@@ -237,11 +239,11 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     combatState,
     bossCooldowns: isRecord(raw.bossCooldowns) ? Object.fromEntries(Object.entries(raw.bossCooldowns).filter(([, timestamp]) => typeof timestamp === 'number' && Number.isSafeInteger(timestamp) && timestamp >= 0)) as Record<string, number> : {},
     activeBossFight: raw.activeBossFight === null || raw.activeBossFight === undefined ? null : isRecord(raw.activeBossFight) &&
-      requiredText(raw.activeBossFight.bossId) && typeof raw.activeBossFight.bossHp === 'number' && Number.isFinite(raw.activeBossFight.bossHp) &&
-      typeof raw.activeBossFight.playerClock === 'number' && Number.isFinite(raw.activeBossFight.playerClock) &&
-      typeof raw.activeBossFight.bossClock === 'number' && Number.isFinite(raw.activeBossFight.bossClock) &&
-      (raw.activeBossFight.skillClock === undefined || (typeof raw.activeBossFight.skillClock === 'number' && Number.isFinite(raw.activeBossFight.skillClock) && raw.activeBossFight.skillClock >= 0))
-        ? { bossId: raw.activeBossFight.bossId, bossHp: raw.activeBossFight.bossHp, playerClock: raw.activeBossFight.playerClock, bossClock: raw.activeBossFight.bossClock, skillClock: typeof raw.activeBossFight.skillClock === 'number' ? raw.activeBossFight.skillClock : 0, skillClocks: isRecord(raw.activeBossFight.skillClocks) ? Object.fromEntries(Object.entries(raw.activeBossFight.skillClocks).filter(([,v]) => typeof v === 'number' && Number.isFinite(v) && v >= 0).map(([k,v]) => [k, v as number])) : {}, poisonSeconds: finite(raw.activeBossFight.poisonSeconds, 0), burnSeconds: finite(raw.activeBossFight.burnSeconds, 0), stunSeconds: finite(raw.activeBossFight.stunSeconds, 0), effectClock: finite(raw.activeBossFight.effectClock, 0), playerPoisonTicksRemaining: Math.min(10, Math.floor(finite(raw.activeBossFight.playerPoisonTicksRemaining, 0))), playerPoisonClock: finite(raw.activeBossFight.playerPoisonClock, 0), playerStunSeconds: finite(raw.activeBossFight.playerStunSeconds, 0) }
+      requiredText(raw.activeBossFight.bossId) && Number.isSafeInteger(raw.activeBossFight.bossHp) && raw.activeBossFight.bossHp >= 0 &&
+      typeof raw.activeBossFight.playerClock === 'number' && Number.isFinite(raw.activeBossFight.playerClock) && raw.activeBossFight.playerClock >= 0 && raw.activeBossFight.playerClock <= Number.MAX_SAFE_INTEGER &&
+      typeof raw.activeBossFight.bossClock === 'number' && Number.isFinite(raw.activeBossFight.bossClock) && raw.activeBossFight.bossClock >= 0 && raw.activeBossFight.bossClock <= Number.MAX_SAFE_INTEGER &&
+      (raw.activeBossFight.skillClock === undefined || (typeof raw.activeBossFight.skillClock === 'number' && Number.isFinite(raw.activeBossFight.skillClock) && raw.activeBossFight.skillClock >= 0 && raw.activeBossFight.skillClock <= Number.MAX_SAFE_INTEGER))
+        ? { bossId: raw.activeBossFight.bossId, bossHp: raw.activeBossFight.bossHp, playerClock: raw.activeBossFight.playerClock, bossClock: raw.activeBossFight.bossClock, skillClock: safeFinite(raw.activeBossFight.skillClock, 0), skillClocks: isRecord(raw.activeBossFight.skillClocks) ? Object.fromEntries(Object.entries(raw.activeBossFight.skillClocks).filter(([,v]) => typeof v === 'number' && Number.isFinite(v) && v >= 0).map(([k,v]) => [k, v as number])) : {}, poisonSeconds: safeFinite(raw.activeBossFight.poisonSeconds, 0), burnSeconds: safeFinite(raw.activeBossFight.burnSeconds, 0), stunSeconds: safeFinite(raw.activeBossFight.stunSeconds, 0), effectClock: safeFinite(raw.activeBossFight.effectClock, 0), playerPoisonTicksRemaining: Math.min(10, Math.floor(finite(raw.activeBossFight.playerPoisonTicksRemaining, 0))), playerPoisonClock: safeFinite(raw.activeBossFight.playerPoisonClock, 0), playerStunSeconds: safeFinite(raw.activeBossFight.playerStunSeconds, 0) }
         : (() => { throw new Error('Plik zawiera nieprawidłową walkę z bossem.'); })(),
     targetMob: raw.targetMob === null || raw.targetMob === undefined ? null : readTargetMob(raw.targetMob)
   };
