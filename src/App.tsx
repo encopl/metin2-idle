@@ -394,7 +394,6 @@ export default function App() {
   }
   async function refineEquippedItem(slot: EquipmentSlot) {
     if (!character) return;
-    const roll = Math.floor(Math.random() * 100) + 1;
     let message = 'Nie udało się ulepszyć wyposażenia.';
     const next = await updateCharacter(current => {
       const equipped = current.equipment?.[slot];
