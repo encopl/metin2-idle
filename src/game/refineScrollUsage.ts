@@ -125,6 +125,8 @@ export function attemptScrollRefinement(input: {
   const resultProto = attempt.success ? nextProto : rule.failure === 'downgrade' ? lowerProto : rule.failure === 'preserve' ? proto : null;
   if (resultProto) {
     const nextLevel = attempt.success ? level + 1 : rule.failure === 'downgrade' ? Math.max(0, level - 1) : level;
+    // Refined output is an individual item, never a stack, even if an old save
+    // contains another entry with the same resulting VNUM and refine level.
     nextInventory = addInventoryUnitSafely(nextInventory, {
       id: '',
       name: resultProto.name ?? `Przedmiot ${resultProto.id}`,
@@ -134,7 +136,7 @@ export function attemptScrollRefinement(input: {
       refineLevel: nextLevel,
       ...(target.expiresAt !== undefined ? { expiresAt: target.expiresAt } : {}),
       ...(target.dragonSoulAdditionalApplies?.length ? { dragonSoulAdditionalApplies: target.dragonSoulAdditionalApplies.map(apply => ({ ...apply })) } : {})
-    });
+    }, { stackable: false });
   }
   return {
     ok: true,
