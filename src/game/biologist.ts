@@ -1,5 +1,5 @@
 import type { InventoryEntry } from '../database/db';
-import { addInventoryItem } from './inventory';
+import { addInventoryItem, addInventoryUnitSafely } from './inventory';
 import { isStackableItem } from './itemRules';
 
 export interface BiologistBonus { attack?: number; attackPercent?: number; defense?: number; maxHp?: number; maxMp?: number; moveSpeedPercent?: number; attackSpeedPercent?: number; monsterDamageReductionPercent?: number; playerDamageReductionPercent?: number; playerDamageBonusPercent?: number }
@@ -88,9 +88,15 @@ function grantRewardItems(
     const protoItem = protoItems.find(item => item.id === reward.vnum);
     // Missing metadata is treated conservatively: never merge an unverified item.
     const stackable = protoItem ? isStackableItem(protoItem.antiFlag, protoItem.type, protoItem.wear) : false;
-    next = addInventoryItem(next, {
-      id: '', name: reward.name, quantity: reward.quantity, source: 'server-proto', vnum: reward.vnum
-    }, { stackable });
+    const item = { id: '', name: reward.name, quantity: 1, source: 'server-proto' as const, vnum: reward.vnum };
+    if (!stackable) {
+      next = addInventoryItem(next, { ...item, quantity: reward.quantity }, { stackable: false });
+    } else {
+      // Unit-safe insertion avoids failing the entire quest when an old stack is at MAX_SAFE_INTEGER.
+      for (let unit = 0; unit < reward.quantity; unit += 1) {
+        next = addInventoryUnitSafely(next, item, { stackable: true });
+      }
+    }
   }
   return next;
 }
