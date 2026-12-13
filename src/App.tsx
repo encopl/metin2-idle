@@ -945,7 +945,7 @@ export default function App() {
             const active = STORY_QUESTS.find(row => row.id === save.activeQuestId);
             const next = currentStoryQuest(save, character.level);
             const firstIncomplete = STORY_QUESTS.find(row => !save.completedIds.includes(row.id));
-            const locked = !next && firstIncomplete;
+            const locked = !next && !save.pendingDecisionId && firstIncomplete;
             const pendingDecision = save.pendingDecisionId ? STORY_DECISIONS[save.pendingDecisionId as keyof typeof STORY_DECISIONS] : null;
             return <>
               {pendingDecision ? <div className="story-card story-decision">
