@@ -1,5 +1,4 @@
 import type { InventoryEntry } from '../database/db';
-import { addInventoryItem } from './inventory';
 import { dragonSoulStoneForVnum } from './dragonSoulAlchemy';
 
 /** Idle balance: each stone grade adds 20% to its primary bonus. */
@@ -100,7 +99,7 @@ export function openRawCor(input: { inventory: InventoryEntry[]; alchemy?: Alche
   if (!stone) return { ok: false, reason: 'missing-cor', inventory: input.inventory, alchemy };
   return {
     ok: true,
-    inventory: addInventoryItem(inventory, { id: crypto.randomUUID(), name: stone.name, quantity: 1, source: 'server-proto', vnum }),
+    inventory: [...inventory, { id: crypto.randomUUID(), name: stone.name, quantity: 1, source: 'server-proto', vnum }],
     alchemy,
     stone
   };
