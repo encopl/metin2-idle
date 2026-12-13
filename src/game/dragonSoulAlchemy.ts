@@ -1,3 +1,4 @@
+import { dragonSoulAdditionalAppliesForStone } from './dragonSoulApplies';
 import type { InventoryEntry } from '../database/db';
 
 export const DRAGON_SOUL_GRADES = [
@@ -169,7 +170,7 @@ function refineDragonSoul(
     return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
   });
   return {
-    inventory: [...consumed, { ...entry, id: crypto.randomUUID(), name: output.name, quantity: 1, source: 'server-proto', vnum: output.vnum, expiresAt: undefined }],
+    inventory: [...consumed, { ...entry, id: crypto.randomUUID(), name: output.name, quantity: 1, source: 'server-proto', vnum: output.vnum, expiresAt: undefined, dragonSoulAdditionalApplies: dragonSoulAdditionalAppliesForStone(output.type, output.grade, entry.dragonSoulAdditionalApplies) }],
     result: output,
     yang: yang - rule.fee,
     rule
