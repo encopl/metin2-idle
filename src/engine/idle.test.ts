@@ -2928,11 +2928,13 @@ describe('hunt target advisor', () => {
     };
     const base = rankHuntTargets(character({
       classId: 'sura', specializationId: 'black-magic', level: 30, attack: 100, magicAttack: 100, maxMp: 500,
-      status: { vit: 0, int: 0, str: 0, dex: 0 }, skillProgress: progress
+      status: { vit: 0, int: 0, str: 0, dex: 0 }, skillProgress: progress,
+      biologist: { taskId: null, acceptedCount: 0, nextAttemptAt: 0, completedTaskIds: [], permanentBonus: { attack: 0, attackPercent: 0, defense: 0, maxHp: 0, maxMp: 0, moveSpeedPercent: 0, attackSpeedPercent: -99, monsterDamageReductionPercent: 0, playerDamageReductionPercent: 0, playerDamageBonusPercent: 0 } }
     }), [target])[0];
     const penetrator = rankHuntTargets(character({
       classId: 'sura', specializationId: 'black-magic', level: 30, attack: 100, magicAttack: 100, maxMp: 500,
       status: { vit: 0, int: 0, str: 0, dex: 0 }, skillProgress: progress,
+      biologist: { taskId: null, acceptedCount: 0, nextAttemptAt: 0, completedTaskIds: [], permanentBonus: { attack: 0, attackPercent: 0, defense: 0, maxHp: 0, maxMp: 0, moveSpeedPercent: 0, attackSpeedPercent: -99, monsterDamageReductionPercent: 0, playerDamageReductionPercent: 0, playerDamageBonusPercent: 0 } },
       equipment: {
         bracelet: {
           vnum: 65, name: 'Bransoleta przebicia', slot: 'bracelet',
