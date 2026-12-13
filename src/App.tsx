@@ -23,6 +23,7 @@ import { CAMPAIGN_CHAPTERS, currentCampaignChapter, emptyCampaignSave } from './
 import { findNpcQuestGiver, npcDestinationFor } from './game/npcInteractions';
 import { acceptStoryQuest as acceptStoryQuestSave, chooseStoryDecision, currentStoryQuest, emptyStoryQuestSave, endingForDecision, STORY_DECISIONS, STORY_QUESTS } from './game/storyQuests';
 import { acceptSideQuest as acceptSideQuestSave, currentSideQuest, emptySideQuestSave, SIDE_QUESTS } from './game/sideQuests';
+import { ACHIEVEMENTS, emptyAchievementSave } from './game/achievements';
 import { dragonSoulAdditionalAppliesForStone } from './game/dragonSoulApplies';
 import { dragonSoulStoneForVnum, refineDragonSoulGrade, refineDragonSoulStep, refineDragonSoulStrength, canRefineDragonSoulStrength, DRAGON_SOUL_GRADE_REFINE_RULES, DRAGON_SOUL_STEP_REFINE_RULES, DRAGON_SOUL_STRENGTH_MATERIALS } from './game/dragonSoulAlchemy';
 
@@ -1048,6 +1049,36 @@ export default function App() {
                   <div className="story-chapter-heading"><strong>{rows[0].chainTitle}</strong><span>{done}/{rows.length}</span></div>
                   <div className="mini-track"><i style={{width:`${done/rows.length*100}%`}} /></div>
                   {rows.map(row=><div className="log-entry" key={row.id}>{save.completedIds.includes(row.id) ? '✓' : active?.id===row.id ? '◉' : row.levelRequired<=character.level && row.prerequisiteIds.every(id=>save.completedIds.includes(id)) && (!row.requiredStoryDecision || character.storyQuests?.decisions?.[row.requiredStoryDecision.decisionId]===row.requiredStoryDecision.choiceId) ? '◆' : '🔒'} {row.title} <small> · {row.giver}</small></div>)}
+                </div>;
+              })}
+            </>;
+          })()}
+        </section>
+        <section className="panel achievement-journal">
+          <div className="section-kicker">OSIĄGNIĘCIA · KRONIKA BOHATERA</div>
+          <h2>Dokonania</h2>
+          <p className="muted">Twoje czyny są zapisywane na stałe. Osiągnięcia odblokowują się automatycznie, a nagrody EXP i Yang trafiają do postaci tylko raz.</p>
+          {(() => {
+            const save = character.achievements ?? emptyAchievementSave();
+            const unlocked = new Set(save.unlockedIds);
+            const categories = ['Walka','Postęp','Odkrywanie','Łowca'] as const;
+            return <>
+              <div className="stat-grid"><div><small>ODKRYTE</small><strong>{save.unlockedIds.length}/{ACHIEVEMENTS.length}</strong></div><div><small>DO ODKRYCIA</small><strong>{ACHIEVEMENTS.length-save.unlockedIds.length}</strong></div><div><small>NAGRODY</small><strong>{fmt(ACHIEVEMENTS.filter(row=>unlocked.has(row.id)).reduce((sum,row)=>sum+row.rewardYang,0))} Yang</strong></div></div>
+              {categories.map(category => {
+                const rows = ACHIEVEMENTS.filter(row=>row.category===category);
+                return <div className="achievement-category" key={category}>
+                  <div className="section-kicker spaced">{category.toUpperCase()}</div>
+                  <div className="achievement-grid">
+                    {rows.map(row => {
+                      const done = unlocked.has(row.id);
+                      const progress = row.rule.kind==='kills' ? character.kills : row.rule.kind==='level' ? character.level : row.rule.kind==='story' ? character.storyQuests?.completedIds.length ?? 0 : row.rule.kind==='side' ? character.sideQuests?.completedIds.length ?? 0 : row.rule.kind==='campaign' ? character.campaign?.completedChapterIds.length ?? 0 : character.huntQuests?.completedIds.length ?? 0;
+                      const target = row.rule.value;
+                      return <div className={`achievement-card ${done?'is-unlocked':''}`} key={row.id}>
+                        <div className="achievement-icon">{done?'🏆':row.secret?'❔':'◇'}</div>
+                        <div className="achievement-copy"><strong>{row.secret && !done ? 'Sekretne osiągnięcie' : row.title}</strong><p>{row.secret && !done ? 'Odkryj ukryty epilog jednej z głównych decyzji.' : row.description}</p><small>{done?'ODKRYTO':`${fmt(Math.min(progress,target))} / ${fmt(target)}`} · nagroda: +{fmt(row.rewardExp)} EXP · +{fmt(row.rewardYang)} Yang</small>{!done ? <div className="mini-track"><i style={{width:`${Math.min(100,progress/target*100)}%`}} /></div> : null}</div>
+                      </div>;
+                    })}
+                  </div>
                 </div>;
               })}
             </>;
