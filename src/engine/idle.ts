@@ -349,9 +349,6 @@ export function rankHuntTargets(
       remainingAttackSlotsPerSecond -= castRate;
       remainingManaPerSecond -= castRate * entry.candidate.manaCostWiki;
     }
-    // Healing skills are intentionally excluded until their exact runtime heal formula,
-    // target conditions and cast priority are shared with the combat simulator.
-    const healingPerSecond = 0;
     const regenPerSecond = Number.isSafeInteger(mob.regenCycle) && mob.regenCycle! > 0 &&
       Number.isSafeInteger(mob.regenPercent)
       // Runtime regeneration restores at least 1 HP per cycle, even at 0%.
@@ -376,9 +373,8 @@ export function rankHuntTargets(
     const avoidanceChance = magic || specialEnemy ? 0 : Math.max(0, Math.min(100,
       battleType === 'RANGE' ? bonuses.dodge : bonuses.blockChance));
     const successfulIncomingPerSecond = incomingPerHit * (1 - avoidanceChance / 100) / IDLE_BALANCE.enemyAttackEvery;
-    const netIncomingPerSecond = successfulIncomingPerSecond - healingPerSecond;
-    const estimatedSurvivalSeconds = netIncomingPerSecond > 0
-      ? playerHp / netIncomingPerSecond
+    const estimatedSurvivalSeconds = successfulIncomingPerSecond > 0
+      ? playerHp / successfulIncomingPerSecond
       : Number.MAX_SAFE_INTEGER;
     // Runtime reflect is a flat percentage of the damage actually received from melee hits.
     const reflectedPerHit = battleType === 'MELEE'
