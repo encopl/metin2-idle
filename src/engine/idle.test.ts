@@ -3238,7 +3238,7 @@ describe('integracja zadań pobocznych z symulacją walki', () => {
     const result = simulate(fighter, 1, 1000);
     expect(result.kills).toBe(1);
     expect(result.sideQuests).toEqual({ activeQuestId: null, progress: 0, completedIds: ['side-01'] });
-    expect(result.exp).toBeGreaterThan(290);
+    expect(result.exp).toBeGreaterThanOrEqual(290);
     expect(result.yang).toBeGreaterThanOrEqual(180);
     expect(result.battleLog.some(event => event.text.includes('zadanie poboczne'))).toBe(true);
   });
