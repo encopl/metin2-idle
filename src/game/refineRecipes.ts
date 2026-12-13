@@ -140,3 +140,15 @@ export function consumeRefineMaterials<T extends RefineMaterialInventoryEntry>(
   }
   return next.filter(item => item.quantity > 0);
 }
+
+
+/** Rejects ambiguous inventory entries before operations that address items by ID. */
+export function hasUniqueInventoryIds(inventory: unknown): inventory is { id: string }[] {
+  if (!Array.isArray(inventory)) return false;
+  const seen = new Set<string>();
+  for (const item of inventory) {
+    if (!item || typeof item.id !== 'string' || !item.id.trim() || seen.has(item.id)) return false;
+    seen.add(item.id);
+  }
+  return true;
+}
