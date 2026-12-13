@@ -35,7 +35,7 @@ test('mob_proto ma 1334 rekordy i wyłącznie rozpoznane flagi ras/żywiołów',
     ]);
     const mappedElements = flags.map(flag => elementFlagMap.get(flag)).filter(Boolean);
     assert.ok(mappedElements.every(element => elements.has(element)), `Nieznany żywioł mob VNUM ${mob.id}`);
-    assert.ok(mappedElements.length <= 1, `Sprzeczne flagi żywiołów mob VNUM ${mob.id}`);
+    assert.ok(new Set(mappedElements).size <= 1, `Sprzeczne flagi żywiołów mob VNUM ${mob.id}`);
   }
 });
 
