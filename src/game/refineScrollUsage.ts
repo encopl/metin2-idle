@@ -46,8 +46,12 @@ export function attemptScrollRefinement(input: {
   if (!kind || scrollProto.id !== scroll.vnum) return { ok: false, reason: 'Ten przedmiot nie jest obsługiwanym zwojem ulepszania.' };
   const proto = protoItems.find(item => item.id === target.vnum);
   if (!proto?.refine || proto.refineSet !== recipe.refineSet) return { ok: false, reason: 'Przedmiot nie ma zgodnej receptury ulepszania.' };
-  const nextProto = protoItems.find(item => item.id === proto.refine);
-  if (!nextProto) return { ok: false, reason: 'Brak docelowego VNUM w item_proto.' };
+  // Wynik ulepszania również musi należeć do tej samej rodziny i typu.
+  // Chroni to przed kolizją VNUM w niestandardowych lub zmieszanych prototypach.
+  const nextProto = protoItems.find(
+    item => item.id === proto.refine && item.refineSet === proto.refineSet && item.type === proto.type
+  );
+  if (!nextProto) return { ok: false, reason: 'Brak zgodnego docelowego VNUM w item_proto.' };
   const level = target.refineLevel ?? 0;
   // Downgrade musi pozostać w tej samej rodzinie ulepszania; różne typy/sety
   // mogą wskazywać ten sam wynik w niestandardowych prototypach.
