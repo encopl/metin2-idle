@@ -19,6 +19,10 @@ describe('używanie zwojów ulepszania', () => {
   it('odczytuje rodzaj zwoju z enumu values[0], a nie z nazwy', () => {
     expect(refineScrollKindFromProto({ id: 25040, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [0] })).toBe('chukbok');
     expect(refineScrollKindFromProto({ id: 25041, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [1] })).toBe('hyuniron-china');
+    expect(refineScrollKindFromProto({ id: 39022, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [2] })).toBe('yongsin');
+    expect(refineScrollKindFromProto({ id: 39014, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [3] })).toBe('musin');
+    expect(refineScrollKindFromProto({ id: 39007, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [4] })).toBe('yagong');
+    expect(refineScrollKindFromProto({ id: 70027, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [5, 4] })).toBe('memo');
     expect(refineScrollKindFromProto({ id: 1, type: 'ITEM_USE', subtype: 'USE_POTION', values: [0] })).toBeNull();
   });
 
@@ -45,6 +49,11 @@ describe('używanie zwojów ulepszania', () => {
     if (result.ok) expect(result.inventory.some(item => item.vnum === 100 || item.vnum === 99)).toBe(false);
   });
 
+  it('Memo +4 działa wyłącznie na przedmiocie +4 i zawsze kończy się sukcesem', () => {
+    const memoInventory = inventory.map(item => item.id === 'target' ? { ...item, refineLevel: 4 } : item).map(item => item.id === 'scroll' ? { ...item, name: 'Notatka Kowala', vnum: 70027 } : item);
+    const result = attemptScrollRefinement({ inventory: memoInventory, targetEntryId: 'target', scrollEntryId: 'scroll', protoItems, scrollProto: { id: 70027, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [5, 4] }, recipe, roll: 100, yang: 2000 });
+    expect(result).toMatchObject({ ok: true, success: true });
+  });
   it('blokuje użycie zwoju na przedmiocie o tym samym VNUM', () => {
     const result = attemptScrollRefinement({ inventory, targetEntryId: 'scroll', scrollEntryId: 'scroll', protoItems, scrollProto: { id: 25040, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [0] }, recipe, roll: 1, yang: 2000 });
     expect(result).toMatchObject({ ok: false, reason: 'Nie można użyć zwoju na nim samym.' });
@@ -52,6 +61,7 @@ describe('używanie zwojów ulepszania', () => {
   it('blokuje próbę bez Yang, materiałów lub zgodnego poziomu Memo', () => {
     expect(attemptScrollRefinement({ inventory, targetEntryId: 'target', scrollEntryId: 'scroll', protoItems, scrollProto: { id: 25040, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [0] }, recipe, roll: 1, yang: 999 })).toMatchObject({ ok: false });
     expect(attemptScrollRefinement({ inventory: inventory.filter(item => item.id !== 'mat'), targetEntryId: 'target', scrollEntryId: 'scroll', protoItems, scrollProto: { id: 25040, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [0] }, recipe, roll: 1, yang: 2000 })).toMatchObject({ ok: false });
-    expect(attemptScrollRefinement({ inventory, targetEntryId: 'target', scrollEntryId: 'scroll', protoItems, scrollProto: { id: 70027, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [5, 4] }, recipe, roll: 1, yang: 2000 })).toMatchObject({ ok: false });
+    const memoInventory = inventory.map(item => item.id === 'scroll' ? { ...item, name: 'Notatka Kowala', vnum: 70027 } : item);
+    expect(attemptScrollRefinement({ inventory: memoInventory, targetEntryId: 'target', scrollEntryId: 'scroll', protoItems, scrollProto: { id: 70027, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [5, 4] }, recipe, roll: 1, yang: 2000 })).toMatchObject({ ok: false, reason: 'Poziom przedmiotu nie pasuje do zwoju absorpcji.' });
   });
 });
