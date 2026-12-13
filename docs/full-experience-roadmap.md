@@ -94,7 +94,9 @@ Wersję można uznać za pełne, spójne doświadczenie single-player Idle RPG, 
 
 „Pełne doświadczenie” w rozumieniu MMORPG z innymi graczami jest osobnym celem i wymaga backendu. Obecna architektura IndexedDB jest lokalnym trybem single-player.
 
-## Zrealizowane elementy kampanii (13.12.2026)\n\n- [x] Dodano autorską, pięciorozdziałową kampanię z wymaganiami poziomu, celami pokonań i nagrodami EXP/Yang.\n- [x] Postęp kampanii zapisuje się w IndexedDB (migracja v20) i jest naliczany w prawdziwej symulacji walki, także podczas postępu offline.\n- [x] Dodano dziennik kampanii w zakładce Questy; rozdziały odblokowują się sekwencyjnie po spełnieniu wymagań poziomu.\n- [x] Logika kampanii ma testy jednostkowe; dane kampanii są jawnie oznaczone jako autorska zawartość Idle, nie jako misje z Wiki.\n\n## Najbliższa kolejność prac
+## Zrealizowane elementy kampanii (13.12.2026)\n\n- [x] Dodano autorską, pięciorozdziałową kampanię z wymaganiami poziomu, celami pokonań i nagrodami EXP/Yang.\n- [x] Postęp kampanii zapisuje się w IndexedDB (migracja v20) i jest naliczany w prawdziwej symulacji walki, także podczas postępu offline.\n- [x] Dodano dziennik kampanii w zakładce Questy; rozdziały odblokowują się sekwencyjnie po spełnieniu wymagań poziomu.\n- [x] Logika kampanii ma testy jednostkowe; dane kampanii są jawnie oznaczone jako autorska zawartość Idle, nie jako misje z Wiki.
+- [x] Dodano interaktywny dialog NPC w atlasie świata, z routingiem do istniejących systemów Biologa, alchemii, wyposażenia/ulepszania i dziennika zadań.
+- [x] Archiwalne misje Wiki rozpoznają zleceniodawców i pozwalają przejść bezpośrednio do rozmowy z pasującym NPC; parser Wiki ma osobne testy.\n\n## Najbliższa kolejność prac
 
 1. Zamknąć niezawodność CI/PWA i testy aktualizacji.
 2. Przeprowadzić audyt całej pętli: postać → polowanie → drop → plecak → ekwipunek → ulepszanie → progres.
