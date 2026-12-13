@@ -2739,6 +2739,25 @@ describe('hunt target advisor', () => {
     expect(killTime(22)).toBeCloseTo(killTime(20) / 1.5);
   });
 
+  it('includes deterministic normal-hit damage bonuses in estimated kill time', () => {
+    const mob = {
+      id: 23, name: 'Cel treningowy', level: 30, hp: 1000, damageMin: 0, damageMax: 0,
+      defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null, type: 'NPC'
+    };
+    const base = rankHuntTargets(character({ level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200 }), [mob])[0];
+    const boosted = rankHuntTargets(character({
+      level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200,
+      equipment: {
+        weapon: {
+          vnum: 11, name: 'Broń z premią', slot: 'weapon', weaponType: 'WEAPON_SWORD',
+          applies: [{ type: 'APPLY_NORMAL_HIT_DAMAGE_BONUS', value: 100 }], values: []
+        }
+      }
+    }), [mob])[0];
+
+    expect(boosted.estimatedKillSeconds).toBeCloseTo(base.estimatedKillSeconds / 2);
+  });
+
   it('accounts for monster HP regeneration when estimating kill time', () => {
     const player = character({ level: 30, attack: 80, defense: 25, maxHp: 1200, hp: 1200 });
     const [target] = rankHuntTargets(player, [
