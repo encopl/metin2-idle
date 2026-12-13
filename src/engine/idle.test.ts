@@ -130,7 +130,7 @@ describe('regeneracja przez dodatkowe APPLY Smoczej Alchemii', () => {
       timedExpeditionBuffs: [{ id: 'timed-hp', name: 'Tymczasowe PŻ', expiresAt: 3_000, maxHp: 100, monsterDamagePercent: 0 }]
     });
     const recovered = applyDragonSoulKillRecovery(fighter, now, () => 0);
-    expect(recovered.hp).toBe(150);
+    expect(recovered.hp).toBe(50 + Math.floor((fighter.maxHp + characterBonuses(fighter, now).maxHp) * 0.5));
   });
 
   it('odzyskuje procent maksymalnych zasobów po jednym wspólnym 10% procencie na zabicie', () => {
@@ -1202,7 +1202,7 @@ describe('walki z bossami', () => {
   it('obcina nadmiarowe PŻ po wygaśnięciu czasowego bonusu', () => {
     const now = 4_000;
     const timedBuff = { id: 'temporary-hp', name: 'Tymczasowe PŻ', expiresAt: 2_500, maxHp: 100, monsterDamagePercent: 0 };
-    const mobFighter = character({ hp: 1_100, maxHp: 1_000, autoCombat: false, timedExpeditionBuffs: [timedBuff] });
+    const mobFighter = character({ hp: 1_250, maxHp: 1_000, autoCombat: false, timedExpeditionBuffs: [timedBuff] });
     const mobResult = simulate(mobFighter, 3, now);
     const expectedMaxHp = 1_000 + characterBonuses(character(), 3_000).maxHp;
     expect(mobResult.hp).toBe(expectedMaxHp);
@@ -1212,7 +1212,7 @@ describe('walki z bossami', () => {
       attack_min: 0, attack_max: 0, defense: 0, exp: 10, yang: 5,
       source: { url: 'https://example.invalid/wiki', page_id: null }
     };
-    const bossFighter = startBossFight(character({ hp: 1_100, maxHp: 1_000, attack: 0, timedExpeditionBuffs: [timedBuff] }), targetBoss, 1_000);
+    const bossFighter = startBossFight(character({ hp: 1_250, maxHp: 1_000, attack: 0, timedExpeditionBuffs: [timedBuff] }), targetBoss, 1_000);
     const bossResult = simulateBossFight(bossFighter, targetBoss, 3, now);
     expect(bossResult.hp).toBeLessThanOrEqual(expectedMaxHp);
   });
