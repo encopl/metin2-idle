@@ -326,6 +326,13 @@ describe('Cor Draconis invalid-roll protection', () => {
     expect(invalidApplyRoll).toMatchObject({ ok: false, reason: 'invalid-roll', inventory });
   });
 
+  it('does not select deterministic additional bonuses when the random source is invalid', async () => {
+    const { rollDragonSoulAdditionalApplies } = await import('./alchemy');
+    expect(rollDragonSoulAdditionalApplies('ruby', 1, () => Number.NaN)).toEqual([]);
+    const sequence = [0, Number.POSITIVE_INFINITY];
+    expect(rollDragonSoulAdditionalApplies('ruby', 2, () => sequence.shift() ?? 0)).toEqual([]);
+  });
+
   it('does not use expired Cor or fragment stacks as permanent alchemy materials', () => {
     const expiredCor = [{ id: 'expired-cor', name: 'Cor Draconis (surowe)', quantity: 1, source: 'server-proto' as const, vnum: RAW_COR_DRACONIS_VNUM, expiresAt: 500 }];
     const opened = openRawCor({ inventory: expiredCor, now: 1000, random: () => 0 });
