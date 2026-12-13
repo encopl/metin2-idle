@@ -183,7 +183,7 @@ export function equipmentBonuses(c: CharacterSave) {
   return result;
 }
 export function clampVitalsToEquipment(c: CharacterSave): Pick<CharacterSave, 'hp' | 'mp'> {
-  const bonuses = characterBonuses(c);
+  const bonuses = characterBonuses(c, at);
   return {
     hp: Math.min(c.hp, Math.max(1, c.maxHp + bonuses.maxHp)),
     mp: Math.min(c.mp, Math.max(1, c.maxMp + bonuses.maxMp))
@@ -227,7 +227,7 @@ export function applyDragonSoulSteal(c: CharacterSave, actualDamage: number, at:
   const hpPercent = Math.max(0, Math.min(50, applies.STEAL_HP ?? 0));
   if (hpPercent > 0 && random() < 0.1) {
     const amount = Math.floor(damage * hpPercent / 100);
-    const maximum = c.maxHp + characterBonuses(c).maxHp;
+    const maximum = c.maxHp + characterBonuses(c, at).maxHp;
     const healed = Math.min(amount, Math.max(0, maximum - next.hp));
     if (healed > 0) {
       next = { ...next, hp: next.hp + healed, battleLog: addLog(next.battleLog, `✚ Smocza Alchemia: absorpcja ${healed} PŻ.`, 'heal', at) };
@@ -236,7 +236,7 @@ export function applyDragonSoulSteal(c: CharacterSave, actualDamage: number, at:
   const spPercent = Math.max(0, Math.min(50, applies.STEAL_SP ?? 0));
   if (spPercent > 0 && random() < 0.1) {
     const amount = Math.floor(damage * spPercent / 100);
-    const maximum = c.maxMp + characterBonuses(c).maxMp;
+    const maximum = c.maxMp + characterBonuses(c, at).maxMp;
     const healed = Math.min(amount, Math.max(0, maximum - next.mp));
     if (healed > 0) {
       next = { ...next, mp: next.mp + healed, battleLog: addLog(next.battleLog, `✚ Smocza Alchemia: absorpcja ${healed} PE.`, 'heal', at) };
