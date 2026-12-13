@@ -296,29 +296,3 @@ export function refineDragonSoulStrength(
 }
 
 
-/** Backward-compatible explicit 3:1 shortcut; the UI now uses source-table refinement instead. */
-export function combineDragonSoulStones(inventory: InventoryEntry[], entryId: string, protectedEntryIds: readonly string[] = []): {
-  inventory: InventoryEntry[]; result: DragonSoulStone | null; reason?: 'missing' | 'quantity' | 'max-grade' | 'equipped'
-} {
-  const entry = inventory.find(item => item.id === entryId && item.quantity > 0);
-  const stone = dragonSoulStoneForVnum(entry?.vnum);
-  if (!entry || !stone) return { inventory, result: null, reason: 'missing' };
-  if (stone.grade >= 4) return { inventory, result: null, reason: 'max-grade' };
-  const matching = inventory.filter(item => {
-    const candidate = dragonSoulStoneForVnum(item.vnum);
-    return candidate?.type === stone.type && candidate.grade === stone.grade && candidate.step === stone.step;
-  });
-  if (matching.reduce((sum, item) => sum + item.quantity, 0) < 3) return { inventory, result: null, reason: 'quantity' };
-  if (matching.some(item => protectedEntryIds.includes(item.id))) return { inventory, result: null, reason: 'equipped' };
-  let remaining = 3;
-  const consumed = inventory.flatMap(item => {
-    const candidate = dragonSoulStoneForVnum(item.vnum);
-    if (candidate?.type !== stone.type || candidate.grade !== stone.grade || candidate.step !== stone.step || remaining <= 0) return [item];
-    const used = Math.min(item.quantity, remaining);
-    remaining -= used;
-    return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
-  });
-  const next = dragonSoulStoneForVnum(stone.nextVnum ?? undefined);
-  if (!next) return { inventory, result: null, reason: 'max-grade' };
-  return { inventory: [...consumed, { id: crypto.randomUUID(), name: next.name, quantity: 1, source: 'server-proto', vnum: next.vnum }], result: next };
-}
