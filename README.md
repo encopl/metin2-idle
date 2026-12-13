@@ -434,3 +434,10 @@ Integracja z ekranami NPC i questów pozostaje zależna od dostarczenia zweryfik
 - Nieudana próba zużywa oddawany przedmiot, ale nie ustawia cooldownu: można natychmiast oddać kolejny przedmiot.
 - Udana próba przyjęcia przedmiotu ustawia 12 godzin cooldownu przed następną próbą w ramach tego badania.
 - Oba pierwsze badania korzystają teraz z 12-godzinnego cooldownu po sukcesie.
+
+
+#### Nagrody przedmiotowe Biologa
+
+- Po oddaniu kamienia końcowego Badania Biologa 1 przyznają 1 × Czerwoną Ebonitową Szkatułę (VNUM 50109).
+- Po oddaniu kamienia końcowego Badania Biologa 2 przyznają 1 × Drogocenną Ebonitową Szkatułkę (VNUM 50110).
+- Przedmioty są przyznawane tylko przy finalizacji badania, razem ze stałym bonusem. VNUM-y i nazwy prototypów zweryfikowano w `public/data/proto_items.json`; nazwy odpowiadają nagrodom z polskiej Metin2 Wiki.
