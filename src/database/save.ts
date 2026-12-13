@@ -172,6 +172,13 @@ function readBattleLog(value: unknown): BattleEvent[] {
   });
 }
 
+function skillMasteryFor(basicPoints: number, bookSuccesses: number, stoneSuccesses: number): SkillProgressSave['mastery'] {
+  if (stoneSuccesses >= 10) return 'perfect';
+  if (bookSuccesses >= 55) return 'grand-master';
+  if (basicPoints >= 17) return 'master';
+  return 'basic';
+}
+
 export function normalizeCharacter(raw: unknown): CharacterSave {
   if (!isRecord(raw) || !requiredText(raw.id) || !requiredText(raw.name) ||
     !['warrior', 'sura', 'shaman', 'ninja'].includes(String(raw.classId)) ||
@@ -186,6 +193,10 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
   const statusHpBonus = status.vit * 40;
   const statusPoints = typeof raw.statusPoints === 'number' && Number.isInteger(raw.statusPoints) && raw.statusPoints >= 0 && raw.statusPoints <= 270
     ? raw.statusPoints : statusPointsForLevel(level);
+  const skillLevel = Math.min(17, safeInteger(raw.skillLevel, 0));
+  const skillBookSuccesses = Math.min(55, safeInteger(raw.skillBookSuccesses, 0));
+  const skillStoneSuccesses = Math.min(10, safeInteger(raw.skillStoneSuccesses, 0));
+  const skillMastery = skillMasteryFor(skillLevel, skillBookSuccesses, skillStoneSuccesses);
   const combat = isRecord(raw.combatState) ? raw.combatState : {};
   const combatState = {
     enemyHp: safeInteger(combat.enemyHp, 47, 1),
@@ -203,10 +214,7 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     const basicPoints = Math.max(0, Math.min(17, Math.floor(finite(value.basicPoints, 0))));
     const bookSuccesses = Math.max(0, Math.min(55, Math.floor(finite(value.bookSuccesses, 0))));
     const stoneSuccesses = Math.max(0, Math.min(10, Math.floor(finite(value.stoneSuccesses, 0))));
-    let mastery = ['basic','master','grand-master','perfect'].includes(String(value.mastery)) ? value.mastery as SkillProgressSave['mastery'] : 'basic';
-    if (mastery === 'basic' && basicPoints >= 17) mastery = 'master';
-    if (mastery === 'master' && bookSuccesses >= 55) mastery = 'grand-master';
-    if (mastery === 'grand-master' && stoneSuccesses >= 10) mastery = 'perfect';
+    const mastery = skillMasteryFor(basicPoints, bookSuccesses, stoneSuccesses);
     skillProgress[id] = { basicPoints, mastery, bookSuccesses, stoneSuccesses, nextAttemptAt: safeInteger(value.nextAttemptAt, 0) };
   }
   const maxHp = safeFinite(raw.maxHp, 100, 1);
@@ -276,10 +284,10 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     level,
     exp: safeInteger(raw.exp, 0),
     skillPoints: Math.min(119, safeInteger(raw.skillPoints, Math.max(0, level - 1))),
-    skillLevel: Math.min(17, safeInteger(raw.skillLevel, 0)),
-    skillMastery: (['basic', 'master', 'grand-master', 'perfect'].includes(String(raw.skillMastery)) ? raw.skillMastery : (finite(raw.skillLevel, 0) >= 17 ? 'master' : 'basic')) as CharacterSave['skillMastery'],
-    skillBookSuccesses: Math.min(55, safeInteger(raw.skillBookSuccesses, 0)),
-    skillStoneSuccesses: Math.min(10, safeInteger(raw.skillStoneSuccesses, 0)),
+    skillLevel,
+    skillMastery,
+    skillBookSuccesses,
+    skillStoneSuccesses,
     skillNextBookAt: safeInteger(raw.skillNextBookAt, 0),
     skillProgress,
     createdAt: requiredText(raw.createdAt) ? raw.createdAt : new Date(now).toISOString(),
