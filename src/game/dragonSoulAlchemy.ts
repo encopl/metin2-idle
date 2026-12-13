@@ -231,7 +231,7 @@ export function refineDragonSoulStrength(
   yang: number,
   random = Math.random,
   protectedEntryIds: readonly string[] = [],
-  now = Date.now()
+  _now = Date.now()
 ): DragonSoulStrengthResult {
   const entry = inventory.find(item => item.id === entryId);
   const stone = dragonSoulStoneForVnum(entry?.vnum);
