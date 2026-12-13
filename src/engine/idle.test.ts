@@ -3218,7 +3218,7 @@ describe('integracja sagi z symulacją walki', () => {
     });
     const result = simulate(fighter, 1, 1000);
     expect(result.kills).toBe(1);
-    expect(result.storyQuests).toEqual({ activeQuestId: null, progress: 0, completedIds: ['chronicles-01'] });
+    expect(result.storyQuests).toEqual({ activeQuestId: null, progress: 0, completedIds: ['chronicles-01'], pendingDecisionId: null, decisions: {} });
     expect(result.exp).toBeGreaterThan(90);
     expect(result.yang).toBeGreaterThanOrEqual(80);
     expect(result.battleLog.some(event => event.text.includes('Ukończono zadanie'))).toBe(true);
