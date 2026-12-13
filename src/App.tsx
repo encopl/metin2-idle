@@ -21,6 +21,7 @@ import { BIOLOGIST_TASKS } from './game/biologistTasks';
 import { abandonHuntContract as abandonHuntContractSave, acceptHuntContract as acceptHuntContractSave, buildHuntContracts, type HuntContract } from './game/huntQuests';
 import { CAMPAIGN_CHAPTERS, currentCampaignChapter, emptyCampaignSave } from './game/campaign';
 import { findNpcQuestGiver, npcDestinationFor } from './game/npcInteractions';
+import { acceptStoryQuest as acceptStoryQuestSave, currentStoryQuest, emptyStoryQuestSave, STORY_QUESTS } from './game/storyQuests';
 import { dragonSoulAdditionalAppliesForStone } from './game/dragonSoulApplies';
 import { dragonSoulStoneForVnum, refineDragonSoulGrade, refineDragonSoulStep, refineDragonSoulStrength, canRefineDragonSoulStrength, DRAGON_SOUL_GRADE_REFINE_RULES, DRAGON_SOUL_STEP_REFINE_RULES, DRAGON_SOUL_STRENGTH_MATERIALS } from './game/dragonSoulAlchemy';
 
@@ -240,7 +241,7 @@ export default function App() {
     if (!name.trim()) { setMessage('Wpisz nazwę postaci.'); return; }
     const nowMs = Date.now();
     const startingStatus = initialStatus(classId);
-    const next: CharacterSave = { id: crypto.randomUUID(), name: name.trim(), classId, specializationId: specId, level: 1, exp: 0, skillPoints: 0, skillLevel: 0, skillMastery: 'basic', skillBookSuccesses: 0, skillStoneSuccesses: 0, skillNextBookAt: 0, skillProgress: {}, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), hp: 100 + specializationBonuses({ specializationId: specId }).maxHp + startingStatus.vit * 40, maxHp: 100, mp: 105 + startingStatus.int * 20, maxMp: 105, status: startingStatus, statusPoints: 0, attack: 12, defense: 3, magicAttack: 2, magicDefense: 1, yang: 0, kills: 0, lastSimulatedAt: nowMs, totalOfflineSeconds: 0, battleLog: [{ at: new Date().toISOString(), text: 'Wyruszasz na trening. To autorski obszar testowy, nie lokacja z Wiki.', kind: 'info' }], huntQuests: { active: null, completedIds: [] }, campaign: emptyCampaignSave(), alchemy: emptyAlchemySave(nowMs), inventory: [{ id: 'starter-weapon', name: classId === 'ninja' ? 'Sztylet+0' : classId === 'shaman' ? 'Wachlarz+0' : 'Miecz+0', quantity: 1, source: 'server-proto', vnum: classId === 'ninja' ? 1000 : classId === 'shaman' ? 7000 : 10 }], equipment: {}, expedition: null, autoCombat: true, bossCooldowns: {}, activeBossFight: null, targetMob: null, combatState: { enemyHp: 47, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } };
+    const next: CharacterSave = { id: crypto.randomUUID(), name: name.trim(), classId, specializationId: specId, level: 1, exp: 0, skillPoints: 0, skillLevel: 0, skillMastery: 'basic', skillBookSuccesses: 0, skillStoneSuccesses: 0, skillNextBookAt: 0, skillProgress: {}, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), hp: 100 + specializationBonuses({ specializationId: specId }).maxHp + startingStatus.vit * 40, maxHp: 100, mp: 105 + startingStatus.int * 20, maxMp: 105, status: startingStatus, statusPoints: 0, attack: 12, defense: 3, magicAttack: 2, magicDefense: 1, yang: 0, kills: 0, lastSimulatedAt: nowMs, totalOfflineSeconds: 0, battleLog: [{ at: new Date().toISOString(), text: 'Wyruszasz na trening. To autorski obszar testowy, nie lokacja z Wiki.', kind: 'info' }], huntQuests: { active: null, completedIds: [] }, campaign: emptyCampaignSave(), storyQuests: emptyStoryQuestSave(), alchemy: emptyAlchemySave(nowMs), inventory: [{ id: 'starter-weapon', name: classId === 'ninja' ? 'Sztylet+0' : classId === 'shaman' ? 'Wachlarz+0' : 'Miecz+0', quantity: 1, source: 'server-proto', vnum: classId === 'ninja' ? 1000 : classId === 'shaman' ? 7000 : 10 }], equipment: {}, expedition: null, autoCombat: true, bossCooldowns: {}, activeBossFight: null, targetMob: null, combatState: { enemyHp: 47, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } };
     await saveCharacter(next); setCharacter(next); setMessage('Postać utworzona. Auto Combat jest aktywny!');
   }
   async function handleImport(file?: File) {
@@ -579,6 +580,21 @@ export default function App() {
     if (next) setCharacter(next);
     setMessage('Zlecenie zostało porzucone. Nie przyznano nagrody; kontrakt będzie dostępny ponownie.');
   }
+  async function acceptStoryQuestFromJournal(questId: string) {
+    if (!character) return;
+    let accepted = false;
+    const next = await updateCharacter(current => {
+      const storyQuests = acceptStoryQuestSave(current.storyQuests, questId, current.level);
+      if (!storyQuests) return current;
+      accepted = true;
+      return { ...current, storyQuests, lastSimulatedAt: Date.now() };
+    });
+    if (next) setCharacter(next);
+    if (accepted) {
+      const quest = STORY_QUESTS.find(row => row.id === questId);
+      setMessage(quest ? `Przyjęto zadanie „${quest.title}”. Przeczytaj dziennik i ruszaj w drogę.` : 'Przyjęto zadanie.');
+    }
+  }
   async function turnInBiologist() {
     if (!character) return;
     const saved = character.biologist ?? emptyBiologistSave();
@@ -888,6 +904,46 @@ export default function App() {
         </section>;
       })()}
       {tab==='questy' && <>
+        <section className="panel story-journal">
+          <div className="section-kicker">GŁÓWNA SAGA · 30 AUTORSKICH ZADAŃ · 6 ROZDZIAŁÓW</div>
+          <h2>Kroniki Trzech Imperiów</h2>
+          <p className="muted">Długa opowieść o tajemniczych znakach, zaginionych ekspedycjach i pieczęci, która łączy losy trzech imperiów. Każde zadanie ma własną historię, zleceniodawcę, cel i nagrodę. To autorska fabuła Metin2 Idle, niezależna od archiwalnych wpisów Wiki.</p>
+          {(() => {
+            const save = character.storyQuests ?? emptyStoryQuestSave();
+            const active = STORY_QUESTS.find(row => row.id === save.activeQuestId);
+            const next = currentStoryQuest(save, character.level);
+            const firstIncomplete = STORY_QUESTS.find(row => !save.completedIds.includes(row.id));
+            const locked = !next && firstIncomplete;
+            return <>
+              {active ? <div className="story-card">
+                <div className="section-kicker">ROZDZIAŁ {active.chapter} · {active.chapterTitle}</div>
+                <h3>{active.title}</h3>
+                <p className="muted tiny">Zleceniodawca: {active.giver}</p>
+                <p>{active.introduction}</p>
+                <div className="story-objective"><strong>Aktualny cel</strong><span>{active.objectiveText}</span><div className="mini-track"><i style={{width:`${Math.min(100,save.progress/active.requiredKills*100)}%`}} /></div><small>{save.progress} / {active.requiredKills} · nagroda: +{fmt(active.rewardExp)} EXP · +{fmt(active.rewardYang)} Yang</small></div>
+                <div className="story-note"><strong>Po wykonaniu zadania</strong><p>{active.conclusion}</p></div>
+              </div> : next ? <div className="story-card">
+                <div className="section-kicker">ROZDZIAŁ {next.chapter} · {next.chapterTitle}</div>
+                <h3>{next.title}</h3>
+                <p className="muted tiny">Zleceniodawca: {next.giver} · wymagany poziom {next.levelRequired}</p>
+                <p>{next.introduction}</p>
+                <div className="story-objective"><strong>Cel zadania</strong><span>{next.objectiveText}</span><small>Nagroda: +{fmt(next.rewardExp)} EXP · +{fmt(next.rewardYang)} Yang</small></div>
+                <button className="primary-button" onClick={()=>void acceptStoryQuestFromJournal(next.id)}>Przyjmij zadanie</button>
+              </div> : locked ? <div className="empty-state"><strong>{locked.title}</strong><p>Osiągnij poziom {locked.levelRequired}, aby odblokować dalszą część opowieści.</p></div> : <div className="empty-state"><strong>Ukończono pierwszą sagę!</strong><p>W kronice zapisano wszystkie 30 zadań. Kolejna opowieść zostanie dodana w następnym rozdziale świata.</p></div>}
+              <div className="stat-grid"><div><small>WYKONANE ZADANIA</small><strong>{save.completedIds.length}/{STORY_QUESTS.length}</strong></div><div><small>ROZDZIAŁY</small><strong>{new Set(save.completedIds.map(id=>STORY_QUESTS.find(row=>row.id===id)?.chapter).filter(Boolean)).size}/6</strong></div><div><small>AKTYWNE ZADANIE</small><strong>{active ? '1' : '0'}</strong></div></div>
+              <div className="section-kicker spaced">DZIENNIK SAGI</div>
+              {Array.from({length:6},(_,index)=>index+1).map(chapter=> {
+                const rows = STORY_QUESTS.filter(row=>row.chapter===chapter);
+                const done = rows.filter(row=>save.completedIds.includes(row.id)).length;
+                return <div className="story-chapter" key={chapter}>
+                  <div className="story-chapter-heading"><strong>Rozdział {chapter}: {rows[0].chapterTitle}</strong><span>{done}/{rows.length}</span></div>
+                  <div className="mini-track"><i style={{width:`${done/rows.length*100}%`}} /></div>
+                  {rows.map(row=><div className="log-entry" key={row.id}>{save.completedIds.includes(row.id) ? '✓' : active?.id===row.id ? '◉' : '🔒'} {row.title} <small> · {row.giver}</small></div>)}
+                </div>;
+              })}
+            </>;
+          })()}
+        </section>
         <section className="panel">
           <div className="section-kicker">KAMPANIA FABULARNA · AUTORSKA ŚCIEŻKA POSTĘPU</div><h2>Droga bohatera</h2>
           <p className="muted">Rozdziały kampanii odblokowują się wraz z poziomem postaci. Każde zwycięstwo w walce przybliża Cię do ukończenia bieżącego rozdziału. Postęp jest zapisywany i nagradzany EXP oraz Yang.</p>
