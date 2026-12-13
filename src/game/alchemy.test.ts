@@ -324,6 +324,9 @@ describe('Cor Draconis invalid-roll protection', () => {
     const sequence = [0.2, 0.1, 0.1, Number.NaN];
     const invalidApplyRoll = openBossCor(inventory, () => sequence.shift() ?? 0);
     expect(invalidApplyRoll).toMatchObject({ ok: false, reason: 'invalid-roll', inventory });
+
+    const timed = [{ ...inventory[0], expiresAt: 50_000 }];
+    expect(openBossCor(timed, () => 0)).toMatchObject({ ok: false, reason: 'missing-cor', inventory: timed });
   });
 
   it('does not select deterministic additional bonuses when the random source is invalid', async () => {
