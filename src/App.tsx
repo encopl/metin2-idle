@@ -925,7 +925,6 @@ export default function App() {
           const n = npc.normalized ?? {};
           const raw = String(n.function_raw ?? '');
           const quests = String(n.quests_raw ?? '');
-          const lower = npc.name.toLocaleLowerCase('pl-PL') + ' ' + raw.toLocaleLowerCase('pl-PL');
           const destination = npcDestinationFor(npc.name, raw);
           const destinationLabel = destination === 'biolog' ? 'Przejdź do badań Biologa' : destination === 'alchemia' ? 'Otwórz warsztat alchemii' : destination === 'ekwipunek' ? 'Otwórz wyposażenie i ulepszanie' : 'Otwórz dziennik zadań';
           const locations = n.locations_raw && typeof n.locations_raw === 'object' ? Object.entries(n.locations_raw as Record<string,unknown>).map(([k,v])=>k+': '+String(v)).join(' · ') : 'Brak danych o lokalizacji.';
