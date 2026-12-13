@@ -400,6 +400,22 @@ export function applyDragonSoulKillRecovery(c: CharacterSave, at: number, random
 // Type=kill triggers at 1 / killDrop and then selects one entry by its dwPct weight;
 // Type=limit uses a separate 1,000,000 roll range, so its neutral chance is chanceRaw / 100.
 // Level-difference modifiers, premium bonuses and server event rates are intentionally not simulated.
+/** Neutral per-kill drop probability from the verified source loader scaling. */
+export function mobDropChancePercent(group: MobDropGroup, entry: MobDropEntry): number | null {
+  if (!Number.isFinite(entry.chanceRaw) || entry.chanceRaw <= 0) return null;
+  if (!group.entries.includes(entry)) return null;
+  if (group.type === 'drop') return Math.min(100, entry.chanceRaw / 4);
+  if (group.type === 'limit') {
+    if (!Number.isSafeInteger(group.levelLimit) || (group.levelLimit ?? -1) < 0) return null;
+    return Math.min(100, entry.chanceRaw);
+  }
+  if (!Number.isSafeInteger(group.killDrop) || (group.killDrop ?? 0) <= 0) return null;
+  const totalWeight = group.entries.reduce((sum, candidate) =>
+    sum + (Number.isFinite(candidate.chanceRaw) && candidate.chanceRaw > 0 ? candidate.chanceRaw : 0), 0);
+  if (!Number.isFinite(totalWeight) || totalWeight <= 0) return null;
+  return Math.min(100, (100 / group.killDrop!) * (entry.chanceRaw / totalWeight));
+}
+
 export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup[], characterLevel = 0, random = Math.random): { inventory: InventoryEntry[]; dropped: InventoryEntry[] } {
   const next = inventory.map(item => ({ ...item }));
   const dropped: InventoryEntry[] = [];
