@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { isStackableItem } from './itemRules';
 import { blockedClassesByAntiFlag, canClassUseItem, canEquipItemData, formatBlockedClasses, compareItemBonuses, isAvailableItemData, isUnavailableItemVnum } from './itemRules';
 
 describe('ograniczenia klas przedmiotów z antiFlag', () => {
@@ -61,5 +62,15 @@ describe('wyłączone przedmioty cofania punktów umiejętności', () => {
     expect(isAvailableItemData({ id: 70038, name: 'Księga Zapomnienia', type: 'ITEM_USE' })).toBe(false);
     expect(isAvailableItemData({ id: 70039, name: 'Opaska Zapomnienia', type: 'ITEM_USE' })).toBe(false);
     expect(isAvailableItemData({ id: 70040, name: 'Księga Umiejętności', type: 'ITEM_USE' })).toBe(true);
+  });
+});
+
+describe('stackowanie według flag proto', () => {
+  it('respektuje ANTI_STACK niezależnie od kolejności i odstępów flag', () => {
+    expect(isStackableItem('NONE')).toBe(true);
+    expect(isStackableItem('ANTI_DROP | ANTI_STACK | ANTI_SELL')).toBe(false);
+    expect(isStackableItem('ANTI_STACK')).toBe(false);
+    expect(isStackableItem(undefined)).toBe(true);
+    expect(isStackableItem(null)).toBe(true);
   });
 });
