@@ -161,7 +161,7 @@ describe('Biologist inventory and reward integrity', () => {
     const full = { id: 'full', name: 'Szkatułka testowa', quantity: Number.MAX_SAFE_INTEGER, source: 'server-proto' as const, vnum: 50109 };
     const timed = { id: 'timed-reward', name: 'Szkatułka testowa', quantity: 3, source: 'server-proto' as const, vnum: 50109, expiresAt: 90_000 };
     const modified = { id: 'modified-reward', name: 'Szkatułka testowa', quantity: 4, source: 'server-proto' as const, vnum: 50109, dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 5 }] };
-    const result = turnInBiologistItem({ level: 10, inventory: [...inventory, full, timed, modified], task: rewardTask, now: 1000, random: () => 0 });
+    const result = turnInBiologistItem({ level: 10, inventory: [...inventory, full, timed, modified], task: rewardTask, now: 1000, random: () => 0, protoItems: [{ id: 50109, type: 'ITEM_GIFTBOX', antiFlag: 'NONE', wear: 'NONE' }] });
     expect(result.completed).toBe(true);
     expect(result.inventory.find(item => item.id === 'full')?.quantity).toBe(Number.MAX_SAFE_INTEGER);
     expect(result.inventory.find(item => item.id === 'timed-reward')?.quantity).toBe(3);
