@@ -870,12 +870,11 @@ describe('silnik walki i nagród', () => {
 
   it('upuszcza odłamek smoczego kamienia i automatycznie tworzy Cor po dziesiątym', () => {
     const now = 50_000;
-    const fragments = Array.from({ length: 9 }, (_, index) => ({ id: `fragment-${index}`, name: 'Odłamek Smocz. Kamienia', quantity: 1, source: 'server-proto' as const, vnum: 30270, expiresAt: now + 60_000 }));
+    const fragments = Array.from({ length: 9 }, (_, index) => ({ id: `fragment-${index}`, name: 'Odłamek Smocz. Kamienia', quantity: 1, source: 'server-proto' as const, vnum: 30270 }));
     const result = rollMobDrops(fragments, mob(), 30, () => 1, () => 0, now, emptyAlchemySave(now));
     expect(result.dropped).toContainEqual(expect.objectContaining({ vnum: 30270, quantity: 1 }));
     expect(result.dropped).toContainEqual(expect.objectContaining({ vnum: 50255, name: 'Cor Draconis (surowe)', quantity: 1 }));
     expect(result.inventory.filter(item => item.vnum === 30270)).toHaveLength(0);
-    expect(result.alchemy?.dailyFragmentsExchanged).toBe(10);
     expect(result.inventory).toContainEqual(expect.objectContaining({ vnum: 50255, quantity: 1 }));
   });
 
@@ -1605,9 +1604,9 @@ describe('łączenie dropów w ekwipunku', () => {
     expect(result.dropped).toHaveLength(1);
     expect(result.dropped[0].quantity).toBe(3);
   });
-  it('automatycznie zamienia odłamek z wyprawy na Cor w ramach dziennego limitu', () => {
+  it('automatycznie zamienia odłamek z wyprawy na Cor bez limitu i terminu ważności', () => {
     const now = 80_000;
-    const inventory = Array.from({ length: 9 }, (_, index) => ({ id: `exp-fragment-${index}`, name: 'Odłamek Smocz. Kamienia', quantity: 1, source: 'server-proto' as const, vnum: 30270, expiresAt: now + 60_000 }));
+    const inventory = Array.from({ length: 9 }, (_, index) => ({ id: `exp-fragment-${index}`, name: 'Odłamek Smocz. Kamienia', quantity: 1, source: 'server-proto' as const, vnum: 30270 }));
     const c = character({ level: 30, inventory, alchemy: emptyAlchemySave(now) });
     const expedition = startExpedition(c, 'Eksploracja', 1800, now, 'exploration').expedition!;
     let result: ReturnType<typeof applyExpeditionBonusReward> | null = null;
@@ -1619,7 +1618,6 @@ describe('łączenie dropów w ekwipunku', () => {
     expect(result).not.toBeNull();
     expect(result!.character.inventory.some(item => item.vnum === 30270)).toBe(false);
     expect(result!.character.inventory).toContainEqual(expect.objectContaining({ vnum: 50255, quantity: 1 }));
-    expect(result!.character.alchemy?.dailyFragmentsExchanged).toBe(10);
   });
 
   it('przyznaje bonusowy przedmiot z szansą 20 procent tylko po ukończeniu wyprawy', () => {
