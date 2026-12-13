@@ -235,11 +235,15 @@ export default function App() {
     if (!entry?.vnum) { setMessage('Nie znaleziono przedmiotu do ulepszenia.'); return; }
     const proto = protoItems.find(item => item.id === entry.vnum);
     if (!proto?.refine) { setMessage('Prototyp nie wskazuje kolejnego poziomu ulepszenia.'); return; }
-    const nextProto = protoItems.find(item => item.id === proto.refine);
-    if (!nextProto) { setMessage(`Brak docelowego VNUM ${proto.refine} w prototypie.`); return; }
+    const nextProto = protoItems.find(item => item.id === proto.refine && item.refineSet === proto.refineSet && item.type === proto.type);
+    if (!nextProto) { setMessage(`Brak zgodnego docelowego VNUM ${proto.refine} w tej samej rodzinie ulepszania.`); return; }
     const level = entry.refineLevel ?? 0;
     const recipe = findRefineRecipe(refineRecipes, proto.refineSet);
     if (recipe) {
+      if (recipe.materials.some(material => material.vnum === entry.vnum)) {
+        setMessage('Receptura materiałów koliduje z ulepszanym przedmiotem. Próba została zablokowana.');
+        return;
+      }
       const afterMaterials = consumeRefineMaterials(character.inventory, recipe.materials);
       if (!afterMaterials) {
         setMessage('Brakuje materiałów wymaganych przez recepturę RefineSet ' + recipe.refineSet + '.');
