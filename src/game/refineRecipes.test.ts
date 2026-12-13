@@ -17,6 +17,11 @@ describe('walidacja receptur ulepszania', () => {
     expect(validateRefineRecipe({ ...valid, failurePolicy: 'unknown' })).toBe(false);
   });
 
+  it('akceptuje recepturę bez polityki porażki, której nie określa sama tabela', () => {
+    const { failurePolicy: _policy, ...sourceRow } = valid;
+    expect(validateRefineRecipe(sourceRow)).toBe(true);
+  });
+
   it('odrzuca duplikaty refineSet + poziom i raportuje indeksy błędów', () => {
     const loaded = loadRefineRecipes([valid, valid, null]);
     expect(loaded.recipes).toHaveLength(1);
