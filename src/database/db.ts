@@ -110,12 +110,19 @@ class GameDatabase extends Dexie {
     });
     this.version(13).stores({ characters: 'id, name, updatedAt' }).upgrade(async tx => {
       await tx.table('characters').toCollection().modify((c: Partial<CharacterSave>) => {
-        c.biologist ??= { taskId: null, acceptedCount: 0, nextAttemptAt: 0, completedTaskIds: [], permanentBonus: { attack: 0, defense: 0, maxHp: 0, maxMp: 0 } };
+        c.biologist ??= { taskId: null, acceptedCount: 0, nextAttemptAt: 0, completedTaskIds: [], permanentBonus: { attack: 0, defense: 0, maxHp: 0, maxMp: 0, moveSpeedPercent: 0, attackSpeedPercent: 0 } };
       });
     });
     this.version(14).stores({ characters: 'id, name, updatedAt' }).upgrade(async tx => {
       await tx.table('characters').toCollection().modify((c: Partial<CharacterSave>) => {
-        if (c.biologist) c.biologist.permanentBonus = { attack: 0, defense: 0, maxHp: 0, maxMp: 0, moveSpeedPercent: 0, attackSpeedPercent: 0, ...c.biologist.permanentBonus };
+        if (c.biologist) c.biologist.permanentBonus = {
+          attack: c.biologist.permanentBonus.attack ?? 0,
+          defense: c.biologist.permanentBonus.defense ?? 0,
+          maxHp: c.biologist.permanentBonus.maxHp ?? 0,
+          maxMp: c.biologist.permanentBonus.maxMp ?? 0,
+          moveSpeedPercent: c.biologist.permanentBonus.moveSpeedPercent ?? 0,
+          attackSpeedPercent: c.biologist.permanentBonus.attackSpeedPercent ?? 0
+        };
       });
     });
     this.version(15).stores({ characters: 'id, name, updatedAt' }).upgrade(async tx => {
