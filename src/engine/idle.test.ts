@@ -690,6 +690,24 @@ describe('silnik walki i nagród', () => {
     expect(result.dropped).toHaveLength(1);
   });
 
+
+  it('obsługuje grupy limit z poziomem wymaganym i szansą źródłową', () => {
+    const group = { type: 'limit' as const, killDrop: null, levelLimit: 75, entries: [
+      { itemVnum: 601, itemName: 'Nagroda poziomowa', quantity: 1, chanceRaw: 0.55, extraRaw: [] }
+    ] };
+    vi.spyOn(Math, 'random').mockReturnValue(0.0054);
+    expect(rollDropGroups([], [group], 74).dropped).toEqual([]);
+    expect(rollDropGroups([], [group], 75).dropped).toMatchObject([{ vnum: 601, quantity: 1 }]);
+  });
+
+  it('nie losuje grup limit bez potwierdzonego levelLimit', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const group = { type: 'limit' as const, killDrop: null, entries: [
+      { itemVnum: 602, itemName: 'Bez progu', quantity: 1, chanceRaw: 100, extraRaw: [] }
+    ] };
+    expect(rollDropGroups([], [group], 99).dropped).toEqual([]);
+  });
+
   it('losuje jeden ważony wpis z grupy typu kill po aktywacji triggera', () => {
     vi.spyOn(Math, 'random').mockReturnValueOnce(0).mockReturnValueOnce(0.75);
     const result = rollMobDrops([], mob({ drops: [{
@@ -1093,17 +1111,18 @@ describe('walki z bossami', () => {
     expect(replay.inventory).toEqual(won.inventory);
   });
 
-  it('łączy dropy bossów wyłącznie po dokładnym VNUM i pomija nieobsługiwane typy grup', () => {
+  it('łączy dropy bossów po dokładnym VNUM i zachowuje grupy z limitem poziomu', () => {
     const numberedBoss = { ...boss, id: '591' };
     const [enriched] = enrichBossesWithDropTables([numberedBoss], [
       { mobId: 591, type: 'drop', killDrop: null, entries: [{ itemVnum: 500, itemName: 'Przedmiot bossa', quantity: 1, chanceRaw: 400, extraRaw: [] }] },
       { mobId: 591, type: 'kill', killDrop: 400, entries: [{ itemVnum: 501, itemName: 'Drop z zabicia', quantity: 1, chanceRaw: 25, extraRaw: [] }] },
-      { mobId: 591, type: 'limit', killDrop: null, entries: [{ itemVnum: 502, itemName: 'Nieobsługiwana grupa', quantity: 1, chanceRaw: 100, extraRaw: [] }] },
+      { mobId: 591, type: 'limit', killDrop: null, levelLimit: 75, entries: [{ itemVnum: 502, itemName: 'Drop od poziomu 75', quantity: 1, chanceRaw: 100, extraRaw: [] }] },
       { mobId: 592, type: 'drop', killDrop: null, entries: [{ itemVnum: 503, itemName: 'Inny boss', quantity: 1, chanceRaw: 400, extraRaw: [] }] },
       { mobId: null, type: 'drop', killDrop: null, entries: [{ itemVnum: 504, itemName: 'Bez VNUM', quantity: 1, chanceRaw: 400, extraRaw: [] }] }
     ]);
-    expect(enriched.drops).toHaveLength(2);
-    expect(enriched.drops?.flatMap(group => group.entries.map(entry => entry.itemVnum))).toEqual([500, 501]);
+    expect(enriched.drops).toHaveLength(3);
+    expect(enriched.drops?.flatMap(group => group.entries.map(entry => entry.itemVnum))).toEqual([500, 501, 502]);
+    expect(enriched.drops?.find(group => group.type === 'limit')).toMatchObject({ levelLimit: 75 });
     const [withoutDrops] = enrichBossesWithDropTables([boss], [
       { mobId: 591, type: 'drop', killDrop: null, entries: [{ itemVnum: 500, itemName: 'Nie ten boss', quantity: 1, chanceRaw: 400, extraRaw: [] }] }
     ]);
