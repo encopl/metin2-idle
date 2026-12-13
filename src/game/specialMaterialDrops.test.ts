@@ -20,6 +20,11 @@ describe('drop Pamiątki Po Demonie', () => {
     expect(rollDemonMemorialDrop([], 1137, () => 0).dropped).toHaveLength(0);
   });
 
+  it('nie zużywa losowania dla potworów spoza Wieży Demonów', () => {
+    const random = () => { throw new Error('Nie powinno być losowania'); };
+    expect(rollDemonMemorialDrop([], 1137, random).dropped).toHaveLength(0);
+  });
+
   it('łączy drop ze stosem +0 i nie narusza ulepszonych stosów', () => {
     const inventory = [
       { id: 'base', name: 'Pamiątka Po Demonie', quantity: 2, source: 'server-proto' as const, vnum: DEMON_MEMORIAL_VNUM, refineLevel: 0 },
