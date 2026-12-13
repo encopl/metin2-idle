@@ -57,6 +57,40 @@ const MOB_ELEMENT_FLAGS: Record<string, NonNullable<MobCombatTarget['element']>>
   ATT_DARK: 'dark'
 };
 
+export type MobProtoHydrationData = {
+  id: number; name: string | null; type?: string; raceFlags?: string | null; level: number | null;
+  hp: number | null; damageMin: number | null; damageMax: number | null; defense: number | null;
+  exp: number | null; goldMin: number | null; goldMax: number | null; regenCycle: number | null; regenPercent: number | null;
+  battleType?: string; resistances?: Record<string, number | null>;
+  enchant?: MobCombatTarget['enchant']; drops?: MobDropGroup[];
+};
+
+/** Refreshes a persisted hunting target from the current mob_proto without resetting combat progress. */
+export function hydrateMobCombatTarget(target: MobCombatTarget, source: MobProtoHydrationData): MobCombatTarget {
+  if (target.id !== source.id) return target;
+  const classification = classifyMobRaceFlags(source.raceFlags, source.type);
+  return {
+    ...target,
+    name: source.name ?? target.name,
+    level: source.level ?? target.level,
+    hp: source.hp ?? target.hp,
+    damageMin: source.damageMin ?? target.damageMin,
+    damageMax: source.damageMax ?? target.damageMax,
+    defense: source.defense ?? target.defense,
+    exp: source.exp ?? target.exp,
+    goldMin: source.goldMin ?? target.goldMin,
+    goldMax: source.goldMax ?? target.goldMax,
+    regenCycle: source.regenCycle ?? undefined,
+    regenPercent: source.regenPercent ?? undefined,
+    battleType: source.battleType ?? target.battleType ?? 'MELEE',
+    raceBonus: classification.raceBonus ?? target.raceBonus ?? null,
+    element: classification.element ?? target.element ?? 'neutral',
+    resistances: source.resistances ?? target.resistances,
+    enchant: source.enchant ?? null,
+    drops: source.drops ?? target.drops ?? []
+  };
+}
+
 export function classifyMobRaceFlags(raceFlags: string | null | undefined, mobType = 'MONSTER'): Pick<MobCombatTarget, 'raceBonus' | 'element'> {
   const flags = (raceFlags ?? '').split(',').map(flag => flag.trim().toUpperCase()).filter(Boolean);
   const raceBonus = flags.map(flag => MOB_RACE_FLAGS[flag]).find(Boolean)
