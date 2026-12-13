@@ -2890,6 +2890,33 @@ describe('hunt target advisor', () => {
     expect(penetrator.estimatedKillSeconds).toBeLessThan(base.estimatedKillSeconds);
   });
 
+  it('includes expected penetration in physical skill damage estimates', () => {
+    const target = {
+      id: 38, name: 'Opancerzony treningowy', level: 30, hp: 5000, damageMin: 0, damageMax: 0,
+      defense: 50, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null,
+      type: 'MONSTER', battleType: 'MELEE'
+    };
+    const progress = {
+      'mw:366': { basicPoints: 1, mastery: 'basic' as const, bookSuccesses: 0, stoneSuccesses: 0, nextAttemptAt: 0 }
+    };
+    const base = rankHuntTargets(character({
+      classId: 'warrior', specializationId: 'body', level: 30, attack: 100, maxMp: 500,
+      status: { vit: 0, int: 0, str: 0, dex: 0 }, skillProgress: progress
+    }), [target])[0];
+    const penetrator = rankHuntTargets(character({
+      classId: 'warrior', specializationId: 'body', level: 30, attack: 100, maxMp: 500,
+      status: { vit: 0, int: 0, str: 0, dex: 0 }, skillProgress: progress,
+      equipment: {
+        bracelet: {
+          vnum: 65, name: 'Bransoleta przebicia', slot: 'bracelet',
+          applies: [{ type: 'APPLY_PENETRATE_PCT', value: 100 }], values: []
+        }
+      }
+    }), [target])[0];
+
+    expect(penetrator.estimatedKillSeconds).toBeLessThan(base.estimatedKillSeconds);
+  });
+
   it('includes melee reflect as expected damage in hunt kill time', () => {
     const target = {
       id: 28, name: 'Wojownik odbijający', level: 30, hp: 1000, damageMin: 100, damageMax: 100,
