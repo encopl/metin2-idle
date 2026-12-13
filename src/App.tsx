@@ -339,7 +339,9 @@ export default function App() {
       if (!entry?.vnum) { message = 'Nie znaleziono przedmiotu do ulepszenia.'; return current; }
       const proto = protoItems.find(item => item.id === entry.vnum);
       if (!proto?.refine) { message = 'Prototyp nie wskazuje kolejnego poziomu ulepszenia.'; return current; }
-      const nextProto = protoItems.find(item => item.id === proto.refine && item.refineSet === proto.refineSet && item.type === proto.type);
+      // TMP4 uses a separate refineSet for each +level; the refine VNUM
+      // alone links the next item in the chain.
+      const nextProto = protoItems.find(item => item.id === proto.refine && item.type === proto.type);
       if (!nextProto) { message = `Brak zgodnego docelowego VNUM ${proto.refine} w tej samej rodzinie ulepszania.`; return current; }
       const level = entry.refineLevel ?? 0;
       const recipe = findRefineRecipe(refineRecipes, proto.refineSet);
@@ -412,7 +414,9 @@ export default function App() {
       if (!equipped) return current;
       const proto = protoItems.find(item => item.id === equipped.vnum);
       if (!proto?.refine) { message = 'Prototyp tego wyposażenia nie wskazuje kolejnego poziomu.'; return current; }
-      const nextProto = protoItems.find(item => item.id === proto.refine && item.refineSet === proto.refineSet && item.type === proto.type);
+      // TMP4 uses a separate refineSet for each +level; the refine VNUM
+      // alone links the next item in the chain.
+      const nextProto = protoItems.find(item => item.id === proto.refine && item.type === proto.type);
       if (!nextProto || slotForItem(nextProto) !== slot) { message = 'Brak zgodnego przedmiotu docelowego w tej samej rodzinie i typie prototypu dla tego slotu.'; return current; }
       const level = equipped.refineLevel ?? 0;
       if (findRefineRecipe(refineRecipes, proto.refineSet)) { message = 'Ta receptura wymaga ulepszania z plecaka. Zdejmij przedmiot, aby użyć materiałów i reguł źródłowych.'; return current; }
