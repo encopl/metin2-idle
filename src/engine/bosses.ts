@@ -388,7 +388,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
         const incomingDefense = magicBoss ? n.magicDefense + gear.magicDefense : n.defense + gear.defense;
         let penetrationBonus = 0;
         let criticalMultiplier = 1;
-        if (magicBoss && enchant) {
+        if (enchant) {
           const penetrateChance = combatChanceAfterResistance(enchant.penetrate ?? 0, gear.resistPenetrateChance);
           const criticalChance = combatChanceAfterResistance(enchant.critical ?? 0, gear.resistCriticalChance);
           if (penetrateChance > 0 && Math.random() * 100 < penetrateChance) {
