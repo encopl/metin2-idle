@@ -3257,3 +3257,20 @@ describe('integracja zadań pobocznych z symulacją walki', () => {
     expect(result.sideQuests?.completedIds).toEqual([]);
   });
 });
+
+describe('integracja osiągnięć z symulacją walki', () => {
+  it('odblokowuje pierwsze zwycięstwo i wypłaca nagrodę dokładnie raz', () => {
+    const target = mob({ hp: 1, damageMin: 0, damageMax: 0, exp: 30, goldMin: 0, goldMax: 0, drops: [] });
+    const fighter = character({
+      attack: 100,
+      targetMob: target,
+      combatState: { enemyHp: 1, playerClock: 1, enemyClock: 0, skillClock: 0, respawn: 0 }
+    });
+    const result = simulate(fighter, 1, 1000);
+    expect(result.kills).toBe(1);
+    expect(result.achievements?.unlockedIds).toContain('first-blood');
+    expect(result.battleLog.some(event => event.text.includes('Osiągnięcie „Pierwsza krew”'))).toBe(true);
+    const second = simulate({ ...result, combatState: { ...result.combatState, enemyHp: 1, playerClock: 1 } }, 1, 2000);
+    expect(second.battleLog.filter(event => event.text.includes('Osiągnięcie „Pierwsza krew”'))).toHaveLength(1);
+  });
+});
