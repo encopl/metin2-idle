@@ -182,7 +182,7 @@ function readCampaign(value: unknown): NonNullable<CharacterSave['campaign']> {
 function readHuntQuests(value: unknown): NonNullable<CharacterSave['huntQuests']> {
   if (!isRecord(value)) return { active: null, completedIds: [] };
   const raw = value.active;
-  let active: CharacterSave['huntQuests'] extends { active: infer T } ? T : never = null;
+  let active: NonNullable<CharacterSave['huntQuests']>['active'] = null;
   if (isRecord(raw) && requiredText(raw.id) && requiredText(raw.mobName) &&
       Number.isSafeInteger(raw.mobId) && (raw.mobId as number) > 0 &&
       Number.isSafeInteger(raw.mobLevel) && (raw.mobLevel as number) >= 1 &&
