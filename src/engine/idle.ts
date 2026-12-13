@@ -380,6 +380,12 @@ function resolveMobDefeat(
   }
   state.enemyHp = enemyFor(c.level, c.targetMob).hp;
   state.enemyClock = 0;
+  // Enemy-bound effects must not carry over to the next mob after a kill.
+  state.effectClock = 0;
+  state.poisonSeconds = 0;
+  state.burnSeconds = 0;
+  state.slowSeconds = 0;
+  state.stunSeconds = 0;
   return c;
 }
 
