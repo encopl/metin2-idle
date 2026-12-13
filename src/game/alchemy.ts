@@ -158,7 +158,7 @@ export function openBossCor(inventory: InventoryEntry[], random = Math.random): 
   return { ok: true, inventory: [...nextInventory, { id: crypto.randomUUID(), name: stone.name, quantity: 1, source: 'server-proto', vnum }], stone };
 }
 export function equipDragonSoul(save: AlchemySave, inventory: InventoryEntry[], stoneId: string): AlchemySave | null {
-  const entry = inventory.find(item => item.id === stoneId && item.quantity > 0);
+  const entry = inventory.find(item => item.id === stoneId && item.quantity > 0 && (item.expiresAt === undefined || item.expiresAt > Date.now()));
   const stone = dragonSoulStoneForVnum(entry?.vnum);
   if (!entry || !stone) return null;
   return { ...save, equippedStoneIds: { ...save.equippedStoneIds, [stone.type]: entry.id } };
@@ -181,7 +181,7 @@ export function activeDragonSoulBonuses(save: AlchemySave | undefined, inventory
   const definitions = new Map(DRAGON_SOUL_TYPES.map(definition => [definition.type, definition]));
   return Object.entries(save.equippedStoneIds).reduce((sum, [type, id]) => {
     if (!id) return sum;
-    const entry = inventory.find(item => item.id === id && item.quantity > 0);
+    const entry = inventory.find(item => item.id === id && item.quantity > 0 && (item.expiresAt === undefined || item.expiresAt > now));
     const stone = dragonSoulStoneForVnum(entry?.vnum);
     const definition = definitions.get(type as DragonSoulType);
     if (!stone || !definition || stone.type !== type) return sum;
