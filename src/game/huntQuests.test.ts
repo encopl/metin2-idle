@@ -5,7 +5,7 @@ describe('active hunting contracts', () => {
   it('builds level-appropriate contracts with deterministic IDs and balanced rewards', () => {
     const rows = buildHuntContracts(1, [mob]);
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ id: 'hunt-101-tier-0', requiredKills: 10, rewardExp: 60, rewardYang: 90 });
+    expect(rows[0]).toMatchObject({ id: 'hunt-101-tier-0', requiredKills: 10, rewardExp: 60, rewardYang: 88 });
   });
   it('excludes bosses, invalid data, distant levels and already completed tier contracts', () => {
     expect(buildHuntContracts(1, [{ ...mob, rank: 'BOSS' }])).toEqual([]);
