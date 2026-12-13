@@ -349,6 +349,7 @@ export function rankHuntTargets(
       remainingAttackSlotsPerSecond -= castRate;
       remainingManaPerSecond -= castRate * entry.candidate.manaCostWiki;
     }
+    const damagePerSecond = raceAdjustedDamage * remainingAttackSlotsPerSecond + skillDamagePerSecond;
     const regenPerSecond = Number.isSafeInteger(mob.regenCycle) && mob.regenCycle! > 0 &&
       Number.isSafeInteger(mob.regenPercent)
       // Runtime regeneration restores at least 1 HP per cycle, even at 0%.
