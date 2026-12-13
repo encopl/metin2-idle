@@ -30,9 +30,9 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id:'chronicler',title:'Kronikarz',description:'Ukończ 10 zadań głównej sagi.',category:'Odkrywanie',rule:{kind:'story',value:10},rewardExp:1000,rewardYang:700 },
   { id:'three-seals',title:'Strażnik trzech pieczęci',description:'Ukończ wszystkie 30 zadań głównej sagi.',category:'Odkrywanie',rule:{kind:'story',value:30},rewardExp:8000,rewardYang:6000 },
   { id:'side-tales',title:'Wysłuchane historie',description:'Ukończ 5 zadań pobocznych.',category:'Odkrywanie',rule:{kind:'side',value:5},rewardExp:900,rewardYang:650 },
-  { id:'world-walker',title:'Wędrowiec opowieści',description:'Ukończ wszystkie 15 zadań pobocznych.',category:'Odkrywanie',rule:{kind:'side',value:15},rewardExp:9000,rewardYang:7000 },
+  { id:'world-walker',title:'Wędrowiec opowieści',description:'Ukończ wszystkie dostępne zadania poboczne na wybranej ścieżce.',category:'Odkrywanie',rule:{kind:'side',value:13},rewardExp:9000,rewardYang:7000 },
   { id:'chapter-one',title:'Początek legendy',description:'Ukończ pierwszy rozdział kampanii.',category:'Odkrywanie',rule:{kind:'campaign',value:1},rewardExp:400,rewardYang:300 },
-  { id:'full-chronicle',title:'Pełna kronika',description:'Ukończ wszystkie rozdziały kampanii.',category:'Odkrywanie',rule:{kind:'campaign',value:99},rewardExp:6000,rewardYang:4500 },
+  { id:'full-chronicle',title:'Pełna kronika',description:'Ukończ wszystkie pięć rozdziałów kampanii.',category:'Odkrywanie',rule:{kind:'campaign',value:5},rewardExp:6000,rewardYang:4500 },
   { id:'contractor',title:'Zaufany najemnik',description:'Ukończ 10 kontraktów polowania.',category:'Łowca',rule:{kind:'hunt',value:10},rewardExp:1800,rewardYang:1300 },
   { id:'secret-keeper',title:'Ten, który zna prawdę',description:'Ukończ jeden z sekretnych epilogów.',category:'Odkrywanie',rule:{kind:'side',value:13},rewardExp:3000,rewardYang:2200,secret:true }
 ];
