@@ -307,10 +307,16 @@ export function rankHuntTargets(
     const required = [mob.hp, mob.damageMin, mob.damageMax, mob.defense, mob.exp, mob.goldMin, mob.goldMax];
     if (required.some(value => !Number.isSafeInteger(value) || (value as number) < 0) || mob.hp! <= 0) continue;
     if (mob.level !== null && mob.level !== undefined && character.level - mob.level >= 16) continue;
-    const baseDamagePerHit = Math.max(1, playerAttack - mob.defense!);
-    // Runtime applies the deterministic normal-hit bonus before weapon resistance.
-    const normalHitAdjustedDamage = Math.floor(baseDamagePerHit * (1 + bonuses.normalHitDamageBonusPercent / 100));
-    const weaponAdjustedDamage = applyMobWeaponResistance(normalHitAdjustedDamage, mobWeaponResistance(character, mob));
+    const penetrationChance = metin2CombatChance(bonuses.penetrateChance) / 100;
+    const weaponResistance = mobWeaponResistance(character, mob);
+    // Runtime rolls penetration before normal-hit bonuses and weapon resistance.
+    // Average both outcomes instead of silently treating every hit as non-penetrating.
+    const normalHitDamage = (penetrates: boolean) => {
+      const base = Math.max(1, playerAttack - (penetrates ? 0 : mob.defense!));
+      const adjusted = Math.floor(base * (1 + bonuses.normalHitDamageBonusPercent / 100));
+      return applyMobWeaponResistance(adjusted, weaponResistance);
+    };
+    const weaponAdjustedDamage = normalHitDamage(false) * (1 - penetrationChance) + normalHitDamage(true) * penetrationChance;
     const raceBonus = classifyMobRaceFlags(mob.raceFlags, mob.type).raceBonus;
     const raceBonusPercent = mobRaceDamageBonus(character, { raceBonus }, at);
     const raceAdjustedDamage = Math.floor(weaponAdjustedDamage * (1 + raceBonusPercent / 100));
@@ -343,7 +349,12 @@ export function rankHuntTargets(
           const resisted = Math.max(1, skillBase - Math.floor(skillBase * resistance / 100));
           return resisted + Math.floor(resisted * entry.ratio);
         })()
-        : applyMobWeaponResistance(skillBase + Math.floor(playerAttack * entry.ratio), mobWeaponResistance(character, mob));
+        : (() => {
+          const skillBonus = Math.floor(playerAttack * entry.ratio);
+          const withoutPenetration = applyMobWeaponResistance(Math.max(1, playerAttack - mob.defense!) + skillBonus, weaponResistance);
+          const withPenetration = applyMobWeaponResistance(playerAttack + skillBonus, weaponResistance);
+          return withoutPenetration * (1 - penetrationChance) + withPenetration * penetrationChance;
+        })();
       const skillRaceDamage = Math.floor(skillDamage * (1 + raceBonusPercent / 100));
       skillDamagePerSecond += skillRaceDamage * castRate;
       remainingAttackSlotsPerSecond -= castRate;
