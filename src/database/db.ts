@@ -110,7 +110,7 @@ class GameDatabase extends Dexie {
     });
     this.version(13).stores({ characters: 'id, name, updatedAt' }).upgrade(async tx => {
       await tx.table('characters').toCollection().modify((c: Partial<CharacterSave>) => {
-        c.biologist ??= { taskId: null, acceptedCount: 0, nextAttemptAt: 0, completedTaskIds: [], permanentBonus: { attack: 0, attackPercent: 0, defense: 0, maxHp: 0, maxMp: 0, moveSpeedPercent: 0, attackSpeedPercent: 0, monsterDamageReductionPercent: 0 } };
+        c.biologist ??= { taskId: null, acceptedCount: 0, nextAttemptAt: 0, completedTaskIds: [], permanentBonus: { attack: 0, attackPercent: 0, defense: 0, maxHp: 0, maxMp: 0, moveSpeedPercent: 0, attackSpeedPercent: 0, monsterDamageReductionPercent: 0, playerDamageReductionPercent: 0, playerDamageBonusPercent: 0 } };
       });
     });
     this.version(14).stores({ characters: 'id, name, updatedAt' }).upgrade(async tx => {
@@ -119,6 +119,8 @@ class GameDatabase extends Dexie {
           attack: c.biologist.permanentBonus.attack ?? 0,
           attackPercent: c.biologist.permanentBonus.attackPercent ?? 0,
           monsterDamageReductionPercent: c.biologist.permanentBonus.monsterDamageReductionPercent ?? 0,
+          playerDamageReductionPercent: c.biologist.permanentBonus.playerDamageReductionPercent ?? 0,
+          playerDamageBonusPercent: c.biologist.permanentBonus.playerDamageBonusPercent ?? 0,
           defense: c.biologist.permanentBonus.defense ?? 0,
           maxHp: c.biologist.permanentBonus.maxHp ?? 0,
           maxMp: c.biologist.permanentBonus.maxMp ?? 0,
@@ -139,6 +141,15 @@ class GameDatabase extends Dexie {
           ...c.biologist.permanentBonus,
           attackPercent: c.biologist.permanentBonus.attackPercent ?? 0,
           monsterDamageReductionPercent: c.biologist.permanentBonus.monsterDamageReductionPercent ?? 0
+        };
+      });
+    });
+    this.version(17).stores({ characters: 'id, name, updatedAt' }).upgrade(async tx => {
+      await tx.table('characters').toCollection().modify((c: Partial<CharacterSave>) => {
+        if (c.biologist) c.biologist.permanentBonus = {
+          ...c.biologist.permanentBonus,
+          playerDamageReductionPercent: c.biologist.permanentBonus.playerDamageReductionPercent ?? 0,
+          playerDamageBonusPercent: c.biologist.permanentBonus.playerDamageBonusPercent ?? 0
         };
       });
     });
