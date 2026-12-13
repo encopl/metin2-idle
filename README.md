@@ -282,3 +282,11 @@ Z prototypu TMP4 po dokładnym VNUM importowane są również enchanty ataków. 
 - To jawna tabela balansu Idle, a nie odtworzenie serwerowej `refine_proto`. Materiały i kamienie ulepszające zostaną podłączone dopiero po imporcie wiarygodnych receptur; gra nie udaje, że zna brakujące koszty materiałowe.
 - Ulepszanie działa także na już założonym wyposażeniu; po sukcesie aktualizowane są VNUM, nazwa, wartości i bonusy z kolejnego rekordu prototypu. Przy zdejmowaniu lub zamianie przedmiotu poziom ulepszenia jest zachowywany.
 - Stosy dropu +0 są rozdzielane od przedmiotów ulepszonych, nawet jeśli mają ten sam VNUM, aby zwykły drop nie usuwał poziomu ulepszenia.
+
+
+## Kontrakt importu receptur ulepszania
+
+- `public/data/refine_recipes.json` jest jawnym punktem wejścia dla receptur, ale obecnie zawiera pustą listę i status `no_verified_refine_proto`.
+- `src/game/refineRecipes.ts` waliduje `refineSet`, poziom przejścia, szansę, koszt Yang, materiały (VNUM i ilość) oraz politykę porażki (`keep`, `downgrade`, `destroy`). Odrzuca też duplikaty kombinacji zestawu i poziomu.
+- Ten kontrakt nie aktywuje samodzielnie materiałowych kosztów w rozgrywce. Najpierw należy zaimportować i zweryfikować rzeczywistą tabelę `refine_proto` z kompatybilnego źródła serwera.
+- Dopóki wiarygodna tabela nie jest dostępna, działa wyłącznie jawny, autorski balans Idle opisany wyżej. Nie przypisujemy losowych VNUM-ów do materiałów ani nie zgadujemy skutków porażki.
