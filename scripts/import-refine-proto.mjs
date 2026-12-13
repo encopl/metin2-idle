@@ -46,6 +46,7 @@ rows.forEach((row, index) => {
       materials.push({ vnum: Number(vnum), quantity: Number(count) });
     }
   }
+  if (materials.length > 5) { rejected.push(index); return; }
   if (seen.has(Number(id))) { rejected.push(index); return; }
   seen.add(Number(id));
   records.push({ refineSet: Number(id), successChance: Number(prob), yangCost: Number(cost), materials });
