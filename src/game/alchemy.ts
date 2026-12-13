@@ -25,6 +25,14 @@ export interface DragonSoulDefinition {
   type: import('./dragonSoulApplies').DragonSoulType; vnumPrefix: number; name: string; apply: DragonSoulApply; value: number; resistance: DragonSoulElement;
 }
 export type DragonSoulApply = 'INT' | 'STR' | 'MAX_SP' | 'DEX' | 'MAX_HP' | 'CON';
+export const DRAGON_SOUL_TYPES: readonly DragonSoulDefinition[] = [
+  { type: 'diamond', vnumPrefix: 11, name: 'Smoczy Diament', apply: 'INT', value: 10, resistance: 'ice' },
+  { type: 'ruby', vnumPrefix: 12, name: 'Smoczy Rubin', apply: 'STR', value: 10, resistance: 'fire' },
+  { type: 'jade', vnumPrefix: 13, name: 'Smoczy Jadeit', apply: 'MAX_SP', value: 500, resistance: 'wind' },
+  { type: 'sapphire', vnumPrefix: 14, name: 'Smoczy Szafir', apply: 'DEX', value: 10, resistance: 'earth' },
+  { type: 'garnet', vnumPrefix: 15, name: 'Smoczy Granat', apply: 'MAX_HP', value: 1500, resistance: 'lightning' },
+  { type: 'onyx', vnumPrefix: 16, name: 'Smoczy Onyks', apply: 'CON', value: 10, resistance: 'dark' }
+] as const;
 export interface AlchemySave {
   dailyResetAt: number;
   dailyFragmentsExchanged: number;
