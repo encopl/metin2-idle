@@ -256,9 +256,9 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
     n.combatState.mpRegenClock = (n.combatState.mpRegenClock ?? 0) + 1;
     if (n.combatState.mpRegenClock >= IDLE_BALANCE.mpRegenEvery) {
       n.combatState.mpRegenClock = 0;
-      n.mp = Math.min(n.maxMp + characterBonuses(n).maxMp, n.mp + 1);
+      n.mp = Math.min(n.maxMp + characterBonuses(n, at).maxMp, n.mp + 1);
     }
-    if (n.hp <= 0) { n.hp = n.maxHp + characterBonuses(n).maxHp; fight.playerPoisonTicksRemaining = 0; fight.playerStunSeconds = 0; n.activeBossFight = null; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Nie udało się pokonać bossa ${boss.name}. Walka zakończona porażką.`, kind: 'death' as const }].slice(-30); break; }
+    if (n.hp <= 0) { n.hp = n.maxHp + characterBonuses(n, at).maxHp; fight.playerPoisonTicksRemaining = 0; fight.playerStunSeconds = 0; n.activeBossFight = null; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Nie udało się pokonać bossa ${boss.name}. Walka zakończona porażką.`, kind: 'death' as const }].slice(-30); break; }
     fight.playerClock++; fight.bossClock++; fight.skillClock = (fight.skillClock ?? 0) + 1;
     fight.effectClock = (fight.effectClock ?? 0) + 1;
     if (fight.stunSeconds && fight.stunSeconds > 0) fight.stunSeconds--;
@@ -270,13 +270,13 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
         fight.playerPoisonClock = 0;
         fight.playerPoisonTicksRemaining = Math.max(0, fight.playerPoisonTicksRemaining! - 1);
         const poisonRate = Math.max(0, 50 - equipmentApplyResistance(n, 'APPLY_POISON_REDUCE'));
-        const poisonDamage = Math.floor((n.maxHp + characterBonuses(n).maxHp) * poisonRate / 1000);
+        const poisonDamage = Math.floor((n.maxHp + characterBonuses(n, at).maxHp) * poisonRate / 1000);
         if (poisonDamage > 0) {
           n.hp = Math.max(0, n.hp - poisonDamage);
           n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `☠️ Trucizna odbiera Ci ${poisonDamage} PŻ.`, kind: 'hit' as const }].slice(-30);
         }
         if (n.hp <= 0) {
-          n.hp = n.maxHp + characterBonuses(n).maxHp; fight.playerPoisonTicksRemaining = 0; fight.playerStunSeconds = 0; n.activeBossFight = null;
+          n.hp = n.maxHp + characterBonuses(n, at).maxHp; fight.playerPoisonTicksRemaining = 0; fight.playerStunSeconds = 0; n.activeBossFight = null;
           n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Nie udało się pokonać bossa ${boss.name}. Walka zakończona porażką.`, kind: 'death' as const }].slice(-30);
           break;
         }
@@ -294,7 +294,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
       break;
     }
     for (const candidate of activeSkills) if (candidate.role !== 'passive' && candidate.cooldownSeconds !== null && skillProgressFor(n, candidate).basicPoints > 0) fight.skillClocks![candidate.id] = (fight.skillClocks![candidate.id] ?? 0) + 1;
-    const gear = characterBonuses(n);
+    const gear = characterBonuses(n, at);
     if (fight.playerClock >= 2 && (fight.playerStunSeconds ?? 0) <= 0) {
       fight.playerClock = 0;
       const skill = activeSkills.find(candidate => {
