@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
 import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, startBossFight } from './bosses';
-import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, rollDropGroups, rollMobDrops, rollYangReward, simulate, startExpedition, elapsedSimulationSeconds, expeditionRewards, IDLE_BALANCE } from './idle';
+import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, rollDropGroups, rollMobDrops, rollYangReward, simulate, startExpedition, elapsedSimulationSeconds, expeditionRewards, applyExpeditionBonusReward, IDLE_BALANCE } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { dodgeFromDexterity, initialStatus, statusBonuses } from '../game/status';
 
@@ -1263,6 +1263,29 @@ describe('łączenie dropów w ekwipunku', () => {
     expect(result.dropped).toHaveLength(1);
     expect(result.dropped[0].quantity).toBe(3);
   });
+  it('przyznaje bonusowy przedmiot z szansą 20 procent tylko po ukończeniu wyprawy', () => {
+    const now = Date.now();
+    const expedition = startExpedition(character(), 'Trening', 1800, now).expedition!;
+    const noDrop = applyExpeditionBonusReward(character(), expedition, now, () => 0.2);
+    expect(noDrop.reward).toBeNull();
+    const reward = applyExpeditionBonusReward(character(), expedition, now, () => 0);
+    expect(reward.reward).toBe('Rada Pustelnika');
+    expect(reward.character.inventory).toContainEqual(expect.objectContaining({ vnum: 71094, quantity: 1, source: 'server-proto' }));
+  });
+
+  it('rzadki bonus łowcy trwa siedem dni i daje 2000 PŻ oraz 10 procent na potwory', () => {
+    const now = Date.now();
+    const expedition = startExpedition(character(), 'Polowanie', 1800, now, 'hunt').expedition!;
+    let roll = 0;
+    const reward = applyExpeditionBonusReward(character(), expedition, now, () => roll++ === 0 ? 0.19 : 0.99);
+    expect(reward.reward).toBe('Błogosławieństwo Łowcy (7 dni)');
+    expect(reward.character.timedExpeditionBuffs?.[0]).toMatchObject({
+      maxHp: 2000, monsterDamagePercent: 10, expiresAt: now + 7 * 24 * 60 * 60 * 1000
+    });
+    expect(characterBonuses(reward.character).maxHp).toBe(2000);
+    expect(mobRaceDamageBonus(reward.character, { raceBonus: 'APPLY_ATTBONUS_UNDEAD' })).toBe(10);
+  });
+
   it('wymaga odpowiedniego poziomu trudności i skaluje nagrody wyprawy jawnie', () => {
     expect(() => startExpedition(character({ level: 19 }), 'Ruiny', 3600, 1000, 'exploration', 'hard')).toThrow('Wymagany poziom');
     const hard = startExpedition(character({ level: 20 }), 'Ruiny', 3600, 1000, 'exploration', 'hard');
