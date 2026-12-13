@@ -576,10 +576,10 @@ describe('kategorie rasowe i żywioły zwykłych potworów', () => {
   it('dodaje odporność z aktywnego Smoczego Jadeitu', () => {
     const now = Date.now();
     const jade = character({
-      inventory: [{ id: 'jade', name: 'Surowy Smoczy Jadeit', quantity: 1, source: 'server-proto', vnum: 130000 }],
+      inventory: [{ id: 'jade', name: 'Antyczny Smoczy Jadeit', quantity: 1, source: 'server-proto', vnum: 133000 }],
       alchemy: { dailyResetAt: now + 60_000, dailyFragmentsExchanged: 0, activeUntil: now + 60_000, equippedStoneIds: { jade: 'jade' } }
     });
-    expect(mobElementResistance(jade, mob({ element: 'wind' }))).toBe(10);
+    expect(mobElementResistance(jade, mob({ element: 'wind' }))).toBe(16);
   });
 
   it('redukuje rzeczywiste obrażenia od zwykłych potworów dla każdego z sześciu żywiołów', () => {
@@ -793,7 +793,7 @@ describe('walki z bossami', () => {
       inventory: [{ id: 'jade', name: 'Surowy Smoczy Jadeit', quantity: 1, source: 'server-proto', vnum: 130000 }],
       alchemy: { dailyResetAt: now + 60_000, dailyFragmentsExchanged: 0, activeUntil: now + 60_000, equippedStoneIds: { jade: 'jade' } }
     });
-    expect(bossElementResistance(jade, { ...boss, element: 'wind' })).toBe(10);
+    expect(bossElementResistance(jade, { ...boss, element: 'wind' })).toBe(16);
   });
 
   it('blokuje rozpoczęcie walki z bossem podczas aktywnej wyprawy', () => {
