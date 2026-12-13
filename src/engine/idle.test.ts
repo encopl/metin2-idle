@@ -390,7 +390,7 @@ describe('premie specjalizacji w walce', () => {
   it('dodaje premie specjalizacji do statystyk bazowych i ekwipunku', () => {
     const body = character({ specializationId: 'body' });
     const healer = character({ classId: 'shaman', specializationId: 'healer' });
-    expect(characterBonuses(body)).toEqual({ attack: 12, defense: 3, maxHp: 160, maxMp: 60, magicAttack: 6, magicDefense: 4, dodge: 1, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0, moveSpeedPercent: 0, attackSpeedPercent: 0, monsterDamageReductionPercent: 0, playerDamageReductionPercent: 0, playerDamageBonusPercent: 0, skillDamageBonusPercent: 0, normalHitDamageBonusPercent: 0, resistCriticalChance: 0, resistPenetrateChance: 0, reflectMeleePercent: 0 });
+    expect(characterBonuses(body)).toEqual({ attack: 12, defense: 3, maxHp: 160, maxMp: 60, magicAttack: 6, magicDefense: 4, dodge: 1, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0, moveSpeedPercent: 0, attackSpeedPercent: 0, monsterDamageReductionPercent: 0, playerDamageReductionPercent: 0, playerDamageBonusPercent: 0, skillDamageBonusPercent: 0, normalHitDamageBonusPercent: 0, normalHitDefendBonusPercent: 0, resistCriticalChance: 0, resistPenetrateChance: 0, reflectMeleePercent: 0 });
     expect(characterBonuses(healer)).toEqual({ attack: 8, defense: 5, maxHp: 185, maxMp: 120, magicAttack: 12, magicDefense: 7, dodge: 1, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0, moveSpeedPercent: 0, attackSpeedPercent: 0, monsterDamageReductionPercent: 0, playerDamageReductionPercent: 0, playerDamageBonusPercent: 0, skillDamageBonusPercent: 0, normalHitDamageBonusPercent: 0, resistCriticalChance: 0, resistPenetrateChance: 0, reflectMeleePercent: 0 });
   });
 
@@ -1267,7 +1267,7 @@ describe('walki z bossami', () => {
     const baseline = simulateBossFight(makeFighter(false), targetBoss, 4, now + 4000);
     const defended = simulateBossFight(makeFighter(true), targetBoss, 4, now + 4000);
     expect(characterBonuses(makeFighter(true)).normalHitDefendBonusPercent).toBe(15);
-    expect(baseline.hp - defended.hp).toBe(2);
+    expect(defended.hp - baseline.hp).toBe(3);
   });
 
   it('odbija część obrażeń ataków wręcz potworów i bossów dzięki Smoczej Alchemii', () => {
