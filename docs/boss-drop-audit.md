@@ -1,54 +1,59 @@
 # Audyt tabel dropu bossów
 
-Data audytu: 2026-12-12
+Data aktualizacji: 2026-12-13
 
 ## Źródła i sposób łączenia
 
 - Rekordy bossów: `public/data/bosses.json` (626 wpisów).
 - Identyfikatory i rangi potworów: `public/data/proto_mobs.json`.
 - Grupy dropu: `public/data/drop_tables.json`.
+- Progi poziomów dla grup `limit`: `public/data/drop_level_limits.json`.
 - Źródłem tabel dropu jest snapshot `giosoares101/metin2-server`, plik `gamefiles/data/mob_drop_item.txt`, TMP4 z 2023-08-05.
 
-Grupy są przypisywane do bossa wyłącznie przez dokładne porównanie `drop_tables.mobId` z liczbowym VNUM bossa. Nazwy potworów nie są używane do łączenia, ponieważ mogą mieć skróty, warianty i duplikaty.
+Grupy są przypisywane do bossa wyłącznie przez dokładne porównanie liczbowego `drop_tables.mobId` z VNUM bossa. Nazwy potworów nie są używane do łączenia.
 
 ## Wynik audytu
 
 | Pozycja | Liczba |
 |---|---:|
-| Rekordy bossów BOSS/KING | 626 |
+| Rekordy bossów | 626 |
 | Wszystkie grupy dropu powiązane z VNUM bossów | 82 |
-| Obsługiwane grupy `drop` i `kill` | 54 |
-| Bossy z co najmniej jedną obsługiwaną grupą | 43 |
-| Wpisy przedmiotów w obsługiwanych grupach | 882 |
-| Grupy typu `limit` pominięte | 7 |
-| Grupy z typem `null` pominięte | 21 |
+| Grupy `drop` | 42 |
+| Grupy `kill` | 12 |
+| Grupy `limit` z potwierdzonym progiem | 7 |
+| Grupy typu `null` (archiwalne) | 21 |
+| Wykonywalne grupy łącznie | 61 |
+| Bossy z co najmniej jedną wykonywalną grupą | 47 |
+| Wpisy przedmiotów w wykonywalnych grupach | 942 |
 
-Dane liczbowe odnoszą się do obecnego snapshotu importu. Nie oznaczają, że każdy boss bez obsługiwanej grupy nie ma dropu na oficjalnych serwerach.
+Wszystkie siedem grup `limit` powiązanych z bossami ma próg poziomu w `drop_level_limits.json` i jest obsługiwanych przez silnik. Typ `null` pozostaje archiwalny i nie jest wykonywany.
 
 ## Zasady przyznawania nagród
 
 - Nagrody są losowane dopiero po pokonaniu bossa.
-- Obsługiwane są wyłącznie grupy `drop` i `kill`.
-- Typy `limit` i `null` są pomijane, ponieważ ich semantyka nie jest zaimplementowana.
-- Nie jest używany sam `dropItem` z mob_proto jako gwarantowany drop — pole nie dostarcza pełnej tabeli szansy i ilości.
+- `Type=drop`: każdy wpis jest losowany niezależnie, neutralna szansa to `chanceRaw / 400` jako ułamek, z ograniczeniem do 100%.
+- `Type=kill`: grupa uruchamia się z częstością `1 / killDrop`; po aktywacji jeden wpis jest wybierany proporcjonalnie do `chanceRaw`.
+- `Type=limit`: aktywuje się dopiero od zweryfikowanego progu poziomu gracza; każdy wpis jest losowany niezależnie według `chanceRaw / 100` jako ułamek, z ograniczeniem do 100%.
+- Typ `null` nie jest wykonywany.
+- Nie jest używany sam `dropItem` z `mob_proto` jako gwarantowany drop — pole nie dostarcza pełnej tabeli szansy i ilości.
 - Nieznane lub brakujące tabele nie są uzupełniane przez dopasowanie po nazwie ani przez wymyślone nagrody.
-- Przedmiot jest identyfikowany przez VNUM; stosy w ekwipunku są łączone.
-- Nieprawidłowe VNUM, ilości, wartości szansy i mianowniki `killDrop` są odrzucane.
+- VNUM, ilość i stackability są walidowane/uzupełniane na podstawie `proto_items.json`. Przedmioty `ANTI_STACK`, bronie i wyposażenie trafiają do ekwipunku jako osobne egzemplarze; pozostałe przedmioty mogą łączyć się w bezpieczne stosy.
 - Yang i EXP bossa nadal pochodzą z rekordu bossa i są przyznawane przy zwycięstwie niezależnie od tego, czy istnieje tabela dropu.
 
-## Interpretacja szansy i ograniczenia
+## Interpretacja i ograniczenia
 
-Wartości `chanceRaw` pozostają bez zmian względem pliku źródłowego. Wspólny silnik Idle używa aktualnie neutralnego przelicznika `chanceRaw / 400` dla grup `drop`; w grupach `kill` losuje jeden wpis wagowo po przejściu bramki `1 / killDrop`.
-
-Jest to model bazowy gry Idle, a nie pełna emulacja serwera. Nie są symulowane modyfikatory różnicy poziomów, bonusy premium ani eventowe stawki dropu. Raport importu źródłowego również zaznacza, że surowe wartości nie zostały niezależnie potwierdzone dla wszystkich modyfikatorów runtime.
+Wartości `chanceRaw` pozostają bez zmian względem pliku źródłowego. Idle odtwarza neutralne reguły bazowe, ale nie symuluje wszystkich modyfikatorów serwera, takich jak różnica poziomów, bonusy premium i eventowe stawki dropu. Nie należy traktować tych szans jako potwierdzonych wartości dla aktualnych oficjalnych serwerów Gameforge PL.
 
 ## Testy
 
-Testy obejmują:
-- łączenie wyłącznie po dokładnym VNUM;
-- pomijanie nieobsługiwanych typów grup;
-- brak nagród przy braku tabeli;
-- przyznawanie dropu po zwycięstwie;
-- łączenie stosów po VNUM;
-- odrzucanie nieprawidłowych VNUM, ilości, szans i `killDrop`;
-- niezależne przyznawanie Yang i EXP.
+Testy walidacyjne sprawdzają:
+- dokładne łączenie po VNUM;
+- istnienie każdego nagradzanego przedmiotu w `item_proto`;
+- zgodność poziomu, HP i ataku bossa z `mob_proto`;
+- obsługę grup `drop`, `kill` i `limit`;
+- zachowanie grup bez tabeli oraz grup `null`;
+- nieprawidłowe VNUM, ilości, szanse i mianowniki `killDrop`;
+- niezależne przyznawanie Yang i EXP;
+- stackability na podstawie flag proto.
+
+Źródło TMP4 nie jest oficjalnym dumpem Gameforge PL.
