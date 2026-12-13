@@ -16,7 +16,7 @@ describe('biologist turn-in engine', () => {
   expect(immediateRetry.progress.nextAttemptAt).toBe(1001 + 60_000);
 });
  it('blocks another attempt during cooldown', () => { const p = { ...emptyBiologistSave(), taskId: task.id, nextAttemptAt: 2000 }; const r = turnInBiologistItem({ level: 10, inventory, progress: p, task, now: 1999, random: () => 0 }); expect(r.reason).toBe('cooldown'); expect(r.inventory[0].quantity).toBe(3); });
- it('awards permanent bonuses exactly once after required accepted items', () => { const a = turnInBiologistItem({ level: 10, inventory, task, now: 1000, random: () => 0 }); const b = turnInBiologistItem({ level: 10, inventory: a.inventory, progress: { ...a.progress, nextAttemptAt: 0 }, task, now: 2000, random: () => 0 }); expect(b.completed).toBe(true); expect(b.progress.permanentBonus).toEqual({ attack: 3, defense: 0, maxHp: 50, maxMp: 0, moveSpeedPercent: 0, attackSpeedPercent: 0 }); const c = turnInBiologistItem({ level: 10, inventory: b.inventory, progress: b.progress, task, now: 3000, random: () => 0 }); expect(c.reason).toBe('invalid-task'); expect(c.progress.permanentBonus.attack).toBe(3); });
+ it('awards permanent bonuses exactly once after required accepted items', () => { const a = turnInBiologistItem({ level: 10, inventory, task, now: 1000, random: () => 0 }); const b = turnInBiologistItem({ level: 10, inventory: a.inventory, progress: { ...a.progress, nextAttemptAt: 0 }, task, now: 2000, random: () => 0 }); expect(b.completed).toBe(true); expect(b.progress.permanentBonus).toEqual({ attack: 3, attackPercent: 0, defense: 0, maxHp: 50, maxMp: 0, moveSpeedPercent: 0, attackSpeedPercent: 0, monsterDamageReductionPercent: 0 }); const c = turnInBiologistItem({ level: 10, inventory: b.inventory, progress: b.progress, task, now: 3000, random: () => 0 }); expect(c.reason).toBe('invalid-task'); expect(c.progress.permanentBonus.attack).toBe(3); });
  it('reports cooldown remaining without negative values', () => { expect(biologistCooldownLeft({ ...emptyBiologistSave(), nextAttemptAt: 5000 }, 4000)).toBe(1000); expect(biologistCooldownLeft(emptyBiologistSave(), 9000)).toBe(0); });
 });
 it('requires and consumes the final spirit stone before granting the reward', () => {
@@ -42,7 +42,7 @@ it('does not allow a later research stage before its prerequisite', () => {
 });
 
 it('configures four official research stages with their respective success cooldowns', () => {
-  expect(BIOLOGIST_TASKS).toHaveLength(4);
+  expect(BIOLOGIST_TASKS).toHaveLength(6);
   expect(BIOLOGIST_TASKS.slice(0, 2).every(row => row.cooldownMs === 12 * 60 * 60 * 1000)).toBe(true);
   expect(BIOLOGIST_TASKS.slice(2).every(row => row.cooldownMs === 22 * 60 * 60 * 1000)).toBe(true);
 });
@@ -82,11 +82,17 @@ describe('official Biologist cooldown rules', () => {
 
 
 it('configures verified ebonite chest rewards and exact proto materials for all four stages', () => {
-  expect(BIOLOGIST_TASKS.map(row => row.rewardItems?.[0]?.vnum)).toEqual([50109, 50110, 50111, 50112]);
+  expect(BIOLOGIST_TASKS.map(row => row.rewardItems?.[0]?.vnum)).toEqual([50109, 50110, 50111, 50112, 50113, 50114]);
   expect(BIOLOGIST_TASKS.slice(2).map(row => ({ item: row.itemVnum, stone: row.completionItemVnum, count: row.requiredCount, level: row.levelRequired, prerequisite: row.requiresTaskId }))).toEqual([
     { item: 30015, stone: 30222, count: 15, level: 50, prerequisite: 'biologist-research-2' },
     { item: 30050, stone: 30223, count: 20, level: 60, prerequisite: 'biologist-research-3' }
   ]);
   expect(BIOLOGIST_TASKS[2].reward).toEqual({ defense: 60 });
   expect(BIOLOGIST_TASKS[3].reward).toEqual({ attack: 50 });
+  expect(BIOLOGIST_TASKS[4].reward).toEqual({ moveSpeedPercent: 11, monsterDamageReductionPercent: 10 });
+  expect(BIOLOGIST_TASKS[5].reward).toEqual({ attackPercent: 10, attackSpeedPercent: 6 });
+  expect(BIOLOGIST_TASKS.slice(4).map(row => ({ item: row.itemVnum, stone: row.completionItemVnum, count: row.requiredCount, level: row.levelRequired }))).toEqual([
+    { item: 30165, stone: 30224, count: 25, level: 70 },
+    { item: 30166, stone: 30225, count: 30, level: 80 }
+  ]);
 });
