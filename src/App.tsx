@@ -10,7 +10,7 @@ import { skillForSpecialization, skillsForSpecialization, skillProgressFor } fro
 import { masteryFromBookSuccesses, masteryFromSpiritStoneSuccesses, SKILL_BOOK_SUCCESS_CHANCE, SKILL_BOOK_VNUM, SKILL_BOOKS_TO_GRAND_MASTER, SPIRIT_STONE_SUCCESS_CHANCE, SPIRIT_STONE_VNUM, SPIRIT_STONES_TO_PERFECT, skillItemCooldownMs, BASIC_SKILL_POINT_CAP } from './game/skillProgression';
 import { initialStatus, type StatusKey, STATUS_LIMIT } from './game/status';
 import { attemptRefinement, refineStep } from './game/refinement';
-import { findRefineRecipe, loadRefineRecipes, type RefineRecipe } from './game/refineRecipes';
+import { attemptImportedRefinement, consumeRefineMaterials, findRefineRecipe, loadRefineRecipes, type RefineRecipe } from './game/refineRecipes';
 
 type Tab = 'postac' | 'wyprawy' | 'ekwipunek' | 'bestiariusz' | 'questy' | 'swiat' | 'ustawienia';
 type ProtoItem = { id:number; name:string|null; type:string; subtype:string; antiFlag?:string; wear?:string; size:number|null; refine:number|null; refineSet:number|null; values:(number|string|null)[]; applies:{type:string;value:number|string|null}[]; limits:{type:string;value:number|string|null}[] };
@@ -236,6 +236,29 @@ export default function App() {
     const nextProto = protoItems.find(item => item.id === proto.refine);
     if (!nextProto) { setMessage(`Brak docelowego VNUM ${proto.refine} w prototypie.`); return; }
     const level = entry.refineLevel ?? 0;
+    const recipe = findRefineRecipe(refineRecipes, proto.refineSet);
+    if (recipe) {
+      const afterMaterials = consumeRefineMaterials(character.inventory, recipe.materials);
+      if (!afterMaterials) {
+        setMessage('Brakuje materiałów wymaganych przez recepturę RefineSet ' + recipe.refineSet + '.');
+        return;
+      }
+      const roll = Math.floor(Math.random() * 100) + 1;
+      const result = attemptImportedRefinement(recipe, character.yang, roll);
+      if (!result.ok) { setMessage(result.reason); return; }
+      let inventory = afterMaterials.map(item => item.id === entry.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
+      if (result.success) {
+        const existing = inventory.find(item => item.vnum === nextProto.id && (item.refineLevel ?? 0) === level + 1);
+        if (existing) inventory = inventory.map(item => item.id === existing.id ? { ...item, quantity: item.quantity + 1 } : item);
+        else inventory.push({ id: crypto.randomUUID(), name: nextProto.name ?? `Przedmiot ${nextProto.id}`, quantity: 1, source: 'server-proto', vnum: nextProto.id, refineLevel: level + 1 });
+      }
+      const next = { ...character, inventory, yang: character.yang - result.yangSpent, lastSimulatedAt: Date.now() };
+      setCharacter(next); await saveCharacter(next);
+      setMessage(result.success
+        ? `Ulepszanie udane: ${nextProto.name ?? 'przedmiot'} +${level + 1}. Zużyto materiały i ${fmt(result.yangSpent)} Yang.`
+        : `Ulepszanie nieudane. Zgodnie ze standardowym TMP4 przedmiot bazowy został zniszczony; materiały i Yang zostały zużyte.`);
+      return;
+    }
     const step = refineStep(level);
     if (!step) { setMessage('Przedmiot osiągnął maksymalny poziom +9.'); return; }
     const result = attemptRefinement(level, character.yang);
@@ -251,9 +274,9 @@ export default function App() {
       else inventory.push({ ...entry, id: crypto.randomUUID(), quantity: 1, refineLevel: level });
     }
     const next = { ...character, inventory, yang: character.yang - result.yangSpent, lastSimulatedAt: Date.now() };
-    setCharacter(next); await saveCharacter(next); setMessage(result.success ? result.message : result.message);
+    setCharacter(next); await saveCharacter(next); setMessage(result.message);
   }
-  async function refineEquippedItem(slot: EquipmentSlot) {
+    async function refineEquippedItem(slot: EquipmentSlot) {
     if (!character) return;
     const equipped = character.equipment?.[slot];
     if (!equipped) return;
