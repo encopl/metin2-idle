@@ -141,7 +141,9 @@ const enemyFor = (level: number, target?: MobCombatTarget | null) => target ? ({
 export function rollYangReward(min: number, max: number, random = Math.random): number {
   const lower = Number.isFinite(min) ? Math.max(0, Math.ceil(min)) : 0;
   const upper = Number.isFinite(max) ? Math.max(lower, Math.floor(max)) : lower;
-  return lower + Math.floor(Math.min(0.999999999999, Math.max(0, random())) * (upper - lower + 1));
+  const rawRoll = random();
+  const normalizedRoll = Number.isFinite(rawRoll) ? Math.min(0.999999999999, Math.max(0, rawRoll)) : 0;
+  return lower + Math.floor(normalizedRoll * (upper - lower + 1));
 }
 export function equipmentBonuses(c: CharacterSave) {
   const result = { attack: 0, defense: 0, maxHp: 0, maxMp: 0, magicAttack: 0, magicDefense: 0, dodge: 0, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0 };
