@@ -227,7 +227,9 @@ function readTargetMob(value: unknown): MobCombatTarget {
     !Number.isSafeInteger(value.exp) || (value.exp as number) < 0 ||
     !Number.isSafeInteger(value.goldMin) || (value.goldMin as number) < 0 ||
     !Number.isSafeInteger(value.goldMax) || (value.goldMax as number) < 0 ||
-    (value.level !== null && value.level !== undefined && (!Number.isSafeInteger(value.level) || (value.level as number) < 0))) {
+    (value.level !== null && value.level !== undefined && (!Number.isSafeInteger(value.level) || (value.level as number) < 0)) ||
+    (value.damageMax as number) < (value.damageMin as number) ||
+    (value.goldMax as number) < (value.goldMin as number)) {
     throw new Error('Plik zawiera nieprawidłowy cel polowania.');
   }
   const rawResistances = isRecord(value.resistances) ? value.resistances : {};
