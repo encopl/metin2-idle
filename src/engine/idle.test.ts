@@ -304,8 +304,8 @@ describe('aktywna Smocza Alchemia', () => {
     let alchemy = emptyAlchemySave(now);
     alchemy = equipDragonSoul(alchemy, inventory, 'ruby')!;
     alchemy = equipDragonSoul(alchemy, inventory, 'garnet')!;
-    const inactive = character({ inventory, alchemy });
-    const active = character({ inventory, alchemy: alchemy });
+    const inactive = character({ inventory, alchemy: emptyAlchemySave(now) });
+    const active = character({ inventory, alchemy });
     expect(characterBonuses(active).attack).toBeGreaterThan(characterBonuses(inactive).attack);
     expect(characterBonuses(active).maxHp).toBe(characterBonuses(inactive).maxHp + 1500);
   });
