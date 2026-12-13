@@ -16,7 +16,7 @@ import { attemptScrollRefinement, refineScrollKindFromProto } from './game/refin
 import { resolveRefineScrollRule } from './game/refineScrolls';
 import { addInventoryItem } from './game/inventory';
 import { biologistCooldownLeft, emptyBiologistSave, turnInBiologistItem } from './game/biologist';
-import { activateDragonSoulSet, dragonSoulBonusValue, DRAGON_SOUL_FRAGMENT_VNUM, DRAGON_SOUL_TYPES, emptyAlchemySave, equipDragonSoul, exchangeDragonSoulFragments, openRawCor, RAW_COR_DRACONIS_VNUM, normalizeAlchemySave, unequipDragonSoul } from './game/alchemy';
+import { activateDragonSoulSet, dragonSoulBonusValue, DRAGON_SOUL_FRAGMENT_VNUM, DRAGON_SOUL_TYPES, emptyAlchemySave, equipDragonSoul, exchangeDragonSoulFragments, openRawCor, openBossCor, BOSS_COR_DRACONIS_NAME, RAW_COR_DRACONIS_VNUM, normalizeAlchemySave, unequipDragonSoul } from './game/alchemy';
 import { BIOLOGIST_TASKS } from './game/biologistTasks';
 import { combineDragonSoulStones, dragonSoulStoneForVnum } from './game/dragonSoulAlchemy';
 
@@ -550,6 +550,17 @@ export default function App() {
     const result = outcome as ReturnType<typeof openRawCor> | null;
     setMessage(result?.ok ? `Cor Draconis otwarte: ${result.stone.name}.` : 'Nie masz Cor Draconis (surowego).');
   }
+  async function openBossAlchemyCor() {
+    if (!character) return;
+    let outcome: ReturnType<typeof openBossCor> | null = null;
+    const next = await updateCharacter(current => {
+      outcome = openBossCor(current.inventory);
+      return outcome.ok ? { ...current, inventory: outcome.inventory } : current;
+    });
+    if (next) setCharacter(next);
+    const result = outcome as ReturnType<typeof openBossCor> | null;
+    setMessage(result?.ok ? `Boss Cor otwarte: ${result.stone.name} (${result.stone.gradeName}).` : 'Nie masz Cor Draconis z bossa.');
+  }
   async function equipAlchemyStone(stoneId: string) {
     if (!character) return;
     const next = await updateCharacter(current => {
@@ -576,6 +587,7 @@ export default function App() {
   const alchemySave = normalizeAlchemySave(character?.alchemy, now);
   const alchemyFragments = character?.inventory.reduce((sum, item) => sum + (item.vnum === DRAGON_SOUL_FRAGMENT_VNUM && (item.expiresAt === undefined || item.expiresAt > now) ? item.quantity : 0), 0) ?? 0;
   const rawCorCount = character?.inventory.reduce((sum, item) => sum + (item.vnum === RAW_COR_DRACONIS_VNUM ? item.quantity : 0), 0) ?? 0;
+  const bossCorCount = character?.inventory.reduce((sum, item) => sum + (item.name === BOSS_COR_DRACONIS_NAME && item.source === 'game-balance' ? item.quantity : 0), 0) ?? 0;
   const alchemyFragmentExpiry = character?.inventory.filter(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM && item.expiresAt !== undefined).reduce((earliest, item) => Math.min(earliest, item.expiresAt ?? Infinity), Infinity) ?? Infinity;
   const alchemyDailyUsed = alchemySave.dailyResetAt > now ? alchemySave.dailyFragmentsExchanged : 0;
   const equippedAlchemyStone = (type: typeof DRAGON_SOUL_TYPES[number]['type']) => {
@@ -700,10 +712,10 @@ export default function App() {
       </section>}
 
       {tab==='alchemia' && <section className="panel"><div className="section-kicker">SMOCZA ALCHEMIA · COR DRACONIS</div><h2>Alchemia Smoczych Kamieni</h2>
-        <div className="notice">Misja dzienna: Moc Smoczego Oka (od poziomu 30). Zbieraj Odłamki Smoczego Kamienia (VNUM 30270) — wygasają po 24 godzinach. Dziesięć odłamków wymienisz na Cor Draconis (surowe, VNUM 50255), maksymalnie 50 odłamków na dobę. Otwarcie Cor daje jeden z sześciu prawdziwych rodzajów surowych kamieni z TMP4 proto. Równy rozkład 1/6 jest balansem Idle — źródłowe pliki nie podają wag losowania.</div>
+        <div className="notice">Potwory mogą upuścić Odłamki Smoczego Kamienia (VNUM 30270), które wygasają po 24 godzinach. Każde 10 zebranych odłamków automatycznie zamienia się w surowy Cor Draconis. Bossowie gwarantowanie upuszczają specjalny Cor, który daje losowy kamień klasy Szlifowanej lub wyższej. Szanse klas Cor z bossów to autorski balans Idle: 60% Szlifowany, 30% Rzadki, 9% Antyczny, 1% Legendarny.</div>
         <div className="stat-grid"><div><small>ODŁAMKI</small><strong>{fmt(alchemyFragments)}</strong></div><div><small>LIMIT DZIENNY</small><strong>{fmt(alchemyDailyUsed)} / 50</strong></div><div><small>COR DRACONIS</small><strong>{fmt(rawCorCount)}</strong></div><div><small>NAJBLIŻSZE WYGAŚNIĘCIE ODŁAMKÓW</small><strong>{Number.isFinite(alchemyFragmentExpiry) ? formatDuration(Math.max(0, Math.ceil((alchemyFragmentExpiry - now) / 1000))) : '—'}</strong></div><div><small>KOŁO</small><strong>{alchemySave.activeUntil > now ? formatDuration(Math.ceil((alchemySave.activeUntil - now) / 1000)) : 'Nieaktywne'}</strong></div></div>
-        <div className="skill-actions"><button className="primary-button" disabled={character.level < 30 || alchemyFragments < 10 || alchemyDailyUsed >= 50} onClick={() => void exchangeAlchemyFragments()}>Wymień 10 odłamków</button><button className="secondary-button" disabled={rawCorCount < 1} onClick={() => void openAlchemyCor()}>Otwórz Cor Draconis</button><button className="secondary-button" disabled={!Object.values(alchemySave.equippedStoneIds).some(Boolean)} onClick={() => void activateAlchemyWheel()}>Aktywuj koło · 24 h</button></div>
-        <p className="muted tiny">Dzienny limit odnowi się za {formatDuration(Math.max(0, Math.ceil((alchemySave.dailyResetAt - now) / 1000)))}. Reset jest o 00:00 UTC, czyli 01:00 CET / 02:00 CEST.</p>
+        <div className="skill-actions"><button className="secondary-button" disabled={rawCorCount < 1} onClick={() => void openAlchemyCor()}>Otwórz surowy Cor · {rawCorCount}</button><button className="secondary-button" disabled={bossCorCount < 1} onClick={() => void openBossAlchemyCor()}>Otwórz Cor z bossa · {bossCorCount}</button><button className="primary-button" disabled={!Object.values(alchemySave.equippedStoneIds).some(Boolean)} onClick={() => void activateAlchemyWheel()}>Aktywuj koło · 24 h</button></div>
+        <p className="muted tiny">Odłamki wygasają po 24 godzinach; nie trzeba ich ręcznie wymieniać.</p>
         <div className="section-kicker spaced">KOŁO SMOCZEJ ALCHEMII</div><div className="boss-list">{DRAGON_SOUL_TYPES.map(definition => { const item = equippedAlchemyStone(definition.type); const stone = dragonSoulStoneForVnum(item?.vnum); return <div className="boss-row" key={definition.type}><div><strong>💎 {definition.name}</strong><small>{item ? `${stone?.gradeName ?? 'Kamień'} · VNUM ${item.vnum} · x${item.quantity}` : 'Puste miejsce'}</small>{item ? <><small>Bonus po aktywacji: +{dragonSoulBonusValue(definition.value, stone?.grade ?? 0)} {definition.apply === 'INT' ? 'INT' : definition.apply === 'STR' ? 'SIŁ' : definition.apply === 'DEX' ? 'ZR' : definition.apply === 'CON' ? 'WIT' : definition.apply === 'MAX_HP' ? 'maks. PŻ' : 'maks. PE'}</small>{stone && stone.grade >= 3 && <small>+{dragonSoulBonusValue(10, stone.grade)}% odporności na {({ice:'Lód',fire:'Ogień',wind:'Wiatr',earth:'Ziemię',lightning:'Błyskawice',dark:'Mrok'} as Record<string,string>)[definition.resistance]}</small>}</> : <small>Brak kamienia — brak bonusu</small>}</div>{item && <button className="secondary-button" onClick={() => void unequipAlchemyStone(definition.type)}>Zdejmij</button>}</div>})}</div>
         <div className="section-kicker spaced">TWOJE SMOCZE KAMIENIE</div>
         {character.inventory.filter(item => dragonSoulStoneForVnum(item.vnum)).length ? <div className="boss-list">{character.inventory.filter(item => dragonSoulStoneForVnum(item.vnum)).map(item => { const stone = dragonSoulStoneForVnum(item.vnum); if (!stone) return null; const isEquipped = alchemySave.equippedStoneIds[stone.type] === item.id; const sameGradeCount = character.inventory.filter(other => { const candidate = dragonSoulStoneForVnum(other.vnum); return candidate?.type === stone.type && candidate.grade === stone.grade && candidate.step === stone.step; }).reduce((sum, other) => sum + other.quantity, 0); return <div className="boss-row" key={item.id}><div><strong>💎 {item.name}</strong><small>{stone.typeName} · {stone.gradeName} · krok {stone.step + 1} · wzmocnienie +{stone.strength} · VNUM {item.vnum} · x{item.quantity}</small>{stone.nextVnum && <small>Po połączeniu otrzymasz: {dragonSoulStoneForVnum(stone.nextVnum)?.name}</small>}</div>{isEquipped ? <button className="secondary-button" onClick={() => void unequipAlchemyStone(stone.type)}>Zdejmij</button> : <button className="secondary-button" onClick={() => void equipAlchemyStone(item.id)}>Załóż</button>}{stone.nextVnum && <button className="secondary-button" disabled={sameGradeCount < 3 || isEquipped} onClick={() => void upgradeDragonSoulStone(item.id)}>Połącz 3 → 1</button>}</div>})}</div> : <div className="empty-state"><span>💎</span><strong>Nie masz jeszcze Smoczych Kamieni.</strong><p>Zbieraj odłamki, wymieniaj je na Cor Draconis i otwieraj skrzynie.</p></div>}
