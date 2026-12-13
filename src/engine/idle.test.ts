@@ -545,6 +545,27 @@ describe('umiejętności klasowe', () => {
     }
   });
 
+  it('ignores malformed experience rewards instead of corrupting progression', () => {
+    const base = character({ exp: 100, level: 2 });
+    for (const invalid of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, 1.5, -100]) {
+      const result = grantExp(base, invalid, 1000);
+      expect(result.level).toBe(base.level);
+      expect(result.exp).toBe(base.exp);
+    }
+    const malformedSave = grantExp(character({ exp: Number.NaN, level: Number.NaN }), 100, 1000);
+    expect(malformedSave.level).toBe(1);
+    expect(malformedSave.exp).toBe(100);
+  });
+
+  it('ignores NaN elapsed time and saturates the accumulated offline counter', () => {
+    const base = character({ totalOfflineSeconds: Number.MAX_SAFE_INTEGER - 2 });
+    const invalidElapsed = simulate(base, Number.NaN, 9000);
+    expect(invalidElapsed.lastSimulatedAt).toBe(9000);
+    expect(invalidElapsed.kills).toBe(0);
+    const capped = simulate(base, 9, 9000);
+    expect(capped.totalOfflineSeconds).toBe(Number.MAX_SAFE_INTEGER);
+  });
+
   it('zwiększa maksymalną energię i przywraca 5 PE przy awansie', () => {
     const target = mob({ hp: 1, exp: 125, damageMin: 0, damageMax: 0, drops: [] });
     const result = simulate(character({ mp: 0, targetMob: target }), 2, 2000);
@@ -1759,6 +1780,21 @@ describe('walki z bossami', () => {
     const result = simulateBossFight(started, target, 2, 3000);
     expect(result.kills).toBe(1);
     expect(result.yang).toBe(Number.MAX_SAFE_INTEGER);
+  });
+
+  it('uses the exact same level-up progression for boss and mob experience', () => {
+    const target = { ...boss, hp: 1, exp: 125, yang: 0 };
+    const base = character({ mp: 0 });
+    const direct = grantExp(base, target.exp!, 3000);
+    const started = startBossFight(base, target, 1000);
+    const fromBoss = simulateBossFight(started, target, 2, 3000);
+    expect(fromBoss.kills).toBe(1);
+    expect(fromBoss).toMatchObject({
+      level: direct.level, exp: direct.exp, skillPoints: direct.skillPoints,
+      statusPoints: direct.statusPoints, maxHp: direct.maxHp, hp: direct.hp,
+      maxMp: direct.maxMp, mp: direct.mp, attack: direct.attack, defense: direct.defense,
+      magicAttack: direct.magicAttack, magicDefense: direct.magicDefense
+    });
   });
 
   it('kończy walkę po zwycięstwie, przyznaje nagrody i uruchamia cooldown', () => {
