@@ -48,6 +48,7 @@ const MOB_RACE_FLAGS: Record<string, NonNullable<MobCombatTarget['raceBonus']>> 
 
 const MOB_ELEMENT_FLAGS: Record<string, NonNullable<MobCombatTarget['element']>> = {
   ATT_FIRE: 'fire',
+  ATT_FIREE: 'fire', // literówka występująca w zaimportowanym mob_proto
   FIRE: 'fire',
   ATT_WIND: 'wind',
   ATT_ELEC: 'lightning',
