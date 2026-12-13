@@ -867,6 +867,11 @@ describe('silnik walki i nagród', () => {
     expect(rollYangReward(Number.NaN, Number.NaN, () => 0.5)).toBe(0);
   });
 
+  it('bezpiecznie obsługuje niefinitywny wynik losowania Yang', () => {
+    expect(rollYangReward(4, 6, () => Number.NaN)).toBe(4);
+    expect(rollYangReward(4, 6, () => Number.POSITIVE_INFINITY)).toBe(4);
+  });
+
   it('nie przyznaje EXP ani dropu przy różnicy co najmniej 16 poziomów, ale przyznaje Yang', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const c = character({ level: 17, targetMob: mob({ level: 1 }) });
