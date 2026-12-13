@@ -17,7 +17,7 @@ const hasNumericValue = value => value !== null && value !== undefined && value 
 const positiveInt = value => hasNumericValue(value) && Number.isSafeInteger(Number(value)) && Number(value) > 0;
 const nonNegativeInt = value => hasNumericValue(value) && Number.isSafeInteger(Number(value)) && Number(value) >= 0;
 const inputText = await readFile(resolve(inputPath), 'utf8');
-const isJsonInput = /\\.json$/i.test(inputPath);
+const isJsonInput = /\.json$/i.test(inputPath);
 let rows;
 if (isJsonInput) {
   const parsed = JSON.parse(inputText);
@@ -27,10 +27,10 @@ if (isJsonInput) {
   // locale/common/refine_table.txt: id, pięć par vnum/count, cost,
   // src_vnum, result_vnum, prob. Ostatnie dwa VNUM-y są polami klienta
   // i nie są odczytywane przez InitializeRefineTable w TMP4.
-  rows = inputText.split(/\\r?\\n/).map((line, index) => ({ line: line.trim(), index }))
+  rows = inputText.split(/\r?\n/).map((line, index) => ({ line: line.trim(), index }))
     .filter(row => row.line && !row.line.startsWith('#'))
     .map(({ line, index }) => {
-      const fields = line.split(/\\s+/).map(Number);
+      const fields = line.split(/\s+/).map(Number);
       if (fields.length !== 15 || fields.some(value => !Number.isSafeInteger(value) || value < 0)) {
         throw new Error('Nieprawidłowy refine_table.txt w wierszu ' + (index + 1) + ': oczekiwano 15 nieujemnych liczb całkowitych.');
       }
