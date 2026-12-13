@@ -114,6 +114,7 @@ describe('regeneracja przez dodatkowe APPLY Smoczej Alchemii', () => {
     expect(recovered.hp).toBeGreaterThan(fighter.hp);
     expect(recovered.mp).toBeGreaterThan(fighter.mp);
     expect(applyDragonSoulSteal(fighter, 500, now, () => 0.5)).toEqual(fighter);
+    expect(applyDragonSoulSteal(fighter, 500, now, () => -0.1)).toEqual(fighter);
   });
 
   it('liczy regenerację po zabiciu z czasowego maksimum PŻ aktywnego w chwili zdarzenia', () => {
@@ -148,6 +149,7 @@ describe('regeneracja przez dodatkowe APPLY Smoczej Alchemii', () => {
     expect(recovered.mp).toBe(10 + Math.floor((fighter.maxMp + characterBonuses(fighter).maxMp) * 0.05));
     expect(recovered.battleLog.at(-1)?.kind).toBe('heal');
     expect(applyDragonSoulKillRecovery(fighter, now, () => 0.5)).toEqual(fighter);
+    expect(applyDragonSoulKillRecovery(fighter, now, () => Number.NaN)).toEqual(fighter);
   });
 });
 
@@ -927,6 +929,8 @@ describe('silnik walki i nagród', () => {
   it('bezpiecznie obsługuje niefinitywny wynik losowania Yang', () => {
     expect(rollYangReward(4, 6, () => Number.NaN)).toBe(4);
     expect(rollYangReward(4, 6, () => Number.POSITIVE_INFINITY)).toBe(4);
+    expect(rollYangReward(4, 6, () => -0.01)).toBe(4);
+    expect(rollYangReward(4, 6, () => 1)).toBe(4);
   });
 
   it('keeps Yang balances within the safe integer range for mob, boss and expedition rewards', () => {
@@ -2187,6 +2191,13 @@ describe('łączenie dropów w ekwipunku', () => {
     });
     expect(characterBonuses(reward.character).maxHp - characterBonuses(character()).maxHp).toBe(2000);
     expect(mobRaceDamageBonus(reward.character, { raceBonus: 'APPLY_ATTBONUS_UNDEAD' })).toBe(10);
+  });
+
+  it('nie zużywa Skrzyni Zwierzaka przy nieprawidłowym losowaniu', () => {
+    const initial = character({ inventory: [{ id: 'invalid-roll-chest', name: 'Skrzynia Zwierzaka', quantity: 2, source: 'game-balance' }] });
+    const result = openPetChest(initial, 'invalid-roll-chest', 1_000_000, () => Number.NaN);
+    expect(result.reward).toBeNull();
+    expect(result.character.inventory).toEqual(initial.inventory);
   });
 
   it('dodaje Skrzynię Zwierzaka do bonusów każdej wyprawy, a otwarcie ma 10% szansy na Boczusia', () => {
