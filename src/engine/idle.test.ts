@@ -2129,7 +2129,11 @@ describe('walki z bossami', () => {
   it('łączy dropy bossów po dokładnym VNUM i zachowuje grupy z limitem poziomu', () => {
     const numberedBoss = { ...boss, id: '591' };
     const [enriched] = enrichBossesWithDropTables([numberedBoss], [
-      { mobId: 591, type: 'drop', killDrop: null, entries: [{ itemVnum: 500, itemName: 'Przedmiot bossa', quantity: 1, chanceRaw: 400, extraRaw: [] }] },
+      { mobId: 591, type: 'drop', killDrop: null, entries: [
+        { itemVnum: 500, itemName: 'Przedmiot bossa', quantity: 1, chanceRaw: 400, extraRaw: [] },
+        { itemVnum: 70037, itemName: 'Księga Zapomnienia', quantity: 1, chanceRaw: 400, extraRaw: [] },
+        { itemVnum: 70039, itemName: 'Opaska Zapomnienia', quantity: 1, chanceRaw: 400, extraRaw: [] }
+      ] },
       { mobId: 591, type: 'kill', killDrop: 400, entries: [{ itemVnum: 501, itemName: 'Drop z zabicia', quantity: 1, chanceRaw: 25, extraRaw: [] }] },
       { mobId: 591, type: 'limit', killDrop: null, levelLimit: 75, entries: [{ itemVnum: 502, itemName: 'Drop od poziomu 75', quantity: 1, chanceRaw: 100, extraRaw: [] }] },
       { mobId: 592, type: 'drop', killDrop: null, entries: [{ itemVnum: 503, itemName: 'Inny boss', quantity: 1, chanceRaw: 400, extraRaw: [] }] },
