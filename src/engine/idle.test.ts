@@ -263,6 +263,27 @@ describe('aktywna Smocza Alchemia', () => {
     expect(enhanced.maxMp).toBe(baseline.maxMp + 1500 + Math.floor((baseline.maxMp + 1500) * 0.2));
   });
 
+
+  it('zwiększa obrażenia umiejętności i zwykłych ciosów z dodatkowych APPLY', () => {
+    const now = Date.now();
+    const target = mob({ hp: 10000, defense: 0, damageMin: 0, damageMax: 0, resistances: { magic: 50 }, drops: [] });
+    const skillAlchemy = { dailyResetAt: now + 60_000, dailyFragmentsExchanged: 0, activeUntil: now + 60_000, equippedStoneIds: { diamond: 'diamond' } };
+    const diamond = { id: 'diamond', name: 'Szlifowany Smoczy Diament', quantity: 1, source: 'server-proto' as const, vnum: 111000 };
+    const skillBase = character({ specializationId: 'black-magic', skillLevel: 1, attack: 0, magicAttack: 100, targetMob: target, inventory: [diamond], alchemy: skillAlchemy, combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } });
+    const skillBoosted = character({ specializationId: 'black-magic', skillLevel: 1, attack: 0, magicAttack: 100, targetMob: target, inventory: [{ ...diamond, dragonSoulAdditionalApplies: [{ type: 'SKILL_DAMAGE_BONUS', value: 15 }] }], alchemy: skillAlchemy, combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } });
+    const skillBaseResult = simulate(skillBase, 8, now + 8000);
+    const skillBoostedResult = simulate(skillBoosted, 8, now + 8000);
+    expect(skillBoostedResult.combatState.enemyHp).toBeLessThan(skillBaseResult.combatState.enemyHp);
+
+    const normalAlchemy = { ...skillAlchemy, equippedStoneIds: { ruby: 'ruby' } };
+    const ruby = { id: 'ruby', name: 'Szlifowany Smoczy Rubin', quantity: 1, source: 'server-proto' as const, vnum: 121000 };
+    const normalBase = character({ attack: 100, targetMob: target, inventory: [ruby], alchemy: normalAlchemy, combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 1000, skillClock: 0, respawn: 0 } });
+    const normalBoosted = character({ attack: 100, targetMob: target, inventory: [{ ...ruby, dragonSoulAdditionalApplies: [{ type: 'NORMAL_HIT_DAMAGE_BONUS', value: 15 }] }], alchemy: normalAlchemy, combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 1000, skillClock: 0, respawn: 0 } });
+    const normalBaseResult = simulate(normalBase, 2, now + 2000);
+    const normalBoostedResult = simulate(normalBoosted, 2, now + 2000);
+    expect(normalBoostedResult.combatState.enemyHp).toBeLessThan(normalBaseResult.combatState.enemyHp);
+  });
+
 });
 
 describe('stałe bonusy Biologa w walce', () => {
