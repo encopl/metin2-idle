@@ -338,3 +338,14 @@ Reguły znajdują się w `src/game/refineScrollDrops.ts` i są podłączone do n
 - **Pozostałe zwoje** (Yongin, Musina, Yagong i Błękitnego Smoka): losowa pula ze zwykłych mobów po osiągnięciu przez postać poziomu 50, a także z Metinów i bossów.
 
 Ponieważ nie podałeś jeszcze indywidualnych szans, na start przyjęto jawny, autorski rate Idle: 5% na jeden losowy zwój z puli danego źródła przy kwalifikującym się zabiciu. W obrębie puli każdy typ ma równą szansę wyboru. Wartość jest skoncentrowana w jednej stałej `REFINE_SCROLL_DROP_CHANCE`, aby późniejszy balans był prosty. To nie jest twierdzenie o oficjalnym dropie TMP4. Z `public/data/proto_items.json` potwierdzono m.in. Zwój Błogosławieństwa (25040), enum HYUNIRON_CHN / Magiczny Kamień (25041), Zwój Boga Smoków (39022), Zwój Wojny (39014), Podręcznik Kowala (39007) oraz Memo +4/+5 (70027/70028). Dropy tych wariantów zapisują rzeczywiste VNUM-y i nazwy z prototypu. W tym snapshotcie nie znaleziono przedmiotu z enumem BDRAGON=6, dlatego Zwój Błękitnego Smoka pozostaje wewnętrznym wpisem bez wymyślonego VNUM-u.
+
+
+## Audyt zgodności tabeli ulepszania
+
+Przed importem zewnętrznego `refine_table.txt` można wykonać raport porównujący identyfikatory receptur z `RefineSet` w `item_proto` oraz VNUM-y materiałów z katalogiem przedmiotów:
+
+```bash
+node scripts/validate-refine-proto.mjs ./refine_table.txt ./public/data/proto_items.json
+```
+
+Audyt jest tylko do odczytu. Wypisuje brakujące receptury, dodatkowe/osierocone zestawy, brakujące VNUM-y materiałów, duplikaty i błędne linie. Zgodność identyfikatorów nie dowodzi zgodności wersji serwera ani poprawności kosztów i szans; raport nie aktywuje ulepszania i nie zmienia `refine_recipes.json`.
