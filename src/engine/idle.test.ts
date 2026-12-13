@@ -2750,8 +2750,8 @@ describe('hunt target advisor', () => {
     const reduced = rankHuntTargets(character({
       level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200,
       equipment: {
-        armor: {
-          vnum: 12, name: 'Pancerz ochronny', slot: 'armor',
+        body: {
+          vnum: 12, name: 'Pancerz ochronny', slot: 'body',
           applies: [{ type: 'APPLY_NORMAL_HIT_DEFEND_BONUS', value: 50 }], values: []
         }
       }
