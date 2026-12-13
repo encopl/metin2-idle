@@ -64,3 +64,31 @@ test('unresolved and unsupported source rows remain visible but are not executab
   assert.ok(drops.records.some(group => group.type === 'limit'));
   assert.ok(drops.records.some(group => group.type === null));
 });
+
+const bosses = read('../public/data/bosses.json');
+const bossGroups = new Map();
+for (const group of drops.records) {
+  if (!Number.isSafeInteger(group.mobId) || (group.type !== 'drop' && group.type !== 'kill')) continue;
+  const list = bossGroups.get(group.mobId) ?? [];
+  list.push(group);
+  bossGroups.set(group.mobId, list);
+}
+const bossRows = bosses.map(boss => ({ boss, groups: bossGroups.get(Number(boss.id)) ?? [] }));
+const bossesWithActiveDrops = bossRows.filter(row => row.groups.some(group => group.entries?.length));
+const activeBossGroups = bossRows.flatMap(row => row.groups).filter(group => group.entries?.length);
+
+test('boss drop joins stay exact-VNUM and every reward item exists in item_proto', () => {
+  assert.equal(bosses.length, 626);
+  assert.equal(bossRows.reduce((sum, row) => sum + row.groups.length, 0), 54);
+  assert.equal(bossesWithActiveDrops.length, 43);
+  assert.equal(activeBossGroups.length, 54);
+  assert.equal(countEntries(activeBossGroups), 882);
+  for (const row of bossRows) {
+    assert.ok(mobIds.has(Number(row.boss.id)), `boss VNUM missing from mob_proto: ${row.boss.id}`);
+    for (const group of row.groups) {
+      for (const entry of group.entries ?? []) {
+        assert.ok(itemIds.has(entry.itemVnum), `boss ${row.boss.id} references missing item VNUM ${entry.itemVnum}`);
+      }
+    }
+  }
+});
