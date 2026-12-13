@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
 import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, startBossFight } from './bosses';
-import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, combatChanceAfterResistance, rollDropGroups, rollMobDrops, rollYangReward, simulate, startExpedition, elapsedSimulationSeconds, expeditionRewards, applyExpeditionBonusReward, openPetChest, applyDragonSoulSteal, applyDragonSoulKillRecovery, IDLE_BALANCE } from './idle';
+import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, combatChanceAfterResistance, rollDropGroups, rollMobDrops, rollYangReward, simulate, startExpedition, elapsedSimulationSeconds, expeditionRewards, applyExpeditionBonusReward, openPetChest, applyDragonSoulSteal, applyDragonSoulKillRecovery, grantExp, IDLE_BALANCE } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { emptyBiologistSave } from '../game/biologist';
 import { activeDragonSoulBonuses, emptyAlchemySave, equipDragonSoul, BOSS_COR_DRACONIS_NAME } from '../game/alchemy';
@@ -932,6 +932,18 @@ describe('silnik walki i nagród', () => {
     expect(result.dropped).toContainEqual(expect.objectContaining({ vnum: 50255, name: 'Cor Draconis (surowe)', quantity: 1 }));
     expect(result.inventory.filter(item => item.vnum === 30270)).toHaveLength(0);
     expect(result.inventory).toContainEqual(expect.objectContaining({ vnum: 50255, quantity: 1 }));
+  });
+
+  it('automatycznie zamienia zgromadzone odłamki dokładnie przy awansie na poziom 30', () => {
+    const now = 60_000;
+    const fragments = [{ id: 'stored-fragments', name: 'Odłamek Smocz. Kamienia', quantity: 25, source: 'server-proto' as const, vnum: 30270 }];
+    const level29 = character({ level: 29, exp: 80 + 29 * 45 - 1, inventory: fragments });
+    const result = grantExp(level29, 1, now);
+    expect(result.level).toBe(30);
+    expect(result.inventory.filter(item => item.vnum === 30270)).toHaveLength(1);
+    expect(result.inventory.find(item => item.vnum === 30270)?.quantity).toBe(5);
+    expect(result.inventory.filter(item => item.vnum === 50255)).toHaveLength(2);
+    expect(result.battleLog.some(event => event.text.includes('automatycznie utworzono 2 Cor Draconis'))).toBe(true);
   });
 
   it('obsługuje grupy limit z poziomem wymaganym i szansą źródłową', () => {
