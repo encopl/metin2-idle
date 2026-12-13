@@ -1189,7 +1189,11 @@ describe('walki z bossami', () => {
     const mobResult = simulate(mobFighter, 3, now);
     expect(mobResult.hp).toBe(1_000);
 
-    const targetBoss = { ...boss, hp: 18_000, attack_min: 0, attack_max: 0 };
+    const targetBoss: BossRecord = {
+      id: 'temporary-hp-boss', name: 'Boss testowy', level: 10, hp: 18_000,
+      attack_min: 0, attack_max: 0, defense: 0, exp: 10, yang: 5,
+      source: { url: 'https://example.invalid/wiki', page_id: null }
+    };
     const bossFighter = startBossFight(character({ hp: 1_100, maxHp: 1_000, attack: 0, timedExpeditionBuffs: [timedBuff] }), targetBoss, 1_000);
     const bossResult = simulateBossFight(bossFighter, targetBoss, 3, now);
     expect(bossResult.hp).toBeLessThanOrEqual(1_000);
