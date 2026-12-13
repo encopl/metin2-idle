@@ -315,10 +315,13 @@ export function rankHuntTargets(
     const estimatedKillSeconds = netDamagePerSecond > 0
       ? mob.hp! / netDamagePerSecond
       : Number.MAX_SAFE_INTEGER;
-    const magic = String(mob.battleType ?? '').toUpperCase() === 'MAGIC';
+    const battleType = String(mob.battleType ?? 'MELEE').toUpperCase();
+    const specialEnemy = battleType === 'SPECIAL';
+    const magic = battleType === 'MAGIC';
     const incomingDefense = magic ? character.magicDefense + bonuses.magicDefense : character.defense + bonuses.defense;
-    const incomingPerHit = Math.max(1, (mob.damageMin! + mob.damageMax!) / 2 - incomingDefense);
-    const estimatedSurvivalSeconds = playerHp / (incomingPerHit / 3);
+    const incomingPerHit = specialEnemy ? 0 : Math.max(1, (mob.damageMin! + mob.damageMax!) / 2 - incomingDefense);
+    const incomingPerSecond = incomingPerHit / IDLE_BALANCE.enemyAttackEvery;
+    const estimatedSurvivalSeconds = incomingPerSecond > 0 ? playerHp / incomingPerSecond : Number.MAX_SAFE_INTEGER;
     const sustainable = estimatedKillSeconds <= estimatedSurvivalSeconds;
     // Ordinary mobs are replaced immediately after a kill; player respawn time is not part of this cycle.
     const cycleSeconds = estimatedKillSeconds;
