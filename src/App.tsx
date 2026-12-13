@@ -11,7 +11,7 @@ import { masteryFromBookSuccesses, masteryFromSpiritStoneSuccesses, SKILL_BOOK_S
 import { initialStatus, type StatusKey, STATUS_LIMIT } from './game/status';
 import { companionForId, COMPANIONS, PET_CHEST_TOTAL_DROP_CHANCE } from './game/companions';
 import { hasRefinePath, refineStep } from './game/refinement';
-import { attemptImportedRefinement, consumeRefineMaterials, findRefineRecipe, hasUniqueInventoryIds, loadRefineRecipes, type RefineRecipe } from './game/refineRecipes';
+import { attemptImportedRefinement, consumeRefineMaterials, copyRefinementMetadata, findRefineRecipe, hasUniqueInventoryIds, loadRefineRecipes, type RefineRecipe } from './game/refineRecipes';
 import { attemptScrollRefinement, refineScrollKindFromProto } from './game/refineScrollUsage';
 import { resolveRefineScrollRule } from './game/refineScrolls';
 import { addInventoryItem, addInventoryUnitSafely } from './game/inventory';
@@ -373,8 +373,7 @@ export default function App() {
         inventory = addInventoryUnitSafely(inventory, {
           id: '', name: nextProto.name ?? `Przedmiot ${nextProto.id}`, quantity: 1,
           source: 'server-proto', vnum: nextProto.id, refineLevel: level + 1,
-          ...(entry.expiresAt !== undefined ? { expiresAt: entry.expiresAt } : {}),
-          ...(entry.dragonSoulAdditionalApplies?.length ? { dragonSoulAdditionalApplies: entry.dragonSoulAdditionalApplies.map(apply => ({ ...apply })) } : {})
+          ...copyRefinementMetadata(entry)
         }, { stackable: false });
       }
       message = result.success
