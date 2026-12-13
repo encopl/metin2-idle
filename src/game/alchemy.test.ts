@@ -158,8 +158,17 @@ describe('Dragon Soul alchemy', () => {
     expect(one[0]).toEqual({ type: 'ATT_BONUS', value: 300 });
     const manyRolls = [0.99, 0, 0, 0];
     const two = rollDragonSoulAdditionalApplies('onyx', 4, () => manyRolls.shift() ?? 0);
-    expect(two).toHaveLength(3);
-    expect(new Set(two.map(apply => apply.type)).size).toBe(3);
+    expect(two).toEqual(DRAGON_SOUL_ADDITIONAL_APPLIES.onyx);
+    for (const type of ['diamond', 'ruby', 'jade', 'sapphire', 'garnet', 'onyx'] as const) {
+      expect(rollDragonSoulAdditionalApplies(type, 4, () => 0)).toEqual(DRAGON_SOUL_ADDITIONAL_APPLIES[type]);
+    }
+  });
+
+  it('gives every legendary stone the complete canonical bonus set for its type', async () => {
+    const { DRAGON_SOUL_ADDITIONAL_APPLIES, dragonSoulAdditionalAppliesForStone } = await import('./alchemy');
+    for (const type of ['diamond', 'ruby', 'jade', 'sapphire', 'garnet', 'onyx'] as const) {
+      expect(dragonSoulAdditionalAppliesForStone(type, 4, [{ type: 'BLOCK', value: 1 }])).toEqual(DRAGON_SOUL_ADDITIONAL_APPLIES[type]);
+    }
   });
 
   it('scales primary bonuses with Dragon Stone grade', () => {
