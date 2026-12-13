@@ -103,7 +103,7 @@ export function executeRefinementService(input: RefinementServiceExecutionInput)
       !Number.isSafeInteger(resultVnum) || resultVnum <= 0 ||
       !Number.isSafeInteger(targetLevel) || targetLevel < 0 ||
       !['destroy', 'preserve', 'downgrade'].includes(failurePolicy) ||
-      (failurePolicy === 'downgrade' && (!Number.isSafeInteger(downgradeVnum) || (downgradeVnum ?? 0) <= 0))) {
+      (failurePolicy === 'downgrade' && (targetLevel < 1 || !Number.isSafeInteger(downgradeVnum) || (downgradeVnum ?? 0) <= 0))) {
     return { ok: false, reason: 'Nieprawidłowe dane transakcji ulepszania.' };
   }
   if (yang < quote.yangCost) return { ok: false, reason: 'Brakuje Yang. Potrzeba ' + quote.yangCost.toLocaleString('pl-PL') + '.' };
