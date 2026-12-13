@@ -1284,6 +1284,15 @@ describe('walki z bossami', () => {
     source: { url: 'https://example.invalid/wiki', page_id: null }
   };
 
+  it('przenosi regenCycle i regenPercent z dokładnego VNUM mob_proto do rekordu bossa', () => {
+    const sourceBoss = { ...boss, id: '591' };
+    const [enriched] = enrichBossesWithProto([sourceBoss], [{
+      id: 591, battleType: 'MELEE', resistances: {}, enchant: null,
+      regenCycle: 29, regenPercent: 32
+    }]);
+    expect(enriched).toMatchObject({ regenCycle: 29, regenPercent: 32, battleType: 'MELEE' });
+  });
+
   it('regeneruje HP bossa według regenCycle i regenPercent z mob_proto', () => {
     const now = 100_000;
     const regeneratingBoss = { ...boss, hp: 100, attack_min: 0, attack_max: 0, regenCycle: 2, regenPercent: 10 };
