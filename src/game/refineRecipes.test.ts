@@ -94,6 +94,19 @@ describe('rozliczanie receptury źródłowej', () => {
     expect(inventory[2].quantity).toBe(2);
   });
 
+  it('nie zużywa czasowych ani zmodyfikowanych bonusami przedmiotów jako materiałów', () => {
+    const inventory = [
+      { id: 'timed', vnum: 200, quantity: 5, expiresAt: 123456 },
+      { id: 'modified', vnum: 200, quantity: 5, dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 10 }] },
+      { id: 'ordinary', vnum: 200, quantity: 2 }
+    ];
+    expect(consumeRefineMaterials(inventory, [{ vnum: 200, quantity: 2 }])).toEqual([
+      inventory[0], inventory[1]
+    ]);
+    expect(consumeRefineMaterials(inventory, [{ vnum: 200, quantity: 3 }])).toBeNull();
+    expect(inventory.map(item => item.quantity)).toEqual([5, 5, 2]);
+  });
+
   it('odrzuca nieprawidłowy poziom ulepszenia wpisu ekwipunku', () => {
     expect(consumeRefineMaterials([{ id: 'bad', vnum: 200, quantity: 1, refineLevel: -1 }], [{ vnum: 200, quantity: 1 }])).toBeNull();
   });
