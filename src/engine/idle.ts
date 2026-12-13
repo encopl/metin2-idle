@@ -406,7 +406,9 @@ function resolveMobDefeat(
 }
 
 export function simulate(character: CharacterSave, elapsedSeconds: number, now = Date.now()): CharacterSave {
-  const seconds = Math.max(0, Math.min(Math.floor(elapsedSeconds), IDLE_BALANCE.offlineCapSeconds));
+  const seconds = Number.isFinite(elapsedSeconds)
+    ? Math.max(0, Math.min(Math.floor(elapsedSeconds), IDLE_BALANCE.offlineCapSeconds))
+    : 0;
   let c: CharacterSave = { ...character, battleLog: [...character.battleLog], inventory: character.inventory.filter(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM || item.expiresAt === undefined || item.expiresAt > now || dragonSoulStoneForVnum(item.vnum) !== null) };
   const migratedFragments = autoConvertDragonSoulFragments(c.inventory, c.alchemy, c.level, now);
   if (migratedFragments.corCreated > 0) {
@@ -619,13 +621,17 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
   c.combatState = state;
   if (!c.activeBossFight) c.lastSimulatedAt = now;
   if (offline && seconds > 0) {
-    c.totalOfflineSeconds += seconds;
+    const previousOfflineSeconds = Number.isSafeInteger(c.totalOfflineSeconds) ? Math.max(0, c.totalOfflineSeconds) : 0;
+    c.totalOfflineSeconds = Math.min(Number.MAX_SAFE_INTEGER, previousOfflineSeconds + seconds);
     c.battleLog = addLog(c.battleLog, `Rozliczono ${formatDuration(seconds)} postępu offline.`, 'info', now);
   }
   return c;
 }
 export function grantExp(c: CharacterSave, amount: number, at: number): CharacterSave {
-  let next = { ...c, exp: c.exp + amount };
+  const currentExp = Number.isSafeInteger(c.exp) ? Math.max(0, c.exp) : 0;
+  const safeAmount = Number.isSafeInteger(amount) ? Math.max(0, amount) : 0;
+  const safeLevel = Number.isSafeInteger(c.level) && c.level >= 1 ? c.level : 1;
+  let next = { ...c, level: safeLevel, exp: Math.min(Number.MAX_SAFE_INTEGER, currentExp + safeAmount) };
   const previousLevel = next.level;
   while (next.exp >= expNeeded(next.level)) {
     next.exp -= expNeeded(next.level); next.level++; next.skillPoints = Math.min(119, next.skillPoints + 1);
