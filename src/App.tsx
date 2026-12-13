@@ -19,6 +19,7 @@ import { biologistCooldownLeft, emptyBiologistSave, turnInBiologistItem } from '
 import { dragonSoulBonusValue, DRAGON_SOUL_FRAGMENT_VNUM, DRAGON_SOUL_TYPES, emptyAlchemySave, equipDragonSoul, openRawCor, openBossCor, BOSS_COR_DRACONIS_NAME, RAW_COR_DRACONIS_VNUM, normalizeAlchemySave, unequipDragonSoul } from './game/alchemy';
 import { BIOLOGIST_TASKS } from './game/biologistTasks';
 import { abandonHuntContract as abandonHuntContractSave, acceptHuntContract as acceptHuntContractSave, buildHuntContracts, type HuntContract } from './game/huntQuests';
+import { CAMPAIGN_CHAPTERS, currentCampaignChapter, emptyCampaignSave } from './game/campaign';
 import { dragonSoulAdditionalAppliesForStone } from './game/dragonSoulApplies';
 import { dragonSoulStoneForVnum, refineDragonSoulGrade, refineDragonSoulStep, refineDragonSoulStrength, canRefineDragonSoulStrength, DRAGON_SOUL_GRADE_REFINE_RULES, DRAGON_SOUL_STEP_REFINE_RULES, DRAGON_SOUL_STRENGTH_MATERIALS } from './game/dragonSoulAlchemy';
 
@@ -237,7 +238,7 @@ export default function App() {
     if (!name.trim()) { setMessage('Wpisz nazwę postaci.'); return; }
     const nowMs = Date.now();
     const startingStatus = initialStatus(classId);
-    const next: CharacterSave = { id: crypto.randomUUID(), name: name.trim(), classId, specializationId: specId, level: 1, exp: 0, skillPoints: 0, skillLevel: 0, skillMastery: 'basic', skillBookSuccesses: 0, skillStoneSuccesses: 0, skillNextBookAt: 0, skillProgress: {}, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), hp: 100 + specializationBonuses({ specializationId: specId }).maxHp + startingStatus.vit * 40, maxHp: 100, mp: 105 + startingStatus.int * 20, maxMp: 105, status: startingStatus, statusPoints: 0, attack: 12, defense: 3, magicAttack: 2, magicDefense: 1, yang: 0, kills: 0, lastSimulatedAt: nowMs, totalOfflineSeconds: 0, battleLog: [{ at: new Date().toISOString(), text: 'Wyruszasz na trening. To autorski obszar testowy, nie lokacja z Wiki.', kind: 'info' }], huntQuests: { active: null, completedIds: [] }, alchemy: emptyAlchemySave(nowMs), inventory: [{ id: 'starter-weapon', name: classId === 'ninja' ? 'Sztylet+0' : classId === 'shaman' ? 'Wachlarz+0' : 'Miecz+0', quantity: 1, source: 'server-proto', vnum: classId === 'ninja' ? 1000 : classId === 'shaman' ? 7000 : 10 }], equipment: {}, expedition: null, autoCombat: true, bossCooldowns: {}, activeBossFight: null, targetMob: null, combatState: { enemyHp: 47, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } };
+    const next: CharacterSave = { id: crypto.randomUUID(), name: name.trim(), classId, specializationId: specId, level: 1, exp: 0, skillPoints: 0, skillLevel: 0, skillMastery: 'basic', skillBookSuccesses: 0, skillStoneSuccesses: 0, skillNextBookAt: 0, skillProgress: {}, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), hp: 100 + specializationBonuses({ specializationId: specId }).maxHp + startingStatus.vit * 40, maxHp: 100, mp: 105 + startingStatus.int * 20, maxMp: 105, status: startingStatus, statusPoints: 0, attack: 12, defense: 3, magicAttack: 2, magicDefense: 1, yang: 0, kills: 0, lastSimulatedAt: nowMs, totalOfflineSeconds: 0, battleLog: [{ at: new Date().toISOString(), text: 'Wyruszasz na trening. To autorski obszar testowy, nie lokacja z Wiki.', kind: 'info' }], huntQuests: { active: null, completedIds: [] }, campaign: emptyCampaignSave(), alchemy: emptyAlchemySave(nowMs), inventory: [{ id: 'starter-weapon', name: classId === 'ninja' ? 'Sztylet+0' : classId === 'shaman' ? 'Wachlarz+0' : 'Miecz+0', quantity: 1, source: 'server-proto', vnum: classId === 'ninja' ? 1000 : classId === 'shaman' ? 7000 : 10 }], equipment: {}, expedition: null, autoCombat: true, bossCooldowns: {}, activeBossFight: null, targetMob: null, combatState: { enemyHp: 47, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } };
     await saveCharacter(next); setCharacter(next); setMessage('Postać utworzona. Auto Combat jest aktywny!');
   }
   async function handleImport(file?: File) {
@@ -885,6 +886,23 @@ export default function App() {
         </section>;
       })()}
       {tab==='questy' && <>
+        <section className="panel">
+          <div className="section-kicker">KAMPANIA FABULARNA · AUTORSKA ŚCIEŻKA POSTĘPU</div><h2>Droga bohatera</h2>
+          <p className="muted">Rozdziały kampanii odblokowują się wraz z poziomem postaci. Każde zwycięstwo w walce przybliża Cię do ukończenia bieżącego rozdziału. Postęp jest zapisywany i nagradzany EXP oraz Yang.</p>
+          {(() => {
+            const save = character.campaign ?? emptyCampaignSave();
+            const chapter = currentCampaignChapter(save, character.level);
+            const nextLocked = CAMPAIGN_CHAPTERS.find(row => !save.completedChapterIds.includes(row.id) && character.level < row.levelRequired);
+            return <>
+              {chapter ? <div className="boss-row"><div><strong>📖 {chapter.title}</strong><small>{chapter.description}</small><small>Wymagany poziom: {chapter.levelRequired} · Pokonaj przeciwników: {save.activeChapterId === chapter.id ? save.progress : 0}/{chapter.requiredKills}</small><div className="mini-track"><i style={{width:`${Math.min(100,(save.activeChapterId === chapter.id ? save.progress : 0)/chapter.requiredKills*100)}%`}} /></div><small>Nagroda: +{fmt(chapter.rewardExp)} EXP · +{fmt(chapter.rewardYang)} Yang</small></div><span className="status-pill live">W TOKU</span></div>
+              : nextLocked ? <div className="empty-state"><strong>Następny rozdział: {nextLocked.title}</strong><p>Wymagany poziom {nextLocked.levelRequired}. Aktualny poziom: {character.level}.</p></div>
+              : <div className="empty-state"><strong>Ukończono wszystkie dostępne rozdziały kampanii.</strong><p>Kolejne rozdziały zostaną dodane w dalszym rozwoju świata.</p></div>}
+              <div className="stat-grid"><div><small>UKOŃCZONE ROZDZIAŁY</small><strong>{save.completedChapterIds.length}/{CAMPAIGN_CHAPTERS.length}</strong></div><div><small>POSTĘP KAMPANII</small><strong>{Math.floor(save.completedChapterIds.reduce((sum,id)=>sum+(CAMPAIGN_CHAPTERS.find(row=>row.id===id)?.requiredKills ?? 0),0)).toLocaleString('pl-PL')} / {CAMPAIGN_CHAPTERS.reduce((sum,row)=>sum+row.requiredKills,0)}</strong></div><div><small>POZIOM POSTACI</small><strong>{character.level}</strong></div></div>
+              <div className="section-kicker spaced">DZIENNIK KAMPANII</div>
+              {CAMPAIGN_CHAPTERS.map(row => <div className="log-entry" key={row.id}>{save.completedChapterIds.includes(row.id) ? '✓' : chapter?.id === row.id ? '◉' : '🔒'} {row.title} · poziom {row.levelRequired} · {save.completedChapterIds.includes(row.id) ? 'ukończono' : chapter?.id === row.id ? `${save.activeChapterId === row.id ? save.progress : 0}/${row.requiredKills}` : 'zablokowano'}</div>)}
+            </>;
+          })()}
+        </section>
         <section className="panel">
           <div className="section-kicker">TABLICA ZLECEŃ · AUTORSKI SYSTEM IDLE</div><h2>Polowania</h2>
           <p className="muted">Przyjmuj kontrakty na potwory z aktualnego prototypu. Postać automatycznie poluje na wskazany cel, a każde zwycięstwo nad właściwym potworem zwiększa postęp. Nagroda EXP i Yang jest przyznawana automatycznie po wykonaniu zlecenia.</p>
