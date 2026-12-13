@@ -698,7 +698,7 @@ export function applyExpeditionBonusReward(c: CharacterSave, expedition: Expedit
   }
   if (!selected.vnum) {
     const inventory = c.inventory.map(item => ({ ...item }));
-    const existing = inventory.find(item => item.name === selected.name && !item.vnum);
+    const existing = inventory.find(item => item.name === selected.name && !item.vnum && Number.isSafeInteger(item.quantity) && item.quantity > 0 && item.quantity < Number.MAX_SAFE_INTEGER);
     if (existing) existing.quantity += 1;
     else inventory.push({ id: crypto.randomUUID(), name: selected.name, quantity: 1, source: selected.source ?? 'game-balance' });
     return { character: { ...c, inventory }, reward: selected.name };
@@ -706,7 +706,7 @@ export function applyExpeditionBonusReward(c: CharacterSave, expedition: Expedit
   const inventory = c.inventory.map(item => ({ ...item }));
   const isDragonSoulStone = selected.vnum >= 110000 && selected.vnum <= 164499;
   const expiresAt = undefined;
-  const existing = isDragonSoulStone ? undefined : inventory.find(item => item.vnum === selected.vnum && (item.refineLevel ?? 0) === 0 && item.expiresAt === expiresAt);
+  const existing = isDragonSoulStone ? undefined : inventory.find(item => item.vnum === selected.vnum && (item.refineLevel ?? 0) === 0 && item.expiresAt === expiresAt && Number.isSafeInteger(item.quantity) && item.quantity > 0 && item.quantity < Number.MAX_SAFE_INTEGER);
   if (existing) existing.quantity += 1;
   else inventory.push({ id: crypto.randomUUID(), name: selected.name, quantity: 1, source: 'server-proto', vnum: selected.vnum, ...(expiresAt ? { expiresAt } : {}) });
   if (selected.vnum === DRAGON_SOUL_FRAGMENT_VNUM) {
