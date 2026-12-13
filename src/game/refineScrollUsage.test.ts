@@ -134,3 +134,41 @@ describe('używanie zwojów ulepszania', () => {
     expect(attemptScrollRefinement({ inventory: memoInventory, targetEntryId: 'target', scrollEntryId: 'scroll', protoItems, scrollProto: { id: 70027, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [5, 4] }, recipe, roll: 1, yang: 2000 })).toMatchObject({ ok: false, reason: 'Poziom przedmiotu nie pasuje do zwoju absorpcji.' });
   });
 });
+
+
+describe('metadane przedmiotu po ulepszaniu zwojem', () => {
+  const args = {
+    inventory, targetEntryId: 'target', scrollEntryId: 'scroll', protoItems,
+    scrollProto: { id: 25040, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [0] },
+    recipe, roll: 1, yang: 2_000, now: 1_000
+  };
+
+  it('przenosi termin ważności i dodatkowe bonusy na ulepszony przedmiot', () => {
+    const applies = [{ type: 'BLOCK', value: 5 }];
+    const protectedTarget = { ...inventory[0], expiresAt: 50_000, dragonSoulAdditionalApplies: applies };
+    const result = attemptScrollRefinement({ ...args, inventory: [protectedTarget, ...inventory.slice(1)] });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const output = result.inventory.find(item => item.vnum === 101 && item.refineLevel === 2);
+    expect(output).toMatchObject({ expiresAt: 50_000, dragonSoulAdditionalApplies: applies });
+  });
+
+  it('odrzuca wygasły cel lub zwój bez pobierania kosztów', () => {
+    const expiredTarget = { ...inventory[0], expiresAt: 500 };
+    const targetResult = attemptScrollRefinement({ ...args, inventory: [expiredTarget, ...inventory.slice(1)] });
+    expect(targetResult).toMatchObject({ ok: false, reason: 'Przedmiot lub zwój wygasł.' });
+
+    const expiredScroll = { ...inventory[1], expiresAt: 500 };
+    const scrollResult = attemptScrollRefinement({ ...args, inventory: [inventory[0], expiredScroll, inventory[2]] });
+    expect(scrollResult).toMatchObject({ ok: false, reason: 'Przedmiot lub zwój wygasł.' });
+  });
+
+  it('nie scala wyniku z pełnym lub zmodyfikowanym stosem o innych metadanych', () => {
+    const modified = { id: 'modified-result', name: 'Miecz +2', quantity: 3, source: 'server-proto' as const, vnum: 101, refineLevel: 2, dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 5 }] };
+    const result = attemptScrollRefinement({ ...args, inventory: [...inventory, modified] });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.inventory.find(item => item.id === 'modified-result')?.quantity).toBe(3);
+    expect(result.inventory.filter(item => item.vnum === 101 && item.refineLevel === 2)).toHaveLength(2);
+  });
+});
