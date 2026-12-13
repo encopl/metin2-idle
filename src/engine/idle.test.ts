@@ -1182,6 +1182,22 @@ describe('walki z bossami', () => {
     expect(bossElementResistance(geared, { ...boss, element: 'wind' })).toBe(75);
   });
 
+  it('uwzględnia czas trwania bonusów wypraw i zwierzaków według czasu symulacji', () => {
+    const activeAt = 2_000;
+    const buffs = [
+      { id: 'active', name: 'Aktywny', expiresAt: 3_000, maxHp: 0, monsterDamagePercent: 10 },
+      { id: 'expired', name: 'Wygasły', expiresAt: 1_000, maxHp: 0, monsterDamagePercent: 50 }
+    ];
+    const fighter = character({ timedExpeditionBuffs: buffs });
+    const target = mob({ raceBonus: 'APPLY_ATTBONUS_UNDEAD' });
+    const targetBoss = { ...boss, raceBonus: 'APPLY_ATTBONUS_UNDEAD' as const };
+
+    expect(mobRaceDamageBonus(fighter, target, activeAt)).toBe(10);
+    expect(mobRaceDamageBonus(fighter, target, 4_000)).toBe(0);
+    expect(bossRaceDamageBonus(fighter, targetBoss, activeAt)).toBe(10);
+    expect(bossRaceDamageBonus(fighter, targetBoss, 4_000)).toBe(0);
+  });
+
   it('rzeczywiście zwiększa obrażenia w symulacji walki z bossem po założeniu bonusu rasowego', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.99);
     const target = { ...boss, hp: 18000, attack_min: 0, attack_max: 0, raceBonus: 'APPLY_ATTBONUS_UNDEAD' as const };
