@@ -138,11 +138,21 @@ const enemyFor = (level: number, target?: MobCombatTarget | null) => target ? ({
 });
 
 export function rollYangReward(min: number, max: number, random = Math.random): number {
-  const lower = Number.isFinite(min) ? Math.max(0, Math.ceil(min)) : 0;
-  const upper = Number.isFinite(max) ? Math.max(lower, Math.floor(max)) : lower;
+  const lower = Number.isFinite(min) ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.ceil(min))) : 0;
+  const upper = Number.isFinite(max) ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(lower, Math.floor(max))) : lower;
   const rawRoll = random();
   const normalizedRoll = Number.isFinite(rawRoll) ? Math.min(0.999999999999, Math.max(0, rawRoll)) : 0;
-  return lower + Math.floor(normalizedRoll * (upper - lower + 1));
+  // Game data uses small integer ranges; reject an unsafe range width rather than
+  // silently producing imprecise Yang values for malformed imported records.
+  const range = upper - lower + 1;
+  if (!Number.isSafeInteger(lower) || !Number.isSafeInteger(upper) || !Number.isSafeInteger(range)) return lower;
+  return lower + Math.floor(normalizedRoll * range);
+}
+
+export function addYangReward(currentYang: number, rewardYang: number): number {
+  const current = Number.isSafeInteger(currentYang) ? Math.max(0, currentYang) : 0;
+  const reward = Number.isSafeInteger(rewardYang) ? Math.max(0, rewardYang) : 0;
+  return Math.min(Number.MAX_SAFE_INTEGER, current + reward);
 }
 export function equipmentBonuses(c: CharacterSave) {
   const result = { attack: 0, defense: 0, maxHp: 0, maxMp: 0, magicAttack: 0, magicDefense: 0, dodge: 0, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0 };
@@ -349,7 +359,7 @@ function resolveMobDefeat(
   c.kills++;
   c = applyDragonSoulKillRecovery(c, at);
   const yangReward = rollYangReward(enemy.yangMin, enemy.yangMax);
-  c.yang = Math.max(0, c.yang + yangReward);
+  c.yang = addYangReward(c.yang, yangReward);
   const levelGap = c.targetMob?.level == null ? null : c.level - c.targetMob.level;
   const overleveled = levelGap !== null && levelGap >= 16;
   if (overleveled) {
