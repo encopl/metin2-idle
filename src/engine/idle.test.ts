@@ -1355,6 +1355,16 @@ describe('łączenie dropów w ekwipunku', () => {
     const certificate = applyExpeditionBonusReward(character(), hunt, now, () => huntRolls.shift() ?? 0.99);
     expect(certificate.reward).toBe('Certyfikat Tugyisa');
     expect(certificate.character.inventory).toContainEqual(expect.objectContaining({ vnum: 30166, quantity: 1 }));
+
+    const forestRolls = [0, 0.67];
+    const branch = applyExpeditionBonusReward(character(), exploration, now, () => forestRolls.shift() ?? 0.99);
+    expect(branch.reward).toBe('Czerw. Konar Duchodrzewa');
+    expect(branch.character.inventory).toContainEqual(expect.objectContaining({ vnum: 30167, quantity: 1 }));
+
+    const bossRolls = [0, 0.625];
+    const note = applyExpeditionBonusReward(character(), hunt, now, () => bossRolls.shift() ?? 0.99);
+    expect(note.reward).toBe('Notatka Przywódcy');
+    expect(note.character.inventory).toContainEqual(expect.objectContaining({ vnum: 30168, quantity: 1 }));
   });
 
   it('rzadki bonus łowcy trwa siedem dni i daje 2000 PŻ oraz 10 procent na potwory', () => {
