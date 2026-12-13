@@ -632,7 +632,7 @@ export default function App() {
     }, mob);
     let accepted = false;
     const next = await updateCharacter(current => {
-      const sideQuests = acceptSideQuestSave(current.sideQuests, questId, current.level);
+      const sideQuests = acceptSideQuestSave(current.sideQuests, questId, current.level, current.storyQuests?.decisions ?? {});
       if (!sideQuests) return current;
       accepted = true;
       return {
@@ -1020,7 +1020,7 @@ export default function App() {
           {(() => {
             const save = character.sideQuests ?? emptySideQuestSave();
             const active = SIDE_QUESTS.find(row => row.id === save.activeQuestId);
-            const next = currentSideQuest(save, character.level);
+            const next = currentSideQuest(save, character.level, character.storyQuests?.decisions ?? {});
             const latestCompleted = [...SIDE_QUESTS].reverse().find(row => save.completedIds.includes(row.id));
             return <>
               {active ? <div className="story-card">
@@ -1039,7 +1039,7 @@ export default function App() {
                 <button className="primary-button" onClick={()=>void acceptSideQuestFromJournal(next.id)}>Przyjmij zadanie poboczne</button>
               </div> : <div className="empty-state"><strong>Na razie nie ma nowego wątku</strong><p>Ukończ aktywne łańcuchy i osiągnij wymagany poziom, aby odkryć kolejne historie.</p></div>}
               {latestCompleted ? <div className="story-note"><strong>Ostatni zapis w kronice · {latestCompleted.title}</strong><p>{latestCompleted.conclusion}</p></div> : null}
-              <div className="stat-grid"><div><small>WYKONANE</small><strong>{save.completedIds.length}/{SIDE_QUESTS.length}</strong></div><div><small>ŁAŃCUCHY</small><strong>{new Set(save.completedIds.map(id=>SIDE_QUESTS.find(row=>row.id===id)?.chain).filter(Boolean)).size}/4</strong></div><div><small>AKTYWNE</small><strong>{active ? '1' : '0'}</strong></div></div>
+              <div className="stat-grid"><div><small>WYKONANE</small><strong>{save.completedIds.length}/{SIDE_QUESTS.length}</strong></div><div><small>ŁAŃCUCHY</small><strong>{new Set(save.completedIds.map(id=>SIDE_QUESTS.find(row=>row.id===id)?.chain).filter(Boolean)).size}/5</strong></div><div><small>AKTYWNE</small><strong>{active ? '1' : '0'}</strong></div></div>
               <div className="section-kicker spaced">DZIENNIK WĄTKÓW</div>
               {Array.from(new Set(SIDE_QUESTS.map(row=>row.chain))).map(chain=> {
                 const rows = SIDE_QUESTS.filter(row=>row.chain===chain);
@@ -1047,7 +1047,7 @@ export default function App() {
                 return <div className="story-chapter" key={chain}>
                   <div className="story-chapter-heading"><strong>{rows[0].chainTitle}</strong><span>{done}/{rows.length}</span></div>
                   <div className="mini-track"><i style={{width:`${done/rows.length*100}%`}} /></div>
-                  {rows.map(row=><div className="log-entry" key={row.id}>{save.completedIds.includes(row.id) ? '✓' : active?.id===row.id ? '◉' : row.levelRequired<=character.level && row.prerequisiteIds.every(id=>save.completedIds.includes(id)) ? '◆' : '🔒'} {row.title} <small> · {row.giver}</small></div>)}
+                  {rows.map(row=><div className="log-entry" key={row.id}>{save.completedIds.includes(row.id) ? '✓' : active?.id===row.id ? '◉' : row.levelRequired<=character.level && row.prerequisiteIds.every(id=>save.completedIds.includes(id)) && (!row.requiredStoryDecision || character.storyQuests?.decisions?.[row.requiredStoryDecision.decisionId]===row.requiredStoryDecision.choiceId) ? '◆' : '🔒'} {row.title} <small> · {row.giver}</small></div>)}
                 </div>;
               })}
             </>;
