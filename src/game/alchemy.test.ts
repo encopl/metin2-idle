@@ -37,9 +37,19 @@ describe('Dragon Soul alchemy', () => {
     const legacySave = { ...emptyAlchemySave(now), dailyFragmentsExchanged: 50 };
     const converted = autoConvertDragonSoulFragments(inventory, legacySave, 30, now);
     expect(converted.corCreated).toBe(12);
-    expect(converted.inventory.filter(item => item.vnum === RAW_COR_DRACONIS_VNUM)).toHaveLength(12);
+    expect(converted.inventory.filter(item => item.vnum === RAW_COR_DRACONIS_VNUM)).toHaveLength(1);
+    expect(converted.inventory.find(item => item.vnum === RAW_COR_DRACONIS_VNUM)?.quantity).toBe(12);
     expect(converted.inventory.some(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM)).toBe(false);
     expect(converted.alchemy.dailyFragmentsExchanged).toBe(50);
+  });
+
+  it('converts enormous fragment stacks without creating one inventory entry per Cor', () => {
+    const now = 10_000;
+    const converted = autoConvertDragonSoulFragments(fragments(Number.MAX_SAFE_INTEGER), emptyAlchemySave(now), 1, now);
+    expect(converted.corCreated).toBe(Math.floor(Number.MAX_SAFE_INTEGER / 10));
+    expect(converted.inventory.filter(item => item.vnum === RAW_COR_DRACONIS_VNUM)).toHaveLength(1);
+    expect(converted.inventory.find(item => item.vnum === RAW_COR_DRACONIS_VNUM)?.quantity).toBe(converted.corCreated);
+    expect(converted.inventory.find(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM)?.quantity).toBe(5);
   });
 
   it('keeps fragments permanently even when an old save contains an expired timestamp', () => {
@@ -56,7 +66,8 @@ describe('Dragon Soul alchemy', () => {
     const inventory = fragments(20);
     const converted = autoConvertDragonSoulFragments(inventory, emptyAlchemySave(now), 1, now);
     expect(converted.corCreated).toBe(2);
-    expect(converted.inventory.filter(item => item.vnum === RAW_COR_DRACONIS_VNUM)).toHaveLength(2);
+    expect(converted.inventory.filter(item => item.vnum === RAW_COR_DRACONIS_VNUM)).toHaveLength(1);
+    expect(converted.inventory.find(item => item.vnum === RAW_COR_DRACONIS_VNUM)?.quantity).toBe(2);
     expect(converted.inventory.some(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM)).toBe(false);
   });
 
