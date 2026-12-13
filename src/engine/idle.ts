@@ -264,9 +264,9 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
     }
     if (c.expedition && t >= c.expedition.endsAt) {
       const expedition = c.expedition;
-      const completed = Math.max(1, Math.floor(expedition.durationSeconds / 60));
-      const rewardExp = completed * (8 + c.level * 2);
-      const rewardYang = completed * (3 + c.level);
+      const rewards = expeditionRewards(c.level, expedition.durationSeconds, expedition.difficulty);
+      const rewardExp = rewards.exp;
+      const rewardYang = rewards.yang;
       c = grantExp(c, rewardExp, t);
       c.yang += rewardYang; c.expedition = null;
       c.battleLog = addLog(c.battleLog, `Zakończono wyprawę „${expedition.name}”: +${rewardExp} EXP, +${rewardYang} Yang.`, 'reward', t);
@@ -466,7 +466,24 @@ function grantExp(c: CharacterSave, amount: number, at: number): CharacterSave {
   }
   return next;
 }
-export function startExpedition(c: CharacterSave, name: string, durationSeconds: number, now = Date.now()): CharacterSave {
+export const EXPEDITION_DIFFICULTIES = {
+  normal: { label: 'Normalna', minLevel: 1, rewardMultiplier: 1 },
+  hard: { label: 'Trudna', minLevel: 20, rewardMultiplier: 1.25 },
+  elite: { label: 'Elitarna', minLevel: 40, rewardMultiplier: 1.5 }
+} as const;
+export const EXPEDITION_KINDS = {
+  training: 'Trening',
+  exploration: 'Eksploracja',
+  hunt: 'Polowanie'
+} as const;
+
+export function expeditionRewards(level: number, durationSeconds: number, difficulty: keyof typeof EXPEDITION_DIFFICULTIES = 'normal') {
+  const minutes = Math.max(1, Math.floor(durationSeconds / 60));
+  const multiplier = EXPEDITION_DIFFICULTIES[difficulty].rewardMultiplier;
+  return { exp: Math.floor(minutes * (8 + level * 2) * multiplier), yang: Math.floor(minutes * (3 + level) * multiplier) };
+}
+
+export function startExpedition(c: CharacterSave, name: string, durationSeconds: number, now = Date.now(), kind: keyof typeof EXPEDITION_KINDS = 'training', difficulty: keyof typeof EXPEDITION_DIFFICULTIES = 'normal'): CharacterSave {
   const normalizedName = name.trim();
   const endsAt = now + durationSeconds * 1000;
   if (!normalizedName) throw new Error('Wyprawa musi mieć nazwę.');
@@ -474,7 +491,9 @@ export function startExpedition(c: CharacterSave, name: string, durationSeconds:
     throw new Error('Czas wyprawy jest nieprawidłowy.');
   }
   if (c.expedition || c.activeBossFight) throw new Error('Nie można rozpocząć wyprawy podczas innej aktywności.');
-  const expedition: ExpeditionSave = { id: crypto.randomUUID(), name: normalizedName, startedAt: now, endsAt, durationSeconds };
+  if (!(kind in EXPEDITION_KINDS) || !(difficulty in EXPEDITION_DIFFICULTIES)) throw new Error('Nieprawidłowy typ lub trudność wyprawy.');
+  if (c.level < EXPEDITION_DIFFICULTIES[difficulty].minLevel) throw new Error(`Wymagany poziom postaci: ${EXPEDITION_DIFFICULTIES[difficulty].minLevel}.`);
+  const expedition: ExpeditionSave = { id: crypto.randomUUID(), name: normalizedName, kind, difficulty, startedAt: now, endsAt, durationSeconds };
   return { ...c, expedition, lastSimulatedAt: now, battleLog: addLog(c.battleLog, `Rozpoczęto wyprawę „${normalizedName}”.`, 'info', now) };
 }
 export function formatDuration(seconds: number) { const h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60), s = seconds % 60; return h ? `${h} godz. ${m} min` : m ? `${m} min ${s} sek` : `${s} sek`; }
