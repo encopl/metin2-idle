@@ -10,7 +10,11 @@ function sameDragonSoulApplies(a: InventoryEntry['dragonSoulAdditionalApplies'],
   return left.length === right.length && left.every((apply, index) => apply.type === right[index].type && apply.value === right[index].value);
 }
 
-export function addInventoryItem(inventory: InventoryEntry[], item: InventoryEntry): InventoryEntry[] {
+export function addInventoryItem(
+  inventory: InventoryEntry[],
+  item: InventoryEntry,
+  options: { stackable?: boolean } = {}
+): InventoryEntry[] {
   if (!Number.isSafeInteger(item.quantity) || item.quantity <= 0) {
     throw new RangeError('Inventory quantity must be a positive safe integer.');
   }
@@ -25,6 +29,14 @@ export function addInventoryItem(inventory: InventoryEntry[], item: InventoryEnt
     throw new RangeError('Inventory refinement level must be between 0 and 9.');
   }
   const next = inventory.map(entry => ({ ...entry, refineLevel: entry.refineLevel ?? 0 }));
+  if (options.stackable === false) {
+    return [...next, ...Array.from({ length: item.quantity }, (_, index) => ({
+      ...item,
+      id: index === 0 ? item.id : crypto.randomUUID(),
+      quantity: 1,
+      refineLevel: level
+    }))];
+  }
   if (item.vnum === undefined) return [...next, { ...item, refineLevel: level }];
   const matches = next.filter(entry => entry.vnum === item.vnum && entry.name === item.name && entry.source === item.source && Number.isSafeInteger(entry.quantity) && entry.quantity > 0 && (entry.refineLevel ?? 0) === level && entry.expiresAt === item.expiresAt && sameDragonSoulApplies(entry.dragonSoulAdditionalApplies, item.dragonSoulAdditionalApplies));
   const total = matches.reduce((sum, entry) => sum + entry.quantity, item.quantity);
