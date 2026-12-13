@@ -403,8 +403,13 @@ export default function App() {
     if (!character) return;
     let message = '';
     const next = await updateCharacter(current => {
-      if (current.statusPoints <= 0) return current;
-      if (current.status[key] >= STATUS_LIMIT) { message = 'Ta statystyka osiągnęła limit 90 punktów.'; return current; }
+      if (!['vit', 'int', 'str', 'dex'].includes(key)) return current;
+      if (!Number.isSafeInteger(current.statusPoints) || current.statusPoints <= 0) return current;
+      const currentValue = current.status[key];
+      if (!Number.isSafeInteger(currentValue) || currentValue < 1 || currentValue >= STATUS_LIMIT) {
+        message = 'Ta statystyka osiągnęła limit 90 punktów lub ma nieprawidłową wartość.';
+        return current;
+      }
       message = `Dodano 1 punkt do ${({ vit: 'Witalności', int: 'Inteligencji', str: 'Siły', dex: 'Zręczności' } as Record<StatusKey, string>)[key]}.`;
       return { ...current, status: { ...current.status, [key]: current.status[key] + 1 }, statusPoints: current.statusPoints - 1, lastSimulatedAt: Date.now() };
     });
@@ -418,9 +423,9 @@ export default function App() {
       const skill = skillsForSpecialization(current.specializationId).find(row => row.id === skillId);
       if (!skill) return current;
       if (current.level < 5) { message = 'Punkty umiejętności można rozdawać od poziomu 5.'; return current; }
-      if (current.skillPoints <= 0) { message = 'Nie masz wolnych punktów umiejętności.'; return current; }
+      if (!Number.isSafeInteger(current.skillPoints) || current.skillPoints <= 0) { message = 'Nie masz wolnych prawidłowych punktów umiejętności.'; return current; }
       const progress = skillProgressFor(current, skill);
-      if (progress.basicPoints >= BASIC_SKILL_POINT_CAP) { message = 'Ta umiejętność osiągnęła limit 17 punktów podstawowych.'; return current; }
+      if (!Number.isSafeInteger(progress.basicPoints) || progress.basicPoints < 0 || progress.basicPoints >= BASIC_SKILL_POINT_CAP) { message = 'Ta umiejętność osiągnęła limit 17 punktów podstawowych.'; return current; }
       const basicPoints = progress.basicPoints + 1;
       const updatedProgress = { ...progress, basicPoints, mastery: basicPoints >= BASIC_SKILL_POINT_CAP ? 'master' as const : progress.mastery };
       const updated = { ...current, skillPoints: current.skillPoints - 1, skillProgress: { ...(current.skillProgress ?? {}), [skillId]: updatedProgress }, lastSimulatedAt: Date.now() };
