@@ -231,6 +231,36 @@ describe('aktywna Smocza Alchemia', () => {
     expect(characterBonuses(active).attack).toBeGreaterThan(characterBonuses(inactive).attack);
     expect(characterBonuses(active).maxHp).toBe(characterBonuses(inactive).maxHp + 1500);
   });
+
+  it('stosuje dodatkowe APPLY kamieni do ataku, obrony, magii oraz maksymalnych zasobów', () => {
+    const now = Date.now();
+    const alchemy = { ...emptyAlchemySave(now), activeUntil: now + 60_000, equippedStoneIds: { diamond: 'd', ruby: 'r', jade: 'j', garnet: 'g' } };
+    const baseInventory = [
+      { id: 'd', name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 111000 },
+      { id: 'r', name: 'Rubin', quantity: 1, source: 'server-proto' as const, vnum: 121000 },
+      { id: 'j', name: 'Jadeit', quantity: 1, source: 'server-proto' as const, vnum: 131000 },
+      { id: 'g', name: 'Granat', quantity: 1, source: 'server-proto' as const, vnum: 151000 }
+    ];
+    const withAdditional = baseInventory.map(item => ({
+      ...item,
+      dragonSoulAdditionalApplies: item.id === 'd'
+        ? [{ type: 'MAGIC_ATT_GRADE', value: 15 }, { type: 'MAGIC_DEF_GRADE', value: 15 }]
+        : item.id === 'r'
+          ? [{ type: 'ATT_BONUS', value: 300 }, { type: 'DEF_BONUS', value: 200 }]
+          : item.id === 'j'
+            ? [{ type: 'MAX_HP', value: 3000 }, { type: 'MAX_HP_PCT', value: 20 }]
+            : [{ type: 'MAX_SP', value: 1500 }, { type: 'MAX_SP_PCT', value: 20 }]
+    }));
+    const baseline = characterBonuses(character({ inventory: baseInventory, alchemy }));
+    const enhanced = characterBonuses(character({ inventory: withAdditional, alchemy }));
+    expect(enhanced.attack).toBe(baseline.attack + 300);
+    expect(enhanced.defense).toBe(baseline.defense + 200);
+    expect(enhanced.magicAttack).toBe(baseline.magicAttack + 15);
+    expect(enhanced.magicDefense).toBe(baseline.magicDefense + 15);
+    expect(enhanced.maxHp).toBe(baseline.maxHp + 3000 + Math.floor((baseline.maxHp + 3000) * 0.2));
+    expect(enhanced.maxMp).toBe(baseline.maxMp + 1500 + Math.floor((baseline.maxMp + 1500) * 0.2));
+  });
+
 });
 
 describe('stałe bonusy Biologa w walce', () => {
