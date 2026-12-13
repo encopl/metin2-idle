@@ -1910,6 +1910,20 @@ describe('łączenie dropów w ekwipunku', () => {
     expect(result!.character.inventory).toContainEqual(expect.objectContaining({ vnum: 50255, quantity: 1 }));
   });
 
+  it('nie przepełnia ani nie scala nieprawidłowych stacków nagród wyprawy', () => {
+    const now = Date.now();
+    const expedition = startExpedition(character(), 'Trening', 1800, now).expedition!;
+    const inventory = [
+      { id: 'max-stack', name: 'Rada Pustelnika', quantity: Number.MAX_SAFE_INTEGER, source: 'server-proto' as const, vnum: 71094 },
+      { id: 'bad-stack', name: 'Zwój Egzorcyzmu', quantity: 0, source: 'server-proto' as const, vnum: 71001 }
+    ];
+    const initial = character({ inventory });
+    const reward = applyExpeditionBonusReward(initial, expedition, now, () => 0);
+    expect(reward.reward).toBe('Rada Pustelnika');
+    expect(reward.character.inventory.find(item => item.id === 'max-stack')?.quantity).toBe(Number.MAX_SAFE_INTEGER);
+    expect(reward.character.inventory.filter(item => item.vnum === 71094)).toHaveLength(2);
+  });
+
   it('przyznaje bonusowy przedmiot z szansą 20 procent tylko po ukończeniu wyprawy', () => {
     const now = Date.now();
     const expedition = startExpedition(character(), 'Trening', 1800, now).expedition!;
