@@ -23,7 +23,7 @@ import { CAMPAIGN_CHAPTERS, currentCampaignChapter, emptyCampaignSave } from './
 import { findNpcQuestGiver, npcDestinationFor } from './game/npcInteractions';
 import { acceptStoryQuest as acceptStoryQuestSave, chooseStoryDecision, currentStoryQuest, emptyStoryQuestSave, endingForDecision, STORY_DECISIONS, STORY_QUESTS } from './game/storyQuests';
 import { acceptSideQuest as acceptSideQuestSave, currentSideQuest, emptySideQuestSave, SIDE_QUESTS } from './game/sideQuests';
-import { ACHIEVEMENTS, emptyAchievementSave } from './game/achievements';
+import { ACHIEVEMENTS, claimAchievementReward as claimAchievementRewardSave, emptyAchievementSave } from './game/achievements';
 import { dragonSoulAdditionalAppliesForStone } from './game/dragonSoulApplies';
 import { dragonSoulStoneForVnum, refineDragonSoulGrade, refineDragonSoulStep, refineDragonSoulStrength, canRefineDragonSoulStrength, DRAGON_SOUL_GRADE_REFINE_RULES, DRAGON_SOUL_STEP_REFINE_RULES, DRAGON_SOUL_STRENGTH_MATERIALS } from './game/dragonSoulAlchemy';
 
@@ -619,24 +619,25 @@ export default function App() {
   }
   async function claimAchievementReward(achievementId: string) {
     if (!character) return;
-    const achievement = ACHIEVEMENTS.find(row => row.id === achievementId);
-    if (!achievement) return;
     let claimed = false;
     const at = Date.now();
     const next = await updateCharacter(current => {
-      const save = current.achievements ?? emptyAchievementSave();
-      if (!save.unlockedIds.includes(achievementId) || save.claimedIds.includes(achievementId)) return current;
+      const result = claimAchievementRewardSave(current.achievements, achievementId);
+      if (!result) return current;
       claimed = true;
-      const rewarded = grantExp(current, achievement.rewardExp, at);
+      const rewarded = grantExp(current, result.achievement.rewardExp, at);
       return {
         ...rewarded,
-        yang: addYangReward(rewarded.yang, achievement.rewardYang),
-        achievements: { ...save, claimedIds: [...save.claimedIds, achievementId] },
+        yang: addYangReward(rewarded.yang, result.achievement.rewardYang),
+        achievements: result.save,
         lastSimulatedAt: at
       };
     });
     if (next) setCharacter(next);
-    if (claimed) setMessage(`Odebrano nagrodę za „${achievement.title}”: +${fmt(achievement.rewardExp)} EXP i +${fmt(achievement.rewardYang)} Yang.`);
+    if (claimed) {
+      const achievement = ACHIEVEMENTS.find(row => row.id === achievementId);
+      if (achievement) setMessage(`Odebrano nagrodę za „${achievement.title}”: +${fmt(achievement.rewardExp)} EXP i +${fmt(achievement.rewardYang)} Yang.`);
+    }
   }
   async function acceptSideQuestFromJournal(questId: string) {
     if (!character) return;
