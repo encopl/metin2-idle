@@ -287,11 +287,12 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
       const bossMagicResistance = typeof boss.resistances?.magic === 'number' ? Math.max(0, Math.min(100, boss.resistances.magic)) : 0;
       const skillBase = isMagicalSkill ? Math.floor(magicAttack * (1 - bossMagicResistance / 100)) : attack;
       const skillBonus = skill?.role === 'attack'
-        ? Math.floor(skillBase * skillDamageRatio(skill, (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0)) * skillAttributeDamageMultiplier(n))
+        ? Math.floor(skillBase * skillDamageRatio(skill, (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0)) * skillAttributeDamageMultiplier(n) * (1 + gear.skillDamageBonusPercent / 100))
         : 0;
       const penetrateChance = metin2CombatChance(gear.penetrateChance);
       const penetrates = penetrateChance > 0 && Math.random() * 100 < penetrateChance;
       let damage = soloBossDamage(skillBase, isMagicalSkill || penetrates ? 0 : boss.defense!, boss.hp!, skillBonus);
+      if (skill?.role !== 'attack') damage = Math.floor(damage * (1 + gear.normalHitDamageBonusPercent / 100));
       if (!isMagicalSkill) damage = applyMobWeaponResistance(damage, mobWeaponResistance(n, boss));
       damage = Math.floor(damage * (1 + bossRaceDamageBonus(n, boss) / 100));
       if (penetrates) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: '🛡️ Przebicie obrony bossa!', kind: 'info' as const }].slice(-30);
