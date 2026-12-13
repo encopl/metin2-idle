@@ -365,3 +365,13 @@ Audyt jest tylko do odczytu. Wypisuje brakujące receptury, dodatkowe/osierocone
 - Yang-only nie może pobierać materiałów, a wariant quest-free musi mieć zerowy koszt Yang i pustą listę materiałów.
 - Rzut 1–100 zwraca dokładny koszt do atomowego rozliczenia przez silnik. Moduł nie zmienia jeszcze zapisu postaci ani UI; integracja wymaga podłączenia zweryfikowanych receptur i warunków questów.
 - Testy obejmują granice szansy, walidację kosztów i materiałów oraz darmowy wariant questowy.
+
+
+## Skrzynia Zwierzaka i kompan Boczuś
+
+- Każdy rodzaj wyprawy (trening, eksploracja i polowanie) może przyznać Skrzynię Zwierzaka w ramach 20-procentowej szansy na dodatkową nagrodę.
+- Skrzynia jest autorskim przedmiotem balansu Idle i pojawia się w plecaku z przyciskiem „Otwórz skrzynię”.
+- Otwarcie skrzyni przywołuje Boczusia na 7 dni: +1500 maksymalnych PŻ oraz +10% obrażeń przeciwko potworom.
+- Ponowne otwarcie skrzyni podczas aktywnego efektu przedłuża czas Boczusia o kolejne 7 dni zamiast tworzyć duplikat efektu.
+- Czas działania kompana jest przechowywany w lokalnym zapisie postaci i działa również podczas nieobecności.
+- Bonusy czasowe z wypraw są sumowane z innymi aktywnymi premiami czasowymi i wygasają według zapisanej daty.
