@@ -50,10 +50,10 @@ describe('deterministyczne losowanie tabel dropu', () => {
   });
 
   it('interpretuje zwykły drop według surowej skali chanceRaw / 400 i respektuje granicę rzutu', () => {
-    const groups = [{ type: 'drop' as const, killDrop: null, entries: [entry(30006, 'Ząb Orka', 200)] }];
+    const groups = [{ type: 'drop' as const, killDrop: null, entries: [entry(30006, 'Ząb Orka', 0.2)] }];
 
-    expect(rollDropGroups([], groups, 1, () => 0.4999).dropped.map(item => item.vnum)).toEqual([30006]);
-    expect(rollDropGroups([], groups, 1, () => 0.5).dropped).toEqual([]);
+    expect(rollDropGroups([], groups, 1, () => 0.0004999).dropped.map(item => item.vnum)).toEqual([30006]);
+    expect(rollDropGroups([], groups, 1, () => 0.0005).dropped).toEqual([]);
   });
 
   it('wybiera dokładnie jeden wpis z grupy kill według wag chanceRaw po udanym triggerze', () => {
@@ -75,11 +75,11 @@ describe('deterministyczne losowanie tabel dropu', () => {
       type: 'limit' as const,
       killDrop: null,
       levelLimit: 50,
-      entries: [entry(30006, 'Ząb Orka', 50)]
+      entries: [entry(30006, 'Ząb Orka', 0.55)]
     }];
 
     expect(rollDropGroups([], groups, 49, () => 0).dropped).toEqual([]);
-    expect(rollDropGroups([], groups, 50, () => 0.4999).dropped.map(item => item.vnum)).toEqual([30006]);
-    expect(rollDropGroups([], groups, 50, () => 0.5).dropped).toEqual([]);
+    expect(rollDropGroups([], groups, 50, () => 0.0054999).dropped.map(item => item.vnum)).toEqual([30006]);
+    expect(rollDropGroups([], groups, 50, () => 0.0055).dropped).toEqual([]);
   });
 });
