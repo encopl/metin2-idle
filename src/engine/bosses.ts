@@ -221,6 +221,31 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
   if (!boss || boss.id !== c.activeBossFight.bossId || !isBossCombatDataValid(boss)) return c;
   let n: CharacterSave = { ...c, bossCooldowns: { ...(c.bossCooldowns ?? {}) }, activeBossFight: { ...c.activeBossFight }, battleLog: [...c.battleLog] };
   const fight = n.activeBossFight!;
+  const resolveBossVictory = (at: number) => {
+    n.kills++;
+    n = applyDragonSoulKillRecovery(n, at);
+    n.yang = Math.max(0, n.yang + boss.yang!);
+    n = grantBossExp(n, boss.exp!, at);
+    n.bossCooldowns![boss.id] = at + BOSS_RESPAWN_MS;
+    n.activeBossFight = null;
+    const loot = rollDropGroups(n.inventory, boss.drops ?? [], n.level);
+    n.inventory = loot.inventory;
+    if (Math.random() < BOSS_COR_DRACONIS_DROP_CHANCE) {
+      const existingBossCor = n.inventory.find(item => item.name === BOSS_COR_DRACONIS_NAME && item.source === 'game-balance' && Number.isSafeInteger(item.quantity) && item.quantity > 0 && item.quantity < Number.MAX_SAFE_INTEGER);
+      if (existingBossCor) existingBossCor.quantity += 1;
+      else n.inventory.push({ id: crypto.randomUUID(), name: BOSS_COR_DRACONIS_NAME, quantity: 1, source: 'game-balance' });
+      loot.dropped.push({ id: crypto.randomUUID(), name: BOSS_COR_DRACONIS_NAME, quantity: 1, source: 'game-balance' });
+    }
+    const scrollLoot = rollRefineScrollDrop(n.inventory, {
+      source: 'boss',
+      characterLevel: n.level,
+      sourceLevel: boss.level
+    }, Math.random() * 100, Math.random());
+    n.inventory = scrollLoot.inventory;
+    n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Pokonano bossa ${boss.name}: +${boss.exp} EXP, +${boss.yang} Yang. Respawn za 30 minut.`, kind: 'reward' as const }].slice(-30);
+    if (loot.dropped.length) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🎁 Zdobyto: ${loot.dropped.map(item => `${item.name} ×${item.quantity}`).join(', ')}.`, kind: 'loot' as const }].slice(-30);
+    if (scrollLoot.dropped.length) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `📜 Zdobyto: ${scrollLoot.dropped[0].name} ×1.`, kind: 'loot' as const }].slice(-30);
+  };
   const activeSkill = skillForSpecialization(n.specializationId);
   const activeSkills = skillsForSpecialization(n.specializationId);
   fight.skillClocks ??= {};
@@ -263,6 +288,10 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
       fight.effectClock = 0;
       if ((fight.poisonSeconds ?? 0) > 0) { const dot = Math.max(1, Math.floor(boss.hp! * 0.008)); fight.bossHp -= dot; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `☠️ Trucizna zadaje bossowi ${dot} obrażeń.`, kind: 'hit' as const }].slice(-30); }
       if ((fight.burnSeconds ?? 0) > 0) { const dot = Math.max(1, Math.floor(boss.hp! * 0.01)); fight.bossHp -= dot; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🔥 Ogień zadaje bossowi ${dot} obrażeń.`, kind: 'hit' as const }].slice(-30); }
+    }
+    if (fight.bossHp <= 0) {
+      resolveBossVictory(at);
+      break;
     }
     for (const candidate of activeSkills) if (candidate.role !== 'passive' && candidate.cooldownSeconds !== null && skillProgressFor(n, candidate).basicPoints > 0) fight.skillClocks![candidate.id] = (fight.skillClocks![candidate.id] ?? 0) + 1;
     const gear = characterBonuses(n);
@@ -324,25 +353,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
       fight.bossHp -= damage;
     }
     if (fight.bossHp <= 0) {
-      n.kills++; n = applyDragonSoulKillRecovery(n, at); n.yang = Math.max(0, n.yang + boss.yang!); n = grantBossExp(n, boss.exp!, at);
-      n.bossCooldowns![boss.id] = at + BOSS_RESPAWN_MS; n.activeBossFight = null;
-      const loot = rollDropGroups(n.inventory, boss.drops ?? [], n.level);
-      n.inventory = loot.inventory;
-      if (Math.random() < BOSS_COR_DRACONIS_DROP_CHANCE) {
-        const existingBossCor = n.inventory.find(item => item.name === BOSS_COR_DRACONIS_NAME && item.source === 'game-balance' && Number.isSafeInteger(item.quantity) && item.quantity > 0 && item.quantity < Number.MAX_SAFE_INTEGER);
-        if (existingBossCor) existingBossCor.quantity += 1;
-        else n.inventory.push({ id: crypto.randomUUID(), name: BOSS_COR_DRACONIS_NAME, quantity: 1, source: 'game-balance' });
-        loot.dropped.push({ id: crypto.randomUUID(), name: BOSS_COR_DRACONIS_NAME, quantity: 1, source: 'game-balance' });
-      }
-      const scrollLoot = rollRefineScrollDrop(n.inventory, {
-        source: 'boss',
-        characterLevel: n.level,
-        sourceLevel: boss.level
-      }, Math.random() * 100, Math.random());
-      n.inventory = scrollLoot.inventory;
-      n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Pokonano bossa ${boss.name}: +${boss.exp} EXP, +${boss.yang} Yang. Respawn za 30 minut.`, kind: 'reward' as const }].slice(-30);
-      if (loot.dropped.length) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🎁 Zdobyto: ${loot.dropped.map(item => `${item.name} ×${item.quantity}`).join(', ')}.`, kind: 'loot' as const }].slice(-30);
-      if (scrollLoot.dropped.length) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `📜 Zdobyto: ${scrollLoot.dropped[0].name} ×1.`, kind: 'loot' as const }].slice(-30);
+      resolveBossVictory(at);
       break;
     }
     if ((fight.stunSeconds ?? 0) <= 0 && fight.bossClock >= (fight.slowSeconds && fight.slowSeconds > 0 ? BOSS_SLOW_ATTACK_EVERY : BOSS_ATTACK_EVERY)) {
@@ -404,6 +415,10 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
             fight.bossHp = Math.max(0, fight.bossHp - reflected);
             n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🔁 Odbijasz ${reflected} obrażeń w ${boss.name}.`, kind: 'hit' as const }].slice(-30);
           }
+        }
+        if (fight.bossHp <= 0) {
+          resolveBossVictory(at);
+          break;
         }
         if (incoming > 0) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🩸 ${boss.name} zadaje Ci ${incoming} obrażeń.`, kind: 'hit' as const }].slice(-30);
       }
