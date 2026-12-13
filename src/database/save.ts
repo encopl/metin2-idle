@@ -154,6 +154,7 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     battleLog: readBattleLog(raw.battleLog),
     inventory: readInventory(raw.inventory),
     equipment,
+    timedExpeditionBuffs: Array.isArray(raw.timedExpeditionBuffs) ? raw.timedExpeditionBuffs.filter((buff): buff is Record<string, unknown> => isRecord(buff) && buff.id === 'hunters-appearance' && typeof buff.expiresAt === 'number' && Number.isSafeInteger(buff.expiresAt) && buff.expiresAt > now).slice(0, 1).map(buff => ({ id: 'hunters-appearance', name: 'Pakiet Łowcy', expiresAt: buff.expiresAt as number, maxHp: 2000, monsterDamagePercent: 10 })) : [],
     expedition: raw.expedition === null || raw.expedition === undefined ? null : isRecord(raw.expedition) &&
       requiredText(raw.expedition.id) && requiredText(raw.expedition.name) &&
       typeof raw.expedition.startedAt === 'number' && Number.isFinite(raw.expedition.startedAt) &&
