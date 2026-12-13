@@ -103,3 +103,17 @@ test('boss drop joins stay exact-VNUM and every reward item exists in item_proto
     }
   }
 });
+
+test('boss combat stats stay synchronized with their exact mob_proto VNUM', () => {
+  for (const boss of bosses) {
+    const mob = mobs.records.find(row => row.id === Number(boss.id));
+    assert.ok(mob, `boss VNUM missing from mob_proto: ${boss.id}`);
+    assert.equal(boss.level, mob.level, `boss ${boss.id} level`);
+    assert.equal(boss.hp, mob.hp, `boss ${boss.id} HP`);
+    assert.equal(boss.attack_min, mob.damageMin, `boss ${boss.id} minimum attack`);
+    assert.equal(boss.attack_max, mob.damageMax, `boss ${boss.id} maximum attack`);
+    assert.equal(boss.defense, mob.defense, `boss ${boss.id} defense`);
+    assert.equal(boss.exp, mob.exp, `boss ${boss.id} EXP`);
+    assert.equal(boss.yang, Math.floor((mob.goldMin + mob.goldMax) / 2), `boss ${boss.id} Yang midpoint`);
+  }
+});
