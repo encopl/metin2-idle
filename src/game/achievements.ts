@@ -1,6 +1,6 @@
 import type { CharacterSave } from '../database/db';
 
-export interface AchievementSave { unlockedIds: string[]; claimedIds: string[] }
+export interface AchievementSave { unlockedIds: string[]; claimedIds: string[]; claimedItemIds: string[] }
 
 type AchievementRule =
   | { kind: 'kills'; value: number }
@@ -45,7 +45,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id:'secret-keeper',title:'Ten, który zna prawdę',description:'Ukończ jeden z sekretnych epilogów.',category:'Odkrywanie',rule:{kind:'side',value:13},rewardExp:3000,rewardYang:2200,rewardItems:[{vnum:25041,name:'Magiczny Kamień',quantity:1},{vnum:39015,name:'Kamień Kowala',quantity:1},{vnum:70009,name:'Szkatułka',quantity:2}],secret:true }
 ];
 
-export function emptyAchievementSave(): AchievementSave { return { unlockedIds: [], claimedIds: [] }; }
+export function emptyAchievementSave(): AchievementSave { return { unlockedIds: [], claimedIds: [], claimedItemIds: [] }; }
 
 function progressFor(rule: AchievementRule, character: CharacterSave): number {
   if (rule.kind === 'kills') return character.kills;
@@ -66,34 +66,53 @@ export function claimAchievementReward(
   achievementId: string,
   classId: string,
   choiceId?: string
-): { save: AchievementSave; achievement: Achievement; rewardItems: AchievementRewardItem[] } | null {
+): { save: AchievementSave; achievement: Achievement; rewardItems: AchievementRewardItem[]; grantBaseReward: boolean } | null {
   const state = save ?? emptyAchievementSave();
   const achievement = ACHIEVEMENTS.find(row => row.id === achievementId);
-  if (!achievement || !state.unlockedIds.includes(achievementId) || (state.claimedIds ?? []).includes(achievementId)) return null;
-  const rewardItems = [...(achievement.rewardItems ?? [])];
-  if (achievement.weaponChoice) {
+  if (!achievement || !state.unlockedIds.includes(achievementId)) return null;
+  const grantBaseReward = !(state.claimedIds ?? []).includes(achievementId);
+  const grantItemReward = !(state.claimedItemIds ?? []).includes(achievementId);
+  if (!grantBaseReward && !grantItemReward) return null;
+  const rewardItems = grantItemReward ? [...(achievement.rewardItems ?? [])] : [];
+  if (achievement.weaponChoice && grantItemReward) {
     const option = achievementWeaponChoices(achievementId, classId).find(row => row.id === choiceId);
     if (!option) return null;
     rewardItems.push({ vnum: option.vnum, name: option.name, quantity: 1 });
   } else if (choiceId) return null;
   return {
-    save: { unlockedIds: [...state.unlockedIds], claimedIds: [...new Set([...(state.claimedIds ?? []), achievementId])] },
+    save: {
+      unlockedIds: [...state.unlockedIds],
+      claimedIds: [...new Set([...(state.claimedIds ?? []), achievementId])],
+      claimedItemIds: [...new Set([...(state.claimedItemIds ?? []), achievementId])]
+    },
     achievement,
-    rewardItems
+    rewardItems,
+    grantBaseReward
   };
 }
 
 export function claimAllAchievementRewards(
   save: AchievementSave | null | undefined
-): { save: AchievementSave; achievements: Achievement[] } | null {
+): { save: AchievementSave; achievements: Achievement[]; rewardItems: AchievementRewardItem[]; baseRewardAchievements: Achievement[] } | null {
   const state = save ?? emptyAchievementSave();
   const claimed = new Set(state.claimedIds ?? []);
-  const achievements = ACHIEVEMENTS.filter(row => state.unlockedIds.includes(row.id) && !claimed.has(row.id) && !row.weaponChoice);
+  const claimedItems = new Set(state.claimedItemIds ?? []);
+  const achievements = ACHIEVEMENTS.filter(row =>
+    state.unlockedIds.includes(row.id) && !row.weaponChoice &&
+    (!claimed.has(row.id) || !claimedItems.has(row.id))
+  );
   if (!achievements.length) return null;
+  const baseRewardAchievements = achievements.filter(row => !claimed.has(row.id));
+  const rewardItems = achievements.filter(row => !claimedItems.has(row.id)).flatMap(row => row.rewardItems ?? []);
   return {
-    save: { unlockedIds: [...state.unlockedIds], claimedIds: [...new Set([...claimed, ...achievements.map(row => row.id)])] },
+    save: {
+      unlockedIds: [...state.unlockedIds],
+      claimedIds: [...new Set([...claimed, ...achievements.map(row => row.id)])],
+      claimedItemIds: [...new Set([...claimedItems, ...achievements.map(row => row.id)])]
+    },
     achievements,
-    rewardItems: achievements.flatMap(row => row.rewardItems ?? [])
+    rewardItems,
+    baseRewardAchievements
   };
 }
 
@@ -104,5 +123,5 @@ export function evaluateAchievements(character: CharacterSave): { save: Achievem
     !unlockedIds.has(row.id) && progressFor(row.rule, character) >= row.rule.value
   );
   for (const row of unlocked) unlockedIds.add(row.id);
-  return { save: { unlockedIds: [...unlockedIds], claimedIds: [...new Set(previous.claimedIds ?? [])] }, unlocked };
+  return { save: { unlockedIds: [...unlockedIds], claimedIds: [...new Set(previous.claimedIds ?? [])], claimedItemIds: [...new Set(previous.claimedItemIds ?? [])] }, unlocked };
 }
