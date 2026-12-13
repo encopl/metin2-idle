@@ -83,6 +83,32 @@ describe('migracja ekwipunku wyłączonych przedmiotów', () => {
   });
 });
 
+describe('regeneracja potworów z mob_proto', () => {
+  it('odnawia procent maksymalnego HP co regenCycle sekund podczas walki', () => {
+    const target = mob({ hp: 100, damageMin: 0, damageMax: 0, regenCycle: 2, regenPercent: 10, drops: [] });
+    const fighter = character({
+      attack: 20,
+      targetMob: target,
+      combatState: { enemyHp: 100, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
+    });
+    const result = simulate(fighter, 4, 4000);
+    expect(result.combatState.enemyHp).toBe(70);
+    expect(result.combatState.enemyRegenClock).toBe(0);
+  });
+
+  it('ogranicza regenerację do maksymalnego HP i resetuje licznik po pokonaniu', () => {
+    const target = mob({ hp: 100, damageMin: 0, damageMax: 0, regenCycle: 1, regenPercent: 100, drops: [] });
+    const fighter = character({
+      attack: 1000,
+      targetMob: target,
+      combatState: { enemyHp: 100, playerClock: 1, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 9 }
+    });
+    const result = simulate(fighter, 2, 2000);
+    expect(result.kills).toBe(1);
+    expect(result.combatState.enemyRegenClock).toBe(0);
+  });
+});
+
 describe('czas symulacji', () => {
   it('wylicza czas od ostatniego zapisu, obsługuje cofnięty zegar i limit offline', () => {
     expect(elapsedSimulationSeconds(1000, 6500)).toBe(5);
