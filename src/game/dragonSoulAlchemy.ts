@@ -215,7 +215,8 @@ export function refineDragonSoulStrength(
   materialVnum: number,
   yang: number,
   random = Math.random,
-  protectedEntryIds: readonly string[] = []
+  protectedEntryIds: readonly string[] = [],
+  now = Date.now()
 ): DragonSoulStrengthResult {
   const entry = inventory.find(item => item.id === entryId);
   const stone = dragonSoulStoneForVnum(entry?.vnum);
@@ -226,7 +227,8 @@ export function refineDragonSoulStrength(
   if (protectedEntryIds.includes(entryId)) {
     return { inventory, result: stone, yang, success: false, chance: material?.chances[stone.strength] ?? 0, materialVnum, reason: 'equipped' };
   }
-  const materialEntry = inventory.find(item => item.vnum === materialVnum && Number.isSafeInteger(item.quantity) && item.quantity > 0 && (item.expiresAt === undefined || item.expiresAt > Date.now()));
+  const materialEntryIndex = inventory.findIndex(item => item.vnum === materialVnum && Number.isSafeInteger(item.quantity) && item.quantity > 0 && (item.expiresAt === undefined || (Number.isFinite(item.expiresAt) && item.expiresAt > now)));
+  const materialEntry = materialEntryIndex >= 0 ? inventory[materialEntryIndex] : undefined;
   if (!material || !materialEntry) {
     return { inventory, result: stone, yang, success: false, chance: 0, materialVnum, reason: 'missing-material' };
   }
@@ -241,14 +243,14 @@ export function refineDragonSoulStrength(
   const resultStone = dragonSoulStoneForVnum(nextVnum);
   if (!resultStone) return { inventory, result: stone, yang, success: false, chance, materialVnum, reason: 'missing' };
   let materialRemaining = 1;
-  const afterMaterial = inventory.flatMap(item => {
-    if (item.id !== materialEntry.id || materialRemaining <= 0) return [item];
+  const afterMaterial = inventory.flatMap((item, index) => {
+    if (index !== materialEntryIndex || materialRemaining <= 0) return [item];
     const used = Math.min(item.quantity, materialRemaining);
     materialRemaining -= used;
     return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
   });
   const nextInventory = afterMaterial.flatMap(item => {
-    if (item.id !== entryId) return [item];
+    if (item.id !== entryId || item.vnum !== entry.vnum) return [item];
     const completeApplies = dragonSoulAdditionalAppliesForStone(stone.type, stone.grade, item.dragonSoulAdditionalApplies);
     if (!success) return [{ ...item, expiresAt: undefined, dragonSoulAdditionalApplies: completeApplies }];
     if (item.quantity > 1) return [
