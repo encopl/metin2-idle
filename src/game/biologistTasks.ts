@@ -70,5 +70,39 @@ export const BIOLOGIST_TASKS: BiologistTask[] = [
     rewardItems: [{ vnum: 50112, name: 'J.Ziel. Ebon. Szkat.', quantity: 1 }],
     source: 'wiki',
     sourceUrl: 'https://pl-wiki.metin2.gameforge.com/index.php/Badania_Biologa_4'
+  },
+  {
+    id: 'biologist-research-5',
+    title: 'Badania Biologa 5 – Konary Zelkova',
+    levelRequired: 70,
+    itemVnum: 30165,
+    itemName: 'Konar Zelkova',
+    requiredCount: 25,
+    acceptanceChance: 60,
+    cooldownMs: 22 * 60 * 60 * 1000,
+    completionItemVnum: 30224,
+    completionItemName: 'Kamień Duszy Gyimok',
+    requiresTaskId: 'biologist-research-4',
+    reward: { moveSpeedPercent: 11, monsterDamageReductionPercent: 10 },
+    rewardItems: [{ vnum: 50113, name: 'Ziel. Ebonit. Szkatułka', quantity: 1 }],
+    source: 'wiki',
+    sourceUrl: 'https://pl-wiki.metin2.gameforge.com/index.php/Badania_Biologa_5'
+  },
+  {
+    id: 'biologist-research-6',
+    title: 'Badania Biologa 6 – Certyfikaty Tugyisa',
+    levelRequired: 80,
+    itemVnum: 30166,
+    itemName: 'Certyfikat Tugyisa',
+    requiredCount: 30,
+    acceptanceChance: 60,
+    cooldownMs: 22 * 60 * 60 * 1000,
+    completionItemVnum: 30225,
+    completionItemName: 'Kamień Duszy Tugyi',
+    requiresTaskId: 'biologist-research-5',
+    reward: { attackPercent: 10, attackSpeedPercent: 6 },
+    rewardItems: [{ vnum: 50114, name: 'Nieb. Ebon. Szkatułka', quantity: 1 }],
+    source: 'wiki',
+    sourceUrl: 'https://pl-wiki.metin2.gameforge.com/index.php/Badania_Biologa_6'
   }
 ];
