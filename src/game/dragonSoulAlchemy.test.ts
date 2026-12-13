@@ -6,8 +6,8 @@ describe('Smocza Alchemia', () => {
     expect(DRAGON_SOUL_TYPES.map(type => type.baseVnum)).toEqual([110000, 120000, 130000, 140000, 150000, 160000]);
     expect(DRAGON_SOUL_GRADES.map(grade => grade.vnumOffset)).toEqual([0, 1000, 2000, 3000, 4000]);
     expect(dragonSoulStoneForVnum(110000)).toMatchObject({ type: 'diamond', grade: 0, name: 'Surowy Smoczy Diament', nextVnum: 111000 });
-    expect(dragonSoulStoneForVnum(110099)).toMatchObject({ type: 'diamond', grade: 0, step: 9, variant: 9 });
-    expect(dragonSoulStoneForVnum(120050)).toMatchObject({ type: 'ruby', grade: 0, step: 5, variant: 0 });
+    expect(dragonSoulStoneForVnum(110099)).toMatchObject({ type: 'diamond', grade: 0, step: 9, variant: 99 });
+    expect(dragonSoulStoneForVnum(120050)).toMatchObject({ type: 'ruby', grade: 0, step: 5, variant: 50 });
     expect(dragonSoulStoneForVnum(164000)).toMatchObject({ type: 'onyx', grade: 4, name: 'Legendarny Smoczy Onyks', nextVnum: null });
     expect(dragonSoulStoneForVnum(110037)).toMatchObject({ type: 'diamond', grade: 0, step: 3, variant: 37, nextVnum: 111037 });
     expect(dragonSoulStoneForVnum(30270)).toBeNull();
