@@ -167,3 +167,39 @@ describe('import zapisu – pełna alchemia i Biolog', () => {
     }))).toThrow('nieprawidłowy przedmiot');
   });
 });
+
+
+describe('import zapisu – zegary walki i wypraw', () => {
+  it('normalizuje niebezpieczne zegary i odrzuca nieprawidłowe cooldowny bossów', () => {
+    const character = normalizeCharacter(validSave({
+      combatState: {
+        enemyHp: Number.MAX_SAFE_INTEGER + 1,
+        playerClock: Number.MAX_SAFE_INTEGER + 1,
+        enemyClock: Number.POSITIVE_INFINITY,
+        respawn: 1.5,
+        poisonSeconds: 1e308,
+        skillClocks: { valid: 1.5, unsafe: Number.MAX_SAFE_INTEGER + 1 }
+      },
+      bossCooldowns: { valid: 1_900_000_000_000, unsafe: Number.MAX_SAFE_INTEGER + 1, negative: -1 },
+      skillNextBookAt: Number.MAX_SAFE_INTEGER + 1,
+      skillProgress: { 'mw:366': { basicPoints: 1, mastery: 'master', bookSuccesses: 1, stoneSuccesses: 0, nextAttemptAt: Number.MAX_SAFE_INTEGER + 1 } }
+    }));
+    expect(character.combatState).toMatchObject({ enemyHp: 47, playerClock: 0, enemyClock: 0, respawn: 0, poisonSeconds: 0 });
+    expect(character.combatState.skillClocks).toEqual({});
+    expect(character.bossCooldowns).toEqual({ valid: 1_900_000_000_000 });
+    expect(character.skillNextBookAt).toBe(0);
+    expect(character.skillProgress['mw:366']?.nextAttemptAt).toBe(0);
+  });
+
+  it('odrzuca aktywne walki i wyprawy z niecałkowitymi lub niespójnymi czasami', () => {
+    expect(() => normalizeCharacter(validSave({
+      activeBossFight: { bossId: 'boss-1', bossHp: 1.5, playerClock: 0, bossClock: 0 }
+    }))).toThrow('nieprawidłową walkę z bossem');
+    expect(() => normalizeCharacter(validSave({
+      expedition: { id: 'exp-1', name: 'Wyprawa', startedAt: 1000, endsAt: 61_000, durationSeconds: 59 }
+    }))).toThrow('nieprawidłową wyprawę');
+    expect(() => normalizeCharacter(validSave({
+      expedition: { id: 'exp-1', name: 'Wyprawa', startedAt: 1000, endsAt: 61_000, durationSeconds: 60.5 }
+    }))).toThrow('nieprawidłową wyprawę');
+  });
+});
