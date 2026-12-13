@@ -419,8 +419,8 @@ describe('aktywna Smocza Alchemia', () => {
     expect(enhanced.magicDefense).toBe(baseline.magicDefense + 15);
     expect(enhanced.skillDamageBonusPercent).toBe(15);
     expect(enhanced.normalHitDamageBonusPercent).toBe(15);
-    expect(enhanced.maxHp).toBe(baseline.maxHp + 3000 + Math.floor((baseline.maxHp + 3000) * 0.2));
-    expect(enhanced.maxMp).toBe(baseline.maxMp + 1500 + Math.floor((baseline.maxMp + 1500) * 0.2));
+    expect(enhanced.maxHp).toBe(baseline.maxHp + 3000 + Math.floor((100 + baseline.maxHp + 3000) * 0.2));
+    expect(enhanced.maxMp).toBe(baseline.maxMp + 1500 + Math.floor((100 + baseline.maxMp + 1500) * 0.2));
   });
 
 
