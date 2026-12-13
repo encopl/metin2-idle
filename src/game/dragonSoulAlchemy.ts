@@ -149,7 +149,13 @@ function refineDragonSoul(
   if (!Number.isSafeInteger(entry.quantity) || entry.quantity <= 0) return { inventory, result: null, yang, reason: 'quantity' };
   const matching = inventory.filter(item => {
     const candidate = dragonSoulStoneForVnum(item.vnum);
-    return Boolean(candidate && Number.isSafeInteger(item.quantity) && item.quantity > 0 && match(candidate, selected));
+    const isSelected = item.id === entryId;
+    const validMaterial = isSelected || (
+      item.expiresAt === undefined &&
+      (item.refineLevel ?? 0) === 0 &&
+      !item.dragonSoulAdditionalApplies?.length
+    );
+    return Boolean(candidate && validMaterial && Number.isSafeInteger(item.quantity) && item.quantity > 0 && match(candidate, selected));
   });
   const availableCount = matching.reduce((sum, item) => Math.min(rule.needCount, sum + item.quantity), 0);
   if (availableCount < rule.needCount) {
@@ -169,7 +175,13 @@ function refineDragonSoul(
   const consumed = inventory.flatMap(item => {
     const candidate = dragonSoulStoneForVnum(item.vnum);
     // Invalid legacy stacks are never counted or consumed as refinement materials.
-    if (!candidate || !Number.isSafeInteger(item.quantity) || item.quantity <= 0 || !match(candidate, selected) || remaining <= 0) return [item];
+    const isSelected = item.id === entryId;
+    const validMaterial = isSelected || (
+      item.expiresAt === undefined &&
+      (item.refineLevel ?? 0) === 0 &&
+      !item.dragonSoulAdditionalApplies?.length
+    );
+    if (!candidate || !validMaterial || !Number.isSafeInteger(item.quantity) || item.quantity <= 0 || !match(candidate, selected) || remaining <= 0) return [item];
     const used = Math.min(item.quantity, remaining);
     remaining -= used;
     return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
@@ -225,12 +237,21 @@ export function refineDragonSoulStrength(
   const stone = dragonSoulStoneForVnum(entry?.vnum);
   const material = DRAGON_SOUL_STRENGTH_MATERIALS.find(item => item.vnum === materialVnum);
   if (!entry || !stone) return { inventory, result: null, yang, success: false, chance: 0, materialVnum, reason: 'missing' };
-  if (!Number.isSafeInteger(entry.quantity) || entry.quantity <= 0) return { inventory, result: stone, yang, success: false, chance: 0, materialVnum, reason: 'quantity' };
+  if (!Number.isSafeInteger(entry.quantity) || entry.quantity <= 0 ||
+      entry.expiresAt !== undefined || (entry.refineLevel ?? 0) !== 0) {
+    return { inventory, result: stone, yang, success: false, chance: 0, materialVnum, reason: 'quantity' };
+  }
   if (!canRefineDragonSoulStrength(stone)) return { inventory, result: stone, yang, success: false, chance: 0, materialVnum, reason: 'max-strength' };
   if (protectedEntryIds.includes(entryId)) {
     return { inventory, result: stone, yang, success: false, chance: material?.chances[stone.strength] ?? 0, materialVnum, reason: 'equipped' };
   }
-  const materialEntryIndex = inventory.findIndex(item => item.vnum === materialVnum && Number.isSafeInteger(item.quantity) && item.quantity > 0 && (item.expiresAt === undefined || (Number.isFinite(item.expiresAt) && item.expiresAt > now)));
+  const materialEntryIndex = inventory.findIndex(item =>
+    item.vnum === materialVnum &&
+    Number.isSafeInteger(item.quantity) && item.quantity > 0 &&
+    item.expiresAt === undefined &&
+    (item.refineLevel ?? 0) === 0 &&
+    !item.dragonSoulAdditionalApplies?.length
+  );
   const materialEntry = materialEntryIndex >= 0 ? inventory[materialEntryIndex] : undefined;
   if (!material || !materialEntry) {
     return { inventory, result: stone, yang, success: false, chance: 0, materialVnum, reason: 'missing-material' };
