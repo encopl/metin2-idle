@@ -1,0 +1,35 @@
+import { describe, expect, it } from 'vitest';
+import { acceptHuntContract, buildHuntContracts, emptyHuntQuestSave, recordHuntQuestKill } from './huntQuests';
+const mob = { id: 101, name: 'Dziki Pies', rank: 'PAWN', level: 1, hp: 126, damageMin: 20, damageMax: 24, defense: 4, exp: 15, goldMin: 18, goldMax: 27 };
+describe('active hunting contracts', () => {
+  it('builds level-appropriate contracts with deterministic IDs and balanced rewards', () => {
+    const rows = buildHuntContracts(1, [mob]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ id: 'hunt-101-tier-0', requiredKills: 10, rewardExp: 60, rewardYang: 90 });
+  });
+  it('excludes bosses, invalid data, distant levels and already completed tier contracts', () => {
+    expect(buildHuntContracts(1, [{ ...mob, rank: 'BOSS' }])).toEqual([]);
+    expect(buildHuntContracts(1, [{ ...mob, hp: null }])).toEqual([]);
+    expect(buildHuntContracts(20, [mob])).toEqual([]);
+    expect(buildHuntContracts(1, [mob], ['hunt-101-tier-0'])).toEqual([]);
+  });
+  it('allows one active contract and refuses duplicate completion', () => {
+    const contract = buildHuntContracts(1, [mob])[0];
+    const accepted = acceptHuntContract(emptyHuntQuestSave(), contract)!;
+    expect(accepted.active?.mobId).toBe(101);
+    expect(acceptHuntContract(accepted, contract)).toBeNull();
+    expect(acceptHuntContract({ active: null, completedIds: [contract.id] }, contract)).toBeNull();
+  });
+  it('tracks only kills of the contracted mob and awards completion exactly once', () => {
+    const contract = buildHuntContracts(1, [mob])[0];
+    let save = acceptHuntContract(emptyHuntQuestSave(), contract)!;
+    expect(recordHuntQuestKill(save, 102).completed).toBeNull();
+    for (let i=0;i<9;i++) save = recordHuntQuestKill(save, 101).save;
+    expect(save.active?.progress).toBe(9);
+    const final = recordHuntQuestKill(save, 101);
+    expect(final.completed?.progress).toBe(10);
+    expect(final.save.active).toBeNull();
+    expect(final.save.completedIds).toEqual([contract.id]);
+    expect(recordHuntQuestKill(final.save, 101).completed).toBeNull();
+  });
+});
