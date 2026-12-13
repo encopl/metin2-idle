@@ -1241,6 +1241,27 @@ describe('walki z bossami', () => {
     expect(bossElementResistance(jade, { ...boss, element: 'wind' })).toBe(16);
   });
 
+  it('stosuje bonus zwykłego ciosu z wyposażenia również podczas walki z bossem', () => {
+    const now = 100_000;
+    const target = { ...boss, hp: 100_000, attack_min: 0, attack_max: 0, defense: 0 };
+    const plain = character({ attack: 100 });
+    const geared = character({
+      attack: 100,
+      equipment: {
+        bracelet: {
+          vnum: 17520,
+          name: 'Bransoleta siły',
+          slot: 'bracelet',
+          applies: [{ type: 'APPLY_NORMAL_HIT_DAMAGE_BONUS', value: 50 }],
+          values: []
+        }
+      }
+    });
+    const plainResult = simulateBossFight(startBossFight(plain, target, now), target, 2, now + 2_000);
+    const gearedResult = simulateBossFight(startBossFight(geared, target, now), target, 2, now + 2_000);
+    expect(gearedResult.activeBossFight?.bossHp).toBeLessThan(plainResult.activeBossFight?.bossHp ?? target.hp!);
+  });
+
   it('aktywny Onyks blokuje atak wręcz i unika ataku dystansowego bossa', () => {
     const now = Date.now();
     const makeDefender = (type: 'BLOCK' | 'DODGE') => {
