@@ -1157,6 +1157,20 @@ describe('silnik walki i nagród', () => {
     expect(result.inventory.find(item => item.id !== 'expired' && item.id !== 'stone')?.quantity).toBe(1);
   });
 
+  it('nie pozwala ponownie zdobyć Księgi ani Opaski Zapomnienia z tabel dropu', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const result = rollDropGroups([], [{
+      type: 'drop', killDrop: null,
+      entries: [
+        { itemVnum: 70037, itemName: 'Księga Zapomnienia', quantity: 1, chanceRaw: 400, extraRaw: [] },
+        { itemVnum: 70039, itemName: 'Opaska Zapomnienia', quantity: 1, chanceRaw: 400, extraRaw: [] },
+        { itemVnum: 50300, itemName: 'Księga Umiejętności', quantity: 1, chanceRaw: 400, extraRaw: [] }
+      ]
+    }]);
+    expect(result.dropped.map(item => item.vnum)).toEqual([50300]);
+    expect(result.inventory.map(item => item.vnum)).toEqual([50300]);
+  });
+
   it('pomija dropy z nieprawidłowym VNUM lub ilością', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const result = rollMobDrops([], mob({ drops: [{
