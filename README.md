@@ -356,3 +356,12 @@ Audyt jest tylko do odczytu. Wypisuje brakujące receptury, dodatkowe/osierocone
 - Księga Zapomnienia (VNUM `70037`, typ `ITEM_SKILLFORGET`) nie występuje w katalogu gry, nie może zostać zdobyta z dropu ani pozostać w zaimportowanym ekwipunku lub wyposażeniu.
 - Opaska Zapomnienia jest również blokowana po nazwie, na wypadek pojawienia się jej w przyszłych danych.
 - Rekord Księgi Zapomnienia pozostaje w surowym `proto_items.json` wyłącznie jako część archiwalnego dumpa TMP4; warstwa gry go odfiltrowuje. Księgi Umiejętności używane do rozwoju umiejętności pozostają bez zmian.
+
+
+## Warianty usług ulepszania
+
+- Dodano `src/game/refinementQuote.ts` jako wspólny walidator i kalkulator kosztu dla ulepszania u kowala gildyjnego, wariantu Yang-only oraz darmowego ulepszania questowego.
+- Każdy wariant wymaga jawnego `successChance`, kosztu, listy materiałów i identyfikatora źródła. Moduł nie wymyśla szans ani cen.
+- Yang-only nie może pobierać materiałów, a wariant quest-free musi mieć zerowy koszt Yang i pustą listę materiałów.
+- Rzut 1–100 zwraca dokładny koszt do atomowego rozliczenia przez silnik. Moduł nie zmienia jeszcze zapisu postaci ani UI; integracja wymaga podłączenia zweryfikowanych receptur i warunków questów.
+- Testy obejmują granice szansy, walidację kosztów i materiałów oraz darmowy wariant questowy.
