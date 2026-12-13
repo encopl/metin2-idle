@@ -14,7 +14,8 @@ export const BOSS_COR_DRACONIS_NAME = 'Cor Draconis (boss)';
 export const DRAGON_SOUL_FRAGMENT_DROP_CHANCE = 0.03;
 export const BOSS_COR_DRACONIS_DROP_CHANCE = 1;
 export const DRAGON_SOUL_FRAGMENTS_PER_COR = 10;
-export const DRAGON_SOUL_DAILY_FRAGMENT_LIMIT = 50;
+/** @deprecated Legacy field retained for old saves; there is no daily fragment limit. */
+export const DRAGON_SOUL_DAILY_FRAGMENT_LIMIT = Number.POSITIVE_INFINITY;
 export const DRAGON_SOUL_DAILY_RESET_HOUR_UTC = 0;
 
 export type { DragonSoulType, DragonSoulAdditionalApply } from './dragonSoulApplies';
@@ -51,17 +52,10 @@ export const emptyAlchemySave = (now = Date.now()): AlchemySave => ({
 });
 export function normalizeAlchemySave(save: AlchemySave | undefined, now: number): AlchemySave {
   const current = save ?? emptyAlchemySave(now);
-  if (!Number.isFinite(current.dailyResetAt) || current.dailyResetAt <= now) {
-    return { ...current, dailyResetAt: nextDragonSoulDailyReset(now), dailyFragmentsExchanged: 0 };
-  }
-  return {
-    ...current,
-    dailyFragmentsExchanged: Math.max(0, Math.min(DRAGON_SOUL_DAILY_FRAGMENT_LIMIT, Math.floor(current.dailyFragmentsExchanged || 0))),
-    equippedStoneIds: current.equippedStoneIds ?? {}
-  };
+  return { ...current, equippedStoneIds: current.equippedStoneIds ?? {} };
 }
 const consumeVnum = (inventory: InventoryEntry[], vnum: number, quantity: number, now: number): InventoryEntry[] | null => {
-  const validInventory = inventory.filter(item => item.expiresAt === undefined || item.expiresAt > now || dragonSoulStoneForVnum(item.vnum) !== null);
+  const validInventory = inventory.filter(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM || item.expiresAt === undefined || item.expiresAt > now || dragonSoulStoneForVnum(item.vnum) !== null);
   const available = validInventory.reduce((sum, item) => sum + (item.vnum === vnum ? item.quantity : 0), 0);
   if (available < quantity) return null;
   let remaining = quantity;
@@ -74,17 +68,16 @@ const consumeVnum = (inventory: InventoryEntry[], vnum: number, quantity: number
 };
 export type FragmentExchangeResult =
   | { ok: true; inventory: InventoryEntry[]; alchemy: AlchemySave; corCreated: number }
-  | { ok: false; reason: 'level' | 'missing-fragments' | 'daily-limit'; inventory: InventoryEntry[]; alchemy: AlchemySave; corCreated: 0 };
+  | { ok: false; reason: 'level' | 'missing-fragments'; inventory: InventoryEntry[]; alchemy: AlchemySave; corCreated: 0 };
 export function exchangeDragonSoulFragments(input: { level: number; inventory: InventoryEntry[]; alchemy?: AlchemySave; now: number }): FragmentExchangeResult {
   const alchemy = normalizeAlchemySave(input.alchemy, input.now);
   if (input.level < 30) return { ok: false, reason: 'level', inventory: input.inventory, alchemy, corCreated: 0 };
-  if (alchemy.dailyFragmentsExchanged + DRAGON_SOUL_FRAGMENTS_PER_COR > DRAGON_SOUL_DAILY_FRAGMENT_LIMIT) return { ok: false, reason: 'daily-limit', inventory: input.inventory, alchemy, corCreated: 0 };
   const inventory = consumeVnum(input.inventory, DRAGON_SOUL_FRAGMENT_VNUM, DRAGON_SOUL_FRAGMENTS_PER_COR, input.now);
   if (!inventory) return { ok: false, reason: 'missing-fragments', inventory: input.inventory, alchemy, corCreated: 0 };
   return {
     ok: true,
     inventory: [...inventory, { id: crypto.randomUUID(), name: 'Cor Draconis (surowe)', quantity: 1, source: 'server-proto', vnum: RAW_COR_DRACONIS_VNUM }],
-    alchemy: { ...alchemy, dailyFragmentsExchanged: alchemy.dailyFragmentsExchanged + DRAGON_SOUL_FRAGMENTS_PER_COR },
+    alchemy,
     corCreated: 1
   };
 }
@@ -95,11 +88,10 @@ export function autoConvertDragonSoulFragments(
   now: number
 ): { inventory: InventoryEntry[]; alchemy: AlchemySave; corCreated: number } {
   const alchemy = normalizeAlchemySave(alchemyInput, now);
-  const valid = inventory.filter(item => item.expiresAt === undefined || item.expiresAt > now || dragonSoulStoneForVnum(item.vnum) !== null);
+  const valid = inventory.filter(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM || item.expiresAt === undefined || item.expiresAt > now || dragonSoulStoneForVnum(item.vnum) !== null);
   if (level < 30) return { inventory: valid, alchemy, corCreated: 0 };
   const count = valid.reduce((sum, item) => sum + (item.vnum === DRAGON_SOUL_FRAGMENT_VNUM ? item.quantity : 0), 0);
-  const dailyRoom = Math.max(0, DRAGON_SOUL_DAILY_FRAGMENT_LIMIT - alchemy.dailyFragmentsExchanged);
-  const bundles = Math.min(Math.floor(count / DRAGON_SOUL_FRAGMENTS_PER_COR), Math.floor(dailyRoom / DRAGON_SOUL_FRAGMENTS_PER_COR));
+  const bundles = Math.floor(count / DRAGON_SOUL_FRAGMENTS_PER_COR);
   if (!bundles) return { inventory: valid, alchemy, corCreated: 0 };
   const consumed = bundles * DRAGON_SOUL_FRAGMENTS_PER_COR;
   let toRemove = consumed;
@@ -114,7 +106,7 @@ export function autoConvertDragonSoulFragments(
   }
   return {
     inventory: next,
-    alchemy: { ...alchemy, dailyFragmentsExchanged: alchemy.dailyFragmentsExchanged + consumed },
+    alchemy,
     corCreated: bundles
   };
 }
