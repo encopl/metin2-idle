@@ -7,6 +7,7 @@ type AchievementRule =
   | { kind: 'level'; value: number }
   | { kind: 'story'; value: number }
   | { kind: 'side'; value: number }
+  | { kind: 'sideQuest'; ids: string[] }
   | { kind: 'campaign'; value: number }
   | { kind: 'hunt'; value: number };
 
@@ -42,7 +43,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id:'chapter-one',title:'Początek legendy',description:'Ukończ pierwszy rozdział kampanii.',category:'Odkrywanie',rule:{kind:'campaign',value:1},rewardExp:400,rewardYang:300,rewardItems:[{vnum:25040,name:'Zwój Błogosławieństwa',quantity:1}] },
   { id:'full-chronicle',title:'Pełna kronika',description:'Ukończ wszystkie pięć rozdziałów kampanii.',category:'Odkrywanie',rule:{kind:'campaign',value:5},rewardExp:6000,rewardYang:4500,rewardItems:[{vnum:25041,name:'Magiczny Kamień',quantity:2},{vnum:39015,name:'Kamień Kowala',quantity:1}] },
   { id:'contractor',title:'Zaufany najemnik',description:'Ukończ 10 kontraktów polowania.',category:'Łowca',rule:{kind:'hunt',value:10},rewardExp:1800,rewardYang:1300,rewardItems:[{vnum:39008,name:'Zwój Egzorcyzmu',quantity:3},{vnum:39004,name:'Marmur Błogosławieństwa',quantity:1}] },
-  { id:'secret-keeper',title:'Ten, który zna prawdę',description:'Ukończ jeden z sekretnych epilogów.',category:'Odkrywanie',rule:{kind:'side',value:13},rewardExp:3000,rewardYang:2200,rewardItems:[{vnum:25041,name:'Magiczny Kamień',quantity:1},{vnum:39015,name:'Kamień Kowala',quantity:1},{vnum:70009,name:'Szkatułka',quantity:2}],secret:true }
+  { id:'secret-keeper',title:'Ten, który zna prawdę',description:'Ukończ sekretny epilog swojej ścieżki.',category:'Odkrywanie',rule:{kind:'sideQuest',ids:['side-secret-reveal','side-secret-protect','side-secret-unite']},rewardExp:3000,rewardYang:2200,rewardItems:[{vnum:25041,name:'Magiczny Kamień',quantity:1},{vnum:39015,name:'Kamień Kowala',quantity:1},{vnum:70009,name:'Szkatułka',quantity:2}],secret:true }
 ];
 
 export function emptyAchievementSave(): AchievementSave { return { unlockedIds: [], claimedIds: [], claimedItemIds: [] }; }
@@ -52,6 +53,7 @@ function progressFor(rule: AchievementRule, character: CharacterSave): number {
   if (rule.kind === 'level') return character.level;
   if (rule.kind === 'story') return character.storyQuests?.completedIds.length ?? 0;
   if (rule.kind === 'side') return character.sideQuests?.completedIds.length ?? 0;
+  if (rule.kind === 'sideQuest') return rule.ids.some(id => character.sideQuests?.completedIds.includes(id)) ? 1 : 0;
   if (rule.kind === 'campaign') return character.campaign?.completedChapterIds.length ?? 0;
   return character.huntQuests?.completedIds.length ?? 0;
 }
