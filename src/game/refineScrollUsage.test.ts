@@ -43,10 +43,9 @@ describe('używanie zwojów ulepszania', () => {
   });
 
   it('blokuje ulepszenie, gdy docelowy VNUM należy do innej rodziny lub typu', () => {
-    const mixedProto = [
-      { id: 101, name: 'Obcy pancerz +2', type: 'ITEM_ARMOR', refine: 0, refineSet: 999 },
-      ...protoItems
-    ];
+    const mixedProto = protoItems.map(item => item.id === 101
+      ? { ...item, type: 'ITEM_ARMOR', refineSet: 999 }
+      : item);
     const result = attemptScrollRefinement({ inventory, targetEntryId: 'target', scrollEntryId: 'scroll', protoItems: mixedProto, scrollProto: { id: 25040, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [0] }, recipe, roll: 1, yang: 2000 });
     expect(result).toMatchObject({ ok: false, reason: 'Brak zgodnego docelowego VNUM w item_proto.' });
   });
