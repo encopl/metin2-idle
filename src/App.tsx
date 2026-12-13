@@ -526,7 +526,7 @@ export default function App() {
     });
     if (next) setCharacter(next);
     const result = outcome as ReturnType<typeof combineDragonSoulStones> | null;
-    setMessage(result?.result ? 'Alchemia udana: ' + result.result.name + '. Zużyto 3 kamienie.' : result?.reason === 'quantity' ? 'Potrzebujesz 3 identycznych kamieni tego samego rodzaju i stopnia.' : result?.reason === 'max-grade' ? 'Kamień osiągnął maksymalny stopień.' : result?.reason === 'equipped' ? 'Zdejmij kamień z koła przed połączeniem.' : 'Nie znaleziono prawidłowego kamienia alchemii.');
+    setMessage(result?.result ? 'Alchemia udana: ' + result.result.name + '. Zużyto 3 kamienie.' : result?.reason === 'quantity' ? 'Potrzebujesz 3 kamieni tego samego typu, klasy i kroku.' : result?.reason === 'max-grade' ? 'Kamień osiągnął maksymalny stopień.' : result?.reason === 'equipped' ? 'Zdejmij kamień z koła przed połączeniem.' : 'Nie znaleziono prawidłowego kamienia alchemii.');
   }
   async function exchangeAlchemyFragments() {
     if (!character) return;
