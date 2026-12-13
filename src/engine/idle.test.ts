@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
 import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, startBossFight } from './bosses';
-import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, rollDropGroups, rollMobDrops, rollYangReward, simulate } from './idle';
+import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, rollDropGroups, rollMobDrops, rollYangReward, simulate, startExpedition } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { dodgeFromDexterity, initialStatus, statusBonuses } from '../game/status';
 
@@ -1047,6 +1047,28 @@ describe('walki z bossami', () => {
     expect(canFightBoss(result, boss, 3000)).toBe(false);
   });
 
+
+  it('nie rozlicza walki ani nagród, gdy przekazany boss nie pasuje do ID aktywnej walki', () => {
+    const otherBoss = { ...boss, id: 'other-boss', hp: 1, exp: 999, yang: 999 };
+    const started = startBossFight(character(), boss, 1000);
+    const result = simulateBossFight(started, otherBoss, 20, 21000);
+    expect(result.activeBossFight).toMatchObject({ bossId: boss.id, bossHp: boss.hp });
+    expect(result.kills).toBe(0);
+    expect(result.exp).toBe(0);
+    expect(result.yang).toBe(0);
+  });
+
+  it('nie przyznaje ponownie nagród po zakończonej walce z bossem', () => {
+    const started = startBossFight(character(), boss, 1000);
+    const won = simulateBossFight(started, boss, 2, 3000);
+    const replay = simulateBossFight(won, boss, 2, 5000);
+    expect(won.activeBossFight).toBeNull();
+    expect(replay.kills).toBe(won.kills);
+    expect(replay.exp).toBe(won.exp);
+    expect(replay.yang).toBe(won.yang);
+    expect(replay.inventory).toEqual(won.inventory);
+  });
+
   it('łączy dropy bossów wyłącznie po dokładnym VNUM i pomija nieobsługiwane typy grup', () => {
     const numberedBoss = { ...boss, id: '591' };
     const [enriched] = enrichBossesWithDropTables([numberedBoss], [
@@ -1217,4 +1239,26 @@ describe('łączenie dropów w ekwipunku', () => {
     expect(result.dropped).toHaveLength(1);
     expect(result.dropped[0].quantity).toBe(3);
   });
+  it('wyprawa ma poprawny czas, nazwę i nie może nakładać się na inną aktywność', () => {
+    const started = startExpedition(character({ autoCombat: false }), '  Ruiny  ', 60, 1000);
+    expect(started.expedition).toMatchObject({ name: 'Ruiny', startedAt: 1000, endsAt: 61000, durationSeconds: 60 });
+    expect(() => startExpedition(character(), ' ', 60, 1000)).toThrow('musi mieć nazwę');
+    expect(() => startExpedition(character(), 'Ruiny', 0, 1000)).toThrow('Czas wyprawy');
+    expect(() => startExpedition(character({ expedition: started.expedition }), 'Druga', 60, 1000)).toThrow('innej aktywności');
+    expect(() => startExpedition(character({ activeBossFight: { bossId: 'test-boss', bossHp: 10, playerClock: 0, bossClock: 0 } }), 'Ruiny', 60, 1000)).toThrow('innej aktywności');
+  });
+
+  it('rozlicza zakończoną wyprawę raz i zapisuje czas offline', () => {
+    const started = startExpedition(character({ autoCombat: false }), 'Ruiny', 60, 0);
+    const completed = simulate(started, 120, 120000);
+    expect(completed.expedition).toBeNull();
+    expect(completed.exp).toBe(10);
+    expect(completed.yang).toBe(4);
+    expect(completed.totalOfflineSeconds).toBe(120);
+    expect(completed.lastSimulatedAt).toBe(120000);
+    const nextTick = simulate(completed, 1, 121000);
+    expect(nextTick.exp).toBe(completed.exp);
+    expect(nextTick.yang).toBe(completed.yang);
+  });
+
 });
