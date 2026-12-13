@@ -149,7 +149,9 @@ function refineDragonSoul(
   if (!entry || !selected || (entry.expiresAt !== undefined && (!Number.isFinite(entry.expiresAt) || entry.expiresAt <= now))) {
     return { inventory, result: null, yang, reason: 'missing' };
   }
-  if (!Number.isSafeInteger(entry.quantity) || entry.quantity <= 0) return { inventory, result: null, yang, reason: 'quantity' };
+  if (!Number.isSafeInteger(entry.quantity) || entry.quantity <= 0 || (entry.refineLevel ?? 0) !== 0) {
+    return { inventory, result: null, yang, reason: 'quantity' };
+  }
   const matching = inventory.filter(item => {
     const candidate = dragonSoulStoneForVnum(item.vnum);
     const isSelected = item.id === entryId;
