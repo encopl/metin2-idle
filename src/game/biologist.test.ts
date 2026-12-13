@@ -195,3 +195,41 @@ it('rejects refined quest samples and prevents permanent bonus overflow before c
   expect(overflow.ok).toBe(false);
   expect(overflow.inventory).toEqual(inventory);
 });
+
+
+describe('stackability of Biologist completion rewards', () => {
+  const rewardTask: BiologistTask = {
+    ...task, requiredCount: 1, reward: {}, rewardItems: [{ vnum: 900003, name: 'Unikalny przedmiot', quantity: 2 }]
+  };
+
+  it('grants ANTI_STACK rewards as separate units and normalizes a legacy stack', () => {
+    const legacy = { id: 'legacy-unique', name: 'Unikalny przedmiot', quantity: 2, source: 'server-proto' as const, vnum: 900003 };
+    const result = turnInBiologistItem({
+      level: 10, inventory: [inventory[0], legacy], task: rewardTask, now: 1000, random: () => 0,
+      protoItems: [{ id: 900003, type: 'ITEM_USE', antiFlag: 'ANTI_DROP | ANTI_STACK', wear: 'NONE' }]
+    });
+    expect(result.completed).toBe(true);
+    const rewards = result.inventory.filter(item => item.vnum === 900003);
+    expect(rewards).toHaveLength(4);
+    expect(rewards.every(item => item.quantity === 1)).toBe(true);
+    expect(new Set(rewards.map(item => item.id)).size).toBe(4);
+  });
+
+  it('continues stacking ordinary rewards when proto metadata allows it', () => {
+    const existing = { id: 'ordinary-chest', name: 'Zwykła szkatułka', quantity: 3, source: 'server-proto' as const, vnum: 900004 };
+    const ordinaryTask = { ...rewardTask, rewardItems: [{ vnum: 900004, name: 'Zwykła szkatułka', quantity: 2 }] };
+    const result = turnInBiologistItem({
+      level: 10, inventory: [inventory[0], existing], task: ordinaryTask, now: 1000, random: () => 0,
+      protoItems: [{ id: 900004, type: 'ITEM_GIFTBOX', antiFlag: 'NONE', wear: 'NONE' }]
+    });
+    expect(result.completed).toBe(true);
+    expect(result.inventory.filter(item => item.vnum === 900004)).toHaveLength(1);
+    expect(result.inventory.find(item => item.vnum === 900004)?.quantity).toBe(5);
+  });
+
+  it('keeps rewards separate when proto metadata is unavailable', () => {
+    const result = turnInBiologistItem({ level: 10, inventory, task: rewardTask, now: 1000, random: () => 0 });
+    expect(result.inventory.filter(item => item.vnum === 900003)).toHaveLength(2);
+    expect(result.inventory.filter(item => item.vnum === 900003).every(item => item.quantity === 1)).toBe(true);
+  });
+});
