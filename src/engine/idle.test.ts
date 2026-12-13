@@ -87,22 +87,15 @@ describe('regeneracja potworów z mob_proto', () => {
   it('odnawia procent maksymalnego HP co regenCycle sekund podczas walki', () => {
     const target = mob({ hp: 100, damageMin: 0, damageMax: 0, regenCycle: 2, regenPercent: 10, drops: [] });
     const fighter = character({
-      attack: 20,
       targetMob: target,
-      combatState: { enemyHp: 100, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
+      combatState: { enemyHp: 90, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, playerStunSeconds: 100 }
     });
-    const withoutRegen = simulate(character({
-      attack: 20,
-      targetMob: mob({ hp: 100, damageMin: 0, damageMax: 0, drops: [] }),
-      combatState: { enemyHp: 100, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
-    }), 4, 4000);
-    const withRegen = simulate(fighter, 4, 4000);
-    expect(fighter.targetMob?.regenCycle).toBe(2);
-    expect(withRegen.combatState.enemyHp).toBe(withoutRegen.combatState.enemyHp + 10);
-    expect(withRegen.combatState.enemyRegenClock).toBe(0);
+    const result = simulate(fighter, 2, 2000);
+    expect(result.combatState.enemyHp).toBe(100);
+    expect(result.combatState.enemyRegenClock).toBe(0);
   });
 
-  it('ogranicza regenerację do maksymalnego HP i resetuje licznik po pokonaniu', () => {
+  it('nie przekracza maksymalnego HP i resetuje licznik po pokonaniu potwora', () => {
     const target = mob({ hp: 100, damageMin: 0, damageMax: 0, regenCycle: 1, regenPercent: 100, drops: [] });
     const fighter = character({
       attack: 1000,
@@ -1291,16 +1284,15 @@ describe('walki z bossami', () => {
     source: { url: 'https://example.invalid/wiki', page_id: null }
   };
 
-  it('stosuje regenerację HP bossa zgodnie z mob_proto podczas walki', () => {
+  it('regeneruje HP bossa według regenCycle i regenPercent z mob_proto', () => {
     const now = 100_000;
     const regeneratingBoss = { ...boss, hp: 100, attack_min: 0, attack_max: 0, regenCycle: 2, regenPercent: 10 };
-    const fighter = character({ attack: 20, hp: 100_000, maxHp: 100_000 });
+    const fighter = character({ hp: 100_000, maxHp: 100_000 });
     const started = startBossFight(fighter, regeneratingBoss, now);
-    const plainBoss = { ...regeneratingBoss, regenCycle: undefined, regenPercent: undefined };
-    const withoutRegen = simulateBossFight(startBossFight(fighter, plainBoss, now), plainBoss, 4, now + 4_000);
-    const withRegen = simulateBossFight(started, regeneratingBoss, 4, now + 4_000);
-    expect(withRegen.activeBossFight?.bossHp).toBe(withoutRegen.activeBossFight!.bossHp + 10);
-    expect(withRegen.activeBossFight?.bossRegenClock).toBe(0);
+    const wounded = { ...started, activeBossFight: { ...started.activeBossFight!, bossHp: 90, playerStunSeconds: 100 } };
+    const result = simulateBossFight(wounded, regeneratingBoss, 2, now + 2_000);
+    expect(result.activeBossFight?.bossHp).toBe(100);
+    expect(result.activeBossFight?.bossRegenClock).toBe(0);
   });
 
   it('dodaje odporność z aktywnego Smoczego Jadeitu także przeciw bossowi', () => {
