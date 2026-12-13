@@ -36,7 +36,7 @@ describe('integracja zwykłego i specjalnego dropu potwora', () => {
           extraRaw: []
         }]
       }]
-    }, 85, () => 0);
+    }, 85, () => 0, () => 1);
 
     expect(result.inventory.map(item => item.vnum)).toEqual([30050]);
     expect(result.dropped.map(item => item.vnum)).toEqual([30050]);
