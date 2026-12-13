@@ -456,3 +456,12 @@ Integracja z ekranami NPC i questów pozostaje zależna od dostarczenia zweryfik
 - Pamiątka Po Demonie (VNUM 30015) może wypaść z demonów Wieży Demonów: Demonów Żołnierzy, Łuczników, Włóczników i Szamanów oraz ich wariantów Podłych i Brutalnych. Identyfikatory potworów pochodzą z dołączonego polskojęzycznego `mob_proto` TMP4.
 - Początkowa szansa Pamiątki Po Demonie wynosi 5% na pokonanego kwalifikującego się demona. Jest to jawny balans Idle, nie potwierdzona oficjalna wartość serwera.
 - „Lodowa kulka” jest nazywana w katalogu „Matowy Lód” (VNUM 30050). Przedmiot jest już obecny w źródłowej grupie dropu Podziemnego Lodowego Golema (VNUM 1137); zachowujemy źródłową nazwę i tabelę.
+
+
+## Skalowanie obrażeń umiejętności statystykami postaci
+
+- Umiejętności ofensywne otrzymują dodatkowy mnożnik z głównej statystyki klasy: Wojownik — SIŁ, Ninja — ZR, Szaman — INT, Sura — INT.
+- Każdy punkt głównej statystyki ponad wartość bazową klasy zwiększa dodatkowy składnik obrażeń skilla o 1,5%. Punkty głównej statystyki z wyposażenia również są uwzględniane.
+- Mnożnik działa na obrażenia dodatkowe umiejętności fizycznych i magicznych, przed odpornością broni/żywiołu odpowiednią dla danej ścieżki. Nie zwiększa leczenia ani zwykłych ataków bez użycia skilla.
+- Jest to jawny balans gry Idle, a nie deklaracja wzoru obrażeń oficjalnego serwera Metin2.
+- Testy obejmują wszystkie cztery klasy, bonus statystyki z ekwipunku oraz poprawne granice losowania kompanów.
