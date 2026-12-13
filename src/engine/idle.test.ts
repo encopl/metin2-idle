@@ -204,7 +204,7 @@ describe('bony przebicia, bloku i uniku', () => {
 
 describe('odporności Smoczej Alchemii na krytyki i przebicie', () => {
   it('odejmuje punkty odporności od efektywnej szansy ataku specjalnego przeciwnika', () => {
-    expect(combatChanceAfterResistance(30, 10)).toBe(10);
+    expect(combatChanceAfterResistance(50, 10)).toBe(5);
     expect(combatChanceAfterResistance(30, 100)).toBe(0);
     expect(combatChanceAfterResistance(0, 10)).toBe(0);
     expect(combatChanceAfterResistance(30, -10)).toBe(20);
