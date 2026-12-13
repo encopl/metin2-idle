@@ -73,6 +73,37 @@ describe('Smocza Alchemia', () => {
     expect(blocked.inventory).toHaveLength(2);
   });
 
+  it('always consumes the selected stone before other materials, regardless of inventory order', () => {
+    const selected = {
+      id: 'selected', name: 'Diament z bonusem', quantity: 1,
+      source: 'server-proto' as const, vnum: 110137,
+      dragonSoulAdditionalApplies: [{ type: 'MAGIC_ATT_GRADE', value: 15 }]
+    };
+    const classMaterials = Array.from({ length: 15 }, (_, index) => ({
+      id: `class-material-${index}`, name: 'Surowy Smoczy Diament', quantity: 1,
+      source: 'server-proto' as const, vnum: 110000
+    }));
+    const grade = refineDragonSoulGrade([...classMaterials, selected], 'selected', 30_000, () => 0.75);
+    expect(grade.result).toMatchObject({ grade: 1, vnum: 111137 });
+    expect(grade.inventory).toHaveLength(1);
+    expect(grade.inventory[0]).toMatchObject({
+      vnum: 111137,
+      dragonSoulAdditionalApplies: [{ type: 'MAGIC_ATT_GRADE', value: 15 }]
+    });
+
+    const stepMaterials = Array.from({ length: 3 }, (_, index) => ({
+      id: `step-material-${index}`, name: 'Surowy Smoczy Diament', quantity: 1,
+      source: 'server-proto' as const, vnum: 110137
+    }));
+    const step = refineDragonSoulStep([...stepMaterials, selected], 'selected', 30_000, () => 0.96);
+    expect(step.result).toMatchObject({ step: 2, vnum: 110237 });
+    expect(step.inventory).toHaveLength(1);
+    expect(step.inventory[0]).toMatchObject({
+      vnum: 110237,
+      dragonSoulAdditionalApplies: [{ type: 'MAGIC_ATT_GRADE', value: 15 }]
+    });
+  });
+
   it('imports exact class and step refinement costs, counts and outcome weights', () => {
     expect(DRAGON_SOUL_GRADE_REFINE_RULES).toEqual([
       { input: 0, needCount: 15, fee: 30000, outcomes: [70, 25, 5, 0, 0] },
