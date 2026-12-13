@@ -85,8 +85,9 @@ describe('Smocza Alchemia', () => {
     }));
     const grade = refineDragonSoulGrade([...classMaterials, selected], 'selected', 30_000, () => 0.75);
     expect(grade.result).toMatchObject({ grade: 1, vnum: 111137 });
-    expect(grade.inventory).toHaveLength(1);
-    expect(grade.inventory[0]).toMatchObject({
+    expect(grade.inventory).toHaveLength(2);
+    expect(grade.inventory.find(item => item.vnum === 110000)).toMatchObject({ quantity: 1 });
+    expect(grade.inventory.find(item => item.vnum === 111137)).toMatchObject({
       vnum: 111137,
       dragonSoulAdditionalApplies: [{ type: 'MAGIC_ATT_GRADE', value: 15 }]
     });
@@ -97,8 +98,9 @@ describe('Smocza Alchemia', () => {
     }));
     const step = refineDragonSoulStep([...stepMaterials, selected], 'selected', 30_000, () => 0.96);
     expect(step.result).toMatchObject({ step: 2, vnum: 110237 });
-    expect(step.inventory).toHaveLength(1);
-    expect(step.inventory[0]).toMatchObject({
+    expect(step.inventory).toHaveLength(2);
+    expect(step.inventory.find(item => item.id === 'step-material-2')).toMatchObject({ quantity: 1 });
+    expect(step.inventory.find(item => item.vnum === 110237)).toMatchObject({
       vnum: 110237,
       dragonSoulAdditionalApplies: [{ type: 'MAGIC_ATT_GRADE', value: 15 }]
     });
