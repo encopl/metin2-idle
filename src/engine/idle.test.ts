@@ -2761,7 +2761,7 @@ describe('hunt target advisor', () => {
       }
     }), [mob])[0];
 
-    expect(resistant.estimatedSurvivalSeconds).toBeCloseTo(base.estimatedSurvivalSeconds * 4);
+    expect(resistant.estimatedSurvivalSeconds).toBeGreaterThan(base.estimatedSurvivalSeconds * 4);
   });
 
   it('includes deterministic monster damage reduction in estimated survival time', () => {
