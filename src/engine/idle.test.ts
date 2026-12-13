@@ -1264,6 +1264,9 @@ describe('łączenie dropów w ekwipunku', () => {
     expect(() => startExpedition(character(), 'Ruiny', 0, 1000)).toThrow('Czas wyprawy');
     expect(() => startExpedition(character({ expedition: started.expedition }), 'Druga', 60, 1000)).toThrow('innej aktywności');
     expect(() => startExpedition(character({ activeBossFight: { bossId: 'test-boss', bossHp: 10, playerClock: 0, bossClock: 0 } }), 'Ruiny', 60, 1000)).toThrow('innej aktywności');
+    const activeExpedition = startExpedition(character(), 'Ruiny', 60, 1000);
+    expect(canFightBoss(activeExpedition, boss, 1000)).toBe(false);
+    expect(startBossFight(activeExpedition, boss, 1000).activeBossFight).toBeNull();
   });
 
   it('rozlicza zakończoną wyprawę raz i zapisuje czas offline', () => {
