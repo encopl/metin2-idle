@@ -369,60 +369,73 @@ export default function App() {
   }
   async function allocateSkillPoint(skillId: string) {
     if (!character) return;
-    const skill = skillsForSpecialization(character.specializationId).find(row => row.id === skillId);
-    if (!skill) return;
-    if (character.level < 5) { setMessage('Punkty umiejętności można rozdawać od poziomu 5.'); return; }
-    if (character.skillPoints <= 0) { setMessage('Nie masz wolnych punktów umiejętności.'); return; }
-    const progress = skillProgressFor(character, skill);
-    if (progress.basicPoints >= BASIC_SKILL_POINT_CAP) { setMessage('Ta umiejętność osiągnęła limit 17 punktów podstawowych.'); return; }
-    const basicPoints = progress.basicPoints + 1;
-    const updatedProgress = { ...progress, basicPoints, mastery: basicPoints >= BASIC_SKILL_POINT_CAP ? 'master' as const : progress.mastery };
-    const next = { ...character, skillPoints: character.skillPoints - 1, skillProgress: { ...(character.skillProgress ?? {}), [skillId]: updatedProgress }, lastSimulatedAt: Date.now() };
-    if (skillForSpecialization(character.specializationId)?.id === skillId) {
-      next.skillLevel = basicPoints; next.skillMastery = updatedProgress.mastery;
-    }
-    setCharacter(next); await saveCharacter(next);
-    setMessage('Rozwinięto ' + skill.name + ' do poziomu ' + basicPoints + '/17.' + (basicPoints === 17 ? ' Umiejętność osiągnęła M1.' : ''));
+    let message = '';
+    const next = await updateCharacter(current => {
+      const skill = skillsForSpecialization(current.specializationId).find(row => row.id === skillId);
+      if (!skill) return current;
+      if (current.level < 5) { message = 'Punkty umiejętności można rozdawać od poziomu 5.'; return current; }
+      if (current.skillPoints <= 0) { message = 'Nie masz wolnych punktów umiejętności.'; return current; }
+      const progress = skillProgressFor(current, skill);
+      if (progress.basicPoints >= BASIC_SKILL_POINT_CAP) { message = 'Ta umiejętność osiągnęła limit 17 punktów podstawowych.'; return current; }
+      const basicPoints = progress.basicPoints + 1;
+      const updatedProgress = { ...progress, basicPoints, mastery: basicPoints >= BASIC_SKILL_POINT_CAP ? 'master' as const : progress.mastery };
+      const updated = { ...current, skillPoints: current.skillPoints - 1, skillProgress: { ...(current.skillProgress ?? {}), [skillId]: updatedProgress }, lastSimulatedAt: Date.now() };
+      if (skillForSpecialization(current.specializationId)?.id === skillId) { updated.skillLevel = basicPoints; updated.skillMastery = updatedProgress.mastery; }
+      message = 'Rozwinięto ' + skill.name + ' do poziomu ' + basicPoints + '/17.' + (basicPoints === 17 ? ' Umiejętność osiągnęła M1.' : '');
+      return updated;
+    });
+    if (next) setCharacter(next);
+    if (message) setMessage(message);
   }
   async function readSkillBook(skillId: string) {
     if (!character) return;
-    const skill = skillsForSpecialization(character.specializationId).find(row => row.id === skillId);
-    if (!skill) return;
-    const progress = skillProgressFor(character, skill);
-    if (progress.mastery !== 'master' || progress.bookSuccesses >= SKILL_BOOKS_TO_GRAND_MASTER) return;
     const nowMs = Date.now();
-    if (progress.nextAttemptAt > nowMs) { setMessage('Kolejną księgę dla ' + skill.name + ' możesz przeczytać za ' + formatDuration(Math.ceil((progress.nextAttemptAt - nowMs) / 1000)) + '.'); return; }
-    const book = character.inventory.find(item => item.vnum === SKILL_BOOK_VNUM && item.quantity > 0);
-    if (!book) { setMessage('Brak Księgi Umiejętności (VNUM 50300).'); return; }
     const success = Math.random() < SKILL_BOOK_SUCCESS_CHANCE;
-    const inventory = character.inventory.map(item => item.id === book.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
-    const bookSuccesses = Math.min(SKILL_BOOKS_TO_GRAND_MASTER, progress.bookSuccesses + (success ? 1 : 0));
-    const mastery = bookSuccesses >= SKILL_BOOKS_TO_GRAND_MASTER ? 'grand-master' as const : 'master' as const;
-    const updatedProgress = { ...progress, bookSuccesses, mastery, nextAttemptAt: nowMs + skillItemCooldownMs(success) };
-    const next = { ...character, inventory, skillProgress: { ...(character.skillProgress ?? {}), [skillId]: updatedProgress }, lastSimulatedAt: nowMs, battleLog: [...character.battleLog, { at: new Date(nowMs).toISOString(), text: success ? skill.name + ': udany odczyt Księgi Umiejętności (' + bookSuccesses + '/55).' : skill.name + ': nieudany odczyt Księgi Umiejętności.', kind: success ? 'reward' as const : 'info' as const }].slice(-30) };
-    if (skillForSpecialization(character.specializationId)?.id === skillId) { next.skillBookSuccesses = bookSuccesses; next.skillMastery = mastery; next.skillNextBookAt = updatedProgress.nextAttemptAt; }
-    setCharacter(next); await saveCharacter(next);
-    setMessage(success ? (mastery === 'grand-master' ? skill.name + ' osiągnęła G1!' : skill.name + ': ' + masteryFromBookSuccesses(bookSuccesses).label + ' (' + bookSuccesses + '/55).') : skill.name + ': księga zużyta, próba nieudana. Następna za 6 godzin.');
+    let message = '';
+    const next = await updateCharacter(current => {
+      const skill = skillsForSpecialization(current.specializationId).find(row => row.id === skillId);
+      if (!skill) return current;
+      const progress = skillProgressFor(current, skill);
+      if (progress.mastery !== 'master' || progress.bookSuccesses >= SKILL_BOOKS_TO_GRAND_MASTER) return current;
+      if (progress.nextAttemptAt > nowMs) { message = 'Kolejną księgę dla ' + skill.name + ' możesz przeczytać za ' + formatDuration(Math.ceil((progress.nextAttemptAt - nowMs) / 1000)) + '.'; return current; }
+      const book = current.inventory.find(item => item.vnum === SKILL_BOOK_VNUM && item.quantity > 0);
+      if (!book) { message = 'Brak Księgi Umiejętności (VNUM 50300).'; return current; }
+      const inventory = current.inventory.map(item => item.id === book.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
+      const bookSuccesses = Math.min(SKILL_BOOKS_TO_GRAND_MASTER, progress.bookSuccesses + (success ? 1 : 0));
+      const mastery = bookSuccesses >= SKILL_BOOKS_TO_GRAND_MASTER ? 'grand-master' as const : 'master' as const;
+      const updatedProgress = { ...progress, bookSuccesses, mastery, nextAttemptAt: nowMs + skillItemCooldownMs(success) };
+      const updated = { ...current, inventory, skillProgress: { ...(current.skillProgress ?? {}), [skillId]: updatedProgress }, lastSimulatedAt: nowMs, battleLog: [...current.battleLog, { at: new Date(nowMs).toISOString(), text: success ? skill.name + ': udany odczyt Księgi Umiejętności (' + bookSuccesses + '/55).' : skill.name + ': nieudany odczyt Księgi Umiejętności.', kind: success ? 'reward' as const : 'info' as const }].slice(-30) };
+      if (skillForSpecialization(current.specializationId)?.id === skillId) { updated.skillBookSuccesses = bookSuccesses; updated.skillMastery = mastery; updated.skillNextBookAt = updatedProgress.nextAttemptAt; }
+      message = success ? (mastery === 'grand-master' ? skill.name + ' osiągnęła G1!' : skill.name + ': ' + masteryFromBookSuccesses(bookSuccesses).label + ' (' + bookSuccesses + '/55).') : skill.name + ': księga zużyta, próba nieudana. Następna za 6 godzin.';
+      return updated;
+    });
+    if (next) setCharacter(next);
+    if (message) setMessage(message);
   }
   async function readSpiritStone(skillId: string) {
     if (!character) return;
-    const skill = skillsForSpecialization(character.specializationId).find(row => row.id === skillId);
-    if (!skill) return;
-    const progress = skillProgressFor(character, skill);
-    if (progress.mastery !== 'grand-master' || progress.stoneSuccesses >= SPIRIT_STONES_TO_PERFECT) return;
     const nowMs = Date.now();
-    if (progress.nextAttemptAt > nowMs) { setMessage('Kolejną próbę dla ' + skill.name + ' możesz wykonać za ' + formatDuration(Math.ceil((progress.nextAttemptAt - nowMs) / 1000)) + '.'); return; }
-    const stone = character.inventory.find(item => item.vnum === SPIRIT_STONE_VNUM && item.quantity > 0);
-    if (!stone) { setMessage('Brak Kamienia Duchowego (VNUM 50513).'); return; }
     const success = Math.random() < SPIRIT_STONE_SUCCESS_CHANCE;
-    const inventory = character.inventory.map(item => item.id === stone.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
-    const stoneSuccesses = Math.min(SPIRIT_STONES_TO_PERFECT, progress.stoneSuccesses + (success ? 1 : 0));
-    const mastery = stoneSuccesses >= SPIRIT_STONES_TO_PERFECT ? 'perfect' as const : 'grand-master' as const;
-    const updatedProgress = { ...progress, stoneSuccesses, mastery, nextAttemptAt: nowMs + skillItemCooldownMs(success) };
-    const next = { ...character, inventory, skillProgress: { ...(character.skillProgress ?? {}), [skillId]: updatedProgress }, lastSimulatedAt: nowMs, battleLog: [...character.battleLog, { at: new Date(nowMs).toISOString(), text: success ? skill.name + ': udana próba Kamieniem Duchowym (' + stoneSuccesses + '/10).' : skill.name + ': nieudana próba Kamieniem Duchowym.', kind: success ? 'reward' as const : 'info' as const }].slice(-30) };
-    if (skillForSpecialization(character.specializationId)?.id === skillId) { next.skillStoneSuccesses = stoneSuccesses; next.skillMastery = mastery; next.skillNextBookAt = updatedProgress.nextAttemptAt; }
-    setCharacter(next); await saveCharacter(next);
-    setMessage(success ? (mastery === 'perfect' ? skill.name + ' osiągnęła poziom P!' : skill.name + ': ' + masteryFromSpiritStoneSuccesses(stoneSuccesses).label + ' (' + stoneSuccesses + '/10).') : skill.name + ': kamień zużyty, próba nieudana. Następna za 6 godzin.');
+    let message = '';
+    const next = await updateCharacter(current => {
+      const skill = skillsForSpecialization(current.specializationId).find(row => row.id === skillId);
+      if (!skill) return current;
+      const progress = skillProgressFor(current, skill);
+      if (progress.mastery !== 'grand-master' || progress.stoneSuccesses >= SPIRIT_STONES_TO_PERFECT) return current;
+      if (progress.nextAttemptAt > nowMs) { message = 'Kolejną próbę dla ' + skill.name + ' możesz wykonać za ' + formatDuration(Math.ceil((progress.nextAttemptAt - nowMs) / 1000)) + '.'; return current; }
+      const stone = current.inventory.find(item => item.vnum === SPIRIT_STONE_VNUM && item.quantity > 0);
+      if (!stone) { message = 'Brak Kamienia Duchowego (VNUM 50513).'; return current; }
+      const inventory = current.inventory.map(item => item.id === stone.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
+      const stoneSuccesses = Math.min(SPIRIT_STONES_TO_PERFECT, progress.stoneSuccesses + (success ? 1 : 0));
+      const mastery = stoneSuccesses >= SPIRIT_STONES_TO_PERFECT ? 'perfect' as const : 'grand-master' as const;
+      const updatedProgress = { ...progress, stoneSuccesses, mastery, nextAttemptAt: nowMs + skillItemCooldownMs(success) };
+      const updated = { ...current, inventory, skillProgress: { ...(current.skillProgress ?? {}), [skillId]: updatedProgress }, lastSimulatedAt: nowMs, battleLog: [...current.battleLog, { at: new Date(nowMs).toISOString(), text: success ? skill.name + ': udana próba Kamieniem Duchowym (' + stoneSuccesses + '/10).' : skill.name + ': nieudana próba Kamieniem Duchowym.', kind: success ? 'reward' as const : 'info' as const }].slice(-30) };
+      if (skillForSpecialization(current.specializationId)?.id === skillId) { updated.skillStoneSuccesses = stoneSuccesses; updated.skillMastery = mastery; updated.skillNextBookAt = updatedProgress.nextAttemptAt; }
+      message = success ? (mastery === 'perfect' ? skill.name + ' osiągnęła poziom P!' : skill.name + ': ' + masteryFromSpiritStoneSuccesses(stoneSuccesses).label + ' (' + stoneSuccesses + '/10).') : skill.name + ': kamień zużyty, próba nieudana. Następna za 6 godzin.';
+      return updated;
+    });
+    if (next) setCharacter(next);
+    if (message) setMessage(message);
   }
   async function toggleAuto() {
     if (!character) return;
