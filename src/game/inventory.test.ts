@@ -95,5 +95,9 @@ describe('scalanie stosów ekwipunku', () => {
     expect(() => addInventoryItem([], { ...base, quantity: 0 })).toThrow();
     expect(() => addInventoryItem([], { ...base, vnum: 0 })).toThrow();
     expect(() => addInventoryItem([], { ...base, refineLevel: 10 })).toThrow();
+    expect(() => addInventoryUnitSafely([], { ...base, quantity: Number.NaN })).toThrow();
+    expect(() => addInventoryUnitSafely([], { ...base, vnum: 0 })).toThrow();
+    expect(() => addInventoryUnitSafely([], { ...base, expiresAt: Number.POSITIVE_INFINITY })).toThrow();
+    expect(() => addInventoryUnitSafely([], { ...base, dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: Number.NaN }] })).toThrow();
   });
 });
