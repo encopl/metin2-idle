@@ -57,7 +57,7 @@ export function combineDragonSoulStones(inventory: InventoryEntry[], entryId: st
 
   const matching = inventory.filter(item => {
     const candidate = dragonSoulStoneForVnum(item.vnum);
-    return candidate?.type === stone.type && candidate.grade === stone.grade;
+    return candidate?.type === stone.type && candidate.grade === stone.grade && candidate.step === stone.step;
   });
   const available = matching.reduce((sum, item) => sum + item.quantity, 0);
   if (available < 3) return { inventory, result: null, reason: 'quantity' };
@@ -66,7 +66,7 @@ export function combineDragonSoulStones(inventory: InventoryEntry[], entryId: st
   let remaining = 3;
   const consumed = inventory.flatMap(item => {
     const candidate = dragonSoulStoneForVnum(item.vnum);
-    if (candidate?.type !== stone.type || candidate.grade !== stone.grade || remaining <= 0) return [item];
+    if (candidate?.type !== stone.type || candidate.grade !== stone.grade || candidate.step !== stone.step || remaining <= 0) return [item];
     const used = Math.min(item.quantity, remaining);
     remaining -= used;
     return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
