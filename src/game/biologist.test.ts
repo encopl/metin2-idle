@@ -233,3 +233,17 @@ describe('stackability of Biologist completion rewards', () => {
     expect(result.inventory.filter(item => item.vnum === 900003).every(item => item.quantity === 1)).toBe(true);
   });
 });
+
+
+it('starts a new stack instead of overflowing a full stack on a Biologist reward', () => {
+  const full = { id: 'full-chest', name: 'Zwykła szkatułka', quantity: Number.MAX_SAFE_INTEGER, source: 'server-proto' as const, vnum: 900004 };
+  const ordinaryTask = { ...task, requiredCount: 1, rewardItems: [{ vnum: 900004, name: 'Zwykła szkatułka', quantity: 2 }] };
+  const result = turnInBiologistItem({
+    level: 10, inventory: [inventory[0], full], task: ordinaryTask, now: 1000, random: () => 0,
+    protoItems: [{ id: 900004, type: 'ITEM_GIFTBOX', antiFlag: 'NONE', wear: 'NONE' }]
+  });
+  expect(result.completed).toBe(true);
+  expect(result.inventory.find(item => item.id === 'full-chest')?.quantity).toBe(Number.MAX_SAFE_INTEGER);
+  expect(result.inventory.filter(item => item.vnum === 900004)).toHaveLength(2);
+  expect(result.inventory.find(item => item.id !== 'full-chest' && item.vnum === 900004)?.quantity).toBe(2);
+});
