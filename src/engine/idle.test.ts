@@ -2382,6 +2382,15 @@ describe('łączenie dropów w ekwipunku', () => {
     expect(result.dropped.map(item => item.quantity)).toEqual([1, 1]);
   });
 
+  it('odrzuca nadmierną ilość przedmiotów nie-stackowalnych bez alokowania tysięcy obiektów', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const result = rollDropGroups([], [{ type: 'drop', killDrop: null, entries: [
+      { itemVnum: 290, itemName: 'Miecz', quantity: 10_001, chanceRaw: 400, extraRaw: [], stackable: false }
+    ] }]);
+    expect(result.inventory).toEqual([]);
+    expect(result.dropped).toEqual([]);
+  });
+
   it('nigdy nie przyznaje Księgi Zapomnienia nawet gdy znajduje się w tabeli dropu', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const result = rollDropGroups([], [{ type: 'drop', killDrop: null, entries: [
