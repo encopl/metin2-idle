@@ -918,6 +918,32 @@ describe('walki z bossami', () => {
     expect(damageText(gearedResult)).toContain('168 obrażeń');
   });
 
+  it('skaluje obrażenia umiejętności także podczas walki z bossem statystyką główną klasy', () => {
+    const target = { ...boss, hp: 1000, attack_min: 0, attack_max: 0, defense: 0 };
+    const skillProgress = {
+      'mw:366': { basicPoints: 1, mastery: 'basic' as const, bookSuccesses: 0, stoneSuccesses: 0, nextAttemptAt: 0 }
+    };
+    const makeFighter = (str: number) => {
+      const started = startBossFight(character({
+        attack: 20,
+        status: { vit: 4, int: 3, str, dex: 3 },
+        skillProgress
+      }), target, 1000);
+      return {
+        ...started,
+        activeBossFight: {
+          ...started.activeBossFight!,
+          skillClocks: { 'mw:366': 15 }
+        }
+      };
+    };
+    const baseline = simulateBossFight(makeFighter(6), target, 2, 3000);
+    const stronger = simulateBossFight(makeFighter(16), target, 2, 3000);
+    const damageText = (result: CharacterSave) => result.battleLog.map(event => event.text).filter(text => text.includes('Zadajesz bossowi')).at(-1);
+    expect(damageText(baseline)).toContain('36 obrażeń');
+    expect(damageText(stronger)).toContain('38 obrażeń');
+  });
+
   it('stosuje bonus krytyczny i przebicie obrony także podczas walki z bossem', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.2);
     const criticalBoss = { ...boss, hp: 18000, attack_min: 0, attack_max: 0, defense: 0 };
