@@ -1,5 +1,5 @@
 import type { BossFightSave, BossRecord, CharacterSave, MobCombatTarget, MobDropEntry, MobDropGroup } from '../database/db';
-import { applyMobWeaponResistance, characterBonuses, combatChanceAfterResistance, equipmentApplyResistance, IDLE_BALANCE, metin2CombatChance, mobWeaponResistance, POISON_LEVEL_ADJUST, rollDropGroups } from './idle';
+import { applyDragonSoulKillRecovery, applyDragonSoulSteal, applyMobWeaponResistance, characterBonuses, combatChanceAfterResistance, equipmentApplyResistance, IDLE_BALANCE, metin2CombatChance, mobWeaponResistance, POISON_LEVEL_ADJUST, rollDropGroups } from './idle';
 import { activeDragonSoulBonuses, BOSS_COR_DRACONIS_NAME, BOSS_COR_DRACONIS_DROP_CHANCE } from '../game/alchemy';
 import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
@@ -313,10 +313,11 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
       const critical = Math.random() < criticalChance;
       if (critical) { damage = Math.floor(damage * 2); n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `💥 CIOS KRYTYCZNY: ${damage} obrażeń bossowi.`, kind: 'critical' as const }].slice(-30); }
       else n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `⚔️ Zadajesz bossowi ${damage} obrażeń.`, kind: 'damage' as const }].slice(-30);
+      n = applyDragonSoulSteal(n, Math.min(damage, Math.max(0, fight.bossHp)), at);
       fight.bossHp -= damage;
     }
     if (fight.bossHp <= 0) {
-      n.kills++; n.yang = Math.max(0, n.yang + boss.yang!); n = grantBossExp(n, boss.exp!, at);
+      n.kills++; n = applyDragonSoulKillRecovery(n, at); n.yang = Math.max(0, n.yang + boss.yang!); n = grantBossExp(n, boss.exp!, at);
       n.bossCooldowns![boss.id] = at + BOSS_RESPAWN_MS; n.activeBossFight = null;
       const loot = rollDropGroups(n.inventory, boss.drops ?? [], n.level);
       n.inventory = loot.inventory;
