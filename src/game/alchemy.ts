@@ -1,4 +1,10 @@
-import type { InventoryEntry } from '../database/db';
+im
+
+/** Idle balance: each stone grade adds 20% to its primary bonus. */
+export function dragonSoulBonusValue(baseValue: number, grade: number): number {
+  const safeGrade = Math.max(0, Math.min(4, Math.floor(Number.isFinite(grade) ? grade : 0)));
+  return Math.round(baseValue * (1 + safeGrade * 0.2));
+}port type { InventoryEntry } from '../database/db';
 import { addInventoryItem } from './inventory';
 import { dragonSoulStoneForVnum } from './dragonSoulAlchemy';
 
@@ -126,12 +132,13 @@ export function activeDragonSoulBonuses(save: AlchemySave | undefined, inventory
     const stone = dragonSoulStoneForVnum(entry?.vnum);
     const definition = definitions.get(type as DragonSoulType);
     if (!stone || !definition || stone.type !== type) return sum;
-    if (definition.apply === 'INT') sum.int += definition.value;
-    if (definition.apply === 'STR') sum.str += definition.value;
-    if (definition.apply === 'DEX') sum.dex += definition.value;
-    if (definition.apply === 'CON') sum.vit += definition.value;
-    if (definition.apply === 'MAX_HP') sum.maxHp += definition.value;
-    if (definition.apply === 'MAX_SP') sum.maxMp += definition.value;
+    const value = dragonSoulBonusValue(definition.value, stone.grade);
+    if (definition.apply === 'INT') sum.int += value;
+    if (definition.apply === 'STR') sum.str += value;
+    if (definition.apply === 'DEX') sum.dex += value;
+    if (definition.apply === 'CON') sum.vit += value;
+    if (definition.apply === 'MAX_HP') sum.maxHp += value;
+    if (definition.apply === 'MAX_SP') sum.maxMp += value;
     return sum;
   }, empty);
 }
