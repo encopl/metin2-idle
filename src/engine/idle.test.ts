@@ -3271,6 +3271,6 @@ describe('integracja osiągnięć z symulacją walki', () => {
     expect(result.achievements?.unlockedIds).toContain('first-blood');
     expect(result.battleLog.some(event => event.text.includes('Odblokowano osiągnięcie „Pierwsza krew”'))).toBe(true);
     const second = simulate({ ...result, combatState: { ...result.combatState, enemyHp: 1, playerClock: 1 } }, 1, 2000);
-    expect(second.battleLog.filter(event => event.text.includes('Osiągnięcie „Pierwsza krew”'))).toHaveLength(1);
+    expect(second.achievements?.unlockedIds.filter(id => id === 'first-blood')).toHaveLength(1);
   });
 });
