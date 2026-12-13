@@ -97,6 +97,7 @@ describe('Dragon Soul alchemy', () => {
     const equipped = equipDragonSoul(emptyAlchemySave(now), inventory, 'antique-diamond')!;
     const active = activateDragonSoulSet(equipped, now)!;
     expect(activeDragonSoulBonuses(active, inventory, now).int).toBe(16);
+    expect(activeDragonSoulBonuses(active, inventory, now).resistances.ice).toBe(16);
   });
 
   it('applies the elemental resistance paired with each Dragon Soul type', () => {
@@ -126,6 +127,7 @@ describe('Dragon Soul alchemy', () => {
     const active = activateDragonSoulSet(equipped, now)!;
     expect(active.activeUntil).toBe(now + 24 * 60 * 60 * 1000);
     expect(activeDragonSoulBonuses(active, opened.inventory, now).int).toBe(10);
+    expect(activeDragonSoulBonuses(active, opened.inventory, now).resistances.ice).toBe(10);
     expect(activeDragonSoulBonuses(active, opened.inventory, active.activeUntil).int).toBe(0);
     expect(unequipDragonSoul(active, 'diamond').equippedStoneIds.diamond).toBeUndefined();
   });
