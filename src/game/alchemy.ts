@@ -95,7 +95,7 @@ export function autoConvertDragonSoulFragments(
   const valid = inventory;
   // Fragment exchange is automatic and has no level gate or daily cap.
   const count = valid.reduce((sum, item) => {
-    if (item.vnum !== DRAGON_SOUL_FRAGMENT_VNUM || !Number.isSafeInteger(item.quantity) || item.quantity <= 0) return sum;
+    if (item.vnum !== DRAGON_SOUL_FRAGMENT_VNUM || item.dragonSoulAdditionalApplies?.length || !Number.isSafeInteger(item.quantity) || item.quantity <= 0) return sum;
     return Math.min(Number.MAX_SAFE_INTEGER, sum + item.quantity);
   }, 0);
   const bundles = Math.floor(count / DRAGON_SOUL_FRAGMENTS_PER_COR);
@@ -103,14 +103,15 @@ export function autoConvertDragonSoulFragments(
   const consumed = bundles * DRAGON_SOUL_FRAGMENTS_PER_COR;
   let toRemove = consumed;
   const next = valid.flatMap(item => {
-    if (item.vnum !== DRAGON_SOUL_FRAGMENT_VNUM || !Number.isSafeInteger(item.quantity) || item.quantity <= 0 || toRemove <= 0) return [item];
+    if (item.vnum !== DRAGON_SOUL_FRAGMENT_VNUM || item.dragonSoulAdditionalApplies?.length || !Number.isSafeInteger(item.quantity) || item.quantity <= 0 || toRemove <= 0) return [item];
     const used = Math.min(item.quantity, toRemove);
     toRemove -= used;
     return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
   });
   const existingCor = next.find(item =>
     item.vnum === RAW_COR_DRACONIS_VNUM &&
-    item.expiresAt === undefined &&
+    item.name === 'Cor Draconis (surowe)' && item.source === 'server-proto' &&
+    (item.refineLevel ?? 0) === 0 && item.expiresAt === undefined &&
     !item.dragonSoulAdditionalApplies?.length &&
     Number.isSafeInteger(item.quantity) &&
     item.quantity > 0 &&
