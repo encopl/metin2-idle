@@ -275,6 +275,59 @@ export function characterBonuses(c: CharacterSave, at = Date.now()) {
   return { attack, defense, maxHp, maxMp, magicAttack: gear.magicAttack + status.magicAttack + (alchemyStatus.magicAttack - status.magicAttack) + (additional.MAGIC_ATT_GRADE ?? 0), magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense + (alchemyStatus.magicDefense - status.magicDefense) + (additional.MAGIC_DEF_GRADE ?? 0), skillDamageBonusPercent: Math.max(0, (additional.SKILL_DAMAGE_BONUS ?? 0) + equippedApply('SKILL_DAMAGE_BONUS')), normalHitDamageBonusPercent: Math.max(0, (additional.NORMAL_HIT_DAMAGE_BONUS ?? 0) + equippedApply('NORMAL_HIT_DAMAGE_BONUS')), normalHitDefendBonusPercent: Math.max(0, (additional.NORMAL_HIT_DEFEND_BONUS ?? 0) + equippedApply('NORMAL_HIT_DEFEND_BONUS')), resistCriticalChance: Math.max(0, additional.RESIST_CRITICAL ?? 0), resistPenetrateChance: Math.max(0, additional.RESIST_PENETRATE ?? 0), reflectMeleePercent: Math.max(0, additional.REFLECT_MELEE ?? 0), dodge: gear.dodge + status.dodge + alchemy.dodge, blockChance: gear.blockChance + alchemy.blockChance, stunChance: gear.stunChance, penetrateChance: gear.penetrateChance, criticalChance: gear.criticalChance, moveSpeedPercent: biologist.moveSpeedPercent ?? 0, attackSpeedPercent: biologist.attackSpeedPercent ?? 0, monsterDamageReductionPercent: Math.max(0, Math.min(90, biologist.monsterDamageReductionPercent ?? 0)), playerDamageReductionPercent: biologist.playerDamageReductionPercent ?? 0, playerDamageBonusPercent: biologist.playerDamageBonusPercent ?? 0 };
 }
 
+export interface HuntRecommendation {
+  mob: MobProtoHydrationData;
+  estimatedKillSeconds: number;
+  estimatedSurvivalSeconds: number;
+  expPerMinute: number;
+  yangPerMinute: number;
+  sustainable: boolean;
+}
+
+/**
+ * Ranks ordinary hunting targets using the character's current combat stats.
+ * This is an advisory estimate, not a replacement for the combat simulation:
+ * it intentionally excludes random criticals, active skills and special procs.
+ */
+export function rankHuntTargets(
+  character: CharacterSave,
+  mobs: readonly MobProtoHydrationData[],
+  at = Date.now()
+): HuntRecommendation[] {
+  const bonuses = characterBonuses(character, at);
+  const playerAttack = Math.max(1, character.attack + bonuses.attack);
+  const playerHp = Math.max(1, character.maxHp + bonuses.maxHp);
+  const attackSpeed = Math.max(1, 100 + bonuses.attackSpeedPercent);
+  const attacksPerSecond = attackSpeed / 200;
+  const rows: HuntRecommendation[] = [];
+  for (const mob of mobs) {
+    const required = [mob.hp, mob.damageMin, mob.damageMax, mob.defense, mob.exp, mob.goldMin, mob.goldMax];
+    if (required.some(value => !Number.isSafeInteger(value) || (value as number) < 0) || mob.hp! <= 0) continue;
+    if (mob.level !== null && mob.level !== undefined && character.level - mob.level >= 16) continue;
+    const damagePerHit = Math.max(1, playerAttack - mob.defense!);
+    const estimatedKillSeconds = mob.hp! / (damagePerHit * attacksPerSecond);
+    const magic = String(mob.battleType ?? '').toUpperCase() === 'MAGIC';
+    const incomingDefense = magic ? character.magicDefense + bonuses.magicDefense : character.defense + bonuses.defense;
+    const incomingPerHit = Math.max(1, (mob.damageMin! + mob.damageMax!) / 2 - incomingDefense);
+    const estimatedSurvivalSeconds = playerHp / (incomingPerHit / 3);
+    const sustainable = estimatedKillSeconds <= estimatedSurvivalSeconds;
+    const cycleSeconds = estimatedKillSeconds + IDLE_BALANCE.respawnSeconds;
+    rows.push({
+      mob,
+      estimatedKillSeconds,
+      estimatedSurvivalSeconds,
+      expPerMinute: mob.exp! * 60 / cycleSeconds,
+      yangPerMinute: ((mob.goldMin! + mob.goldMax!) / 2) * 60 / cycleSeconds,
+      sustainable
+    });
+  }
+  return rows.sort((a, b) =>
+    Number(b.sustainable) - Number(a.sustainable) ||
+    b.expPerMinute - a.expPerMinute ||
+    b.yangPerMinute - a.yangPerMinute
+  );
+}
+
 /** Metin2 combat semantics: each steal apply has a 10% proc chance and restores its percentage of actual damage dealt. */
 export function applyDragonSoulSteal(c: CharacterSave, actualDamage: number, at: number, random = Math.random): CharacterSave {
   const applies = activeDragonSoulBonuses(c.alchemy, c.inventory).additionalApplies;
