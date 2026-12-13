@@ -1,6 +1,6 @@
 import type { InventoryEntry } from '../database/db';
 
-export interface BiologistBonus { attack?: number; attackPercent?: number; defense?: number; maxHp?: number; maxMp?: number; moveSpeedPercent?: number; attackSpeedPercent?: number; monsterDamageReductionPercent?: number }
+export interface BiologistBonus { attack?: number; attackPercent?: number; defense?: number; maxHp?: number; maxMp?: number; moveSpeedPercent?: number; attackSpeedPercent?: number; monsterDamageReductionPercent?: number; playerDamageReductionPercent?: number; playerDamageBonusPercent?: number }
 export interface BiologistTask {
   id: string; title: string; levelRequired: number; itemVnum: number; itemName: string;
   requiredCount: number; acceptanceChance: number; cooldownMs: number; reward: BiologistBonus;
@@ -10,7 +10,7 @@ export interface BiologistTask {
 }
 export interface BiologistSave { taskId: string | null; acceptedCount: number; nextAttemptAt: number; completedTaskIds: string[]; awaitingCompletionItem?: boolean; permanentBonus: Required<BiologistBonus> }
 export interface BiologistTurnInResult { ok: boolean; reason?: 'invalid-task' | 'level' | 'cooldown' | 'missing-item' | 'missing-completion-item'; inventory: InventoryEntry[]; progress: BiologistSave; accepted: boolean; completed: boolean; chance: number }
-export const emptyBiologistSave = (): BiologistSave => ({ taskId: null, acceptedCount: 0, nextAttemptAt: 0, completedTaskIds: [], permanentBonus: { attack: 0, attackPercent: 0, defense: 0, maxHp: 0, maxMp: 0, moveSpeedPercent: 0, attackSpeedPercent: 0, monsterDamageReductionPercent: 0 } });
+export const emptyBiologistSave = (): BiologistSave => ({ taskId: null, acceptedCount: 0, nextAttemptAt: 0, completedTaskIds: [], permanentBonus: { attack: 0, attackPercent: 0, defense: 0, maxHp: 0, maxMp: 0, moveSpeedPercent: 0, attackSpeedPercent: 0, monsterDamageReductionPercent: 0, playerDamageReductionPercent: 0, playerDamageBonusPercent: 0 } });
 function validTask(task: BiologistTask): boolean {
   return Boolean(task.id.trim() && task.title.trim() && task.itemName.trim() && (!task.requiresTaskId || task.requiresTaskId !== task.id)) && Number.isSafeInteger(task.levelRequired) && task.levelRequired >= 1 && Number.isSafeInteger(task.itemVnum) && task.itemVnum > 0 && Number.isSafeInteger(task.requiredCount) && task.requiredCount > 0 && Number.isFinite(task.acceptanceChance) && task.acceptanceChance >= 0 && task.acceptanceChance <= 100 && Number.isSafeInteger(task.cooldownMs) && task.cooldownMs >= 0 && Object.values(task.reward).every(value => value === undefined || (Number.isFinite(value) && value >= 0)) && (task.rewardItems ?? []).every(item => Number.isSafeInteger(item.vnum) && item.vnum > 0 && Boolean(item.name.trim()) && Number.isSafeInteger(item.quantity) && item.quantity > 0) && ((task.completionItemVnum === undefined && task.completionItemName === undefined) || (Number.isSafeInteger(task.completionItemVnum) && (task.completionItemVnum ?? 0) > 0 && Boolean(task.completionItemName?.trim())));
 }
@@ -39,7 +39,7 @@ export function turnInBiologistItem(input: { level: number; inventory: Inventory
     const finalInventory = consumeOne(input.inventory, task.completionItemVnum);
     if (!finalInventory) return fail('missing-completion-item');
     const completedProgress: BiologistSave = { ...progress, taskId: null, acceptedCount: 0, awaitingCompletionItem: false, nextAttemptAt: 0, completedTaskIds: [...progress.completedTaskIds, task.id], permanentBonus: { ...progress.permanentBonus } };
-    for (const key of ['attack', 'attackPercent', 'defense', 'maxHp', 'maxMp', 'moveSpeedPercent', 'attackSpeedPercent', 'monsterDamageReductionPercent'] as const) completedProgress.permanentBonus[key] += task.reward[key] ?? 0;
+    for (const key of ['attack', 'attackPercent', 'defense', 'maxHp', 'maxMp', 'moveSpeedPercent', 'attackSpeedPercent', 'monsterDamageReductionPercent', 'playerDamageReductionPercent', 'playerDamageBonusPercent'] as const) completedProgress.permanentBonus[key] += task.reward[key] ?? 0;
     return { ok: true, inventory: grantRewardItems(finalInventory, task), progress: completedProgress, accepted: true, completed: true, chance };
   }
   const inventory = consumeOne(input.inventory, task.itemVnum); if (!inventory) return fail('missing-item');
