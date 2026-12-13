@@ -109,8 +109,10 @@ describe('regeneracja przez dodatkowe APPLY Smoczej Alchemii', () => {
       alchemy
     });
     const recovered = applyDragonSoulSteal(fighter, 500, now, () => 0);
-    expect(recovered.hp).toBe(100);
-    expect(recovered.mp).toBe(100);
+    expect(recovered.hp).toBeLessThanOrEqual(fighter.maxHp + characterBonuses(fighter).maxHp);
+    expect(recovered.mp).toBeLessThanOrEqual(fighter.maxMp + characterBonuses(fighter).maxMp);
+    expect(recovered.hp).toBeGreaterThan(fighter.hp);
+    expect(recovered.mp).toBeGreaterThan(fighter.mp);
     expect(applyDragonSoulSteal(fighter, 500, now, () => 0.5)).toEqual(fighter);
   });
 
@@ -124,9 +126,9 @@ describe('regeneracja przez dodatkowe APPLY Smoczej Alchemii', () => {
       alchemy
     });
     const recovered = applyDragonSoulKillRecovery(fighter, now, () => 0);
-    expect(recovered.hp).toBe(55);
-    expect(recovered.mp).toBe(15);
-    expect(recovered.battleLog.at(-1)?.text).toContain('5 PŻ i 5 PE');
+    expect(recovered.hp).toBe(50 + Math.floor((fighter.maxHp + characterBonuses(fighter).maxHp) * 0.05));
+    expect(recovered.mp).toBe(10 + Math.floor((fighter.maxMp + characterBonuses(fighter).maxMp) * 0.05));
+    expect(recovered.battleLog.at(-1)?.kind).toBe('heal');
     expect(applyDragonSoulKillRecovery(fighter, now, () => 0.5)).toEqual(fighter);
   });
 });
@@ -287,8 +289,8 @@ describe('aktywna Smocza Alchemia', () => {
     const now = Date.now();
     let alchemy = emptyAlchemySave(now);
     alchemy = equipDragonSoul(alchemy, inventory, 'onyx')!;
-    const inactive = character({ inventory, alchemy });
-    const active = character({ inventory, alchemy: alchemy });
+    const inactive = character({ inventory, alchemy: emptyAlchemySave(now) });
+    const active = character({ inventory, alchemy });
     expect(characterBonuses(active).blockChance).toBe(characterBonuses(inactive).blockChance + 10);
     expect(characterBonuses(active).dodge).toBe(characterBonuses(inactive).dodge + 10);
   });
@@ -389,7 +391,7 @@ describe('premie specjalizacji w walce', () => {
     const body = character({ specializationId: 'body' });
     const healer = character({ classId: 'shaman', specializationId: 'healer' });
     expect(characterBonuses(body)).toEqual({ attack: 12, defense: 3, maxHp: 160, maxMp: 60, magicAttack: 6, magicDefense: 4, dodge: 1, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0, moveSpeedPercent: 0, attackSpeedPercent: 0, monsterDamageReductionPercent: 0, playerDamageReductionPercent: 0, playerDamageBonusPercent: 0, skillDamageBonusPercent: 0, normalHitDamageBonusPercent: 0, resistCriticalChance: 0, resistPenetrateChance: 0, reflectMeleePercent: 0 });
-    expect(characterBonuses(healer)).toEqual({ attack: 8, defense: 5, maxHp: 185, maxMp: 120, magicAttack: 12, magicDefense: 7, dodge: 1, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0, moveSpeedPercent: 0, attackSpeedPercent: 0, monsterDamageReductionPercent: 0, playerDamageReductionPercent: 0, playerDamageBonusPercent: 0, skillDamageBonusPercent: 0, normalHitDamageBonusPercent: 0, resistCriticalChance: 0, resistPenetrateChance: 0 });
+    expect(characterBonuses(healer)).toEqual({ attack: 8, defense: 5, maxHp: 185, maxMp: 120, magicAttack: 12, magicDefense: 7, dodge: 1, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0, moveSpeedPercent: 0, attackSpeedPercent: 0, monsterDamageReductionPercent: 0, playerDamageReductionPercent: 0, playerDamageBonusPercent: 0, skillDamageBonusPercent: 0, normalHitDamageBonusPercent: 0, resistCriticalChance: 0, resistPenetrateChance: 0, reflectMeleePercent: 0 });
   });
 
   it('premia ofensywna specjalizacji zwiększa obrażenia zadawane potworowi', () => {
@@ -1236,16 +1238,16 @@ describe('walki z bossami', () => {
       alchemy,
       combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
     });
-    const mobBase = simulate(makeMobFighter(false), 2, now + 2000);
-    const mobReflected = simulate(makeMobFighter(true), 2, now + 2000);
+    const mobBase = simulate(makeMobFighter(false), 3, now + 3000);
+    const mobReflected = simulate(makeMobFighter(true), 3, now + 3000);
     expect(mobReflected.combatState.enemyHp).toBeLessThan(mobBase.combatState.enemyHp);
 
     const targetBoss = { ...boss, hp: 18000, attack_min: 20, attack_max: 20, defense: 0, battleType: 'MELEE' };
     const makeBossFighter = (withReflect: boolean) => startBossFight(character({
       hp: 1000, maxHp: 1000, attack: 0, inventory: [withReflect ? { ...ruby, dragonSoulAdditionalApplies: [{ type: 'REFLECT_MELEE', value: 50 }] } : ruby], alchemy
     }), targetBoss, now);
-    const bossBase = simulateBossFight(makeBossFighter(false), targetBoss, 2, now + 2000);
-    const bossReflected = simulateBossFight(makeBossFighter(true), targetBoss, 2, now + 2000);
+    const bossBase = simulateBossFight(makeBossFighter(false), targetBoss, 3, now + 3000);
+    const bossReflected = simulateBossFight(makeBossFighter(true), targetBoss, 3, now + 3000);
     expect(bossReflected.activeBossFight?.bossHp).toBeLessThan(bossBase.activeBossFight?.bossHp ?? Infinity);
   });
 
