@@ -79,6 +79,7 @@ describe('deterministyczne losowanie tabel dropu', () => {
     }];
 
     expect(rollDropGroups([], groups, 49, () => 0).dropped).toEqual([]);
-    expect(rollDropGroups([], groups, 50, () => 0).dropped.map(item => item.vnum)).toEqual([30006]);
+    expect(rollDropGroups([], groups, 50, () => 0.0099).dropped.map(item => item.vnum)).toEqual([30006]);
+    expect(rollDropGroups([], groups, 50, () => 0.01).dropped).toEqual([]);
   });
 });
