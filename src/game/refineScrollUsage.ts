@@ -45,9 +45,12 @@ export function attemptScrollRefinement(input: {
       !Array.isArray(recipe.materials) || recipe.materials.length > 5) {
     return { ok: false, reason: 'Nieprawidłowe dane próby ulepszania.' };
   }
-  if (inventory.some(item => !item || !Number.isSafeInteger(item.quantity) || item.quantity < 0 ||
+  if (inventory.some(item => !item || typeof item.id !== 'string' || !item.id.trim() || !Number.isSafeInteger(item.quantity) || item.quantity < 0 ||
       (item.refineLevel !== undefined && (!Number.isSafeInteger(item.refineLevel) || item.refineLevel < 0)))) {
-    return { ok: false, reason: 'Ekwipunek zawiera nieprawidłową ilość lub poziom ulepszenia.' };
+    return { ok: false, reason: 'Ekwipunek zawiera nieprawidłową ilość, identyfikator lub poziom ulepszenia.' };
+  }
+  if (new Set(inventory.map(item => item.id)).size !== inventory.length) {
+    return { ok: false, reason: 'Ekwipunek zawiera powtórzone identyfikatory przedmiotów.' };
   }
   const target = inventory.find(entry => entry.id === targetEntryId && entry.quantity > 0);
   const scroll = inventory.find(entry => entry.id === scrollEntryId && entry.quantity > 0);
@@ -78,14 +81,14 @@ export function attemptScrollRefinement(input: {
   });
   if (!rule.valid) return { ok: false, reason: rule.reason ?? 'Ten zwój nie może być użyty na tym przedmiocie.' };
   if (!Number.isInteger(roll) || roll < 1 || roll > 100) return { ok: false, reason: 'Nieprawidłowy wynik losowania.' };
-  if (inventory.filter(item => item.vnum === scroll.vnum).reduce((sum, item) => sum + item.quantity, 0) < 1) return { ok: false, reason: 'Brakuje zwoju.' };
+
   // Target i zwój są osobnymi kosztami próby; receptura nie może pobrać ich ponownie jako materiałów.
   if (recipe.materials.some(material => material.vnum === target.vnum || material.vnum === scroll.vnum)) {
     return { ok: false, reason: 'Receptura materiałów koliduje z ulepszanym przedmiotem lub zwojem.' };
   }
   const afterMaterials = consumeRefineMaterials(inventory, recipe.materials);
   if (!afterMaterials) return { ok: false, reason: 'Brakuje materiałów wymaganych przez recepturę.' };
-  if (inventory.filter(item => item.id === target.id).reduce((sum, item) => sum + item.quantity, 0) < 1) return { ok: false, reason: 'Brakuje ulepszanego przedmiotu.' };
+
   if (yang < recipe.yangCost) return { ok: false, reason: `Potrzeba ${recipe.yangCost.toLocaleString('pl-PL')} Yang.` };
 
   // TMP4: materiały, scroll i opłata są pobierane przy prawidłowej próbie.
@@ -103,7 +106,15 @@ export function attemptScrollRefinement(input: {
   const resultProto = attempt.success ? nextProto : rule.failure === 'downgrade' ? lowerProto : rule.failure === 'preserve' ? proto : null;
   if (resultProto) {
     const nextLevel = attempt.success ? level + 1 : rule.failure === 'downgrade' ? Math.max(0, level - 1) : level;
-    const existing = nextInventory.find(entry => entry.vnum === resultProto.id && (entry.refineLevel ?? 0) === nextLevel);
+    const existing = nextInventory.find(entry =>
+      entry.vnum === resultProto.id &&
+      (entry.refineLevel ?? 0) === nextLevel &&
+      Number.isSafeInteger(entry.quantity) &&
+      entry.quantity > 0 &&
+      entry.quantity < Number.MAX_SAFE_INTEGER &&
+      entry.expiresAt === undefined &&
+      !entry.dragonSoulAdditionalApplies?.length
+    );
     if (existing) existing.quantity += 1;
     else nextInventory.push({
       id: `refined:${resultProto.id}:${nextLevel}:${Date.now()}:${Math.random().toString(36).slice(2)}`,
