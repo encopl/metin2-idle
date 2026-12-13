@@ -1971,7 +1971,9 @@ describe('walki z bossami', () => {
         { itemVnum: 500, itemName: 'Poprawny drop', quantity: 1, chanceRaw: 400, extraRaw: [] },
         { itemVnum: 0, itemName: 'Zły VNUM', quantity: 1, chanceRaw: 400, extraRaw: [] },
         { itemVnum: 501, itemName: 'Zła ilość', quantity: 0, chanceRaw: 400, extraRaw: [] },
-        { itemVnum: 502, itemName: 'Zła szansa', quantity: 1, chanceRaw: Number.NaN, extraRaw: [] }
+        { itemVnum: 502, itemName: 'Zła szansa', quantity: 1, chanceRaw: Number.NaN, extraRaw: [] },
+        { itemVnum: 505, itemName: 'Ułamkowa szansa', quantity: 1, chanceRaw: 400.5, extraRaw: [] },
+        { itemVnum: 506, itemName: 'Niebezpieczna szansa', quantity: 1, chanceRaw: Number.MAX_SAFE_INTEGER + 1, extraRaw: [] }
       ] },
       { type: 'kill', killDrop: 0, entries: [
         { itemVnum: 503, itemName: 'Nieprawidłowy killDrop', quantity: 1, chanceRaw: 400, extraRaw: [] }
