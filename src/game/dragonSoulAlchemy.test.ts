@@ -106,6 +106,17 @@ describe('Smocza Alchemia', () => {
     expect(refineDragonSoulGrade(inventory.slice(0, 14), 'protected-0', 30000, () => 0).reason).toBe('quantity');
   });
 
+  it('rejects expired Dragon Stones and expired refinement Beans', () => {
+    const expiredAt = Date.now() - 1;
+    const expiredStone = [{ id: 'expired-stone', name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110000, expiresAt: expiredAt }];
+    expect(refineDragonSoulGrade(expiredStone, 'expired-stone', 30000, () => 0).reason).toBe('missing');
+    expect(refineDragonSoulStep(expiredStone, 'expired-stone', 20000, () => 0).reason).toBe('missing');
+
+    const validStone = { id: 'valid-stone', name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110000 };
+    const expiredBean = { id: 'expired-bean', name: 'Fasola', quantity: 1, source: 'server-proto' as const, vnum: 100300, expiresAt: expiredAt };
+    expect(refineDragonSoulStrength([validStone, expiredBean], 'valid-stone', 100300, 10000, () => 0).reason).toBe('missing-material');
+  });
+
   it('rejects maximum class and maximum step refinements', () => {
     const legendary = [{ id: 'legendary', name: 'Legendarny Rubin', quantity: 1, source: 'server-proto' as const, vnum: 124000 }];
     const highestStep = [{ id: 'highest', name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110400 }];
