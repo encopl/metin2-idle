@@ -146,11 +146,17 @@ describe('Smocza Alchemia', () => {
     expect(refineDragonSoulStrength(finalUpgrade.inventory, 'stone-plus-five', 100300, 10000, () => 0).reason).toBe('max-strength');
   });
 
-  it('rejects expired Dragon Stones and expired refinement Beans', () => {
+  it('keeps Dragon Soul stones permanent while still rejecting expired refinement Beans', () => {
     const expiredAt = Date.now() - 1;
-    const expiredStone = [{ id: 'expired-stone', name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110000, expiresAt: expiredAt }];
-    expect(refineDragonSoulGrade(expiredStone, 'expired-stone', 30000, () => 0).reason).toBe('missing');
-    expect(refineDragonSoulStep(expiredStone, 'expired-stone', 20000, () => 0).reason).toBe('missing');
+    const expiredStones = Array.from({ length: 15 }, (_, index) => ({ id: `expired-stone-${index}`, name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110000, expiresAt: expiredAt }));
+    const classResult = refineDragonSoulGrade(expiredStones, 'expired-stone-0', 30000, () => 0.75);
+    expect(classResult.result).toMatchObject({ vnum: 111000 });
+    expect(classResult.inventory[0].expiresAt).toBeUndefined();
+
+    const expiredStepStones = Array.from({ length: 4 }, (_, index) => ({ id: `expired-step-${index}`, name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110000, expiresAt: expiredAt }));
+    const stepResult = refineDragonSoulStep(expiredStepStones, 'expired-step-0', 20000, () => 0.75);
+    expect(stepResult.result).toMatchObject({ vnum: 110100 });
+    expect(stepResult.inventory[0].expiresAt).toBeUndefined();
 
     const validStone = { id: 'valid-stone', name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110000 };
     const expiredBean = { id: 'expired-bean', name: 'Fasola', quantity: 1, source: 'server-proto' as const, vnum: 100300, expiresAt: expiredAt };
