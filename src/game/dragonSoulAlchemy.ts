@@ -96,7 +96,7 @@ export const DRAGON_SOUL_STEP_REFINE_RULES: readonly DragonSoulRefineRule[] = [
   { input: 3, needCount: 1, fee: 50_000, outcomes: [2, 3, 5, 89, 1] }
 ];
 
-export type DragonSoulRefineFailure = 'missing' | 'quantity' | 'max-grade' | 'max-step' | 'max-strength' | 'missing-material' | 'equipped' | 'yang';
+export type DragonSoulRefineFailure = 'missing' | 'quantity' | 'max-grade' | 'max-step' | 'max-strength' | 'missing-material' | 'equipped' | 'yang' | 'invalid-roll';
 export interface DragonSoulRefineResult {
   inventory: InventoryEntry[];
   result: DragonSoulStone | null;
@@ -120,10 +120,11 @@ export const DRAGON_SOUL_STRENGTH_MATERIALS: readonly DragonSoulStrengthRefineRu
   { vnum: 100500, name: 'Różowa Smocza Fasola', fee: 30_000, chances: [100, 90, 80, 60, 40, 30] }
 ];
 
-function rollRefineOutcome(outcomes: readonly number[], random: () => number): number {
+function rollRefineOutcome(outcomes: readonly number[], random: () => number): number | null {
   const total = outcomes.reduce((sum, value) => sum + value, 0);
   const raw = random();
-  const roll = Math.max(0, Math.min(0.999999999, Number.isFinite(raw) ? raw : 0)) * total;
+  if (!Number.isFinite(raw) || raw < 0 || raw >= 1 || !Number.isSafeInteger(total) || total <= 0) return null;
+  const roll = raw * total;
   let cumulative = 0;
   for (let index = 0; index < outcomes.length; index++) {
     cumulative += outcomes[index];
@@ -161,6 +162,7 @@ function refineDragonSoul(
     return { inventory, result: null, yang, reason: 'yang', rule };
   }
   const outcome = rollRefineOutcome(rule.outcomes, random);
+  if (outcome === null) return { inventory, result: null, yang, reason: 'invalid-roll', rule };
   const output = dragonSoulStoneForVnum(nextVnum(selected, outcome));
   if (!output) return { inventory, result: null, yang, reason: 'missing', rule };
   let remaining = rule.needCount;
@@ -207,7 +209,7 @@ export interface DragonSoulStrengthResult {
   success: boolean;
   chance: number;
   materialVnum: number;
-  reason?: 'missing' | 'quantity' | 'missing-material' | 'max-strength' | 'equipped' | 'yang';
+  reason?: 'missing' | 'quantity' | 'missing-material' | 'max-strength' | 'equipped' | 'yang' | 'invalid-roll';
 }
 
 export function refineDragonSoulStrength(
@@ -238,7 +240,10 @@ export function refineDragonSoulStrength(
   }
   const chance = material.chances[stone.strength];
   const rawRoll = random();
-  const success = Math.max(0, Math.min(0.999999999, Number.isFinite(rawRoll) ? rawRoll : 0)) * 100 < chance;
+  if (!Number.isFinite(rawRoll) || rawRoll < 0 || rawRoll >= 1) {
+    return { inventory, result: stone, yang, success: false, chance, materialVnum, reason: 'invalid-roll' };
+  }
+  const success = rawRoll * 100 < chance;
   const nextVnum = DRAGON_SOUL_TYPES.find(type => type.id === stone.type)!.baseVnum +
     stone.grade * 1_000 + stone.step * 100 + (success ? stone.strength + 1 : stone.strength) * 10 + stone.variant;
   const resultStone = dragonSoulStoneForVnum(nextVnum);
