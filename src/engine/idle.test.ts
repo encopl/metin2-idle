@@ -2754,6 +2754,17 @@ describe('hunt target advisor', () => {
     expect(eligiblePerKill - expectedPerKill).toBeCloseTo(0.0007 * 3);
   });
 
+  it('matches runtime minimum 1 HP regeneration when regenPercent is zero', () => {
+    const player = character({ level: 30, attack: 20, defense: 5, maxHp: 1200, hp: 1200 });
+    const [target] = rankHuntTargets(player, [{
+      id: 9, name: 'Powolny potwór regenerujący', level: 30, hp: 100, damageMin: 1, damageMax: 1,
+      defense: 999, exp: 100, goldMin: 1, goldMax: 2, regenCycle: 1, regenPercent: 0
+    }]);
+    // Runtime applies Math.max(1, floor(maxHP * regenPercent / 100)) each cycle.
+    expect(target.estimatedKillSeconds).toBe(Number.MAX_SAFE_INTEGER);
+    expect(target.sustainable).toBe(false);
+  });
+
   it('does not mark an unkillable regenerating SPECIAL mob as sustainable', () => {
     const player = character({ level: 30, attack: 80, defense: 25, maxHp: 1200, hp: 1200 });
     const [target] = rankHuntTargets(player, [{
