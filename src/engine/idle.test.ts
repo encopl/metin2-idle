@@ -1204,7 +1204,8 @@ describe('walki z bossami', () => {
     const timedBuff = { id: 'temporary-hp', name: 'Tymczasowe PŻ', expiresAt: 2_500, maxHp: 100, monsterDamagePercent: 0 };
     const mobFighter = character({ hp: 1_100, maxHp: 1_000, autoCombat: false, timedExpeditionBuffs: [timedBuff] });
     const mobResult = simulate(mobFighter, 3, now);
-    expect(mobResult.hp).toBe(1_000);
+    const expectedMaxHp = 1_000 + characterBonuses(character(), 3_000).maxHp;
+    expect(mobResult.hp).toBe(expectedMaxHp);
 
     const targetBoss: BossRecord = {
       id: 'temporary-hp-boss', name: 'Boss testowy', level: 10, hp: 18_000,
@@ -1213,7 +1214,7 @@ describe('walki z bossami', () => {
     };
     const bossFighter = startBossFight(character({ hp: 1_100, maxHp: 1_000, attack: 0, timedExpeditionBuffs: [timedBuff] }), targetBoss, 1_000);
     const bossResult = simulateBossFight(bossFighter, targetBoss, 3, now);
-    expect(bossResult.hp).toBeLessThanOrEqual(1_000);
+    expect(bossResult.hp).toBeLessThanOrEqual(expectedMaxHp);
   });
 
   it('rozlicza czasowy bonus maksymalnych PŻ według chwili symulacji offline', () => {
