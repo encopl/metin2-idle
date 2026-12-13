@@ -84,7 +84,7 @@ function grantRewardItems(inventory: InventoryEntry[], task: BiologistTask): Inv
   return next;
 }
 
-function consumeOne(inventory: InventoryEntry[], vnum: number, now: number): InventoryEntry[] | null {
+function consumeOne(inventory: InventoryEntry[], vnum: number): InventoryEntry[] | null {
   const index = inventory.findIndex(item => item.vnum === vnum &&
     Number.isSafeInteger(item.quantity) && item.quantity > 0 &&
     item.expiresAt === undefined && !item.dragonSoulAdditionalApplies?.length);
@@ -122,7 +122,7 @@ export function turnInBiologistItem(input: { level: number; inventory: Inventory
       (task.requiresTaskId && !progress.completedTaskIds.includes(task.requiresTaskId))) return fail('invalid-task');
   if (progress.taskId === task.id && progress.awaitingCompletionItem) {
     if (task.completionItemVnum === undefined) return fail('invalid-task');
-    const finalInventory = consumeOne(input.inventory, task.completionItemVnum, now);
+    const finalInventory = consumeOne(input.inventory, task.completionItemVnum);
     if (!finalInventory) return fail('missing-completion-item');
     const completedProgress = applyPermanentReward({
       ...progress, taskId: null, acceptedCount: 0, awaitingCompletionItem: false,
@@ -132,7 +132,7 @@ export function turnInBiologistItem(input: { level: number; inventory: Inventory
   }
   if (progress.taskId !== null && progress.taskId !== task.id) return fail('invalid-task');
   if (progress.taskId === task.id && progress.acceptedCount >= task.requiredCount) return fail('invalid-task');
-  const inventory = consumeOne(input.inventory, task.itemVnum, now);
+  const inventory = consumeOne(input.inventory, task.itemVnum);
   if (!inventory) return fail('missing-item');
   const roll = input.random?.() ?? Math.random();
   if (!Number.isFinite(roll) || roll < 0 || roll >= 1) return fail('invalid-task');
