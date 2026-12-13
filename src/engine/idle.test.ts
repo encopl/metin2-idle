@@ -566,6 +566,13 @@ describe('umiejętności klasowe', () => {
     expect(capped.totalOfflineSeconds).toBe(Number.MAX_SAFE_INTEGER);
   });
 
+  it('awards the final three status points at level 91, matching the status progression table', () => {
+    const result = grantExp(character({ level: 90, exp: 0, statusPoints: 267 }), 4130, 1000);
+    expect(result.level).toBe(91);
+    expect(result.exp).toBe(0);
+    expect(result.statusPoints).toBe(270);
+  });
+
   it('resolves maximum safe-integer experience rewards without an unbounded level-up loop', () => {
     const result = grantExp(character({ mp: 0 }), Number.MAX_SAFE_INTEGER, 1000);
     expect(result.level).toBeGreaterThan(1000);
