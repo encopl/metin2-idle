@@ -572,7 +572,8 @@ export function applyExpeditionBonusReward(c: CharacterSave, expedition: Expedit
     return { character: { ...c, inventory }, reward: selected.name };
   }
   const inventory = c.inventory.map(item => ({ ...item }));
-  const existing = inventory.find(item => item.vnum === selected.vnum && (item.refineLevel ?? 0) === 0);
+  const isDragonSoulStone = selected.vnum >= 110000 && selected.vnum <= 164499;
+  const existing = isDragonSoulStone ? undefined : inventory.find(item => item.vnum === selected.vnum && (item.refineLevel ?? 0) === 0);
   if (existing) existing.quantity += 1;
   else inventory.push({ id: crypto.randomUUID(), name: selected.name, quantity: 1, source: 'server-proto', vnum: selected.vnum });
   return { character: { ...c, inventory }, reward: selected.name };
