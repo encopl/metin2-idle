@@ -38,6 +38,30 @@ describe('long-form story quest chain', () => {
     expect(recordStoryQuestKill(last.save, 1).completed).toBeNull();
   });
 
+
+  it('requires source-backed target drops for collection quests and consumes the quest item', () => {
+    const completedBefore = STORY_QUESTS.slice(0, 20).map(quest => quest.id);
+    const accepted = acceptStoryQuest({ activeQuestId: null, progress: 0, completedIds: completedBefore }, 'chronicles-21', 30);
+    expect(accepted?.activeQuestId).toBe('chronicles-21');
+    const item = { id: 'quest-item', name: 'Ząb Dzika', quantity: 1, source: 'server-proto' as const, vnum: 30004 };
+    const wrongTarget = recordStoryQuestKill(accepted, 33, 193, [item], [item]);
+    expect(wrongTarget.completed).toBeNull();
+    expect(wrongTarget.save.progress).toBe(0);
+    const correctTarget = recordStoryQuestKill(accepted, 33, 192, [item], [item]);
+    expect(correctTarget.completed?.id).toBe('chronicles-22');
+    expect(correctTarget.inventory).toEqual([]);
+  });
+
+  it('does not progress collection quests from unrelated drops', () => {
+    const completedBefore = STORY_QUESTS.slice(0, 20).map(quest => quest.id);
+    const accepted = acceptStoryQuest({ activeQuestId: null, progress: 0, completedIds: completedBefore }, 'chronicles-21', 30)!;
+    const unrelated = { id: 'other', name: 'Kwiat', quantity: 1, source: 'server-proto' as const, vnum: 50721 };
+    const result = recordStoryQuestKill(accepted, 30, 191, [unrelated], [unrelated]);
+    expect(result.save.progress).toBe(0);
+    expect(result.completed).toBeNull();
+    expect(result.inventory).toEqual([unrelated]);
+  });
+
   it('rejects malformed or unknown active quest state without awarding rewards', () => {
     expect(recordStoryQuestKill({ activeQuestId: 'missing', progress: 0, completedIds: [] }, 1).completed).toBeNull();
     expect(recordStoryQuestKill({ activeQuestId: 'chronicles-01', progress: -1, completedIds: [] }, 1).completed).toBeNull();
