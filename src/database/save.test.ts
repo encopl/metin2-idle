@@ -385,3 +385,13 @@ describe('import zapisu – regeneracja potworów', () => {
     expect(invalid.targetMob).toMatchObject({ regenCycle: null, regenPercent: null });
   });
 });
+
+
+it('odrzuca nieprawidłowe i nadmiernie długie znaczniki czasu dziennika', () => {
+  expect(() => normalizeCharacter(validSave({
+    battleLog: [{ at: 'not-a-date', text: 'Wpis', kind: 'info' }]
+  }))).toThrow('nieprawidłowy wpis dziennika walki');
+  expect(() => normalizeCharacter(validSave({
+    battleLog: [{ at: '2'.repeat(100), text: 'Wpis', kind: 'info' }]
+  }))).toThrow('nieprawidłowy wpis dziennika walki');
+});
