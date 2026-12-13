@@ -84,6 +84,34 @@ describe('regeneracja przez dodatkowe APPLY Smoczej Alchemii', () => {
   const garnet = { id: 'garnet', name: 'Legendarny Smoczy Granat', quantity: 1, source: 'server-proto' as const, vnum: 154000 };
   const alchemy = { ...emptyAlchemySave(now), equippedStoneIds: { jade: 'jade', garnet: 'garnet' } };
 
+  it('stosuje kradzież PE z wyposażenia poza bonusami alchemii', () => {
+    const fighter = character({
+      hp: 50, maxHp: 100, mp: 10, maxMp: 100,
+      equipment: {
+        bracelet: { vnum: 14180, name: 'Bransoleta absorpcji', slot: 'bracelet', applies: [
+          { type: 'APPLY_STEAL_SP', value: 10 }
+        ], values: [] }
+      }
+    });
+    const recovered = applyDragonSoulSteal(fighter, 200, now, () => 0);
+    expect(recovered.mp).toBe(30);
+  });
+
+  it('stosuje odzysk PŻ i PE po zabiciu z wyposażenia', () => {
+    const fighter = character({
+      hp: 50, maxHp: 100, mp: 10, maxMp: 100,
+      equipment: {
+        bracelet: { vnum: 14100, name: 'Bransoleta regeneracji', slot: 'bracelet', applies: [
+          { type: 'APPLY_KILL_HP_RECOVER', value: 20 },
+          { type: 'APPLY_KILL_SP_RECOVER', value: 10 }
+        ], values: [] }
+      }
+    });
+    const recovered = applyDragonSoulKillRecovery(fighter, now, () => 0);
+    expect(recovered.hp).toBe(50 + Math.floor((fighter.maxHp + characterBonuses(fighter).maxHp) * 0.2));
+    expect(recovered.mp).toBe(10 + Math.floor((fighter.maxMp + characterBonuses(fighter).maxMp) * 0.1));
+  });
+
   it('kradzież PŻ i PE ma osobne 10% szanse i odzyskuje procent rzeczywistych obrażeń', () => {
     const fighter = character({
       hp: 50, maxHp: 100, mp: 10, maxMp: 100,
