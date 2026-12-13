@@ -4,12 +4,23 @@
   "sourceVersion": "TMP4 gamefiles 2023-08-05",
   "locale": "pl",
   "importedAt": "2026-12-12",
-  "note": "Raw chance values retained; not converted into percentages without validating the game-server formula.",
+  "note": "Raw chanceRaw values and all source groups are retained. Runtime uses only drop/kill groups linked by exact mob VNUM; limit/null groups are not granted. Counts distinguish all source records from active reward groups. Source snapshot: TMP4 2023-08-05.",
   "counts": {
     "groups": 578,
-    "mobsWithDrops": 349,
-    "entries": 4419,
+    "mobsWithDrops": 348,
+    "entries": 4342,
     "unmatchedMobNames": 98,
-    "unmatchedItemNames": 0
+    "unmatchedItemNames": 0,
+    "activeGroups": 336,
+    "activeEntries": 2067,
+    "activeMobVnums": 240,
+    "orphanActiveGroups": 6,
+    "unmatchedActiveMobVnums": 1,
+    "groupsByType": {
+      "drop": 227,
+      "kill": 119,
+      "limit": 71,
+      "null": 161
+    }
   }
 }
