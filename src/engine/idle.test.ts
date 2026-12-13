@@ -2161,7 +2161,7 @@ describe('łączenie dropów w ekwipunku', () => {
     const expedition = startExpedition(character(), 'Trening', 1800, now).expedition!;
     const result = applyExpeditionBonusReward(character(), expedition, Number.NaN, () => 0);
     expect(result.reward).toBeNull();
-    expect(result.character.timedExpeditionBuffs).toEqual([]);
+    expect(result.character.timedExpeditionBuffs).toBeUndefined();
   });
 
   it('przyznaje bonusowy przedmiot z szansą 20 procent tylko po ukończeniu wyprawy', () => {
