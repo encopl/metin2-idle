@@ -2148,6 +2148,21 @@ describe('łączenie dropów w ekwipunku', () => {
     expect(reward.character.inventory).toContainEqual(expect.objectContaining({ vnum: 71094, quantity: 1, source: 'server-proto' }));
   });
 
+  it('nie przepełnia ani nie modyfikuje stosów nagród wyprawy', () => {
+    const now = 100_000;
+    const expedition = startExpedition(character(), 'Trening', 1800, now, 'training').expedition!;
+    const full = { id: 'full-box', name: 'Skrzynia Zwierzaka', quantity: Number.MAX_SAFE_INTEGER, source: 'game-balance' as const };
+    const modified = { id: 'modified-box', name: 'Skrzynia Zwierzaka', quantity: 2, source: 'game-balance' as const, dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 5 }] };
+    const timed = { id: 'timed-box', name: 'Skrzynia Zwierzaka', quantity: 3, source: 'game-balance' as const, expiresAt: 200_000 };
+    const rolls = [0, 0.8];
+    const result = applyExpeditionBonusReward(character({ inventory: [full, modified, timed] }), expedition, now, () => rolls.shift() ?? 0);
+    expect(result.reward).toBe('Skrzynia Zwierzaka');
+    expect(result.character.inventory.find(item => item.id === 'full-box')?.quantity).toBe(Number.MAX_SAFE_INTEGER);
+    expect(result.character.inventory.find(item => item.id === 'modified-box')?.quantity).toBe(2);
+    expect(result.character.inventory.find(item => item.id === 'timed-box')?.quantity).toBe(3);
+    expect(result.character.inventory.filter(item => item.name === 'Skrzynia Zwierzaka')).toHaveLength(4);
+  });
+
   it('dodaje materiały późniejszych badań Biologa do odpowiednich wypraw', () => {
     const now = Date.now();
     const exploration = startExpedition(character(), 'Góra Sohan', 1800, now, 'exploration').expedition!;
