@@ -34,6 +34,14 @@ it('requires and consumes the final spirit stone before granting the reward', ()
   expect(final.inventory.find(item => item.vnum === 50109)).toMatchObject({ quantity: 1, source: 'server-proto' });
 });
 
+it('persists percentage attack and monster resistance bonuses after research completion', () => {
+  const rewardTask: BiologistTask = { ...task, requiredCount: 1, reward: { attackPercent: 10, monsterDamageReductionPercent: 10 } };
+  const result = turnInBiologistItem({ level: 10, inventory, task: rewardTask, now: 1000, random: () => 0 });
+  expect(result.completed).toBe(true);
+  expect(result.progress.permanentBonus.attackPercent).toBe(10);
+  expect(result.progress.permanentBonus.monsterDamageReductionPercent).toBe(10);
+});
+
 it('does not allow a later research stage before its prerequisite', () => {
   const later: BiologistTask = { ...task, id: 'later', requiresTaskId: 'earlier' };
   const result = turnInBiologistItem({ level: 20, inventory, task: later, now: 1000, random: () => 0 });
