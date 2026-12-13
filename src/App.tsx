@@ -175,7 +175,7 @@ export default function App() {
         const currentElapsed = elapsedSimulationSeconds(current.lastSimulatedAt || recoveryTime, recoveryTime);
         const sourceTarget = current.targetMob ? protoMobRows.find((mob: { id: number }) => mob.id === current.targetMob?.id) : undefined;
         const normalized = sourceTarget && current.targetMob
-          ? { ...current, targetMob: hydrateMobCombatTarget(current.targetMob, { ...sourceTarget, drops: dropIndex.get(sourceTarget.id) ?? current.targetMob.drops }) }
+          ? { ...current, targetMob: hydrateMobCombatTarget(current.targetMob, { ...sourceTarget, drops: dropIndex.get(sourceTarget.id) ?? [] }) }
           : current;
         const trained = simulate(normalized, currentElapsed, recoveryTime);
         const activeBoss = bossesWithDrops.find((b: BossRecord) => b.id === trained.activeBossFight?.bossId);
