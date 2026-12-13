@@ -732,7 +732,7 @@ export default function App() {
     let outcome: ReturnType<typeof turnInBiologistItem> | null = null;
     try {
       const next = await updateCharacter(current => {
-        outcome = turnInBiologistItem({ level: current.level, inventory: current.inventory, progress: current.biologist, task, now: Date.now() });
+        outcome = turnInBiologistItem({ level: current.level, inventory: current.inventory, progress: current.biologist, task, protoItems, now: Date.now() });
         return outcome.ok ? { ...current, inventory: outcome.inventory, biologist: outcome.progress } : current;
       });
       if (next) setCharacter(next);
