@@ -140,6 +140,22 @@ describe('Dragon Soul alchemy', () => {
     expect(result.inventory.some(item => item.vnum === RAW_COR_DRACONIS_VNUM)).toBe(false);
   });
 
+  it('uses the source AdditionalApplys pools and grade slot limits', async () => {
+    const { DRAGON_SOUL_ADDITIONAL_APPLIES, DRAGON_SOUL_ADDITIONAL_APPLY_MAX, rollDragonSoulAdditionalApplies } = await import('./alchemy');
+    expect(DRAGON_SOUL_ADDITIONAL_APPLY_MAX).toEqual([0, 1, 2, 2, 3]);
+    expect(DRAGON_SOUL_ADDITIONAL_APPLIES.diamond).toEqual([
+      { type: 'MAGIC_ATT_GRADE', value: 15 }, { type: 'MAGIC_DEF_GRADE', value: 15 },
+      { type: 'SKILL_DAMAGE_BONUS', value: 15 }, { type: 'SKILL_DEFEND_BONUS', value: 15 }
+    ]);
+    expect(rollDragonSoulAdditionalApplies('ruby', 0, () => 0.99)).toEqual([]);
+    const one = rollDragonSoulAdditionalApplies('ruby', 1, () => 0.99);
+    expect(one).toHaveLength(1);
+    expect(one[0]).toEqual({ type: 'ATT_BONUS', value: 300 });
+    const two = rollDragonSoulAdditionalApplies('onyx', 4, () => 0.99);
+    expect(two).toHaveLength(3);
+    expect(new Set(two.map(apply => apply.type)).size).toBe(3);
+  });
+
   it('scales primary bonuses with Dragon Stone grade', () => {
     expect(dragonSoulBonusValue(10, 0)).toBe(10);
     expect(dragonSoulBonusValue(10, 1)).toBe(12);
