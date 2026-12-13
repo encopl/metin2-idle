@@ -385,3 +385,11 @@ Audyt jest tylko do odczytu. Wypisuje brakujące receptury, dodatkowe/osierocone
 - Przedmioty z poziomem ulepszenia `+1` lub wyższym nie są zaliczane do dostępnej liczby materiałów i nie mogą zostać przez tę operację zużyte.
 - Wymagana ilość `+0` może być pobrana z wielu stosów tego samego VNUM; zużycie odbywa się dopiero po sprawdzeniu pełnej dostępności wszystkich materiałów.
 - Walidacja odrzuca ujemne lub niecałkowite poziomy ulepszenia. Oryginalny ekwipunek pozostaje niezmieniony, jeśli brakuje materiałów.
+
+
+### Walidacja prób ulepszania zwojami
+
+- Przed rozliczeniem kosztów walidowane są dane receptury, stan Yang, ilości wszystkich stosów i poziomy ulepszenia w ekwipunku.
+- Ułamkowe/ujemne ilości, ujemne poziomy ulepszenia, niecałkowity stan Yang i szanse spoza zakresu 0–100 blokują próbę bez pobierania przedmiotów.
+- Materiały są pobierane wyłącznie ze stosów +0, także gdy wymaganej ilości nie ma w jednym stosie. Stosy +N pozostają nietknięte.
+- Koszt Yang jest zwracany przez jedną funkcję rozliczającą; UI nie odejmuje go ponownie. Szansa wynikająca z rodzaju zwoju jest pokazywana przed próbą.
