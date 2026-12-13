@@ -212,8 +212,9 @@ class GameDatabase extends Dexie {
     });
     this.version(24).stores({ characters: 'id, name, updatedAt' }).upgrade(async tx => {
       await tx.table('characters').toCollection().modify((c: Partial<CharacterSave>) => {
-        c.achievements ??= { unlockedIds: [], claimedIds: [] };
+        c.achievements ??= { unlockedIds: [], claimedIds: [], claimedItemIds: [] };
         c.achievements.claimedIds ??= [];
+        c.achievements.claimedItemIds ??= [];
       });
     });
     this.version(25).stores({ characters: 'id, name, updatedAt' }).upgrade(async tx => {
