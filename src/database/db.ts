@@ -35,7 +35,7 @@ export interface HuntQuestSave {
 }
 export interface CharacterSave {
   biologist?: import('../game/biologist').BiologistSave;
-  huntQuests?: import('../game/huntQuests').HuntQuestSave;
+  huntQuests?: HuntQuestSave;
   alchemy?: import('../game/alchemy').AlchemySave;
   id: string; name: string; classId: 'warrior' | 'sura' | 'shaman' | 'ninja'; specializationId: string;
   level: number; exp: number; skillPoints: number; skillLevel: number; skillMastery: 'basic' | 'master' | 'grand-master' | 'perfect'; skillBookSuccesses: number; skillStoneSuccesses: number; skillNextBookAt: number; skillProgress?: Record<string, SkillProgressSave>; createdAt: string; updatedAt: string;
