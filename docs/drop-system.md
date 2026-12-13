@@ -24,7 +24,7 @@ Silnik Idle przyznaje drop po pokonaniu zwykłego potwora lub bossa, jeżeli rek
 
 ## Walidacja i niekompletne rekordy
 
-- Drop przyznawany jest tylko z grup `drop` i `kill`; typy `limit` i `null` pozostają w archiwalnym imporcie, ale nie są wykonywane.
+- Silnik wykonuje grupy `drop`, `kill` oraz `limit`. Grupa `limit` jest aktywna dopiero od wskazanego `levelLimit`; wpisy są losowane niezależnie według źródłowej skali `chanceRaw / 100`. Typ `null` pozostaje archiwalny i nie jest wykonywany.
 - Grupy bez liczbowego VNUM potwora nie są przypisywane do żadnego potwora.
 - Wpisy z nieprawidłowym VNUM, ilością lub szansą są odrzucane przez silnik.
 - `scripts/validate-drop-tables.node-test.mjs` sprawdza zgodność liczników raportu, istnienie VNUM przedmiotów w `proto_items.json`, zakresy danych oraz jawnie monitoruje osierocone grupy.
