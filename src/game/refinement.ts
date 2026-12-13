@@ -36,8 +36,10 @@ export function attemptRefinement(
   if (!Number.isSafeInteger(yang) || yang < step.yangCost) {
     return { ok: false, success: false, nextLevel: level, yangSpent: 0, reason: `Potrzeba ${step.yangCost.toLocaleString('pl-PL')} Yang.` };
   }
-  const normalizedRoll = Number.isFinite(roll) ? Math.max(0, Math.min(0.999999999, roll)) : 1;
-  const success = normalizedRoll < step.successChance / 100;
+  if (!Number.isFinite(roll) || roll < 0 || roll >= 1) {
+    return { ok: false, success: false, nextLevel: level, yangSpent: 0, reason: 'Nieprawidłowy wynik losowania.' };
+  }
+  const success = roll < step.successChance / 100;
   return success
     ? { ok: true, success: true, nextLevel: level + 1, yangSpent: step.yangCost, message: `Ulepszanie udane! Przedmiot osiągnął +${level + 1}.` }
     : { ok: true, success: false, nextLevel: level, yangSpent: step.yangCost, message: `Ulepszanie nieudane. Przedmiot pozostaje na +${level}; Yang zostały zużyte.` };
