@@ -2743,7 +2743,7 @@ describe('hunt target advisor', () => {
     const mob = {
       id: 25, name: 'Magiczny wiatr', level: 30, hp: 1000, damageMin: 100, damageMax: 100,
       defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null,
-      type: 'MONSTER', battleType: 'MAGIC', element: 'wind'
+      type: 'MONSTER', raceFlags: 'ATT_WIND', battleType: 'MAGIC'
     };
     const base = rankHuntTargets(character({
       level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200
