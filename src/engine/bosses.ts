@@ -261,8 +261,6 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
     if (n.hp <= 0) { n.hp = n.maxHp + characterBonuses(n).maxHp; fight.playerPoisonTicksRemaining = 0; fight.playerStunSeconds = 0; n.activeBossFight = null; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Nie udało się pokonać bossa ${boss.name}. Walka zakończona porażką.`, kind: 'death' as const }].slice(-30); break; }
     fight.playerClock++; fight.bossClock++; fight.skillClock = (fight.skillClock ?? 0) + 1;
     fight.effectClock = (fight.effectClock ?? 0) + 1;
-    if (fight.poisonSeconds && fight.poisonSeconds > 0) fight.poisonSeconds--;
-    if (fight.burnSeconds && fight.burnSeconds > 0) fight.burnSeconds--;
     if (fight.stunSeconds && fight.stunSeconds > 0) fight.stunSeconds--;
     if (fight.slowSeconds && fight.slowSeconds > 0) fight.slowSeconds--;
     if ((fight.playerStunSeconds ?? 0) > 0) fight.playerStunSeconds = Math.max(0, fight.playerStunSeconds! - 1);
@@ -289,6 +287,8 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
       if ((fight.poisonSeconds ?? 0) > 0) { const dot = Math.max(1, Math.floor(boss.hp! * 0.008)); fight.bossHp -= dot; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `☠️ Trucizna zadaje bossowi ${dot} obrażeń.`, kind: 'hit' as const }].slice(-30); }
       if ((fight.burnSeconds ?? 0) > 0) { const dot = Math.max(1, Math.floor(boss.hp! * 0.01)); fight.bossHp -= dot; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🔥 Ogień zadaje bossowi ${dot} obrażeń.`, kind: 'hit' as const }].slice(-30); }
     }
+    if ((fight.poisonSeconds ?? 0) > 0) fight.poisonSeconds = Math.max(0, fight.poisonSeconds! - 1);
+    if ((fight.burnSeconds ?? 0) > 0) fight.burnSeconds = Math.max(0, fight.burnSeconds! - 1);
     if (fight.bossHp <= 0) {
       resolveBossVictory(at);
       break;
