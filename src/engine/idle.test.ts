@@ -2748,6 +2748,10 @@ describe('hunt target advisor', () => {
     // Ordinary drop: 0.05% × 2. Kill group: 1/2 trigger × (1/4 × 1 + 3/4 × 2).
     const expectedPerKill = 0.0005 * 2 + 0.5 * (0.25 * 1 + 0.75 * 2);
     expect(target.expectedDropUnitsPerMinute).toBeCloseTo(expectedPerKill * 60 / target.estimatedKillSeconds);
+
+    const [eligibleTarget] = rankHuntTargets(character({ level: 80, attack: 20, defense: 5, maxHp: 1000, hp: 1000 }), [target.mob]);
+    const eligiblePerKill = eligibleTarget.expectedDropUnitsPerMinute * eligibleTarget.estimatedKillSeconds / 60;
+    expect(eligiblePerKill - expectedPerKill).toBeCloseTo(0.0007 * 3);
   });
 
   it('does not predict incoming damage from SPECIAL battle-type monsters', () => {
