@@ -886,10 +886,11 @@ export default function App() {
         const visited = new Set<number>([item.id]);
         let cursor: ProtoItem | undefined = item;
         let issue: string | null = null;
-        while (hasRefinePath(cursor)) {
-          if (visited.has(cursor.refine)) { issue = 'Wykryto cykl w łańcuchu VNUM'; break; }
-          const nextItem = protoItems.find(row => row.id === cursor.refine && row.type === cursor.type);
-          if (!nextItem) { issue = `Brak zgodnego docelowego VNUM ${cursor.refine} w prototypie`; break; }
+        while (cursor && hasRefinePath(cursor)) {
+          const current = cursor;
+          if (visited.has(current.refine)) { issue = 'Wykryto cykl w łańcuchu VNUM'; break; }
+          const nextItem = protoItems.find(row => row.id === current.refine && row.type === current.type);
+          if (!nextItem) { issue = `Brak zgodnego docelowego VNUM ${current.refine} w prototypie`; break; }
           chain.push(nextItem);
           visited.add(nextItem.id);
           cursor = nextItem;
