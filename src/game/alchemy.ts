@@ -218,7 +218,7 @@ export function unequipDragonSoul(save: AlchemySave, type: DragonSoulType): Alch
   return { ...save, equippedStoneIds };
 }
 /** Equipped Dragon Souls are permanently active; the legacy activeUntil field is ignored. */
-export function activeDragonSoulBonuses(save: AlchemySave | undefined, inventory: InventoryEntry[], now = Date.now()): {
+export function activeDragonSoulBonuses(save: AlchemySave | undefined, inventory: InventoryEntry[], _now = Date.now()): {
   vit: number; int: number; str: number; dex: number; maxHp: number; maxMp: number;
   blockChance: number; dodge: number;
   resistances: Record<DragonSoulElement, number>;
