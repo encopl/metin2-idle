@@ -66,7 +66,8 @@ export function mobRaceDamageBonus(c: CharacterSave, target: Pick<MobCombatTarge
   const total = Object.values(c.equipment ?? {}).reduce((sum, item) =>
     sum + (item?.applies ?? []).reduce((value, apply) =>
       value + ((apply.type === target.raceBonus || apply.type === 'APPLY_ATTBONUS_MONSTER') && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
-  return Math.max(0, Math.min(MOB_MAX_RACE_DAMAGE_BONUS, total));
+  const timedBonus = (c.timedExpeditionBuffs ?? []).some(buff => buff.id === 'hunters-appearance' && buff.expiresAt > Date.now()) ? 10 : 0;
+  return Math.max(0, Math.min(MOB_MAX_RACE_DAMAGE_BONUS, total + timedBonus));
 }
 
 export function mobElementResistance(c: CharacterSave, target: Pick<MobCombatTarget, 'element'>): number {
@@ -188,7 +189,8 @@ export function characterBonuses(c: CharacterSave) {
     sum.maxHp += Math.floor(c.maxHp * (skill.passiveBonus?.maxHp ?? 0) * ratio);
     return sum;
   }, { attack: 0, defense: 0, magicDefense: 0, maxHp: 0 });
-  return { attack: gear.attack + spec.attack + status.attack + passive.attack, defense: gear.defense + spec.defense + status.defense + passive.defense, maxHp: gear.maxHp + spec.maxHp + status.maxHp + passive.maxHp, maxMp: gear.maxMp + status.maxMp, magicAttack: gear.magicAttack + status.magicAttack, magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense, dodge: gear.dodge + status.dodge, blockChance: gear.blockChance, stunChance: gear.stunChance, penetrateChance: gear.penetrateChance, criticalChance: gear.criticalChance };
+  const timedHp = (c.timedExpeditionBuffs ?? []).filter(buff => buff.id === 'hunters-appearance' && buff.expiresAt > Date.now()).reduce((sum, buff) => sum + buff.maxHp, 0);
+  return { attack: gear.attack + spec.attack + status.attack + passive.attack, defense: gear.defense + spec.defense + status.defense + passive.defense, maxHp: gear.maxHp + spec.maxHp + status.maxHp + passive.maxHp + timedHp, maxMp: gear.maxMp + status.maxMp, magicAttack: gear.magicAttack + status.magicAttack, magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense, dodge: gear.dodge + status.dodge, blockChance: gear.blockChance, stunChance: gear.stunChance, penetrateChance: gear.penetrateChance, criticalChance: gear.criticalChance };
 }
 // Neutral-rate interpretation verified against the source server code:
  // Type=drop: chanceRaw is a percentage scaled by 10,000 and compared with a 4,000,000 range.
@@ -268,8 +270,11 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
       const rewardExp = rewards.exp;
       const rewardYang = rewards.yang;
       c = grantExp(c, rewardExp, t);
-      c.yang += rewardYang; c.expedition = null;
-      c.battleLog = addLog(c.battleLog, `Zakończono wyprawę „${expedition.name}”: +${rewardExp} EXP, +${rewardYang} Yang.`, 'reward', t);
+      c.yang += rewardYang;
+      const bonus = applyExpeditionBonusReward(c, expedition, t);
+      c = bonus.character;
+      c.expedition = null;
+      c.battleLog = addLog(c.battleLog, `Zakończono wyprawę „${expedition.name}”: +${rewardExp} EXP, +${rewardYang} Yang${bonus.reward ? ` oraz bonus: ${bonus.reward}` : ''}.`, 'reward', t);
     }
     if (c.expedition) continue;
     if (c.activeBossFight) continue; // boss hunt replaces normal training combat
@@ -481,6 +486,47 @@ export function expeditionRewards(level: number, durationSeconds: number, diffic
   const minutes = Math.max(1, Math.floor(durationSeconds / 60));
   const multiplier = EXPEDITION_DIFFICULTIES[difficulty].rewardMultiplier;
   return { exp: Math.floor(minutes * (8 + level * 2) * multiplier), yang: Math.floor(minutes * (3 + level) * multiplier) };
+}
+
+export const EXPEDITION_BONUS_DROP_CHANCE = 0.20;
+const EXPEDITION_BONUS_ITEMS: Record<keyof typeof EXPEDITION_KINDS, { vnum: number; name: string }[]> = {
+  training: [
+    { vnum: 71094, name: 'Rada Pustelnika' },
+    { vnum: 71001, name: 'Zwój Egzorcyzmu' },
+    { vnum: 30006, name: 'Ząb Orka' },
+    { vnum: 30047, name: 'Księga Klątw' }
+  ],
+  exploration: [
+    { vnum: 30015, name: 'Pamiątka Po Demonie' },
+    { vnum: 30060, name: 'Język Żaby' },
+    { vnum: 30165, name: 'Konar Zelkova' },
+    { vnum: 71026, name: 'Magiczny Metal' }
+  ],
+  hunt: [
+    { vnum: 71026, name: 'Magiczny Metal' },
+    { vnum: 71094, name: 'Rada Pustelnika' },
+    { vnum: 71001, name: 'Zwój Egzorcyzmu' },
+    { vnum: 30086, name: 'Pamiątka Po Demonie+' }
+  ]
+};
+
+export function applyExpeditionBonusReward(c: CharacterSave, expedition: ExpeditionSave, at: number, random = Math.random): { character: CharacterSave; reward: string | null } {
+  if (random() >= EXPEDITION_BONUS_DROP_CHANCE) return { character: c, reward: null };
+  const options = [...EXPEDITION_BONUS_ITEMS[expedition.kind ?? 'training'], { vnum: 0, name: 'Błogosławieństwo Łowcy (7 dni)' }];
+  const selected = options[Math.min(options.length - 1, Math.floor(Math.max(0, Math.min(0.999999, random())) * options.length))];
+  if (selected.vnum === 0) {
+    const current = (c.timedExpeditionBuffs ?? []).find(buff => buff.id === 'hunters-appearance' && buff.expiresAt > at);
+    const expiresAt = Math.max(at, current?.expiresAt ?? at) + 7 * 24 * 60 * 60 * 1000;
+    return {
+      character: { ...c, timedExpeditionBuffs: [{ id: 'hunters-appearance', name: selected.name, expiresAt, maxHp: 2000, monsterDamagePercent: 10 }] },
+      reward: selected.name
+    };
+  }
+  const inventory = c.inventory.map(item => ({ ...item }));
+  const existing = inventory.find(item => item.vnum === selected.vnum && (item.refineLevel ?? 0) === 0);
+  if (existing) existing.quantity += 1;
+  else inventory.push({ id: crypto.randomUUID(), name: selected.name, quantity: 1, source: 'server-proto', vnum: selected.vnum });
+  return { character: { ...c, inventory }, reward: selected.name };
 }
 
 export function startExpedition(c: CharacterSave, name: string, durationSeconds: number, now = Date.now(), kind: keyof typeof EXPEDITION_KINDS = 'training', difficulty: keyof typeof EXPEDITION_DIFFICULTIES = 'normal'): CharacterSave {
