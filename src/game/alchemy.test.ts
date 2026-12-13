@@ -40,6 +40,15 @@ describe('Dragon Soul alchemy', () => {
     expect(nextDragonSoulDailyReset(now)).toBe(new Date('2026-12-14T00:00:00Z').getTime());
   });
 
+  it('does not exceed the daily cap when a legacy save has a partial exchange count', () => {
+    const now = new Date('2026-12-13T12:00:00Z').getTime();
+    const alchemy = { ...emptyAlchemySave(now), dailyFragmentsExchanged: 45 };
+    const result = exchangeDragonSoulFragments({ level: 30, inventory: fragments(10), alchemy, now });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.reason).toBe('daily-limit');
+    expect(result.inventory).toEqual(fragments(10));
+  });
+
   it('requires level 30 and ten fragments for the daily exchange', () => {
     const now = 1000;
     const lowLevel = exchangeDragonSoulFragments({ level: 29, inventory: fragments(10), now });
