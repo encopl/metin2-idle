@@ -234,7 +234,7 @@ export function activeDragonSoulBonuses(save: AlchemySave | undefined, inventory
     const entry = inventory.find(item => item.id === id && item.quantity > 0 && (item.expiresAt === undefined || item.expiresAt > now));
     const stone = dragonSoulStoneForVnum(entry?.vnum);
     const definition = definitions.get(type as DragonSoulType);
-    if (!stone || !definition || stone.type !== type) return sum;
+    if (!entry || !stone || !definition || stone.type !== type) return sum;
     const value = dragonSoulBonusValue(definition.value, stone.grade);
     for (const apply of entry.dragonSoulAdditionalApplies ?? []) {
       if (!Number.isFinite(apply.value)) continue;
