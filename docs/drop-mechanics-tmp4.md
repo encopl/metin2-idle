@@ -19,8 +19,6 @@ Kod źródłowy:
 - Test w `CreateDropItem`: `(dwPct * iDeltaPercent) / 100 >= Random(1, iRandRange)`.
 - Grupy `drop` dla tego samego potwora są łączone, a nie wybierany jest z nich jeden wspólny przedmiot.
 
-Wartość np. `0.2` oznacza wejściową wartość 2000 w skali testu 1–10000 przed zastosowaniem modyfikatorów serwera. Nie oznacza automatycznie końcowej szansy 20%.
-
 ### Type = kill
 
 - Grupa wymaga pola `Kill_drop`; wartość 0 wyłącza grupę.
@@ -28,8 +26,6 @@ Wartość np. `0.2` oznacza wejściową wartość 2000 w skali testu 1–10000 p
 - Pole trzecie wpisu jest wagą `iPartPct`; serwer sumuje te wartości i losuje jeden indeks z zakresu od 1 do sumy.
 - Pole czwarte to `iRarePct`, ograniczane przez serwer do zakresu 0–100; dotyczy szansy na rzadkie atrybuty przedmiotu, a nie szansy wystąpienia dropu.
 - Test grupy: `(40000 * iDeltaPercent / Kill_drop) >= Random(1, iRandRange)`.
-
-W konsekwencji wartości takie jak 25 i 15 w rekordach `Type=kill` są wagami wyboru wewnątrz grupy, a nie procentową szansą dropu.
 
 ## Modyfikatory wspólne
 
@@ -41,8 +37,13 @@ W konsekwencji wartości takie jak 25 i 15 w rekordach `Type=kill` są wagami wy
 
 Nie wszystkie wejścia tych modyfikatorów są obecne w danych prototypu. Są zależne od konfiguracji serwera, konta/postaci, eventów i wyposażenia.
 
-## Decyzja implementacyjna
+## Implementacja w Metin2 Idle
 
-Nie uruchamiamy jeszcze dropu w grze. Sam plik tabeli nie zawiera wszystkich parametrów potrzebnych do odtworzenia końcowego testu. W szczególności nie mamy zweryfikowanych tabel `aiPercentByDeltaLev`, `aiPercentByDeltaLevForBoss`, konfiguracji `GetMobItemRate`, przywilejów ani statusu premium. Zaimplementowanie samego `chanceRaw` jako procentu byłoby błędem.
+Silnik gry wykorzystuje neutralną interpretację formuły źródłowej bez modyfikatorów zależnych od poziomu, konta, eventów i premium:
+- `Type=drop`: `chanceRaw / 400` jako prawdopodobieństwo, ograniczone do 100%; każdy wpis jest losowany niezależnie.
+- `Type=kill`: bramka `1 / Kill_drop`, a następnie losowanie jednego wpisu proporcjonalnie do wag.
+- Grupy łączone są wyłącznie po dokładnym VNUM potwora; brak dopasowania nie jest uzupełniany na podstawie nazwy.
+- Typy `limit` i `null` nie są wykonywane. Grupy bez VNUM potwora i wpisy bez istniejącego VNUM przedmiotu nie mogą być bezpiecznie przyznane.
+- Drop nie jest przyznawany za zwykłego potwora, gdy różnica poziomów wynosi co najmniej 16.
 
-Aktualny Bestiariusz może prezentować wpisy i surowe wartości źródłowe. Silnik gry nie przyznaje jeszcze przedmiotów z tych tabel. Do uruchomienia wiernego modelu potrzebne będzie jawne określenie brakujących parametrów albo przyjęcie osobnego, opisanego jako autorski balansu Idle.
+To jest jawny neutralny model Idle, a nie pełna emulacja serwera ani konfiguracja oficjalnego serwera Gameforge. Regresje danych kontroluje `scripts/validate-drop-tables.node-test.mjs`.
