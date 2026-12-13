@@ -6,7 +6,7 @@ export type RefineRecipe = {
   successChance: number;
   yangCost: number;
   materials: RefineMaterial[];
-  failurePolicy: 'keep' | 'downgrade' | 'destroy';
+  failurePolicy?: 'keep' | 'downgrade' | 'destroy';
 };
 export type RefineRecipeLoad = { recipes: RefineRecipe[]; rejected: number[] };
 
@@ -19,7 +19,7 @@ export function validateRefineRecipe(value: unknown): value is RefineRecipe {
   if (!isPositiveInt(row.refineSet) || !Number.isInteger(row.level) || (row.level as number) < 0 || (row.level as number) > 8) return false;
   if (!Number.isFinite(row.successChance) || (row.successChance as number) < 0 || (row.successChance as number) > 100) return false;
   if (!Number.isSafeInteger(row.yangCost) || (row.yangCost as number) < 0) return false;
-  if (!['keep', 'downgrade', 'destroy'].includes(String(row.failurePolicy))) return false;
+  if (row.failurePolicy !== undefined && !['keep', 'downgrade', 'destroy'].includes(String(row.failurePolicy))) return false;
   if (!Array.isArray(row.materials)) return false;
   return row.materials.every(material => {
     if (!material || typeof material !== 'object') return false;
