@@ -652,9 +652,16 @@ export const EXPEDITION_KINDS = {
 } as const;
 
 export function expeditionRewards(level: number, durationSeconds: number, difficulty: keyof typeof EXPEDITION_DIFFICULTIES = 'normal') {
-  const minutes = Math.max(1, Math.floor(durationSeconds / 60));
-  const multiplier = EXPEDITION_DIFFICULTIES[difficulty].rewardMultiplier;
-  return { exp: Math.floor(minutes * (8 + level * 2) * multiplier), yang: Math.floor(minutes * (3 + level) * multiplier) };
+  const safeLevel = Number.isSafeInteger(level) ? Math.max(1, level) : 1;
+  const safeDuration = Number.isSafeInteger(durationSeconds) ? Math.max(60, durationSeconds) : 60;
+  const minutes = Math.max(1, Math.floor(safeDuration / 60));
+  const safeDifficulty = Object.prototype.hasOwnProperty.call(EXPEDITION_DIFFICULTIES, difficulty) ? difficulty : 'normal';
+  const multiplier = EXPEDITION_DIFFICULTIES[safeDifficulty].rewardMultiplier;
+  const safeReward = (value: number) => Number.isFinite(value) ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(value))) : Number.MAX_SAFE_INTEGER;
+  return {
+    exp: safeReward(minutes * (8 + safeLevel * 2) * multiplier),
+    yang: safeReward(minutes * (3 + safeLevel) * multiplier)
+  };
 }
 
 export const EXPEDITION_BONUS_DROP_CHANCE = 0.20;
@@ -771,7 +778,7 @@ export function startExpedition(c: CharacterSave, name: string, durationSeconds:
     throw new Error('Czas wyprawy jest nieprawidłowy.');
   }
   if (c.expedition || c.activeBossFight) throw new Error('Nie można rozpocząć wyprawy podczas innej aktywności.');
-  if (!(kind in EXPEDITION_KINDS) || !(difficulty in EXPEDITION_DIFFICULTIES)) throw new Error('Nieprawidłowy typ lub trudność wyprawy.');
+  if (!Object.prototype.hasOwnProperty.call(EXPEDITION_KINDS, kind) || !Object.prototype.hasOwnProperty.call(EXPEDITION_DIFFICULTIES, difficulty)) throw new Error('Nieprawidłowy typ lub trudność wyprawy.');
   if (c.level < EXPEDITION_DIFFICULTIES[difficulty].minLevel) throw new Error(`Wymagany poziom postaci: ${EXPEDITION_DIFFICULTIES[difficulty].minLevel}.`);
   const expedition: ExpeditionSave = { id: crypto.randomUUID(), name: normalizedName, kind, difficulty, startedAt: now, endsAt, durationSeconds };
   return { ...c, expedition, lastSimulatedAt: now, battleLog: addLog(c.battleLog, `Rozpoczęto wyprawę „${normalizedName}”.`, 'info', now) };
