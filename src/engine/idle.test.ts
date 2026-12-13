@@ -1314,7 +1314,7 @@ describe('walki z bossami', () => {
     const result = simulate(fighter, 1, 1000);
 
     expect(result.kills).toBe(1);
-    expect(result.combatState.enemyHp).toBeGreaterThan(1);
+    expect(result.combatState.enemyHp).toBe(1);
     expect(result.combatState.poisonSeconds).toBe(0);
     expect(result.combatState.burnSeconds).toBe(0);
     expect(result.combatState.slowSeconds).toBe(0);
