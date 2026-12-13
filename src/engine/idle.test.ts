@@ -2758,6 +2758,25 @@ describe('hunt target advisor', () => {
     expect(skilled.estimatedKillSeconds).toBeLessThan(base.estimatedKillSeconds);
   });
 
+  it('does not estimate active skills that exceed maximum mana capacity', () => {
+    const target = {
+      id: 33, name: 'Cel treningowy', level: 30, hp: 1000, damageMin: 0, damageMax: 0,
+      defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null,
+      type: 'MONSTER'
+    };
+    const base = rankHuntTargets(character({
+      level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200, maxMp: 20, mp: 20
+    }), [target])[0];
+    const skilled = rankHuntTargets(character({
+      level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200, maxMp: 20, mp: 20,
+      skillProgress: {
+        'mw:366': { basicPoints: 1, mastery: 'basic', bookSuccesses: 0, stoneSuccesses: 0, nextAttemptAt: 0 }
+      }
+    }), [target])[0];
+
+    expect(skilled.estimatedKillSeconds).toBe(base.estimatedKillSeconds);
+  });
+
   it('applies target magic resistance to active magical skill estimates', () => {
     const target = {
       id: 32, name: 'Odporny na magię', level: 30, hp: 1000, damageMin: 0, damageMax: 0,
