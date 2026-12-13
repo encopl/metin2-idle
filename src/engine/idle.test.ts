@@ -735,12 +735,22 @@ describe('silnik walki i nagród', () => {
         { itemVnum: 204, itemName: 'NaN', quantity: Number.NaN, chanceRaw: 400, extraRaw: [] },
         { itemVnum: 205, itemName: 'Poprawny', quantity: 2, chanceRaw: 400, extraRaw: [] }
       ]
-    }] }));
+    }] }), 1, () => 0, () => 1, 1_000);
     expect(result.inventory).toHaveLength(1);
     expect(result.inventory[0]).toMatchObject({ vnum: 205, quantity: 2 });
     expect(result.dropped).toHaveLength(1);
   });
 
+
+  it('upuszcza odłamek smoczego kamienia i automatycznie tworzy Cor po dziesiątym', () => {
+    const now = 50_000;
+    const fragments = Array.from({ length: 9 }, (_, index) => ({ id: `fragment-${index}`, name: 'Odłamek Smocz. Kamienia', quantity: 1, source: 'server-proto' as const, vnum: 30270, expiresAt: now + 60_000 }));
+    const result = rollMobDrops(fragments, mob(), 1, () => 1, () => 0, now);
+    expect(result.dropped).toContainEqual(expect.objectContaining({ vnum: 30270, quantity: 1 }));
+    expect(result.dropped).toContainEqual(expect.objectContaining({ vnum: 50255, name: 'Cor Draconis (surowe)', quantity: 1 }));
+    expect(result.inventory.filter(item => item.vnum === 30270)).toHaveLength(0);
+    expect(result.inventory).toContainEqual(expect.objectContaining({ vnum: 50255, quantity: 1 }));
+  });
 
   it('obsługuje grupy limit z poziomem wymaganym i szansą źródłową', () => {
     const group = { type: 'limit' as const, killDrop: null, levelLimit: 75, entries: [
