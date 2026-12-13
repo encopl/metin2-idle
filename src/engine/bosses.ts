@@ -1,5 +1,5 @@
 import type { BossFightSave, BossRecord, CharacterSave, MobCombatTarget, MobDropEntry, MobDropGroup } from '../database/db';
-import { addYangReward, applyDragonSoulKillRecovery, applyDragonSoulSteal, applyMobWeaponResistance, characterBonuses, combatChanceAfterResistance, equipmentApplyResistance, grantExp, IDLE_BALANCE, metin2CombatChance, mobWeaponResistance, POISON_LEVEL_ADJUST, rollDropGroups } from './idle';
+import { addSafeIntegerCount, addYangReward, applyDragonSoulKillRecovery, applyDragonSoulSteal, applyMobWeaponResistance, characterBonuses, combatChanceAfterResistance, equipmentApplyResistance, grantExp, IDLE_BALANCE, metin2CombatChance, mobWeaponResistance, POISON_LEVEL_ADJUST, rollDropGroups } from './idle';
 import { activeDragonSoulBonuses, BOSS_COR_DRACONIS_NAME, BOSS_COR_DRACONIS_DROP_CHANCE } from '../game/alchemy';
 import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
@@ -214,7 +214,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
   let n: CharacterSave = { ...c, bossCooldowns: { ...(c.bossCooldowns ?? {}) }, activeBossFight: { ...c.activeBossFight }, battleLog: [...c.battleLog] };
   const fight = n.activeBossFight!;
   const resolveBossVictory = (at: number) => {
-    n.kills++;
+    n.kills = addSafeIntegerCount(n.kills, 1);
     n = applyDragonSoulKillRecovery(n, at);
     n.yang = addYangReward(n.yang, boss.yang!);
     n = grantBossExp(n, boss.exp!, at);
