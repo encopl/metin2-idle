@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeCharacter } from './save';
+import { normalizeCharacter, normalizeImportedCharacters } from './save';
 
 const validSave = (overrides: Record<string, unknown> = {}) => ({
   id: 'character-1',
@@ -18,6 +18,12 @@ const validSave = (overrides: Record<string, unknown> = {}) => ({
 });
 
 describe('import zapisu – poziomy ulepszenia', () => {
+  it('odrzuca pusty import i powtórzone postacie zamiast nadpisywać zapis niejednoznacznymi danymi', () => {
+    expect(() => normalizeImportedCharacters([])).toThrow('nie zawiera żadnej postaci');
+    expect(() => normalizeImportedCharacters([validSave(), validSave()])).toThrow('powtórzoną postać');
+    expect(normalizeImportedCharacters([validSave()])).toHaveLength(1);
+  });
+
   it('zachowuje refineLevel przedmiotów w plecaku i wyposażeniu', () => {
     const character = normalizeCharacter(validSave());
     expect(character.inventory).toEqual([
