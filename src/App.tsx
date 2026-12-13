@@ -101,7 +101,7 @@ export default function App() {
     }).then(next => { if (next) setCharacter(next); });
   }, [character, protoItems]);
   useEffect(() => {
-    Promise.all([getCharacter(), fetch('./data/bosses.json').then(r => r.ok ? r.json() : []).catch(() => []), fetch('./data/wiki/monsters.json').then(r => r.ok ? r.json() : []).catch(() => []), fetch('./data/drop_tables.json').then(r => r.ok ? r.json() : null).catch(() => null)]).then(([saved, bossRows, wikiMonsterRows, dropData]) => {
+    Promise.all([getCharacter(), fetch('./data/bosses.json').then(r => r.ok ? r.json() : []).catch(() => []), fetch('./data/wiki/monsters.json').then(r => r.ok ? r.json() : []).catch(() => []), fetch('./data/drop_tables.json').then(r => r.ok ? r.json() : null).catch(() => null)]).then(async ([saved, bossRows, wikiMonsterRows, dropData]) => {
       const enrichedBosses = enrichBossesFromWiki(Array.isArray(bossRows) ? bossRows : [], Array.isArray(wikiMonsterRows) ? wikiMonsterRows : []);
       const bossesWithDrops = enrichBossesWithDropTables(enrichedBosses, Array.isArray(dropData?.records) ? dropData.records : []);
       setBosses(bossesWithDrops);
