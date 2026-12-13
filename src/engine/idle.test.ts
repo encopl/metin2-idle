@@ -790,7 +790,7 @@ describe('walki z bossami', () => {
   it('dodaje odporność z aktywnego Smoczego Jadeitu także przeciw bossowi', () => {
     const now = Date.now();
     const jade = character({
-      inventory: [{ id: 'jade', name: 'Surowy Smoczy Jadeit', quantity: 1, source: 'server-proto', vnum: 130000 }],
+      inventory: [{ id: 'jade', name: 'Antyczny Smoczy Jadeit', quantity: 1, source: 'server-proto', vnum: 133000 }],
       alchemy: { dailyResetAt: now + 60_000, dailyFragmentsExchanged: 0, activeUntil: now + 60_000, equippedStoneIds: { jade: 'jade' } }
     });
     expect(bossElementResistance(jade, { ...boss, element: 'wind' })).toBe(16);
