@@ -1,6 +1,6 @@
 import type { BattleEvent, CharacterSave, ExpeditionSave, InventoryEntry, MobCombatTarget, MobDropEntry, MobDropGroup } from '../database/db';
 import { specializationBonuses } from '../game/specializationRules';
-import { skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
+import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { statusBonuses } from '../game/status';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
 import { isUnavailableItemVnum } from '../game/itemRules';
@@ -350,9 +350,13 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
       }
       const penetrateChance = metin2CombatChance(gear.penetrateChance);
       const penetrates = penetrateChance > 0 && Math.random() * 100 < penetrateChance;
+      const skillLevel = (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0);
+      const skillRatio = skill && skill.role === 'attack'
+        ? skillDamageRatio(skill, skillLevel) * skillAttributeDamageMultiplier(c)
+        : 0;
       let damage = skill && skill.role === 'attack' && skill.damageType === 'magical'
-        ? (() => { const resistance = Math.max(0, Math.min(100, enemy.magicResistance)); const resisted = Math.max(1, effectiveMagicAttack - Math.floor(effectiveMagicAttack * resistance / 100)); return resisted + Math.floor(resisted * skillDamageRatio(skill, (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0))); })()
-        : Math.max(1, effectiveAttack - (penetrates ? 0 : enemy.defense) + (skill?.role === 'attack' && skill.damageType === 'physical' ? Math.floor(effectiveAttack * skillDamageRatio(skill, (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0))) : 0));
+        ? (() => { const resistance = Math.max(0, Math.min(100, enemy.magicResistance)); const resisted = Math.max(1, effectiveMagicAttack - Math.floor(effectiveMagicAttack * resistance / 100)); return resisted + Math.floor(resisted * skillRatio); })()
+        : Math.max(1, effectiveAttack - (penetrates ? 0 : enemy.defense) + (skill?.role === 'attack' && skill.damageType === 'physical' ? Math.floor(effectiveAttack * skillRatio) : 0));
       if (c.targetMob && !(skill && skill.role === 'attack' && skill.damageType === 'magical')) {
         damage = applyMobWeaponResistance(damage, mobWeaponResistance(c, c.targetMob));
       }
