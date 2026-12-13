@@ -203,3 +203,37 @@ describe('import zapisu – zegary walki i wypraw', () => {
     }))).toThrow('nieprawidłową wyprawę');
   });
 });
+
+
+describe('import zapisu – tabele dropu celu polowania', () => {
+  it('filtruje uszkodzone grupy i wpisy dropu przed symulacją walki', () => {
+    const targetMob = {
+      id: 101, name: 'Potwór', level: 10, hp: 100, damageMin: 5, damageMax: 10,
+      defense: 2, exp: 30, goldMin: 4, goldMax: 6,
+      drops: [
+        { type: 'drop', killDrop: null, entries: [
+          { itemVnum: 600, itemName: 'Poprawny', quantity: 1, chanceRaw: 0.55 },
+          { itemVnum: 601, itemName: 'Ułamek', quantity: 1.5, chanceRaw: 400 },
+          { itemVnum: 0, itemName: 'VNUM zero', quantity: 1, chanceRaw: 400 }
+        ] },
+        { type: 'kill', killDrop: 0, entries: [{ itemVnum: 602, itemName: 'Zły trigger', quantity: 1, chanceRaw: 400 }] },
+        { type: 'limit', killDrop: null, levelLimit: -1, entries: [{ itemVnum: 603, itemName: 'Zły próg', quantity: 1, chanceRaw: 400 }] },
+        { type: 'unknown', killDrop: null, entries: [{ itemVnum: 604, itemName: 'Nieznany typ', quantity: 1, chanceRaw: 400 }] }
+      ]
+    };
+    const character = normalizeCharacter(validSave({ targetMob }));
+    expect(character.targetMob?.drops).toEqual([{
+      type: 'drop', killDrop: null,
+      entries: [{ itemVnum: 600, itemName: 'Poprawny', quantity: 1, chanceRaw: 0.55, extraRaw: [] }]
+    }]);
+  });
+
+  it('odrzuca cele polowania z nieprawidłowym VNUM-em potwora', () => {
+    expect(() => normalizeCharacter(validSave({
+      targetMob: {
+        id: -1, name: 'Nieprawidłowy', level: 1, hp: 10, damageMin: 1, damageMax: 1,
+        defense: 0, exp: 1, goldMin: 0, goldMax: 0
+      }
+    }))).toThrow('nieprawidłowy cel polowania');
+  });
+});
