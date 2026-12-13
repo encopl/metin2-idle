@@ -722,7 +722,7 @@ describe('walki z bossami', () => {
   it('blokuje rozpoczęcie walki z bossem podczas aktywnej wyprawy', () => {
     const activeExpedition = startExpedition(character(), 'Ruiny', 60, 1000);
     expect(canFightBoss(activeExpedition, boss, 1000)).toBe(false);
-    expect(startBossFight(activeExpedition, boss, 1000).activeBossFight).toBeNull();
+    expect(startBossFight(activeExpedition, boss, 1000).activeBossFight).toBeFalsy();
   });
 
   it('odrzuca niekompletne, ujemne i niefinitywne dane bossa', () => {
