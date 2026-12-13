@@ -45,6 +45,10 @@ describe('używanie zwojów ulepszania', () => {
     if (result.ok) expect(result.inventory.some(item => item.vnum === 100 || item.vnum === 99)).toBe(false);
   });
 
+  it('blokuje użycie zwoju na przedmiocie o tym samym VNUM', () => {
+    const result = attemptScrollRefinement({ inventory, targetEntryId: 'scroll', scrollEntryId: 'scroll', protoItems, scrollProto: { id: 25040, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [0] }, recipe, roll: 1, yang: 2000 });
+    expect(result).toMatchObject({ ok: false, reason: 'Nie można użyć zwoju na nim samym.' });
+  });
   it('blokuje próbę bez Yang, materiałów lub zgodnego poziomu Memo', () => {
     expect(attemptScrollRefinement({ inventory, targetEntryId: 'target', scrollEntryId: 'scroll', protoItems, scrollProto: { id: 25040, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [0] }, recipe, roll: 1, yang: 999 })).toMatchObject({ ok: false });
     expect(attemptScrollRefinement({ inventory: inventory.filter(item => item.id !== 'mat'), targetEntryId: 'target', scrollEntryId: 'scroll', protoItems, scrollProto: { id: 25040, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [0] }, recipe, roll: 1, yang: 2000 })).toMatchObject({ ok: false });
