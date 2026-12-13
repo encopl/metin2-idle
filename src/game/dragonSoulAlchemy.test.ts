@@ -86,7 +86,7 @@ describe('Smocza Alchemia', () => {
 
   it('checks material, Yang, equipped protection and maximum strength before refining', () => {
     const inventory = [
-      { id: 'stone', name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110157 },
+      { id: 'stone', name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110167 },
       { id: 'bean', name: 'Zielona Smocza Fasola', quantity: 1, source: 'server-proto' as const, vnum: 100300 }
     ];
     expect(refineDragonSoulStrength(inventory, 'stone', 100300, 10000, () => 0).reason).toBe('max-strength');
@@ -104,6 +104,17 @@ describe('Smocza Alchemia', () => {
     expect(refineDragonSoulGrade(inventory, 'protected-0', 30000, () => 0, ['protected-0']).reason).toBe('equipped');
     expect(refineDragonSoulGrade(inventory, 'protected-0', 29999, () => 0).reason).toBe('yang');
     expect(refineDragonSoulGrade(inventory.slice(0, 14), 'protected-0', 30000, () => 0).reason).toBe('quantity');
+  });
+
+  it('allows the final +5 to +6 attempt from RefineStrengthTables', () => {
+    const inventory = [
+      { id: 'stone-plus-five', name: 'Diament +5', quantity: 1, source: 'server-proto' as const, vnum: 110155 },
+      { id: 'bean', name: 'Zielona Smocza Fasola', quantity: 1, source: 'server-proto' as const, vnum: 100300 }
+    ];
+    const finalUpgrade = refineDragonSoulStrength(inventory, 'stone-plus-five', 100300, 10000, () => 0.19);
+    expect(finalUpgrade.success).toBe(true);
+    expect(finalUpgrade.result).toMatchObject({ strength: 6, vnum: 110165 });
+    expect(refineDragonSoulStrength(finalUpgrade.inventory, 'stone-plus-five', 100300, 10000, () => 0).reason).toBe('max-strength');
   });
 
   it('rejects expired Dragon Stones and expired refinement Beans', () => {
