@@ -20,15 +20,18 @@ describe('biologist turn-in engine', () => {
  it('reports cooldown remaining without negative values', () => { expect(biologistCooldownLeft({ ...emptyBiologistSave(), nextAttemptAt: 5000 }, 4000)).toBe(1000); expect(biologistCooldownLeft(emptyBiologistSave(), 9000)).toBe(0); });
 });
 it('requires and consumes the final spirit stone before granting the reward', () => {
-  const withStone: BiologistTask = { ...task, completionItemVnum: 900002, completionItemName: 'Kamień końcowy', reward: { moveSpeedPercent: 10 } };
+  const withStone: BiologistTask = { ...task, completionItemVnum: 900002, completionItemName: 'Kamień końcowy', reward: { moveSpeedPercent: 10 }, rewardItems: [{ vnum: 50109, name: 'Szkatułka testowa', quantity: 1 }] };
   const first = turnInBiologistItem({ level: 10, inventory: [...inventory, { id: 'stone', name: 'Kamień końcowy', quantity: 1, source: 'game-balance', vnum: 900002 }], task: withStone, now: 1000, random: () => 0 });
   const second = turnInBiologistItem({ level: 10, inventory: first.inventory, progress: { ...first.progress, acceptedCount: 1, nextAttemptAt: 0 }, task: withStone, now: 2000, random: () => 0 });
   expect(second.completed).toBe(false);
   expect(second.progress.awaitingCompletionItem).toBe(true);
+  expect(second.inventory.some(item => item.vnum === 50109)).toBe(false);
   const final = turnInBiologistItem({ level: 10, inventory: second.inventory, progress: second.progress, task: withStone, now: 3000, random: () => 0 });
   expect(final.completed).toBe(true);
   expect(final.progress.permanentBonus.moveSpeedPercent).toBe(10);
   expect(final.inventory.some(item => item.vnum === 900002)).toBe(false);
+  expect(final.inventory.filter(item => item.vnum === 50109)).toHaveLength(1);
+  expect(final.inventory.find(item => item.vnum === 50109)).toMatchObject({ quantity: 1, source: 'server-proto' });
 });
 
 it('does not allow a later research stage before its prerequisite', () => {
@@ -74,4 +77,10 @@ describe('official Biologist cooldown rules', () => {
     expect(retry.accepted).toBe(true);
     expect(retry.progress.nextAttemptAt).toBe(5_001 + research.cooldownMs);
   });
+});
+
+
+it('configures verified ebonite chest rewards for the first two official research tasks', () => {
+  expect(BIOLOGIST_TASKS[0].rewardItems).toEqual([{ vnum: 50109, name: 'Czerw. Ebonit. Szkatuła', quantity: 1 }]);
+  expect(BIOLOGIST_TASKS[1].rewardItems).toEqual([{ vnum: 50110, name: 'Drog. Ebonit. Szkatułka', quantity: 1 }]);
 });
