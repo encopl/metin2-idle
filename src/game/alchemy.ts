@@ -84,7 +84,7 @@ export function exchangeDragonSoulFragments(input: { level: number; inventory: I
 export function autoConvertDragonSoulFragments(
   inventory: InventoryEntry[],
   alchemyInput: AlchemySave | undefined,
-  level: number,
+  _level: number,
   now: number
 ): { inventory: InventoryEntry[]; alchemy: AlchemySave; corCreated: number } {
   const alchemy = normalizeAlchemySave(alchemyInput, now);
