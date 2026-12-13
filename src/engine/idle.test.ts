@@ -1334,6 +1334,20 @@ describe('łączenie dropów w ekwipunku', () => {
     expect(opened.character.timedExpeditionBuffs ?? []).toHaveLength(0);
   });
 
+  it('przyznaje Fenka i Mini Azraela z ich własnymi bonusami', () => {
+    const now = 2_000_000;
+    const fenek = openPetChest(character({ inventory: [{ id: 'chest-fenek', name: 'Skrzynia Zwierzaka', quantity: 1, source: 'game-balance' }] }), 'chest-fenek', now, () => 0.12);
+    expect(fenek.reward).toBe('Fenek (7 dni)');
+    expect(fenek.character.timedExpeditionBuffs?.find(buff => buff.id === 'fenek')).toMatchObject({
+      maxHp: 800, monsterDamagePercent: 15, expiresAt: now + 7 * 24 * 60 * 60 * 1000
+    });
+    const azrael = openPetChest(character({ inventory: [{ id: 'chest-azrael', name: 'Skrzynia Zwierzaka', quantity: 1, source: 'game-balance' }] }), 'chest-azrael', now, () => 0.155);
+    expect(azrael.reward).toBe('Mini Azrael (7 dni)');
+    expect(azrael.character.timedExpeditionBuffs?.find(buff => buff.id === 'mini-azrael')).toMatchObject({
+      maxHp: 500, monsterDamagePercent: 20, expiresAt: now + 7 * 24 * 60 * 60 * 1000
+    });
+  });
+
   it('przedłuża aktywnego Boczusia o kolejne siedem dni po ponownym trafieniu', () => {
     const now = 2_000_000;
     const first = openPetChest(character({ inventory: [{ id: 'chest-1', name: 'Skrzynia Zwierzaka', quantity: 1, source: 'game-balance' }] }), 'chest-1', now, () => 0);
