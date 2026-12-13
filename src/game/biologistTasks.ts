@@ -36,8 +36,8 @@ export const BIOLOGIST_TASKS: BiologistTask[] = [
     rewardItems: [{ vnum: 50110, name: 'Drog. Ebonit. Szkatułka', quantity: 1 }],
     source: 'wiki',
     sourceUrl: 'https://pl-wiki.metin2.gameforge.com/index.php/Badania_Biologa_2'
-  }
-  ,{
+  },
+  {
     id: 'biologist-research-3',
     title: 'Badania Biologa 3 – Pamiątki Po Demonie',
     levelRequired: 50,
