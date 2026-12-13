@@ -35,8 +35,9 @@ export function attemptScrollRefinement(input: {
   scrollProto: ProtoScrollItem;
   recipe: RefineRecipe;
   roll: number;
+  yang: number;
 }): ScrollRefineResult {
-  const { inventory, targetEntryId, scrollEntryId, protoItems, scrollProto, recipe, roll } = input;
+  const { inventory, targetEntryId, scrollEntryId, protoItems, scrollProto, recipe, roll, yang } = input;
   const target = inventory.find(entry => entry.id === targetEntryId && entry.quantity > 0);
   const scroll = inventory.find(entry => entry.id === scrollEntryId && entry.quantity > 0);
   if (!target?.vnum || !scroll?.vnum) return { ok: false, reason: 'Nie znaleziono przedmiotu lub zwoju w plecaku.' };
@@ -63,6 +64,7 @@ export function attemptScrollRefinement(input: {
   if (!afterMaterials) return { ok: false, reason: 'Brakuje materiałów wymaganych przez recepturę.' };
   if (inventory.filter(item => item.id === target.id).reduce((sum, item) => sum + item.quantity, 0) < 1) return { ok: false, reason: 'Brakuje ulepszanego przedmiotu.' };
   if (!Number.isFinite(recipe.yangCost) || recipe.yangCost < 0) return { ok: false, reason: 'Nieprawidłowy koszt receptury.' };
+  if (!Number.isFinite(yang) || yang < recipe.yangCost) return { ok: false, reason: `Potrzeba ${recipe.yangCost.toLocaleString('pl-PL')} Yang.` };
 
   // TMP4: materiały, scroll i opłata są pobierane przy prawidłowej próbie.
   let nextInventory = afterMaterials.map(entry => ({ ...entry }));
@@ -95,7 +97,7 @@ export function attemptScrollRefinement(input: {
     success: attempt.success,
     kind,
     inventory: nextInventory,
-    yang: recipe.yangCost,
+    yang: yang - recipe.yangCost,
     message: attempt.success
       ? `Ulepszanie zwojem udane: ${nextProto.name ?? 'przedmiot'} +${level + 1}. Zużyto zwój, materiały i ${recipe.yangCost.toLocaleString('pl-PL')} Yang.`
       : rule.failure === 'destroy'
