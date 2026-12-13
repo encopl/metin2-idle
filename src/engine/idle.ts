@@ -494,7 +494,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
       }
     }
     const enemy = enemyFor(c.level, c.targetMob); const gear = characterBonuses(c, t); state.enemyHp = Math.min(state.enemyHp, enemy.hp);
-    if (c.targetMob && state.enemyHp < enemy.hp) {
+    if (c.targetMob && state.enemyHp < enemy.hp && (state.poisonSeconds ?? 0) <= 0) {
       const regenCycle = Number.isSafeInteger(c.targetMob.regenCycle) ? Math.max(1, c.targetMob.regenCycle!) : 0;
       const regenPercent = Number.isSafeInteger(c.targetMob.regenPercent) ? Math.max(0, c.targetMob.regenPercent!) : 0;
       if (regenCycle > 0) {
