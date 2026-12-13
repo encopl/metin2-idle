@@ -452,7 +452,7 @@ export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup
       for (const entry of group.entries) {
         if (!validEntry(entry)) continue;
         // Source C++: level-limit groups roll dwPct (raw percentage × 10,000) against 1..1,000,000.
-        if (random() < Math.min(1, entry.chanceRaw / 100)) add(entry);
+        if (random() < Math.min(1, entry.chanceRaw / 1_000_000)) add(entry);
       }
     }
   }
