@@ -118,6 +118,12 @@ class GameDatabase extends Dexie {
         if (c.biologist) c.biologist.permanentBonus = { attack: 0, defense: 0, maxHp: 0, maxMp: 0, moveSpeedPercent: 0, attackSpeedPercent: 0, ...c.biologist.permanentBonus };
       });
     });
+    this.version(15).stores({ characters: 'id, name, updatedAt' }).upgrade(async tx => {
+      await tx.table('characters').toCollection().modify((c: Partial<CharacterSave>) => {
+        // Remove legacy cooldowns that could have been applied after rejected submissions.
+        if (c.biologist) c.biologist.nextAttemptAt = 0;
+      });
+    });
   }
 }
 export const db = new GameDatabase();
