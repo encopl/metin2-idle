@@ -4,7 +4,7 @@ import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFigh
 import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, rollDropGroups, rollMobDrops, rollYangReward, simulate, startExpedition, elapsedSimulationSeconds, expeditionRewards, applyExpeditionBonusReward, openPetChest, IDLE_BALANCE } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { emptyBiologistSave } from '../game/biologist';
-import { activateDragonSoulSet, activeDragonSoulBonuses, emptyAlchemySave, equipDragonSoul } from '../game/alchemy';
+import { activateDragonSoulSet, activeDragonSoulBonuses, emptyAlchemySave, equipDragonSoul, BOSS_COR_DRACONIS_NAME } from '../game/alchemy';
 import { dragonSoulStoneForVnum } from '../game/dragonSoulAlchemy';
 import { dodgeFromDexterity, initialStatus, statusBonuses } from '../game/status';
 
