@@ -86,3 +86,8 @@ export function recordHuntQuestKill(save: HuntQuestSave | null | undefined, mobI
     completed
   };
 }
+
+export function abandonHuntContract(save: HuntQuestSave | null | undefined): HuntQuestSave {
+  const current = save ?? emptyHuntQuestSave();
+  return { active: null, completedIds: [...current.completedIds] };
+}
