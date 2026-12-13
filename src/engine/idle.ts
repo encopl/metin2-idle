@@ -2,6 +2,7 @@ import type { BattleEvent, CharacterSave, ExpeditionSave, InventoryEntry, MobCom
 import { specializationBonuses } from '../game/specializationRules';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { statusBonuses } from '../game/status';
+import { rollRefineScrollDrop } from '../game/refineScrollDrops';
 
 // To są jawnie oznaczone parametry autorskiego balansu Idle, a nie statystyki z Wiki Metin2.
 export const IDLE_BALANCE = { offlineCapSeconds: 8 * 60 * 60, playerAttackEvery: 2, enemyAttackEvery: 3, respawnSeconds: 5, skillEvery: 12, mpRegenEvery: 5, mpPerLevel: 5 } as const;
@@ -366,6 +367,18 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
           if (result.dropped.length) {
             const summary = result.dropped.map(item => `${item.name} ×${item.quantity}`).join(', ');
             c.battleLog = addLog(c.battleLog, `🎁 Zdobyto: ${summary}.`, 'loot', t);
+          }
+        }
+        if (!overleveled && c.targetMob) {
+          const isMetin = /^metin\\b/i.test(c.targetMob.name.trim());
+          const scrollLoot = rollRefineScrollDrop(c.inventory, {
+            source: isMetin ? 'metin' : 'mob',
+            characterLevel: c.level,
+            sourceLevel: c.targetMob.level
+          }, Math.random() * 100, Math.random());
+          c.inventory = scrollLoot.inventory;
+          if (scrollLoot.dropped.length) {
+            c.battleLog = addLog(c.battleLog, `📜 Zdobyto: ${scrollLoot.dropped[0].name} ×1.`, 'loot', t);
           }
         }
         state.enemyHp = enemyFor(c.level, c.targetMob).hp; state.enemyClock = 0;
