@@ -1085,6 +1085,31 @@ describe('walki z bossami', () => {
     expect(damageValue(stronger)).toBeGreaterThan(damageValue(baseline));
   });
 
+  it('stosuje dodatkowy bonus obrażeń umiejętności także w walce z bossem', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    const now = Date.now();
+    const target = { ...boss, hp: 18000, attack_min: 0, attack_max: 0, defense: 0 };
+    const skillProgress = {
+      'mw:366': { basicPoints: 1, mastery: 'basic' as const, bookSuccesses: 0, stoneSuccesses: 0, nextAttemptAt: 0 }
+    };
+    const alchemy = { dailyResetAt: now + 60_000, dailyFragmentsExchanged: 0, activeUntil: now + 60_000, equippedStoneIds: { diamond: 'diamond' } };
+    const diamond = { id: 'diamond', name: 'Szlifowany Smoczy Diament', quantity: 1, source: 'server-proto' as const, vnum: 111000 };
+    const makeFighter = (withBonus: boolean) => {
+      const started = startBossFight(character({
+        attack: 20,
+        status: { vit: 4, int: 3, str: 6, dex: 3 },
+        skillProgress,
+        inventory: [withBonus ? { ...diamond, dragonSoulAdditionalApplies: [{ type: 'SKILL_DAMAGE_BONUS', value: 15 }] } : diamond],
+        alchemy
+      }), target, 1000);
+      return { ...started, activeBossFight: { ...started.activeBossFight!, skillClocks: { 'mw:366': 15 } } };
+    };
+    const base = simulateBossFight(makeFighter(false), target, 2, now + 2000);
+    const boosted = simulateBossFight(makeFighter(true), target, 2, now + 2000);
+    const damageValue = (result: CharacterSave) => Number(result.battleLog.map(event => event.text).filter(text => text.includes('Zadajesz bossowi')).at(-1)?.match(/([0-9]+) obrażeń/)?.[1] ?? 0);
+    expect(damageValue(boosted)).toBeGreaterThan(damageValue(base));
+  });
+
   it('stosuje bonus krytyczny i przebicie obrony także podczas walki z bossem', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.2);
     const criticalBoss = { ...boss, hp: 18000, attack_min: 0, attack_max: 0, defense: 0 };
