@@ -265,7 +265,7 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
       playerClock: value.playerClock,
       bossClock: value.bossClock,
       skillClock: safeFinite(value.skillClock, 0),
-      skillClocks: isRecord(value.skillClocks) ? Object.fromEntries(Object.entries(value.skillClocks).filter(([, v]) => typeof v === 'number' && Number.isFinite(v) && v >= 0).map(([key, v]) => [key, v as number])) : {},
+      skillClocks: isRecord(value.skillClocks) ? Object.fromEntries(Object.entries(value.skillClocks).filter(([, v]) => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0).map(([key, v]) => [key, v as number])) : {},
       poisonSeconds: safeFinite(value.poisonSeconds, 0),
       burnSeconds: safeFinite(value.burnSeconds, 0),
       stunSeconds: safeFinite(value.stunSeconds, 0),
