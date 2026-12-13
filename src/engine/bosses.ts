@@ -389,6 +389,13 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
         const elementalIncoming = applyBossElementResistance(resistedIncoming, bossElementResistance(n, boss));
         const incoming = elementalIncoming <= 0 ? 0 : Math.max(1, Math.floor(elementalIncoming * (1 - gear.monsterDamageReductionPercent / 100)));
         n.hp = Math.max(0, n.hp - incoming);
+        if (!magicBoss && !rangedBoss && !specialBoss && incoming > 0 && gear.reflectMeleePercent > 0) {
+          const reflected = Math.floor(incoming * gear.reflectMeleePercent / 100);
+          if (reflected > 0) {
+            fight.bossHp = Math.max(0, fight.bossHp - reflected);
+            n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🔁 Odbijasz ${reflected} obrażeń w ${boss.name}.`, kind: 'hit' as const }].slice(-30);
+          }
+        }
         if (incoming > 0) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🩸 ${boss.name} zadaje Ci ${incoming} obrażeń.`, kind: 'hit' as const }].slice(-30);
       }
     }
