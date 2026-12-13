@@ -2,6 +2,7 @@ import type { BattleEvent, CharacterSave, ExpeditionSave, InventoryEntry, MobCom
 import { specializationBonuses } from '../game/specializationRules';
 import { dragonSoulStoneForVnum } from '../game/dragonSoulAlchemy';
 import { recordHuntQuestKill } from '../game/huntQuests';
+import { recordCampaignKill } from '../game/campaign';
 import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { statusBonuses, statusPointsForLevel } from '../game/status';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
@@ -630,6 +631,15 @@ function resolveMobDefeat(
     if (scrollLoot.dropped.length) {
       c.battleLog = addLog(c.battleLog, `📜 Zdobyto: ${scrollLoot.dropped[0].name} ×1.`, 'loot', at);
     }
+  }
+  const campaignResult = recordCampaignKill(c.campaign, c.level);
+  c.campaign = campaignResult.save;
+  if (campaignResult.completed) {
+    c = grantExp(c, campaignResult.completed.rewardExp, at);
+    c.yang = addYangReward(c.yang, campaignResult.completed.rewardYang);
+    c.battleLog = addLog(c.battleLog,
+      `📖 Ukończono rozdział „${campaignResult.completed.title}”: +${campaignResult.completed.rewardExp} EXP i +${campaignResult.completed.rewardYang} Yang.`,
+      'reward', at);
   }
   const huntResult = recordHuntQuestKill(c.huntQuests, c.targetMob?.id ?? -1);
   c.huntQuests = huntResult.save;
