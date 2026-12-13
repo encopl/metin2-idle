@@ -2719,5 +2719,7 @@ describe('hunt target advisor', () => {
     expect(recommendations[1].sustainable).toBe(false);
     expect(recommendations[0].estimatedKillSeconds).toBeGreaterThan(0);
     expect(recommendations[0].expPerMinute).toBeGreaterThan(0);
+    const wounded = rankHuntTargets({ ...player, hp: 1 }, [recommendations[0].mob]);
+    expect(wounded[0].sustainable).toBe(false);
   });
 });
