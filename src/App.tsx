@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { classes } from './game/classes';
 import { canClassUseItem, canEquipItemData, compareItemBonuses, formatBlockedClasses, isAvailableItemData, isUnavailableItemVnum } from './game/itemRules';
-import { exportSave, getCharacter, importSave, saveCharacter } from './database/save';
+import { exportSave, getCharacter, importSave, saveCharacter, updateCharacter } from './database/save';
 import type { BossRecord, CharacterSave, MobCombatTarget, EquipmentSlot, EquippedItem } from './database/db';
 import { bossCooldownLeft, bossElementResistance, bossRaceDamageBonus, canFightBoss, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, formatCooldown, simulateBossFight, startBossFight } from './engine/bosses';
 import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, equipmentApplyResistance, metin2CombatChance, classifyMobRaceFlags, mobElementResistance, mobRaceDamageBonus, mobWeaponResistance, expNeededFor, formatDuration, simulate } from './engine/idle';
@@ -147,18 +147,21 @@ export default function App() {
   }, [tab, wikiCatalog]);
   useEffect(() => {
     if (!character) return;
+    let active = true;
     const timer = window.setInterval(() => {
-      setNow(Date.now());
-      setCharacter(prev => {
-        if (!prev) return prev;
-        const trained = simulate(prev, 1, Date.now());
+      const nowMs = Date.now();
+      setNow(nowMs);
+      void updateCharacter(current => {
+        const trained = simulate(current, 1, nowMs);
         const activeBoss = bosses.find(b => b.id === trained.activeBossFight?.bossId);
-        const next = simulateBossFight(trained, activeBoss, 1, Date.now());
-        void saveCharacter(next);
-        return next;
+        return simulateBossFight(trained, activeBoss, 1, nowMs);
+      }).then(next => {
+        if (active && next) setCharacter(next);
+      }).catch(() => {
+        if (active) setMessage('Nie udało się zapisać postępu walki.');
       });
     }, 1000);
-    return () => window.clearInterval(timer);
+    return () => { active = false; window.clearInterval(timer); };
   }, [!!character, bosses]);
   async function createCharacter() {
     if (!name.trim()) { setMessage('Wpisz nazwę postaci.'); return; }
