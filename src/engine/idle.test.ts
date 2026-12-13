@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
 import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, startBossFight } from './bosses';
-import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, combatChanceAfterResistance, rollDropGroups, rollMobDrops, rollYangReward, simulate, startExpedition, elapsedSimulationSeconds, expeditionRewards, applyExpeditionBonusReward, openPetChest, IDLE_BALANCE } from './idle';
+import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, combatChanceAfterResistance, rollDropGroups, rollMobDrops, rollYangReward, simulate, startExpedition, elapsedSimulationSeconds, expeditionRewards, applyExpeditionBonusReward, openPetChest, applyDragonSoulSteal, applyDragonSoulKillRecovery, IDLE_BALANCE } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { emptyBiologistSave } from '../game/biologist';
 import { activeDragonSoulBonuses, emptyAlchemySave, equipDragonSoul, BOSS_COR_DRACONIS_NAME } from '../game/alchemy';
@@ -74,6 +74,60 @@ describe('czas symulacji', () => {
     expect(elapsedSimulationSeconds(6500, 1000)).toBe(0);
     expect(elapsedSimulationSeconds(0, (IDLE_BALANCE.offlineCapSeconds + 300) * 1000)).toBe(IDLE_BALANCE.offlineCapSeconds);
     expect(elapsedSimulationSeconds(Number.NaN, 5000)).toBe(0);
+  });
+});
+
+
+describe('regeneracja przez dodatkowe APPLY Smoczej Alchemii', () => {
+  const now = 100_000;
+  const jade = { id: 'jade', name: 'Legendarny Smoczy Jadeit', quantity: 1, source: 'server-proto' as const, vnum: 134000 };
+  const garnet = { id: 'garnet', name: 'Legendarny Smoczy Granat', quantity: 1, source: 'server-proto' as const, vnum: 154000 };
+  const alchemy = { ...emptyAlchemySave(now), equippedStoneIds: { jade: 'jade', garnet: 'garnet' } };
+
+  it('kradzież PŻ i PE ma osobne 10% szanse i odzyskuje procent rzeczywistych obrażeń', () => {
+    const fighter = character({
+      hp: 50, maxHp: 100, mp: 10, maxMp: 100,
+      inventory: [
+        { ...jade, dragonSoulAdditionalApplies: [{ type: 'STEAL_HP', value: 10 }] },
+        { ...garnet, dragonSoulAdditionalApplies: [{ type: 'STEAL_SP', value: 10 }] }
+      ],
+      alchemy
+    });
+    const recovered = applyDragonSoulSteal(fighter, 200, now, () => 0);
+    expect(recovered.hp).toBe(70);
+    expect(recovered.mp).toBe(30);
+    expect(recovered.battleLog.filter(event => event.kind === 'heal')).toHaveLength(2);
+  });
+
+  it('nie przekracza maksymalnych PŻ/PE i nie leczy przy nieudanym procencie', () => {
+    const fighter = character({
+      hp: 99, maxHp: 100, mp: 99, maxMp: 100,
+      inventory: [
+        { ...jade, dragonSoulAdditionalApplies: [{ type: 'STEAL_HP', value: 10 }] },
+        { ...garnet, dragonSoulAdditionalApplies: [{ type: 'STEAL_SP', value: 10 }] }
+      ],
+      alchemy
+    });
+    const recovered = applyDragonSoulSteal(fighter, 500, now, () => 0);
+    expect(recovered.hp).toBe(100);
+    expect(recovered.mp).toBe(100);
+    expect(applyDragonSoulSteal(fighter, 500, now, () => 0.5)).toEqual(fighter);
+  });
+
+  it('odzyskuje procent maksymalnych zasobów po jednym wspólnym 10% procencie na zabicie', () => {
+    const fighter = character({
+      hp: 50, maxHp: 100, mp: 10, maxMp: 100,
+      inventory: [
+        { ...jade, dragonSoulAdditionalApplies: [{ type: 'KILL_HP_RECOVER', value: 5 }] },
+        { ...garnet, dragonSoulAdditionalApplies: [{ type: 'KILL_SP_RECOVER', value: 5 }] }
+      ],
+      alchemy
+    });
+    const recovered = applyDragonSoulKillRecovery(fighter, now, () => 0);
+    expect(recovered.hp).toBe(55);
+    expect(recovered.mp).toBe(15);
+    expect(recovered.battleLog.at(-1)?.text).toContain('5 PŻ i 5 PE');
+    expect(applyDragonSoulKillRecovery(fighter, now, () => 0.5)).toEqual(fighter);
   });
 });
 
