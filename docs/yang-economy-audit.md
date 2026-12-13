@@ -16,6 +16,7 @@ Audyt obejmuje aktualne dane `proto_mobs.json`, `bosses.json` oraz formuły nagr
 
 - Nagroda jest stałą wartością `boss.yang` z rekordu bossa, a nie ponownym losowaniem zakresu mob_proto.
 - Ten sam boss otrzymuje 30-minutowy cooldown po pokonaniu; postać może walczyć tylko z jednym bossem naraz.
+- Wszystkie 626 rekordów bossów mają dokładnie dopasowany VNUM w `proto_mobs.json`; poziom, HP, minimalny/maksymalny atak, obrona i EXP są zgodne z prototypem. Yang bossa jest równy zaokrąglonemu w dół środkowi zakresu `goldMin..goldMax`.
 - Najwyższa nagroda w aktualnym katalogu to Beran-Setaou: 29 250 000 Yang. Jest to środek zakresu 23 400 000–35 100 000 z odpowiadającego mu prototypu. Źródło rekordu bossa: polska Wiki Metin2.
 - Pozostałe wysokie nagrody w katalogu obejmują Silną Lodową Wiedźmę (1 070 000) i Lodową Wiedźmę (535 000). Nie zmieniono wartości źródłowych.
 
