@@ -213,7 +213,7 @@ export function characterBonuses(c: CharacterSave) {
   const maxMpBase = gear.maxMp + status.maxMp + biologist.maxMp + alchemy.maxMp + (alchemyStatus.maxMp - status.maxMp);
   const maxMpFlat = Math.max(0, additional.MAX_SP ?? 0);
   const maxMp = maxMpBase + maxMpFlat + Math.floor((maxMpBase + maxMpFlat) * Math.max(0, additional.MAX_SP_PCT ?? 0) / 100);
-  return { attack, defense, maxHp, maxMp, magicAttack: gear.magicAttack + status.magicAttack + (alchemyStatus.magicAttack - status.magicAttack) + (additional.MAGIC_ATT_GRADE ?? 0), magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense + (alchemyStatus.magicDefense - status.magicDefense) + (additional.MAGIC_DEF_GRADE ?? 0), skillDamageBonusPercent: Math.max(0, additional.SKILL_DAMAGE_BONUS ?? 0), normalHitDamageBonusPercent: Math.max(0, additional.NORMAL_HIT_DAMAGE_BONUS ?? 0), resistCriticalChance: Math.max(0, additional.RESIST_CRITICAL ?? 0), resistPenetrateChance: Math.max(0, additional.RESIST_PENETRATE ?? 0), dodge: gear.dodge + status.dodge + alchemy.dodge, blockChance: gear.blockChance + alchemy.blockChance, stunChance: gear.stunChance, penetrateChance: gear.penetrateChance, criticalChance: gear.criticalChance, moveSpeedPercent: biologist.moveSpeedPercent ?? 0, attackSpeedPercent: biologist.attackSpeedPercent ?? 0, monsterDamageReductionPercent: Math.max(0, Math.min(90, biologist.monsterDamageReductionPercent ?? 0)), playerDamageReductionPercent: biologist.playerDamageReductionPercent ?? 0, playerDamageBonusPercent: biologist.playerDamageBonusPercent ?? 0 };
+  return { attack, defense, maxHp, maxMp, magicAttack: gear.magicAttack + status.magicAttack + (alchemyStatus.magicAttack - status.magicAttack) + (additional.MAGIC_ATT_GRADE ?? 0), magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense + (alchemyStatus.magicDefense - status.magicDefense) + (additional.MAGIC_DEF_GRADE ?? 0), skillDamageBonusPercent: Math.max(0, additional.SKILL_DAMAGE_BONUS ?? 0), normalHitDamageBonusPercent: Math.max(0, additional.NORMAL_HIT_DAMAGE_BONUS ?? 0), resistCriticalChance: Math.max(0, additional.RESIST_CRITICAL ?? 0), resistPenetrateChance: Math.max(0, additional.RESIST_PENETRATE ?? 0), reflectMeleePercent: Math.max(0, additional.REFLECT_MELEE ?? 0), dodge: gear.dodge + status.dodge + alchemy.dodge, blockChance: gear.blockChance + alchemy.blockChance, stunChance: gear.stunChance, penetrateChance: gear.penetrateChance, criticalChance: gear.criticalChance, moveSpeedPercent: biologist.moveSpeedPercent ?? 0, attackSpeedPercent: biologist.attackSpeedPercent ?? 0, monsterDamageReductionPercent: Math.max(0, Math.min(90, biologist.monsterDamageReductionPercent ?? 0)), playerDamageReductionPercent: biologist.playerDamageReductionPercent ?? 0, playerDamageBonusPercent: biologist.playerDamageBonusPercent ?? 0 };
 }
 // Neutral-rate interpretation verified against the source server code:
  // Type=drop: chanceRaw is a percentage scaled by 10,000 and compared with a 4,000,000 range.
@@ -500,6 +500,13 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
         const elementalDamage = c.targetMob ? applyMobElementResistance(resistedDamage, mobElementResistance(c, c.targetMob)) : resistedDamage;
         const damage = elementalDamage <= 0 ? 0 : Math.max(1, Math.floor(elementalDamage * (1 - defensiveBonuses.monsterDamageReductionPercent / 100)));
         c.hp -= damage;
+        if (!magicEnemy && !rangedEnemy && !specialEnemy && damage > 0 && defensiveBonuses.reflectMeleePercent > 0) {
+          const reflected = Math.floor(damage * defensiveBonuses.reflectMeleePercent / 100);
+          if (reflected > 0) {
+            state.enemyHp = Math.max(0, state.enemyHp - reflected);
+            c.battleLog = addLog(c.battleLog, `🔁 Odbijasz ${reflected} obrażeń w ${enemy.name}.`, 'hit', t);
+          }
+        }
         c.battleLog = addLog(c.battleLog, `🩸 ${enemy.name} zadaje Ci ${damage} obrażeń.`, 'hit', t);
       }
       if (c.hp <= 0) { c.hp = 0; state.playerPoisonTicksRemaining = 0; state.playerStunSeconds = 0; state.respawn = IDLE_BALANCE.respawnSeconds; c.battleLog = addLog(c.battleLog, 'Postać została pokonana. Odzyskuje siły i wraca do treningu.', 'death', t); }
