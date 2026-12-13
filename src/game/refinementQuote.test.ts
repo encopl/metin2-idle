@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { quoteRefinementService, rollRefinementQuote } from './refinementQuote';
+import { executeRefinementService, quoteRefinementService, rollRefinementQuote } from './refinementQuote';
 
 describe('warianty usług ulepszania', () => {
   it('wycenia ulepszanie u gildyjnego kowala na podstawie jawnych danych', () => {
@@ -47,5 +47,60 @@ describe('warianty usług ulepszania', () => {
     expect(rollRefinementQuote(quote, 60)).toMatchObject({ ok: true, success: true, yangSpent: 900 });
     expect(rollRefinementQuote(quote, 61)).toMatchObject({ ok: true, success: false, yangSpent: 900 });
     expect(rollRefinementQuote(quote, 0).ok).toBe(false);
+  });
+});
+
+
+describe('atomowe rozliczanie usług ulepszania', () => {
+  const quote = quoteRefinementService({
+    service: 'guild', successChance: 50, yangCost: 100,
+    materials: [{ vnum: 200, quantity: 2 }], sourceId: 'guild:verified-test'
+  });
+  const inventory = [
+    { id: 'target', name: 'Miecz +1', quantity: 1, source: 'server-proto' as const, vnum: 100, refineLevel: 1 },
+    { id: 'mat-a', name: 'Materiał', quantity: 1, source: 'server-proto' as const, vnum: 200, refineLevel: 0 },
+    { id: 'mat-b', name: 'Materiał', quantity: 2, source: 'server-proto' as const, vnum: 200, refineLevel: 0 },
+    { id: 'mat-plus', name: 'Materiał +1', quantity: 8, source: 'server-proto' as const, vnum: 200, refineLevel: 1 }
+  ];
+  const base = {
+    quote, inventory, targetEntryId: 'target', targetVnum: 100, targetLevel: 1,
+    resultVnum: 101, resultName: 'Miecz +2', roll: 1, yang: 500,
+    failurePolicy: 'destroy' as const
+  };
+
+  it('pobiera koszty dokładnie raz i tworzy wynik po sukcesie', () => {
+    const result = executeRefinementService(base);
+    expect(result).toMatchObject({ ok: true, success: true, yang: 400, yangSpent: 100, successChance: 50, service: 'guild' });
+    if (result.ok) {
+      expect(result.inventory.some(item => item.vnum === 101 && item.refineLevel === 2)).toBe(true);
+      expect(result.inventory.some(item => item.id === 'target')).toBe(false);
+      expect(result.inventory.find(item => item.id === 'mat-a')).toBeUndefined();
+      expect(result.inventory.find(item => item.id === 'mat-b')?.quantity).toBe(1);
+      expect(result.inventory.find(item => item.id === 'mat-plus')?.quantity).toBe(8);
+    }
+  });
+
+  it('zachowuje przedmiot przy jawnej polityce preserve po porażce', () => {
+    const result = executeRefinementService({ ...base, roll: 100, failurePolicy: 'preserve' });
+    expect(result).toMatchObject({ ok: true, success: false, yang: 400 });
+    if (result.ok) expect(result.inventory.some(item => item.vnum === 100 && item.refineLevel === 1)).toBe(true);
+  });
+
+  it('nie pobiera kosztów, gdy brakuje Yang lub materiałów', () => {
+    expect(executeRefinementService({ ...base, yang: 99 })).toMatchObject({ ok: false });
+    expect(executeRefinementService({ ...base, inventory: inventory.filter(item => item.id !== 'mat-a' && item.id !== 'mat-b') })).toMatchObject({ ok: false });
+  });
+
+  it('blokuje recepturę próbującą zużyć cel jako materiał', () => {
+    const colliding = quoteRefinementService({
+      service: 'guild', successChance: 50, yangCost: 100,
+      materials: [{ vnum: 100, quantity: 1 }], sourceId: 'guild:collision'
+    });
+    expect(executeRefinementService({ ...base, quote: colliding })).toMatchObject({ ok: false, reason: 'Receptura nie może zużyć ulepszanego przedmiotu jako materiału.' });
+  });
+
+  it('nie pobiera kosztów dla nieaktualnego celu lub nieprawidłowego rzutu', () => {
+    expect(executeRefinementService({ ...base, targetLevel: 2 })).toMatchObject({ ok: false });
+    expect(executeRefinementService({ ...base, roll: 101 })).toMatchObject({ ok: false });
   });
 });
