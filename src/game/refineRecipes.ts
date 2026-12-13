@@ -166,3 +166,10 @@ export function copyRefinementMetadata<T extends {
       : {})
   };
 }
+
+
+/** Imported tables stay inactive until their server/version provenance is explicitly verified. */
+export function isVerifiedRefineRecipeSource(input: unknown): boolean {
+  return Boolean(input && typeof input === 'object' && !Array.isArray(input) &&
+    (input as { status?: unknown }).status === 'verified');
+}
