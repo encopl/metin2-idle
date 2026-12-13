@@ -49,7 +49,7 @@ export function turnInBiologistItem(input: { level: number; inventory: Inventory
   if (!accepted) { next.nextAttemptAt = 0; return { ok: true, inventory, progress: next, accepted: false, completed: false, chance }; }
   next.acceptedCount += 1; const completed = next.acceptedCount >= task.requiredCount;
   if (completed && task.completionItemVnum !== undefined) { next.awaitingCompletionItem = true; next.nextAttemptAt = 0; }
-  else if (completed) { next.completedTaskIds.push(task.id); next.taskId = null; next.acceptedCount = 0; next.nextAttemptAt = 0; for (const key of ['attack', 'defense', 'maxHp', 'maxMp', 'moveSpeedPercent', 'attackSpeedPercent'] as const) next.permanentBonus[key] += task.reward[key] ?? 0; }
+  else if (completed) { next.completedTaskIds.push(task.id); next.taskId = null; next.acceptedCount = 0; next.nextAttemptAt = 0; for (const key of ['attack', 'attackPercent', 'defense', 'maxHp', 'maxMp', 'moveSpeedPercent', 'attackSpeedPercent', 'monsterDamageReductionPercent'] as const) next.permanentBonus[key] += task.reward[key] ?? 0; }
   else next.nextAttemptAt = now + task.cooldownMs;
   return { ok: true, inventory: completed && task.completionItemVnum === undefined ? grantRewardItems(inventory, task) : inventory, progress: next, accepted: true, completed: completed && task.completionItemVnum === undefined, chance };
 }
