@@ -206,7 +206,7 @@ describe('aktywna Smocza Alchemia', () => {
   it('dodaje podstawowe bonusy założonych kamieni do statystyk postaci', () => {
     const inventory = [
       { id: 'ruby', name: 'Surowy Smoczy Rubin', quantity: 1, source: 'server-proto' as const, vnum: 120050 },
-      { id: 'garnet', name: 'Surowy Smoczy Granat', quantity: 1, source: 'server-proto' as const, vnum: 150099 }
+      { id: 'garnet', name: 'Surowy Smoczy Granat', quantity: 1, source: 'server-proto' as const, vnum: 150059 }
     ];
     const now = Date.now();
     let alchemy = emptyAlchemySave(now);
