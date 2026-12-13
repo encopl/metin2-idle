@@ -1287,6 +1287,22 @@ describe('walki z bossami', () => {
     expect(defended.hp - baseline.hp).toBe(3);
   });
 
+  it('wykonuje ostatni tick trucizny i podpalenia przed wygaśnięciem efektów na mobie', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    const target = mob({ hp: 1000, damageMin: 0, damageMax: 0, drops: [] });
+    const fighter = character({
+      attack: 0, targetMob: target,
+      combatState: { enemyHp: 1000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, poisonSeconds: 3, burnSeconds: 3, effectClock: 0 }
+    });
+
+    const result = simulate(fighter, 3, 3000);
+
+    expect(result.battleLog.some(event => event.text.includes('Trucizna zadaje 15 obrażeń'))).toBe(true);
+    expect(result.battleLog.some(event => event.text.includes('Ogień zadaje 20 obrażeń'))).toBe(true);
+    expect(result.combatState.poisonSeconds).toBe(0);
+    expect(result.combatState.burnSeconds).toBe(0);
+  });
+
   it('przyznaje nagrody i nie atakuje nowego potwora, gdy trucizna dobija cel', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.99);
     const target = mob({ hp: 1, damageMin: 1, damageMax: 1, drops: [] });
@@ -1547,6 +1563,22 @@ describe('walki z bossami', () => {
     expect(armoredResult.activeBossFight).toBeNull();
     expect(armoredResult.hp).toBeGreaterThan(0);
   });
+  it('wykonuje ostatni tick trucizny i podpalenia przed wygaśnięciem efektów na bossie', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    const target = { ...boss, hp: 10000, attack_min: 0, attack_max: 0 };
+    const started = startBossFight(character({ specializationId: 'no-skills', attack: 0 }), target, 1000);
+    started.activeBossFight!.poisonSeconds = 3;
+    started.activeBossFight!.burnSeconds = 3;
+    started.activeBossFight!.effectClock = 0;
+
+    const result = simulateBossFight(started, target, 3, 4000);
+
+    expect(result.battleLog.some(event => event.text.includes('Trucizna zadaje bossowi 80 obrażeń'))).toBe(true);
+    expect(result.battleLog.some(event => event.text.includes('Ogień zadaje bossowi 100 obrażeń'))).toBe(true);
+    expect(result.activeBossFight?.poisonSeconds).toBe(0);
+    expect(result.activeBossFight?.burnSeconds).toBe(0);
+  });
+
   it('natychmiast rozlicza zwycięstwo, gdy odbicie zabije bossa', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.99);
     const now = Date.now();
