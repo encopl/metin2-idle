@@ -435,7 +435,7 @@ export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup
     if (group.type === 'drop') {
       for (const entry of group.entries) {
         if (!validEntry(entry)) continue;
-        const chance = entry.chanceRaw / 4_000_000;
+        const chance = entry.chanceRaw / 400;
         if (random() < Math.min(1, chance)) add(entry);
       }
     } else if (group.type === 'kill' && Number.isSafeInteger(group.killDrop) && (group.killDrop ?? 0) > 0) {
@@ -452,7 +452,7 @@ export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup
       for (const entry of group.entries) {
         if (!validEntry(entry)) continue;
         // Source C++: level-limit groups roll dwPct (raw percentage × 10,000) against 1..1,000,000.
-        if (random() < Math.min(1, entry.chanceRaw / 1_000_000)) add(entry);
+        if (random() < Math.min(1, entry.chanceRaw / 100)) add(entry);
       }
     }
   }
