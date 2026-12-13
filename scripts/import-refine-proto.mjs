@@ -16,9 +16,35 @@ if (!inputPath) {
 const hasNumericValue = value => value !== null && value !== undefined && value !== '';
 const positiveInt = value => hasNumericValue(value) && Number.isSafeInteger(Number(value)) && Number(value) > 0;
 const nonNegativeInt = value => hasNumericValue(value) && Number.isSafeInteger(Number(value)) && Number(value) >= 0;
-const parsed = JSON.parse(await readFile(resolve(inputPath), 'utf8'));
-const rows = Array.isArray(parsed) ? parsed : parsed?.records;
-if (!Array.isArray(rows)) throw new Error('Plik wejściowy musi być tablicą rekordów lub obiektem { records: [...] }.');
+const inputText = await readFile(resolve(inputPath), 'utf8');
+const isJsonInput = /\\.json$/i.test(inputPath);
+let rows;
+if (isJsonInput) {
+  const parsed = JSON.parse(inputText);
+  rows = Array.isArray(parsed) ? parsed : parsed?.records;
+  if (!Array.isArray(rows)) throw new Error('Plik JSON musi być tablicą rekordów lub obiektem { records: [...] }.');
+} else {
+  // locale/common/refine_table.txt: id, pięć par vnum/count, cost,
+  // src_vnum, result_vnum, prob. Ostatnie dwa VNUM-y są polami klienta
+  // i nie są odczytywane przez InitializeRefineTable w TMP4.
+  rows = inputText.split(/\\r?\\n/).map((line, index) => ({ line: line.trim(), index }))
+    .filter(row => row.line && !row.line.startsWith('#'))
+    .map(({ line, index }) => {
+      const fields = line.split(/\\s+/).map(Number);
+      if (fields.length !== 15 || fields.some(value => !Number.isSafeInteger(value) || value < 0)) {
+        throw new Error('Nieprawidłowy refine_table.txt w wierszu ' + (index + 1) + ': oczekiwano 15 nieujemnych liczb całkowitych.');
+      }
+      const materials = [];
+      for (let slot = 0; slot < 5; slot += 1) {
+        const vnum = fields[1 + slot * 2];
+        const count = fields[2 + slot * 2];
+        if (vnum === 0 && count === 0) continue;
+        materials.push({ vnum, quantity: count });
+      }
+      return { id: fields[0], materials, cost: fields[11], prob: fields[14] };
+    });
+}
+if (!Array.isArray(rows)) throw new Error('Nie udało się odczytać rekordów receptur.');
 
 const records = [];
 const rejected = [];
@@ -59,7 +85,7 @@ if (rejected.length) {
 }
 
 const output = {
-  source: { format: 'SQL refine_proto JSON export', file: basename(inputPath) },
+  source: { format: isJsonInput ? 'SQL refine_proto JSON export' : 'locale/common/refine_table.txt (15 columns)', file: basename(inputPath) },
   status: records.length ? 'imported_unverified_gameplay' : 'empty',
   records,
   note: 'Polityka niepowodzenia standardowego DoRefine TMP4 jest określona w kodzie serwera; warianty ze zwojami są osobne.'
