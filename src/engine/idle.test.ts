@@ -1096,7 +1096,7 @@ describe('walki z bossami', () => {
     const diamond = { id: 'diamond', name: 'Szlifowany Smoczy Diament', quantity: 1, source: 'server-proto' as const, vnum: 111000 };
     const makeFighter = (withBonus: boolean) => {
       const started = startBossFight(character({
-        attack: 20,
+        attack: 1000,
         status: { vit: 4, int: 3, str: 6, dex: 3 },
         skillProgress,
         inventory: [withBonus ? { ...diamond, dragonSoulAdditionalApplies: [{ type: 'SKILL_DAMAGE_BONUS', value: 15 }] } : diamond],
@@ -1104,6 +1104,7 @@ describe('walki z bossami', () => {
       }), target, 1000);
       return { ...started, activeBossFight: { ...started.activeBossFight!, skillClocks: { 'mw:366': 15 } } };
     };
+    expect(characterBonuses(makeFighter(true)).skillDamageBonusPercent).toBe(15);
     const base = simulateBossFight(makeFighter(false), target, 2, now + 2000);
     const boosted = simulateBossFight(makeFighter(true), target, 2, now + 2000);
     const damageValue = (result: CharacterSave) => Number(result.battleLog.map(event => event.text).filter(text => text.includes('Zadajesz bossowi')).at(-1)?.match(/([0-9]+) obrażeń/)?.[1] ?? 0);
