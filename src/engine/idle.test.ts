@@ -566,6 +566,17 @@ describe('umiejętności klasowe', () => {
     expect(capped.totalOfflineSeconds).toBe(Number.MAX_SAFE_INTEGER);
   });
 
+  it('resolves maximum safe-integer experience rewards without an unbounded level-up loop', () => {
+    const result = grantExp(character({ mp: 0 }), Number.MAX_SAFE_INTEGER, 1000);
+    expect(result.level).toBeGreaterThan(1000);
+    expect(result.exp).toBeGreaterThanOrEqual(0);
+    expect(result.exp).toBeLessThan(80 + result.level * 45);
+    expect(result.skillPoints).toBe(119);
+    expect(result.statusPoints).toBe(270);
+    expect(result.battleLog).toHaveLength(30);
+    expect(result.hp).toBe(result.maxHp + characterBonuses(result, 1000).maxHp);
+  });
+
   it('zwiększa maksymalną energię i przywraca 5 PE przy awansie', () => {
     const target = mob({ hp: 1, exp: 125, damageMin: 0, damageMax: 0, drops: [] });
     const result = simulate(character({ mp: 0, targetMob: target }), 2, 2000);
