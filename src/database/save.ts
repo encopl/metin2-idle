@@ -291,14 +291,16 @@ function readMobDrops(value: unknown): NonNullable<MobCombatTarget['drops']> {
     if (type === 'kill' && (!Number.isSafeInteger(rawGroup.killDrop) || (rawGroup.killDrop as number) <= 0)) return [];
     if (type === 'limit' && (!Number.isSafeInteger(rawGroup.levelLimit) || (rawGroup.levelLimit as number) < 0)) return [];
     const entries = rawGroup.entries.filter((entry): entry is Record<string, unknown> => {
-      return isRecord(entry) &&
-        Number.isSafeInteger(entry.itemVnum) && (entry.itemVnum as number) > 0 &&
+      if (!isRecord(entry)) return false;
+      const validExtraRaw = entry.extraRaw === undefined ||
+        (Array.isArray(entry.extraRaw) && entry.extraRaw.every(value => Number.isSafeInteger(value)));
+      return Number.isSafeInteger(entry.itemVnum) && (entry.itemVnum as number) > 0 &&
         !isUnavailableItemVnum(entry.itemVnum as number) &&
         Number.isSafeInteger(entry.quantity) && (entry.quantity as number) > 0 &&
         typeof entry.chanceRaw === 'number' && Number.isFinite(entry.chanceRaw) &&
         entry.chanceRaw >= 0 && entry.chanceRaw <= Number.MAX_SAFE_INTEGER &&
         (entry.itemName === null || typeof entry.itemName === 'string') &&
-        (entry.extraRaw === undefined || (Array.isArray(entry.extraRaw) && entry.extraRaw.every(value => Number.isSafeInteger(value)))));
+        validExtraRaw;
     }).map(entry => ({
       itemVnum: entry.itemVnum as number,
       itemName: typeof entry.itemName === 'string' ? entry.itemName : null,
