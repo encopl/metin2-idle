@@ -90,6 +90,17 @@ test('mob_proto zawiera bezpieczne wartości regeneracji HP dla symulacji walki'
   }
 });
 
+test('wszyscy bossowie mają kompletne, poprawne statystyki walki i nagród', () => {
+  for (const boss of bosses) {
+    for (const field of ['hp', 'attack_min', 'attack_max', 'defense', 'exp', 'yang']) {
+      assert.ok(Number.isSafeInteger(boss[field]) && boss[field] >= 0,
+        `Nieprawidłowe ${field} bossa VNUM ${boss.id}: ${boss[field]}`);
+    }
+    assert.ok(boss.hp > 0, `Boss VNUM ${boss.id} ma nieprawidłowe HP`);
+    assert.ok(boss.attack_min <= boss.attack_max, `Nieprawidłowy zakres ataku bossa VNUM ${boss.id}`);
+  }
+});
+
 test('wszystkie bossy mają unikalny VNUM istniejący w mob_proto i jawne bonusy', () => {
   const mobIds = new Set(proto.records.map(mob => String(mob.id)));
   const seen = new Set();
