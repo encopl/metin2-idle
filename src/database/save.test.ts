@@ -312,3 +312,22 @@ it('wyznacza mistrzostwo umiejętności z rzeczywistych liczników, a nie deklar
   expect(character.skillProgress?.['mw:10']?.mastery).toBe('grand-master');
   expect(character.skillProgress?.['mw:14']?.mastery).toBe('perfect');
 });
+
+
+describe('import zapisu – dziennik walki', () => {
+  it('zachowuje wszystkie typy zdarzeń generowane przez walkę', () => {
+    const kinds = ['hit', 'damage', 'heal', 'critical', 'loot', 'reward', 'level', 'death', 'info'] as const;
+    const battleLog = kinds.map((kind, index) => ({
+      at: new Date(1_900_000_000_000 + index * 1000).toISOString(),
+      text: `Zdarzenie ${kind}`,
+      kind
+    }));
+    expect(normalizeCharacter(validSave({ battleLog })).battleLog).toEqual(battleLog);
+  });
+
+  it('odrzuca nieznane typy zdarzeń w importowanym dzienniku', () => {
+    expect(() => normalizeCharacter(validSave({
+      battleLog: [{ at: new Date().toISOString(), text: 'Nieznane', kind: 'unknown' }]
+    }))).toThrow('nieprawidłowy wpis dziennika walki');
+  });
+});
