@@ -172,7 +172,7 @@ export function activeDragonSoulBonuses(save: AlchemySave | undefined, inventory
   const empty = { vit: 0, int: 0, str: 0, dex: 0, maxHp: 0, maxMp: 0, blockChance: 0, dodge: 0, additionalApplies: {} as Record<string, number>, resistances: { ice: 0, fire: 0, wind: 0, earth: 0, lightning: 0, dark: 0 } };
   if (!save) return empty;
   const definitions = new Map(DRAGON_SOUL_TYPES.map(definition => [definition.type, definition]));
-  return Object.entries(save.equippedStoneIds).reduce((sum, [type, id]) => {
+  return Object.entries(save.equippedStoneIds ?? {}).reduce((sum, [type, id]) => {
     if (!id) return sum;
     const entry = inventory.find(item => item.id === id && Number.isSafeInteger(item.quantity) && item.quantity > 0);
     const stone = dragonSoulStoneForVnum(entry?.vnum);
