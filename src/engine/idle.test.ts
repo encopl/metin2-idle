@@ -2868,6 +2868,28 @@ describe('hunt target advisor', () => {
   });
 
 
+  it('includes expected equipment penetration in hunt kill time', () => {
+    const target = {
+      id: 37, name: 'Opancerzony wojownik', level: 30, hp: 1000, damageMin: 0, damageMax: 0,
+      defense: 50, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null,
+      type: 'MONSTER', battleType: 'MELEE'
+    };
+    const base = rankHuntTargets(character({
+      level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200
+    }), [target])[0];
+    const penetrator = rankHuntTargets(character({
+      level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200,
+      equipment: {
+        bracelet: {
+          vnum: 65, name: 'Bransoleta przebicia', slot: 'bracelet',
+          applies: [{ type: 'APPLY_PENETRATE_PCT', value: 100 }], values: []
+        }
+      }
+    }), [target])[0];
+
+    expect(penetrator.estimatedKillSeconds).toBeLessThan(base.estimatedKillSeconds);
+  });
+
   it('includes melee reflect as expected damage in hunt kill time', () => {
     const target = {
       id: 28, name: 'Wojownik odbijający', level: 30, hp: 1000, damageMin: 100, damageMax: 100,
