@@ -1,6 +1,9 @@
 import type { InventoryEntry } from '../database/db';
+import { addInventoryItem } from './inventory';
+import { isStackableItem } from './itemRules';
 
 export interface BiologistBonus { attack?: number; attackPercent?: number; defense?: number; maxHp?: number; maxMp?: number; moveSpeedPercent?: number; attackSpeedPercent?: number; monsterDamageReductionPercent?: number; playerDamageReductionPercent?: number; playerDamageBonusPercent?: number }
+export interface BiologistProtoItem { id: number; type?: string | null; antiFlag?: string | null; wear?: string | null }
 export interface BiologistTask {
   id: string; title: string; levelRequired: number; itemVnum: number; itemName: string;
   requiredCount: number; acceptanceChance: number; cooldownMs: number; reward: BiologistBonus;
@@ -75,16 +78,19 @@ function cloneProgress(progress: BiologistSave): BiologistSave {
   return { ...progress, completedTaskIds: [...progress.completedTaskIds], permanentBonus: { ...progress.permanentBonus } };
 }
 
-function grantRewardItems(inventory: InventoryEntry[], task: BiologistTask): InventoryEntry[] {
+function grantRewardItems(
+  inventory: InventoryEntry[],
+  task: BiologistTask,
+  protoItems: BiologistProtoItem[]
+): InventoryEntry[] {
   let next = inventory.map(item => ({ ...item }));
   for (const reward of task.rewardItems ?? []) {
-    const existing = next.find(item => item.vnum === reward.vnum && item.name === reward.name &&
-      item.source === 'server-proto' && (item.refineLevel ?? 0) === 0 &&
-      item.expiresAt === undefined && !item.dragonSoulAdditionalApplies?.length &&
-      Number.isSafeInteger(item.quantity) && item.quantity > 0 &&
-      Number.isSafeInteger(item.quantity + reward.quantity));
-    if (existing) next = next.map(item => item.id === existing.id ? { ...item, quantity: item.quantity + reward.quantity } : item);
-    else next.push({ id: crypto.randomUUID(), name: reward.name, quantity: reward.quantity, source: 'server-proto', vnum: reward.vnum });
+    const protoItem = protoItems.find(item => item.id === reward.vnum);
+    // Missing metadata is treated conservatively: never merge an unverified item.
+    const stackable = protoItem ? isStackableItem(protoItem.antiFlag, protoItem.type, protoItem.wear) : false;
+    next = addInventoryItem(next, {
+      id: '', name: reward.name, quantity: reward.quantity, source: 'server-proto', vnum: reward.vnum
+    }, { stackable });
   }
   return next;
 }
@@ -107,8 +113,9 @@ function applyPermanentReward(progress: BiologistSave, task: BiologistTask): Bio
 }
 
 /** One attempt consumes exactly one quest item, whether accepted or rejected. */
-export function turnInBiologistItem(input: { level: number; inventory: InventoryEntry[]; progress?: BiologistSave | null; task: BiologistTask; now?: number; random?: () => number }): BiologistTurnInResult {
+export function turnInBiologistItem(input: { level: number; inventory: InventoryEntry[]; progress?: BiologistSave | null; task: BiologistTask; protoItems?: BiologistProtoItem[]; now?: number; random?: () => number }): BiologistTurnInResult {
   const { task } = input;
+  const protoItems = Array.isArray(input.protoItems) ? input.protoItems : [];
   const now = input.now ?? Date.now();
   const progress = input.progress ?? emptyBiologistSave();
   const chance = validTask(task) ? task.acceptanceChance : 0;
@@ -135,7 +142,7 @@ export function turnInBiologistItem(input: { level: number; inventory: Inventory
       ...progress, taskId: null, acceptedCount: 0, awaitingCompletionItem: false,
       nextAttemptAt: 0, completedTaskIds: [...progress.completedTaskIds, task.id]
     }, task);
-    return { ok: true, inventory: grantRewardItems(finalInventory, task), progress: completedProgress, accepted: true, completed: true, chance };
+    return { ok: true, inventory: grantRewardItems(finalInventory, task, protoItems), progress: completedProgress, accepted: true, completed: true, chance };
   }
   if (progress.taskId !== null && progress.taskId !== task.id && (progress.acceptedCount > 0 || progress.awaitingCompletionItem)) return fail('invalid-task');
   if (progress.taskId === task.id && progress.acceptedCount >= task.requiredCount) return fail('invalid-task');
@@ -163,7 +170,7 @@ export function turnInBiologistItem(input: { level: number; inventory: Inventory
     next.acceptedCount = 0;
     next.nextAttemptAt = 0;
     const rewarded = applyPermanentReward(next, task);
-    return { ok: true, inventory: grantRewardItems(inventory, task), progress: rewarded, accepted: true, completed: true, chance };
+    return { ok: true, inventory: grantRewardItems(inventory, task, protoItems), progress: rewarded, accepted: true, completed: true, chance };
   } else next.nextAttemptAt = now + task.cooldownMs;
   return { ok: true, inventory, progress: next, accepted: true, completed: false, chance };
 }
