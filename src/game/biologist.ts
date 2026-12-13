@@ -137,7 +137,7 @@ export function turnInBiologistItem(input: { level: number; inventory: Inventory
     }, task);
     return { ok: true, inventory: grantRewardItems(finalInventory, task), progress: completedProgress, accepted: true, completed: true, chance };
   }
-  if (progress.taskId !== null && progress.taskId !== task.id) return fail('invalid-task');
+  if (progress.taskId !== null && progress.taskId !== task.id && (progress.acceptedCount > 0 || progress.awaitingCompletionItem)) return fail('invalid-task');
   if (progress.taskId === task.id && progress.acceptedCount >= task.requiredCount) return fail('invalid-task');
   const inventory = consumeOne(input.inventory, task.itemVnum);
   if (!inventory) return fail('missing-item');
