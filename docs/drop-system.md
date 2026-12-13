@@ -28,7 +28,7 @@ Silnik Idle przyznaje drop po pokonaniu zwykłego potwora lub bossa, jeżeli rek
 - Grupy bez liczbowego VNUM potwora nie są przypisywane do żadnego potwora.
 - Wpisy z nieprawidłowym VNUM, ilością lub szansą są odrzucane przez silnik.
 - `scripts/validate-drop-tables.node-test.mjs` sprawdza zgodność liczników raportu, istnienie VNUM przedmiotów w `proto_items.json`, zakresy danych oraz jawnie monitoruje osierocone grupy.
-- Aktualny import zawiera 578 grup i 4342 wpisy łącznie. Spośród nich 336 grup `drop/kill` z 2067 wpisami ma zawartość; 6 takich grup nie ma VNUM potwora, a 1 aktywny VNUM nie występuje w aktualnym `proto_mobs.json`. Nie są one automatycznie przypisywane do innych potworów.
+- Aktualny import zawiera 578 grup i 4342 wpisy łącznie. Wśród grup `drop/kill` jest 336 niepustych grup z 2067 wpisami; część nie może być przypisana do potwora z powodu brakującego lub nierozpoznanego VNUM. Dodatkowo 71 grup `limit` ma zapisany próg poziomu, z czego 70 łączy się z aktualnym `proto_mobs.json`. Po dokładnym połączeniu z mob_proto silnik może wykonać 399 grup zawierających 2541 wpisów dla 275 potworów: 329 grup `drop/kill` oraz 70 grup `limit`. Osiem niepustych grup pozostaje nieprzypisanych do potwora w aktualnym proto (155 wpisów); nie są automatycznie dopasowywane po nazwie. Grupy `null` pozostają archiwalne.
 
 ## Świadomie pominięte modyfikatory
 
