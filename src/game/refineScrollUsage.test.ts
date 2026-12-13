@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { attemptScrollRefinement, refineScrollKindFromProto } from './refineScrollUsage';
+import type { InventoryEntry } from '../database/db';
+import type { RefineRecipe } from './refineRecipes';
+
+const recipe: RefineRecipe = { refineSet: 10, successChance: 50, yangCost: 1000, materials: [{ vnum: 500, quantity: 2 }], failurePolicy: 'destroy' };
+const inventory: InventoryEntry[] = [
+  { id: 'target', name: 'Miecz +1', quantity: 1, source: 'server-proto', vnum: 100, refineLevel: 1 },
+  { id: 'scroll', name: 'Zwój Błogosławieństwa', quantity: 1, source: 'server-proto', vnum: 25040 },
+  { id: 'mat', name: 'Materiał', quantity: 3, source: 'server-proto', vnum: 500 }
+];
+const protoItems = [
+  { id: 99, name: 'Miecz +0', type: 'ITEM_WEAPON', refine: 100, refineSet: 10 },
+  { id: 100, name: 'Miecz +1', type: 'ITEM_WEAPON', refine: 101, refineSet: 10 },
+  { id: 101, name: 'Miecz +2', type: 'ITEM_WEAPON', refine: 0, refineSet: 10 }
+];
+
+describe('używanie zwojów ulepszania', () => {
+  it('odczytuje rodzaj zwoju z enumu values[0], a nie z nazwy', () => {
+    expect(refineScrollKindFromProto({ id: 25040, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [0] })).toBe('chukbok');
+    expect(refineScrollKindFromProto({ id: 25041, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [1] })).toBe('hyuniron-china');
+    expect(refineScrollKindFromProto({ id: 1, type: 'ITEM_USE', subtype: 'USE_POTION', values: [0] })).toBeNull();
+  });
+
+  it('zużywa zwój, materiały i Yang przy sukcesie oraz tworzy kolejny VNUM', () => {
+    const result = attemptScrollRefinement({ inventory, targetEntryId: 'target', scrollEntryId: 'scroll', protoItems, scrollProto: { id: 25040, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [0] }, recipe, roll: 1, yang: 2000 });
+    expect(result).toMatchObject({ ok: true, success: true, yang: 1000 });
+    if (result.ok) {
+      expect(result.inventory.some(item => item.vnum === 101 && item.refineLevel === 2)).toBe(true);
+      expect(result.inventory.some(item => item.id === 'scroll')).toBe(false);
+      expect(result.inventory.find(item => item.id === 'mat')?.quantity).toBe(1);
+    }
+  });
+
+  it('Zwój Błogosławieństwa obniża poziom po porażce, jeśli istnieje niższy VNUM', () => {
+    const result = attemptScrollRefinement({ inventory, targetEntryId: 'target', scrollEntryId: 'scroll', protoItems, scrollProto: { id: 25040, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [0] }, recipe, roll: 100, yang: 2000 });
+    expect(result).toMatchObject({ ok: true, success: false });
+    if (result.ok) expect(result.inventory.some(item => item.vnum === 99 && item.refineLevel === 0)).toBe(true);
+  });
+
+  it('Magiczny Kamień niszczy przedmiot po porażce zgodnie z enumem HYUNIRON_CHN', () => {
+    const result = attemptScrollRefinement({ inventory, targetEntryId: 'target', scrollEntryId: 'scroll', protoItems, scrollProto: { id: 25041, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [1] }, recipe, roll: 100, yang: 2000 });
+    expect(result).toMatchObject({ ok: true, success: false });
+    if (result.ok) expect(result.inventory.some(item => item.vnum === 100 || item.vnum === 99)).toBe(false);
+  });
+
+  it('blokuje próbę bez Yang, materiałów lub zgodnego poziomu Memo', () => {
+    expect(attemptScrollRefinement({ inventory, targetEntryId: 'target', scrollEntryId: 'scroll', protoItems, scrollProto: { id: 25040, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [0] }, recipe, roll: 1, yang: 999 })).toMatchObject({ ok: false });
+    expect(attemptScrollRefinement({ inventory: inventory.filter(item => item.id !== 'mat'), targetEntryId: 'target', scrollEntryId: 'scroll', protoItems, scrollProto: { id: 25040, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [0] }, recipe, roll: 1, yang: 2000 })).toMatchObject({ ok: false });
+    expect(attemptScrollRefinement({ inventory, targetEntryId: 'target', scrollEntryId: 'scroll', protoItems, scrollProto: { id: 70027, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [5, 4] }, recipe, roll: 1, yang: 2000 })).toMatchObject({ ok: false });
+  });
+});
