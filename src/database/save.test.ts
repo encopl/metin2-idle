@@ -278,3 +278,22 @@ it('normalizuje ujemne liczniki punktów per-umiejętność do zera', () => {
     basicPoints: 0, bookSuccesses: 0, stoneSuccesses: 0
   });
 });
+
+
+it('wyznacza mistrzostwo umiejętności z rzeczywistych liczników, a nie deklarowanego pola', () => {
+  const character = normalizeCharacter(validSave({
+    skillLevel: 0,
+    skillMastery: 'perfect',
+    skillBookSuccesses: 0,
+    skillStoneSuccesses: 0,
+    skillProgress: {
+      'mw:366': { basicPoints: 0, mastery: 'perfect', bookSuccesses: 0, stoneSuccesses: 0, nextAttemptAt: 0 },
+      'mw:10': { basicPoints: 17, mastery: 'basic', bookSuccesses: 55, stoneSuccesses: 0, nextAttemptAt: 0 },
+      'mw:14': { basicPoints: 17, mastery: 'master', bookSuccesses: 55, stoneSuccesses: 10, nextAttemptAt: 0 }
+    }
+  }));
+  expect(character.skillMastery).toBe('basic');
+  expect(character.skillProgress?.['mw:366']?.mastery).toBe('basic');
+  expect(character.skillProgress?.['mw:10']?.mastery).toBe('grand-master');
+  expect(character.skillProgress?.['mw:14']?.mastery).toBe('perfect');
+});
