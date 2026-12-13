@@ -11,6 +11,10 @@ const wikiMonsters = readJson('../public/data/wiki/monsters.json');
 const wikiMonsterIndex = readJson('../public/data/monster_catalog.json');
 const wikiQuests = readJson('../public/data/wiki/quests.json');
 const wikiItems = readJson('../public/data/wiki/items.json');
+const wikiOtherCatalogs = ['armors', 'maps', 'npcs', 'skills', 'weapons'].map(name => ({
+  name,
+  rows: readJson(`../public/data/wiki/${name}.json`)
+}));
 
 const raceFlags = new Set([
   'ANIMAL', 'HUMAN', 'UNDEAD', 'DESERT', 'MILGYO', 'INSECT', 'ORC', 'DEVIL',
@@ -24,6 +28,20 @@ const raceBonuses = new Set([
   'APPLY_ATTBONUS_ORC', 'APPLY_ATTBONUS_DEVIL', 'APPLY_ATTBONUS_MONSTER'
 ]);
 const elements = new Set(['neutral', 'fire', 'wind', 'lightning', 'ice', 'earth', 'dark']);
+
+test('pozostałe katalogi Wiki mają unikalne ID, nazwy i prawidłowe źródła', () => {
+  for (const catalog of wikiOtherCatalogs) {
+    const seen = new Set();
+    for (const row of catalog.rows) {
+      assert.ok(typeof row.id === 'string' && row.id.trim(), `${catalog.name}: rekord bez ID`);
+      assert.ok(!seen.has(row.id), `${catalog.name}: powielone ID ${row.id}`);
+      seen.add(row.id);
+      assert.ok(typeof row.name === 'string' && row.name.trim(), `${catalog.name}: brak nazwy dla ${row.id}`);
+      assert.ok(typeof row.source_url === 'string' && row.source_url.startsWith('https://pl-wiki.metin2.gameforge.com/'),
+        `${catalog.name}: nieprawidłowe źródło dla ${row.id}`);
+    }
+  }
+});
 
 test('powtórzone identyfikatory przedmiotów Wiki nie wskazują sprzecznych danych', () => {
   const byId = new Map();
