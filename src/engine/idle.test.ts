@@ -2731,4 +2731,13 @@ describe('hunt target advisor', () => {
     expect(target.sustainable).toBe(false);
   });
 
+  it('does not predict incoming damage from SPECIAL battle-type monsters', () => {
+    const player = character({ level: 30, attack: 80, defense: 25, maxHp: 1200, hp: 100 });
+    const [target] = rankHuntTargets(player, [
+      { id: 6, name: 'Specjalny', level: 30, hp: 300, damageMin: 500, damageMax: 600, defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null, battleType: 'SPECIAL' }
+    ]);
+    expect(target.estimatedSurvivalSeconds).toBe(Number.MAX_SAFE_INTEGER);
+    expect(target.sustainable).toBe(true);
+  });
+
 });
