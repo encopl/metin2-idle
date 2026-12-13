@@ -4,7 +4,7 @@ import { canClassUseItem, canEquipItemData, compareItemBonuses, formatBlockedCla
 import { exportSave, flushCharacterWrites, getCharacter, importSave, saveCharacter, updateCharacter } from './database/save';
 import type { BossRecord, CharacterSave, MobCombatTarget, EquipmentSlot, EquippedItem } from './database/db';
 import { bossCooldownLeft, bossElementResistance, bossRaceDamageBonus, canFightBoss, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, formatCooldown, simulateBossFight, startBossFight } from './engine/bosses';
-import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, equipmentApplyResistance, metin2CombatChance, classifyMobRaceFlags, mobElementResistance, mobRaceDamageBonus, mobWeaponResistance, expNeededFor, formatDuration, elapsedSimulationSeconds, simulate, startExpedition as createExpedition, expeditionRewards, openPetChest, EXPEDITION_DIFFICULTIES, EXPEDITION_KINDS } from './engine/idle';
+import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, equipmentApplyResistance, metin2CombatChance, classifyMobRaceFlags, hydrateMobCombatTarget, mobElementResistance, mobRaceDamageBonus, mobWeaponResistance, expNeededFor, formatDuration, elapsedSimulationSeconds, simulate, startExpedition as createExpedition, expeditionRewards, openPetChest, EXPEDITION_DIFFICULTIES, EXPEDITION_KINDS } from './engine/idle';
 import { specializationBonuses } from './game/specializationRules';
 import { skillForSpecialization, skillsForSpecialization, skillProgressFor } from './game/classSkills';
 import { masteryFromBookSuccesses, masteryFromSpiritStoneSuccesses, SKILL_BOOK_SUCCESS_CHANCE, SKILL_BOOK_VNUM, SKILL_BOOKS_TO_GRAND_MASTER, SPIRIT_STONE_SUCCESS_CHANCE, SPIRIT_STONE_VNUM, SPIRIT_STONES_TO_PERFECT, skillItemCooldownMs, BASIC_SKILL_POINT_CAP } from './game/skillProgression';
@@ -105,17 +105,22 @@ export default function App() {
     if (!savedTarget || !protoMobs.length) return;
     const source = protoMobs.find(mob => mob.id === savedTarget.id);
     if (!source) return;
-    const regenCycle = source.regenCycle ?? undefined;
-    const regenPercent = source.regenPercent ?? undefined;
-    if (savedTarget.regenCycle === regenCycle && savedTarget.regenPercent === regenPercent) return;
+    const hydratedTarget = hydrateMobCombatTarget(savedTarget, source);
+    if (JSON.stringify(savedTarget) === JSON.stringify(hydratedTarget)) return;
     void updateCharacter(current => {
       const target = current.targetMob;
-      if (!target || target.id !== source.id ||
-          (target.regenCycle === regenCycle && target.regenPercent === regenPercent)) return current;
+      if (!target || target.id !== source.id) return current;
+      const hydrated = hydrateMobCombatTarget(target, source);
+      if (JSON.stringify(target) === JSON.stringify(hydrated)) return current;
+      const regenChanged = target.regenCycle !== hydrated.regenCycle || target.regenPercent !== hydrated.regenPercent;
       return {
         ...current,
-        targetMob: { ...target, regenCycle, regenPercent },
-        combatState: { ...current.combatState, enemyRegenClock: 0 }
+        targetMob: hydrated,
+        combatState: {
+          ...current.combatState,
+          enemyHp: Math.min(current.combatState.enemyHp, hydrated.hp),
+          enemyRegenClock: regenChanged ? 0 : current.combatState.enemyRegenClock
+        }
       };
     }).then(next => { if (next) setCharacter(next); });
   }, [character?.targetMob?.id, character?.targetMob?.regenCycle, character?.targetMob?.regenPercent, protoMobs]);
@@ -157,14 +162,9 @@ export default function App() {
       const recovered = await updateCharacter(current => {
         const currentElapsed = elapsedSimulationSeconds(current.lastSimulatedAt || recoveryTime, recoveryTime);
         const sourceTarget = current.targetMob ? protoMobRows.find((mob: { id: number }) => mob.id === current.targetMob?.id) : undefined;
-        const normalized = sourceTarget && current.targetMob ? {
-          ...current,
-          targetMob: {
-            ...current.targetMob,
-            regenCycle: sourceTarget.regenCycle ?? undefined,
-            regenPercent: sourceTarget.regenPercent ?? undefined
-          }
-        } : current;
+        const normalized = sourceTarget && current.targetMob
+          ? { ...current, targetMob: hydrateMobCombatTarget(current.targetMob, { ...sourceTarget, drops: dropIndex.get(sourceTarget.id) ?? current.targetMob.drops }) }
+          : current;
         const trained = simulate(normalized, currentElapsed, recoveryTime);
         const activeBoss = bossesWithDrops.find((b: BossRecord) => b.id === trained.activeBossFight?.bossId);
         return simulateBossFight(trained, activeBoss, currentElapsed, recoveryTime);
@@ -239,7 +239,7 @@ export default function App() {
   }
   async function chooseHuntTarget(mob: ProtoMob) {
     if (!character || mob.hp === null || mob.damageMin === null || mob.damageMax === null || mob.defense === null || mob.exp === null || mob.goldMin === null || mob.goldMax === null) { setMessage('Ten potwór nie ma kompletnych statystyk walki w źródłowym prototypie.'); return; }
-    const target: MobCombatTarget = { id: mob.id, name: mob.name ?? `Potwór ${mob.id}`, level: mob.level, hp: mob.hp, damageMin: mob.damageMin, damageMax: mob.damageMax, defense: mob.defense, exp: mob.exp, goldMin: mob.goldMin, goldMax: mob.goldMax, regenCycle: mob.regenCycle ?? undefined, regenPercent: mob.regenPercent ?? undefined, battleType: mob.battleType, ...classifyMobRaceFlags(mob.raceFlags, mob.type), resistances: mob.resistances, enchant: mob.enchant, drops: mob.drops ?? [] };
+    const target = hydrateMobCombatTarget({ id: mob.id, name: mob.name ?? `Potwór ${mob.id}`, level: mob.level, hp: mob.hp, damageMin: mob.damageMin, damageMax: mob.damageMax, defense: mob.defense, exp: mob.exp, goldMin: mob.goldMin, goldMax: mob.goldMax }, mob);
     const next = await updateCharacter(current => ({ ...current, targetMob: target, combatState: { ...current.combatState, enemyHp: target.hp, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 0 }, lastSimulatedAt: Date.now() }));
     if (next) setCharacter(next);
     setMessage(`Wybrano cel polowania: ${target.name}. Auto walka wykorzystuje teraz jego statystyki.`);
