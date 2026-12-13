@@ -176,18 +176,17 @@ export default function App() {
     catch (e) { setMessage(e instanceof Error ? e.message : 'Błąd importu zapisu.'); }
   }
   async function chooseHuntTarget(mob: ProtoMob) {
-    if (!character || mob.hp === null || mob.damageMin === null || mob.damageMax === null || mob.defense === null || mob.exp === null || mob.goldMin === null || mob.goldMax === null) {
-      setMessage('Ten potwór nie ma kompletnych statystyk walki w źródłowym prototypie.');
-      return;
-    }
+    if (!character || mob.hp === null || mob.damageMin === null || mob.damageMax === null || mob.defense === null || mob.exp === null || mob.goldMin === null || mob.goldMax === null) { setMessage('Ten potwór nie ma kompletnych statystyk walki w źródłowym prototypie.'); return; }
     const target: MobCombatTarget = { id: mob.id, name: mob.name ?? `Potwór ${mob.id}`, level: mob.level, hp: mob.hp, damageMin: mob.damageMin, damageMax: mob.damageMax, defense: mob.defense, exp: mob.exp, goldMin: mob.goldMin, goldMax: mob.goldMax, battleType: mob.battleType, ...classifyMobRaceFlags(mob.raceFlags, mob.type), resistances: mob.resistances, enchant: mob.enchant, drops: mob.drops ?? [] };
-    const next: CharacterSave = { ...character, targetMob: target, combatState: { ...character.combatState, enemyHp: target.hp, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }, lastSimulatedAt: Date.now() };
-    setCharacter(next); await saveCharacter(next); setMessage(`Wybrano cel polowania: ${target.name}. Auto walka wykorzystuje teraz jego statystyki.`);
+    const next = await updateCharacter(current => ({ ...current, targetMob: target, combatState: { ...current.combatState, enemyHp: target.hp, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }, lastSimulatedAt: Date.now() }));
+    if (next) setCharacter(next);
+    setMessage(`Wybrano cel polowania: ${target.name}. Auto walka wykorzystuje teraz jego statystyki.`);
   }
   async function clearHuntTarget() {
     if (!character) return;
-    const next: CharacterSave = { ...character, targetMob: null, combatState: { ...character.combatState, enemyHp: 34 + character.level * 13, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }, lastSimulatedAt: Date.now() };
-    setCharacter(next); await saveCharacter(next); setMessage('Wrócono do treningowego przeciwnika.');
+    const next = await updateCharacter(current => ({ ...current, targetMob: null, combatState: { ...current.combatState, enemyHp: 34 + current.level * 13, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }, lastSimulatedAt: Date.now() }));
+    if (next) setCharacter(next);
+    setMessage('Wrócono do treningowego przeciwnika.');
   }
   async function equipItem(vnum: number) {
     if (!character) return;
@@ -345,16 +344,28 @@ export default function App() {
     setMessage(message);
   }
   async function beginBossFight(boss: BossRecord) {
-    if (!character || !canFightBoss(character, boss, Date.now())) return;
-    const next = startBossFight(character, boss, Date.now()); setCharacter(next); await saveCharacter(next);
-    setMessage(`Rozpoczęto walkę z bossem ${boss.name}.`);
+    if (!character) return;
+    let started = false;
+    const nowMs = Date.now();
+    const next = await updateCharacter(current => {
+      if (!canFightBoss(current, boss, nowMs)) return current;
+      started = true;
+      return startBossFight(current, boss, nowMs);
+    });
+    if (next) setCharacter(next);
+    if (started) setMessage(`Rozpoczęto walkę z bossem ${boss.name}.`);
   }
   async function allocateStatus(key: StatusKey) {
-    if (!character || character.statusPoints <= 0) return;
-    if (character.status[key] >= STATUS_LIMIT) { setMessage('Ta statystyka osiągnęła limit 90 punktów.'); return; }
-    const next = { ...character, status: { ...character.status, [key]: character.status[key] + 1 }, statusPoints: character.statusPoints - 1, lastSimulatedAt: Date.now() };
-    setCharacter(next); await saveCharacter(next);
-    setMessage(`Dodano 1 punkt do ${({ vit: 'Witalności', int: 'Inteligencji', str: 'Siły', dex: 'Zręczności' } as Record<StatusKey, string>)[key]}.`);
+    if (!character) return;
+    let message = '';
+    const next = await updateCharacter(current => {
+      if (current.statusPoints <= 0) return current;
+      if (current.status[key] >= STATUS_LIMIT) { message = 'Ta statystyka osiągnęła limit 90 punktów.'; return current; }
+      message = `Dodano 1 punkt do ${({ vit: 'Witalności', int: 'Inteligencji', str: 'Siły', dex: 'Zręczności' } as Record<StatusKey, string>)[key]}.`;
+      return { ...current, status: { ...current.status, [key]: current.status[key] + 1 }, statusPoints: current.statusPoints - 1, lastSimulatedAt: Date.now() };
+    });
+    if (next) setCharacter(next);
+    if (message) setMessage(message);
   }
   async function allocateSkillPoint(skillId: string) {
     if (!character) return;
@@ -415,8 +426,8 @@ export default function App() {
   }
   async function toggleAuto() {
     if (!character) return;
-    const next = { ...character, autoCombat: !character.autoCombat, lastSimulatedAt: Date.now() };
-    setCharacter(next); await saveCharacter(next);
+    const next = await updateCharacter(current => ({ ...current, autoCombat: !current.autoCombat, lastSimulatedAt: Date.now() }));
+    if (next) setCharacter(next);
   }
   const nav: {id:Tab,label:string,icon:string}[] = [{id:'postac',label:'Postać',icon:'♟'},{id:'wyprawy',label:'Wyprawy',icon:'⚔'},{id:'ekwipunek',label:'Ekwipunek',icon:'▦'},{id:'bestiariusz',label:'Bestiariusz',icon:'☠'},{id:'questy',label:'Questy',icon:'📜'},{id:'swiat',label:'Świat',icon:'🌍'},{id:'ustawienia',label:'Opcje',icon:'⚙'}];
   const progress = character ? Math.min(100, character.exp / expNeededFor(character.level) * 100) : 0;
