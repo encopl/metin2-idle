@@ -111,3 +111,59 @@ describe('import zapisu – poziomy ulepszenia', () => {
     }))).toThrow('nieprawidłowy założony przedmiot');
   });
 });
+
+
+describe('import zapisu – pełna alchemia i Biolog', () => {
+  it('zachowuje dodatkowe bonusy indywidualnych Smoczych Kamieni', () => {
+    const applies = [
+      { type: 'MAGIC_ATT_GRADE', value: 15 },
+      { type: 'SKILL_DAMAGE_BONUS', value: 15 }
+    ];
+    const character = normalizeCharacter(validSave({
+      inventory: [{
+        id: 'legendary-diamond', name: 'Legendarny Smoczy Diament', quantity: 1,
+        source: 'server-proto', vnum: 114037, dragonSoulAdditionalApplies: applies
+      }],
+      alchemy: { equippedStoneIds: { diamond: 'legendary-diamond' } }
+    }));
+    expect(character.inventory[0].dragonSoulAdditionalApplies).toEqual(applies);
+    expect(character.alchemy?.equippedStoneIds.diamond).toBe('legendary-diamond');
+  });
+
+  it('zachowuje aktywne badanie Biologa, cooldown, kamień końcowy i ukończone etapy', () => {
+    const biologist = {
+      taskId: 'biologist-research-7',
+      acceptedCount: 39,
+      nextAttemptAt: 1_900_000_000_000,
+      completedTaskIds: ['biologist-research-1', 'biologist-research-2', 'biologist-research-3', 'biologist-research-4', 'biologist-research-5', 'biologist-research-6'],
+      awaitingCompletionItem: true,
+      permanentBonus: {
+        attack: 50, attackPercent: 10, defense: 60, maxHp: 0, maxMp: 0,
+        moveSpeedPercent: 21, attackSpeedPercent: 6, monsterDamageReductionPercent: 10,
+        playerDamageReductionPercent: 0, playerDamageBonusPercent: 0
+      }
+    };
+    const character = normalizeCharacter(validSave({ biologist }));
+    expect(character.biologist).toEqual(biologist);
+  });
+
+  it('bezpiecznie normalizuje starszy zapis Biologa z brakującymi polami bonusów', () => {
+    const character = normalizeCharacter(validSave({
+      biologist: { taskId: null, acceptedCount: 9, nextAttemptAt: -1, completedTaskIds: ['biologist-research-1', ''] , permanentBonus: { attack: 12 } }
+    }));
+    expect(character.biologist).toMatchObject({
+      taskId: null, acceptedCount: 0, nextAttemptAt: 0,
+      completedTaskIds: ['biologist-research-1'],
+      permanentBonus: { attack: 12, attackPercent: 0, playerDamageReductionPercent: 0 }
+    });
+  });
+
+  it('odrzuca nieprawidłowe dodatkowe bonusy alchemii zamiast po cichu je usuwać', () => {
+    expect(() => normalizeCharacter(validSave({
+      inventory: [{
+        id: 'bad-stone', name: 'Diament', quantity: 1, source: 'server-proto',
+        vnum: 110000, dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: Number.NaN }]
+      }]
+    }))).toThrow('nieprawidłowy przedmiot');
+  });
+});
