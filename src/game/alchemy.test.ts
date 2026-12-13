@@ -307,3 +307,28 @@ describe('Dragon Soul alchemy', () => {
   });
 
 });
+
+
+describe('Cor Draconis invalid-roll protection', () => {
+  it('does not consume raw Cor when a random source returns an invalid value', () => {
+    const inventory = [{ id: 'cor', name: 'Cor Draconis (surowe)', quantity: 2, source: 'server-proto' as const, vnum: RAW_COR_DRACONIS_VNUM }];
+    const result = openRawCor({ inventory, now: 1000, random: () => Number.NaN });
+    expect(result).toMatchObject({ ok: false, reason: 'invalid-roll', inventory });
+  });
+
+  it('does not consume boss Cor when a random source returns an invalid value', () => {
+    const inventory = [{ id: 'boss-cor', name: BOSS_COR_DRACONIS_NAME, quantity: 2, source: 'game-balance' as const }];
+    const result = openBossCor(inventory, () => 1);
+    expect(result).toMatchObject({ ok: false, reason: 'invalid-roll', inventory });
+  });
+
+  it('does not use expired Cor or fragment stacks as permanent alchemy materials', () => {
+    const expiredCor = [{ id: 'expired-cor', name: 'Cor Draconis (surowe)', quantity: 1, source: 'server-proto' as const, vnum: RAW_COR_DRACONIS_VNUM, expiresAt: 500 }];
+    const opened = openRawCor({ inventory: expiredCor, now: 1000, random: () => 0 });
+    expect(opened).toMatchObject({ ok: false, reason: 'missing-cor', inventory: expiredCor });
+
+    const expiredFragments = [{ id: 'expired-fragments', name: 'Odłamek', quantity: 10, source: 'server-proto' as const, vnum: DRAGON_SOUL_FRAGMENT_VNUM, expiresAt: 500 }];
+    const exchanged = exchangeDragonSoulFragments({ level: 1, inventory: expiredFragments, now: 1000 });
+    expect(exchanged).toMatchObject({ ok: false, reason: 'missing-fragments', inventory: expiredFragments });
+  });
+});
