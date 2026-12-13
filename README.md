@@ -307,14 +307,16 @@ Import receptur (po uzyskaniu eksportu SQL `refine_proto` do JSON):
 
 ```bash
 node scripts/import-refine-proto.mjs ./refine_proto.json
+# albo bezpośrednio z pliku locale/common/refine_table.txt:
+node scripts/import-refine-proto.mjs ./refine_table.txt
 ```
 
-Importer przyjmuje tablicę rekordów lub obiekt `{ records: [...] }`. Obsługuje kolumny `id, material_count, cost, prob, vnum0/count0 … vnum4/count4` albo znormalizowane `refineSet, successChance, yangCost, materials`. Jeśli wykryje choć jeden błędny rekord lub duplikat ID, przerywa bez zapisu częściowego. Po imporcie aplikacja odczyta receptury z `public/data/refine_recipes.json`.
+Importer przyjmuje eksport JSON (`id, material_count, cost, prob, vnum0/count0 … vnum4/count4` lub `refineSet, successChance, yangCost, materials`) oraz źródłowy tekst `locale/common/refine_table.txt` w formacie 15 kolumn: `id`, pięć par `vnum/count`, `cost`, `src_vnum`, `result_vnum`, `prob`. Dwa pola VNUM z końca pliku klienta są pomijane, ponieważ serwer TMP4 ładuje recepturę z `id/cost/prob/materials`. Każdy rekord i para materiału są walidowane; błędny wiersz lub duplikat ID przerywa import bez zapisu częściowego. Po imporcie aplikacja odczyta receptury z `public/data/refine_recipes.json`.
 
 
 ### Źródłowa semantyka TMP4 `DoRefineWithScroll`
 
-Moduł `src/game/refineScrolls.ts` odwzorowuje reguły z `char_item.cpp`, ale celowo nie przypisuje nazwanym rodzajom zwoju VNUM-ów:
+Moduły `src/game/refineScrolls.ts` i `src/game/refineScrollUsage.ts` odwzorowują reguły z `char_item.cpp`. Typ zwoju jest rozpoznawany po `ITEM_USE/USE_TUNING` i enumie `values[0]`; potwierdzone VNUM-y są pobierane z `public/data/proto_items.json`:
 - `value[0]` zwoju jest enumem: CHUKBOK=0, HYUNIRON_CHN=1, YONGSIN=2, MUSIN=3, YAGONG=4, MEMO=5, BDRAGON=6. To nie są VNUM-y przedmiotów.
 - CHUKBOK używa bazowej szansy receptury; przy porażce obniża przedmiot do `GetRefineFromVnum()`, jeśli taki wariant istnieje, w przeciwnym razie zachowuje go.
 - HYUNIRON_CHN używa bazowej szansy i niszczy przedmiot po porażce.
