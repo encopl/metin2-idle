@@ -331,3 +331,23 @@ describe('import zapisu – dziennik walki', () => {
     }))).toThrow('nieprawidłowy wpis dziennika walki');
   });
 });
+
+
+describe('import zapisu – zegary umiejętności bossa', () => {
+  it('odrzuca ułamkowe i niebezpieczne zegary cooldownów aktywnej walki', () => {
+    const character = normalizeCharacter(validSave({
+      activeBossFight: {
+        bossId: 'boss-1', bossHp: 500, playerClock: 0.5, bossClock: 1.25,
+        skillClocks: {
+          valid: 12,
+          fractional: 1.5,
+          unsafe: Number.MAX_SAFE_INTEGER + 1,
+          negative: -1
+        }
+      }
+    }));
+    expect(character.activeBossFight?.skillClocks).toEqual({ valid: 12 });
+    expect(character.activeBossFight?.playerClock).toBe(0.5);
+    expect(character.activeBossFight?.bossClock).toBe(1.25);
+  });
+});
