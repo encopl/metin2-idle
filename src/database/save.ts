@@ -32,12 +32,13 @@ function readInventory(value: unknown): InventoryEntry[] {
       typeof entry.quantity !== 'number' || !Number.isSafeInteger(entry.quantity) || entry.quantity < 1 ||
       (entry.source !== 'game-balance' && entry.source !== 'wiki' && entry.source !== 'server-proto') ||
       (entry.vnum !== undefined && (typeof entry.vnum !== 'number' || !Number.isSafeInteger(entry.vnum) || entry.vnum <= 0)) ||
-      (entry.refineLevel !== undefined && (typeof entry.refineLevel !== 'number' || !Number.isInteger(entry.refineLevel) || entry.refineLevel < 0 || entry.refineLevel > 9))) {
+      (entry.refineLevel !== undefined && (typeof entry.refineLevel !== 'number' || !Number.isInteger(entry.refineLevel) || entry.refineLevel < 0 || entry.refineLevel > 9)) ||
+      (entry.expiresAt !== undefined && (typeof entry.expiresAt !== 'number' || !Number.isFinite(entry.expiresAt) || entry.expiresAt <= 0))) {
       throw new Error('Plik zawiera nieprawidłowy przedmiot w plecaku.');
     }
     if (ids.has(entry.id)) throw new Error('Plik zawiera powtórzony identyfikator przedmiotu w plecaku.');
     ids.add(entry.id);
-    return { id: entry.id, name: entry.name, quantity: entry.quantity, source: entry.source, ...(typeof entry.vnum === 'number' ? { vnum: entry.vnum } : {}), refineLevel: typeof entry.refineLevel === 'number' ? entry.refineLevel : 0 };
+    return { id: entry.id, name: entry.name, quantity: entry.quantity, source: entry.source, ...(typeof entry.vnum === 'number' ? { vnum: entry.vnum } : {}), refineLevel: typeof entry.refineLevel === 'number' ? entry.refineLevel : 0, ...(typeof entry.expiresAt === 'number' ? { expiresAt: entry.expiresAt } : {}) };
   }).filter(entry => !isUnavailableItemVnum(entry.vnum) && !/^(ksi[eę]ga|opaska) zapomnienia$/i.test(entry.name.trim()));
 }
 
