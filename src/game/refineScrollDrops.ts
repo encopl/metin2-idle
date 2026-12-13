@@ -6,14 +6,14 @@ export type RefineScrollDropKind = 'chukbok' | 'hyuniron-china' | 'yongsin' | 'm
 
 export const REFINE_SCROLL_DROP_CHANCE = 5; // Autorski balans Idle: 5% na kwalifikujące się zabicie.
 
-export const REFINE_SCROLL_ITEMS: Record<RefineScrollDropKind, { id: string; name: string; vnum?: number }> = {
-  chukbok: { id: 'proto:25040', name: 'Zwój Błogosławieństwa', vnum: 25040 },
-  'hyuniron-china': { id: 'proto:25041', name: 'Magiczny Kamień', vnum: 25041 },
-  yongsin: { id: 'proto:39022', name: 'Zwój Boga Smoków', vnum: 39022 },
-  musin: { id: 'proto:39014', name: 'Zwój Wojny', vnum: 39014 },
-  yagong: { id: 'proto:39007', name: 'Podręcznik Kowala', vnum: 39007 },
-  memo: { id: 'proto:70027', name: 'Notatka Kowala', vnum: 70027 },
-  'blue-dragon': { id: 'idle-refine-scroll:blue-dragon', name: 'Zwój Błękitnego Smoka' }
+export const REFINE_SCROLL_ITEMS: Record<RefineScrollDropKind, { id: string; name: string; vnum?: number; stackable: boolean }> = {
+  chukbok: { id: 'proto:25040', name: 'Zwój Błogosławieństwa', vnum: 25040, stackable: true },
+  'hyuniron-china': { id: 'proto:25041', name: 'Magiczny Kamień', vnum: 25041, stackable: false },
+  yongsin: { id: 'proto:39022', name: 'Zwój Boga Smoków', vnum: 39022, stackable: false },
+  musin: { id: 'proto:39014', name: 'Zwój Wojny', vnum: 39014, stackable: false },
+  yagong: { id: 'proto:39007', name: 'Podręcznik Kowala', vnum: 39007, stackable: false },
+  memo: { id: 'proto:70027', name: 'Notatka Kowala', vnum: 70027, stackable: false },
+  'blue-dragon': { id: 'idle-refine-scroll:blue-dragon', name: 'Zwój Błękitnego Smoka', stackable: false }
 };
 
 export type RefineDropContext = {
@@ -60,7 +60,7 @@ export function rollRefineScrollDrop(
   const baseItem = REFINE_SCROLL_ITEMS[kind];
   // Memo występuje w item_proto jako wariant +4 (70027) i +5 (70028).
   const item = kind === 'memo' && scaledSelection - selectedIndex >= 0.5
-    ? { id: 'proto:70028', name: 'Notatka Mędrca', vnum: 70028 }
+    ? { id: 'proto:70028', name: 'Notatka Mędrca', vnum: 70028, stackable: false }
     : baseItem;
   const source = item.vnum ? 'server-proto' : 'game-balance';
   const next = addInventoryUnitSafely(inventory, {
@@ -69,6 +69,6 @@ export function rollRefineScrollDrop(
     quantity: 1,
     source,
     ...(item.vnum ? { vnum: item.vnum } : {})
-  });
+  }, { stackable: item.stackable });
   return { inventory: next, dropped: [{ id: item.id, name: item.name, quantity: 1, source, ...(item.vnum ? { vnum: item.vnum } : {}) }] };
 }
