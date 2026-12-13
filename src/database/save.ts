@@ -188,6 +188,55 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     const equipped = equipment?.[slot];
     return sum + (equipped?.applies.reduce((total, apply) => total + (apply.type === 'APPLY_MAX_HP' ? apply.value : 0), 0) ?? 0);
   }, 0);
+  const expedition = (() => {
+    if (raw.expedition === null || raw.expedition === undefined) return null;
+    const value = raw.expedition;
+    if (!isRecord(value) || !requiredText(value.id) || !requiredText(value.name) ||
+      typeof value.startedAt !== 'number' || !Number.isSafeInteger(value.startedAt) || value.startedAt < 0 ||
+      typeof value.endsAt !== 'number' || !Number.isSafeInteger(value.endsAt) || value.endsAt <= value.startedAt ||
+      typeof value.durationSeconds !== 'number' || !Number.isSafeInteger(value.durationSeconds) || value.durationSeconds <= 0 ||
+      !Number.isSafeInteger(value.durationSeconds * 1000) ||
+      value.endsAt - value.startedAt !== value.durationSeconds * 1000 ||
+      (value.kind !== undefined && !['training', 'exploration', 'hunt'].includes(String(value.kind))) ||
+      (value.difficulty !== undefined && !['normal', 'hard', 'elite'].includes(String(value.difficulty)))) {
+      throw new Error('Plik zawiera nieprawidłową wyprawę.');
+    }
+    return {
+      id: value.id,
+      name: value.name,
+      kind: value.kind === 'exploration' || value.kind === 'hunt' ? value.kind : 'training',
+      difficulty: value.difficulty === 'hard' || value.difficulty === 'elite' ? value.difficulty : 'normal',
+      startedAt: value.startedAt,
+      endsAt: value.endsAt,
+      durationSeconds: value.durationSeconds
+    };
+  })();
+  const activeBossFight = (() => {
+    if (raw.activeBossFight === null || raw.activeBossFight === undefined) return null;
+    const value = raw.activeBossFight;
+    if (!isRecord(value) || !requiredText(value.bossId) ||
+      typeof value.bossHp !== 'number' || !Number.isSafeInteger(value.bossHp) || value.bossHp < 0 ||
+      typeof value.playerClock !== 'number' || !Number.isFinite(value.playerClock) || value.playerClock < 0 || value.playerClock > Number.MAX_SAFE_INTEGER ||
+      typeof value.bossClock !== 'number' || !Number.isFinite(value.bossClock) || value.bossClock < 0 || value.bossClock > Number.MAX_SAFE_INTEGER ||
+      (value.skillClock !== undefined && (typeof value.skillClock !== 'number' || !Number.isFinite(value.skillClock) || value.skillClock < 0 || value.skillClock > Number.MAX_SAFE_INTEGER))) {
+      throw new Error('Plik zawiera nieprawidłową walkę z bossem.');
+    }
+    return {
+      bossId: value.bossId,
+      bossHp: value.bossHp,
+      playerClock: value.playerClock,
+      bossClock: value.bossClock,
+      skillClock: safeFinite(value.skillClock, 0),
+      skillClocks: isRecord(value.skillClocks) ? Object.fromEntries(Object.entries(value.skillClocks).filter(([, v]) => typeof v === 'number' && Number.isFinite(v) && v >= 0).map(([key, v]) => [key, v as number])) : {},
+      poisonSeconds: safeFinite(value.poisonSeconds, 0),
+      burnSeconds: safeFinite(value.burnSeconds, 0),
+      stunSeconds: safeFinite(value.stunSeconds, 0),
+      effectClock: safeFinite(value.effectClock, 0),
+      playerPoisonTicksRemaining: Math.min(10, Math.floor(finite(value.playerPoisonTicksRemaining, 0))),
+      playerPoisonClock: safeFinite(value.playerPoisonClock, 0),
+      playerStunSeconds: safeFinite(value.playerStunSeconds, 0)
+    };
+  })();
   const item: CharacterSave = {
     id: raw.id,
     name: raw.name.trim().slice(0, 18),
@@ -224,27 +273,11 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     biologist: readBiologist(raw.biologist),
     equipment,
     timedExpeditionBuffs: Array.isArray(raw.timedExpeditionBuffs) ? raw.timedExpeditionBuffs.filter((buff): buff is Record<string, unknown> => isRecord(buff) && buff.id === 'hunters-appearance' && typeof buff.expiresAt === 'number' && Number.isSafeInteger(buff.expiresAt) && buff.expiresAt > now).slice(0, 1).map(buff => ({ id: 'hunters-appearance', name: 'Pakiet Łowcy', expiresAt: buff.expiresAt as number, maxHp: 2000, monsterDamagePercent: 10 })) : [],
-    expedition: raw.expedition === null || raw.expedition === undefined ? null : isRecord(raw.expedition) &&
-      requiredText(raw.expedition.id) && requiredText(raw.expedition.name) &&
-      Number.isSafeInteger(raw.expedition.startedAt) && raw.expedition.startedAt >= 0 &&
-      Number.isSafeInteger(raw.expedition.endsAt) && raw.expedition.endsAt > raw.expedition.startedAt &&
-      Number.isSafeInteger(raw.expedition.durationSeconds) && raw.expedition.durationSeconds > 0 &&
-      Number.isSafeInteger(raw.expedition.durationSeconds * 1000) &&
-      raw.expedition.endsAt - raw.expedition.startedAt === raw.expedition.durationSeconds * 1000 &&
-      (raw.expedition.kind === undefined || ['training', 'exploration', 'hunt'].includes(String(raw.expedition.kind))) &&
-      (raw.expedition.difficulty === undefined || ['normal', 'hard', 'elite'].includes(String(raw.expedition.difficulty)))
-        ? { id: raw.expedition.id, name: raw.expedition.name, kind: raw.expedition.kind === 'exploration' || raw.expedition.kind === 'hunt' ? raw.expedition.kind : 'training', difficulty: raw.expedition.difficulty === 'hard' || raw.expedition.difficulty === 'elite' ? raw.expedition.difficulty : 'normal', startedAt: raw.expedition.startedAt, endsAt: raw.expedition.endsAt, durationSeconds: raw.expedition.durationSeconds }
-        : (() => { throw new Error('Plik zawiera nieprawidłową wyprawę.'); })(),
+    expedition,
     autoCombat: typeof raw.autoCombat === 'boolean' ? raw.autoCombat : true,
     combatState,
     bossCooldowns: isRecord(raw.bossCooldowns) ? Object.fromEntries(Object.entries(raw.bossCooldowns).filter(([, timestamp]) => typeof timestamp === 'number' && Number.isSafeInteger(timestamp) && timestamp >= 0)) as Record<string, number> : {},
-    activeBossFight: raw.activeBossFight === null || raw.activeBossFight === undefined ? null : isRecord(raw.activeBossFight) &&
-      requiredText(raw.activeBossFight.bossId) && Number.isSafeInteger(raw.activeBossFight.bossHp) && raw.activeBossFight.bossHp >= 0 &&
-      typeof raw.activeBossFight.playerClock === 'number' && Number.isFinite(raw.activeBossFight.playerClock) && raw.activeBossFight.playerClock >= 0 && raw.activeBossFight.playerClock <= Number.MAX_SAFE_INTEGER &&
-      typeof raw.activeBossFight.bossClock === 'number' && Number.isFinite(raw.activeBossFight.bossClock) && raw.activeBossFight.bossClock >= 0 && raw.activeBossFight.bossClock <= Number.MAX_SAFE_INTEGER &&
-      (raw.activeBossFight.skillClock === undefined || (typeof raw.activeBossFight.skillClock === 'number' && Number.isFinite(raw.activeBossFight.skillClock) && raw.activeBossFight.skillClock >= 0 && raw.activeBossFight.skillClock <= Number.MAX_SAFE_INTEGER))
-        ? { bossId: raw.activeBossFight.bossId, bossHp: raw.activeBossFight.bossHp, playerClock: raw.activeBossFight.playerClock, bossClock: raw.activeBossFight.bossClock, skillClock: safeFinite(raw.activeBossFight.skillClock, 0), skillClocks: isRecord(raw.activeBossFight.skillClocks) ? Object.fromEntries(Object.entries(raw.activeBossFight.skillClocks).filter(([,v]) => typeof v === 'number' && Number.isFinite(v) && v >= 0).map(([k,v]) => [k, v as number])) : {}, poisonSeconds: safeFinite(raw.activeBossFight.poisonSeconds, 0), burnSeconds: safeFinite(raw.activeBossFight.burnSeconds, 0), stunSeconds: safeFinite(raw.activeBossFight.stunSeconds, 0), effectClock: safeFinite(raw.activeBossFight.effectClock, 0), playerPoisonTicksRemaining: Math.min(10, Math.floor(finite(raw.activeBossFight.playerPoisonTicksRemaining, 0))), playerPoisonClock: safeFinite(raw.activeBossFight.playerPoisonClock, 0), playerStunSeconds: safeFinite(raw.activeBossFight.playerStunSeconds, 0) }
-        : (() => { throw new Error('Plik zawiera nieprawidłową walkę z bossem.'); })(),
+    activeBossFight,
     targetMob: raw.targetMob === null || raw.targetMob === undefined ? null : readTargetMob(raw.targetMob)
   };
   return item;
