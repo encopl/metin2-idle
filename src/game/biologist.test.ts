@@ -177,3 +177,19 @@ describe('Biologist inventory and reward integrity', () => {
     expect(turnInBiologistItem({ level: 10, inventory, progress: exhausted, task, now: 1000, random: () => 0 }).reason).toBe('invalid-task');
   });
 });
+
+
+it('rejects refined quest samples and prevents permanent bonus overflow before consumption', () => {
+  const refinedSample = { ...inventory[0], id: 'refined-sample', refineLevel: 1 };
+  const missing = turnInBiologistItem({ level: 10, inventory: [refinedSample], task, now: 1000, random: () => 0 });
+  expect(missing.reason).toBe('missing-item');
+  expect(missing.inventory).toEqual([refinedSample]);
+
+  const overflowProgress = {
+    ...emptyBiologistSave(),
+    permanentBonus: { ...emptyBiologistSave().permanentBonus, attack: Number.MAX_SAFE_INTEGER }
+  };
+  const overflow = turnInBiologistItem({ level: 10, inventory, progress: overflowProgress, task, now: 1000, random: () => 0 });
+  expect(overflow.ok).toBe(false);
+  expect(overflow.inventory).toEqual(inventory);
+});
