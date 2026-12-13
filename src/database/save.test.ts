@@ -351,3 +351,18 @@ describe('import zapisu – zegary umiejętności bossa', () => {
     expect(character.activeBossFight?.bossClock).toBe(1.25);
   });
 });
+
+
+describe('import zapisu – ograniczenia dziennika walki', () => {
+  it('zachowuje tylko 30 najnowszych wpisów i ogranicza długość tekstu', () => {
+    const battleLog = Array.from({ length: 35 }, (_, index) => ({
+      at: new Date(1_900_000_000_000 + index * 1000).toISOString(),
+      text: index === 34 ? 'x'.repeat(700) : `Wpis ${index}`,
+      kind: 'info'
+    }));
+    const normalized = normalizeCharacter(validSave({ battleLog })).battleLog;
+    expect(normalized).toHaveLength(30);
+    expect(normalized[0].text).toBe('Wpis 5');
+    expect(normalized[29].text).toHaveLength(500);
+  });
+});
