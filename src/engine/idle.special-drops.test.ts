@@ -113,6 +113,14 @@ describe('deterministyczne losowanie tabel dropu', () => {
 describe('walidacja losowań dropu', () => {
   const entry = { itemVnum: 30006, itemName: 'Ząb Orka', quantity: 1, chanceRaw: 1, extraRaw: [] };
 
+  it('nie wykonuje losowania dla wpisów z zerową szansą', () => {
+    let calls = 0;
+    const group = { type: 'drop' as const, killDrop: null, entries: [ { ...entry, chanceRaw: 0 } ] };
+    const result = rollDropGroups([], [group], 1, () => { calls++; return 0; });
+    expect(result.dropped).toEqual([]);
+    expect(calls).toBe(0);
+  });
+
   it('pomija zwykły drop przy nieprawidłowym wyniku generatora', () => {
     for (const invalidRoll of [Number.NaN, Number.POSITIVE_INFINITY, -0.01, 1]) {
       const result = rollDropGroups([], [{ type: 'drop', killDrop: null, entries: [entry] }], 1, () => invalidRoll);
