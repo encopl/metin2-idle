@@ -58,7 +58,7 @@ const consumeVnum = (inventory: InventoryEntry[], vnum: number, quantity: number
   // Consuming one item family must never delete unrelated expired inventory entries.
   // Dragon Soul fragments are permanent, including legacy saves with old expiry fields.
   const available = inventory.reduce((sum, item) => {
-    if (item.vnum !== vnum || (vnum !== DRAGON_SOUL_FRAGMENT_VNUM && item.expiresAt !== undefined) || item.dragonSoulAdditionalApplies?.length || !Number.isSafeInteger(item.quantity) || item.quantity <= 0) return sum;
+    if (item.vnum !== vnum || (vnum !== DRAGON_SOUL_FRAGMENT_VNUM && item.expiresAt !== undefined) || (item.refineLevel ?? 0) !== 0 || item.dragonSoulAdditionalApplies?.length || !Number.isSafeInteger(item.quantity) || item.quantity <= 0) return sum;
     return Math.min(quantity, sum + item.quantity);
   }, 0);
   if (available < quantity) return null;
@@ -95,7 +95,7 @@ export function autoConvertDragonSoulFragments(
   const valid = inventory;
   // Fragment exchange is automatic and has no level gate or daily cap.
   const count = valid.reduce((sum, item) => {
-    if (item.vnum !== DRAGON_SOUL_FRAGMENT_VNUM || item.dragonSoulAdditionalApplies?.length || !Number.isSafeInteger(item.quantity) || item.quantity <= 0) return sum;
+    if (item.vnum !== DRAGON_SOUL_FRAGMENT_VNUM || (item.refineLevel ?? 0) !== 0 || item.dragonSoulAdditionalApplies?.length || !Number.isSafeInteger(item.quantity) || item.quantity <= 0) return sum;
     return Math.min(Number.MAX_SAFE_INTEGER, sum + item.quantity);
   }, 0);
   const bundles = Math.floor(count / DRAGON_SOUL_FRAGMENTS_PER_COR);
@@ -161,7 +161,7 @@ export type OpenBossCorResult =
   | { ok: false; inventory: InventoryEntry[]; reason: 'missing-cor' | 'invalid-roll' };
 /** Boss Cor is an Idle reward chest: it always yields a refined-or-better stone, never a raw one. */
 export function openBossCor(inventory: InventoryEntry[], random = Math.random): OpenBossCorResult {
-  const corIndex = inventory.findIndex(item => item.name === BOSS_COR_DRACONIS_NAME && item.source === 'game-balance' && Number.isSafeInteger(item.quantity) && item.quantity > 0);
+  const corIndex = inventory.findIndex(item => item.name === BOSS_COR_DRACONIS_NAME && item.source === 'game-balance' && (item.refineLevel ?? 0) === 0 && item.expiresAt === undefined && !item.dragonSoulAdditionalApplies?.length && Number.isSafeInteger(item.quantity) && item.quantity > 0);
   if (corIndex < 0) return { ok: false, inventory, reason: 'missing-cor' };
   const nextInventory = inventory.flatMap((item, index) => index !== corIndex ? [item] : item.quantity > 1 ? [{ ...item, quantity: item.quantity - 1 }] : []);
   let invalidRoll = false;
