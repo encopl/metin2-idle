@@ -1,5 +1,5 @@
 import type { BossFightSave, BossRecord, CharacterSave, MobCombatTarget, MobDropEntry, MobDropGroup } from '../database/db';
-import { applyMobWeaponResistance, characterBonuses, equipmentApplyResistance, IDLE_BALANCE, metin2CombatChance, mobWeaponResistance, POISON_LEVEL_ADJUST, rollDropGroups } from './idle';
+import { applyMobWeaponResistance, characterBonuses, combatChanceAfterResistance, equipmentApplyResistance, IDLE_BALANCE, metin2CombatChance, mobWeaponResistance, POISON_LEVEL_ADJUST, rollDropGroups } from './idle';
 import { activeDragonSoulBonuses, BOSS_COR_DRACONIS_NAME, BOSS_COR_DRACONIS_DROP_CHANCE } from '../game/alchemy';
 import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
@@ -370,8 +370,8 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
         let penetrationBonus = 0;
         let criticalMultiplier = 1;
         if (magicBoss && enchant) {
-          const penetrateChance = metin2CombatChance(enchant.penetrate ?? 0);
-          const criticalChance = metin2CombatChance(enchant.critical ?? 0);
+          const penetrateChance = combatChanceAfterResistance(enchant.penetrate ?? 0, gear.resistPenetrateChance);
+          const criticalChance = combatChanceAfterResistance(enchant.critical ?? 0, gear.resistCriticalChance);
           if (penetrateChance > 0 && Math.random() * 100 < penetrateChance) {
             penetrationBonus = n.defense + gear.defense;
             n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🛡️ Boss ${boss.name} przebija Twoją obronę!`, kind: 'info' as const }].slice(-30);
