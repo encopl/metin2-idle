@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SKILLS_BY_SPECIALIZATION, skillDamageRatio, skillForSpecialization, skillProgressFor, skillsForSpecialization } from './classSkills';
+import { SKILLS_BY_SPECIALIZATION, skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillProgressFor, skillsForSpecialization } from './classSkills';
 import type { CharacterSave } from '../database/db';
 
 describe('pełny zestaw umiejętności specjalizacji', () => {
@@ -31,6 +31,33 @@ describe('pełny zestaw umiejętności specjalizacji', () => {
     expect(skillDamageRatio(skill, 1)).toBe(skill.bonusDamageRatio);
     expect(skillDamageRatio(skill, 2)).toBeCloseTo(skill.bonusDamageRatio + 0.05);
     expect(skillDamageRatio(skill, 999)).toBeCloseTo(skill.bonusDamageRatio + 81 * 0.05);
+  });
+
+  it('skaluje obrażenia skilli główną statystyką każdej klasy', () => {
+    const cases = [
+      { classId: 'warrior', status: { vit: 4, int: 3, str: 16, dex: 3 }, expected: 1.15 },
+      { classId: 'ninja', status: { vit: 3, int: 3, str: 4, dex: 16 }, expected: 1.15 },
+      { classId: 'shaman', status: { vit: 4, int: 16, str: 3, dex: 3 }, expected: 1.15 },
+      { classId: 'sura', status: { vit: 3, int: 15, str: 5, dex: 3 }, expected: 1.15 }
+    ];
+    for (const entry of cases) {
+      const character = { ...entry, equipment: {} } as unknown as CharacterSave;
+      expect(skillAttributeDamageMultiplier(character)).toBeCloseTo(entry.expected);
+    }
+  });
+
+  it('uwzględnia bonus głównej statystyki z wyposażenia', () => {
+    const character = {
+      classId: 'warrior',
+      status: { vit: 4, int: 3, str: 6, dex: 3 },
+      equipment: { weapon: { applies: [{ type: 'APPLY_STR', value: 10 }] } }
+    } as unknown as CharacterSave;
+    expect(skillAttributeDamageMultiplier(character)).toBeCloseTo(1.15);
+  });
+
+  it('nie daje dodatkowej premii, gdy klasa nie ma mapowania', () => {
+    const character = { classId: 'unknown', status: {}, equipment: {} } as unknown as CharacterSave;
+    expect(skillAttributeDamageMultiplier(character)).toBe(1);
   });
 
   it('zachowuje starszy zapis głównej umiejętności po migracji progresji', () => {
