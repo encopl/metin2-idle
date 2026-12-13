@@ -932,11 +932,21 @@ describe('silnik walki i nagród', () => {
   it('upuszcza odłamek smoczego kamienia i automatycznie tworzy Cor po dziesiątym', () => {
     const now = 50_000;
     const fragments = Array.from({ length: 9 }, (_, index) => ({ id: `fragment-${index}`, name: 'Odłamek Smocz. Kamienia', quantity: 1, source: 'server-proto' as const, vnum: 30270 }));
-    const result = rollMobDrops(fragments, mob(), 30, () => 1, () => 0, now, emptyAlchemySave(now));
+    const result = rollMobDrops(fragments, mob(), 1, () => 1, () => 0, now, emptyAlchemySave(now));
     expect(result.dropped).toContainEqual(expect.objectContaining({ vnum: 30270, quantity: 1 }));
     expect(result.dropped).toContainEqual(expect.objectContaining({ vnum: 50255, name: 'Cor Draconis (surowe)', quantity: 1 }));
     expect(result.inventory.filter(item => item.vnum === 30270)).toHaveLength(0);
     expect(result.inventory).toContainEqual(expect.objectContaining({ vnum: 50255, quantity: 1 }));
+  });
+
+  it('migruje zapisane pełne pakiety odłamków przy pierwszej symulacji na dowolnym poziomie', () => {
+    const now = 55_000;
+    const fragments = [{ id: 'legacy-fragments', name: 'Odłamek Smocz. Kamienia', quantity: 25, source: 'server-proto' as const, vnum: 30270 }];
+    const result = simulate(character({ level: 1, inventory: fragments }), 0, now);
+    expect(result.inventory.filter(item => item.vnum === 30270)).toHaveLength(1);
+    expect(result.inventory.find(item => item.vnum === 30270)?.quantity).toBe(5);
+    expect(result.inventory.filter(item => item.vnum === 50255)).toHaveLength(2);
+    expect(result.battleLog.some(event => event.text.includes('automatycznie utworzono 2 Cor Draconis'))).toBe(true);
   });
 
   it('automatycznie zamienia zgromadzone odłamki dokładnie przy awansie na poziom 30', () => {
