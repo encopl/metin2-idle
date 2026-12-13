@@ -79,8 +79,8 @@ const report = {
     duplicateSets,
     invalidLines
   },
-  compatible: missingRecipeSets.length === 0 && missingMaterials.length === 0 &&
-    duplicateSets.length === 0 && invalidLines.length === 0,
+  compatible: missingRecipeSets.length === 0 && orphanRecipeSets.length === 0 &&
+    missingMaterials.length === 0 && duplicateSets.length === 0 && invalidLines.length === 0,
   note: 'Raport porównuje klucze i VNUM-y. Nie potwierdza zgodności wersji serwera ani poprawności kosztów, szans i zasad ulepszania.'
 };
 process.stdout.write(JSON.stringify(report, null, 2) + '\n');
