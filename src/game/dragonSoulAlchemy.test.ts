@@ -68,8 +68,9 @@ describe('Smocza Alchemia', () => {
     ];
     const result = refineDragonSoulGrade(inventory, 'large-stack', 30_000, () => 0);
     expect(result.result?.grade).toBe(0);
-    expect(result.inventory.find(item => item.id === 'large-stack')?.quantity).toBe(Number.MAX_SAFE_INTEGER - 14);
-    expect(result.inventory.find(item => item.id !== 'large-stack' && item.vnum === 110137)).toBeUndefined();
+    expect(result.inventory.find(item => item.id === 'large-stack')?.quantity).toBe(Number.MAX_SAFE_INTEGER - 15);
+    expect(result.inventory.filter(item => item.id.startsWith('extra-'))).toHaveLength(14);
+    expect(result.inventory.some(item => item.id !== 'large-stack' && item.vnum === 110137 && item.quantity === 1)).toBe(true);
   });
 
   it('grants the full type-specific bonus set when class refinement reaches legendary', () => {
