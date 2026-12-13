@@ -326,7 +326,10 @@ export function rankHuntTargets(
     const specialEnemy = battleType === 'SPECIAL';
     const magic = battleType === 'MAGIC';
     const incomingDefense = magic ? character.magicDefense + bonuses.magicDefense : character.defense + bonuses.defense;
-    const incomingPerHit = specialEnemy ? 0 : Math.max(1, (mob.damageMin! + mob.damageMax!) / 2 - incomingDefense);
+    const rawIncomingPerHit = specialEnemy ? 0 : Math.max(1, (mob.damageMin! + mob.damageMax!) / 2 - incomingDefense);
+    // Runtime applies these deterministic reductions to ordinary monster hits (capped at 90%).
+    const incomingReduction = Math.min(90, bonuses.monsterDamageReductionPercent + bonuses.normalHitDefendBonusPercent);
+    const incomingPerHit = rawIncomingPerHit <= 0 ? 0 : Math.max(1, Math.floor(rawIncomingPerHit * (1 - incomingReduction / 100)));
     const incomingPerSecond = incomingPerHit / IDLE_BALANCE.enemyAttackEvery;
     const estimatedSurvivalSeconds = incomingPerSecond > 0 ? playerHp / incomingPerSecond : Number.MAX_SAFE_INTEGER;
     const sustainable = Number.isFinite(estimatedKillSeconds) && estimatedKillSeconds < Number.MAX_SAFE_INTEGER && estimatedKillSeconds <= estimatedSurvivalSeconds;
