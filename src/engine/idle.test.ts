@@ -2779,6 +2779,29 @@ describe('hunt target advisor', () => {
     expect(skilled.estimatedKillSeconds).toBe(base.estimatedKillSeconds);
   });
 
+  it('includes unlocked healing skills in estimated survival after the 80% HP threshold', () => {
+    const target = {
+      id: 34, name: 'Silny przeciwnik', level: 30, hp: 5000, damageMin: 90, damageMax: 90,
+      defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null,
+      type: 'MONSTER', battleType: 'MELEE'
+    };
+    const base = rankHuntTargets(character({
+      classId: 'shaman', specializationId: 'healer', level: 30,
+      attack: 100, magicAttack: 20, defense: 0, maxHp: 1000, hp: 1000, maxMp: 100, mp: 100,
+      status: { vit: 0, int: 0, str: 0, dex: 0 }
+    }), [target])[0];
+    const healer = rankHuntTargets(character({
+      classId: 'shaman', specializationId: 'healer', level: 30,
+      attack: 100, magicAttack: 20, defense: 0, maxHp: 1000, hp: 1000, maxMp: 100, mp: 100,
+      status: { vit: 0, int: 0, str: 0, dex: 0 },
+      skillProgress: {
+        'mw:145': { basicPoints: 1, mastery: 'basic', bookSuccesses: 0, stoneSuccesses: 0, nextAttemptAt: 0 }
+      }
+    }), [target])[0];
+
+    expect(healer.estimatedSurvivalSeconds).toBeGreaterThan(base.estimatedSurvivalSeconds);
+  });
+
   it('applies target magic resistance to active magical skill estimates', () => {
     const target = {
       id: 32, name: 'Odporny na magię', level: 30, hp: 1000, damageMin: 0, damageMax: 0,
