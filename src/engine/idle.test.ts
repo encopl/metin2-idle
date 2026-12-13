@@ -83,6 +83,22 @@ describe('migracja ekwipunku wyłączonych przedmiotów', () => {
   });
 });
 
+describe('odświeżanie zapisanych celów polowania', () => {
+  it('uzupełnia starszy zapis pełnymi danymi mob_proto bez resetowania postępu walki', () => {
+    const savedTarget = mob({ battleType: undefined, raceBonus: undefined, element: undefined, resistances: undefined, enchant: undefined, regenCycle: undefined, regenPercent: undefined, drops: [] });
+    const hydrated = hydrateMobCombatTarget(savedTarget, {
+      id: savedTarget.id, name: 'Zaktualizowany potwór', type: 'MONSTER', raceFlags: 'UNDEAD,ATT_WIND', level: 12,
+      hp: 500, damageMin: 30, damageMax: 40, defense: 15, exp: 250, goldMin: 10, goldMax: 20,
+      regenCycle: 5, regenPercent: 8, battleType: 'RANGE', resistances: { bow: 20 },
+      enchant: { poison: 5, stun: 0, critical: 40, penetrate: 30 },
+      drops: [{ type: 'drop', killDrop: null, entries: [] }]
+    });
+    expect(hydrated).toMatchObject({ name: 'Zaktualizowany potwór', hp: 500, battleType: 'RANGE', raceBonus: 'APPLY_ATTBONUS_UNDEAD', element: 'wind', regenCycle: 5, regenPercent: 8, resistances: { bow: 20 }, enchant: { critical: 40, penetrate: 30 } });
+    expect(hydrated.drops).toHaveLength(1);
+    expect(hydrateMobCombatTarget(savedTarget, { id: savedTarget.id + 1, name: 'Inny', level: 1, hp: 1, damageMin: 1, damageMax: 1, defense: 0, exp: 1, goldMin: 0, goldMax: 0, regenCycle: null, regenPercent: null })).toBe(savedTarget);
+  });
+});
+
 describe('regeneracja potworów z mob_proto', () => {
   it('odnawia procent maksymalnego HP co regenCycle sekund podczas walki', () => {
     const target = mob({ hp: 100, damageMin: 0, damageMax: 0, regenCycle: 2, regenPercent: 10, drops: [] });
