@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  activateDragonSoulSet, activeDragonSoulBonuses, autoConvertDragonSoulFragments, DRAGON_SOUL_DAILY_FRAGMENT_LIMIT,
+  activeDragonSoulBonuses, autoConvertDragonSoulFragments, DRAGON_SOUL_DAILY_FRAGMENT_LIMIT,
   DRAGON_SOUL_FRAGMENT_VNUM, emptyAlchemySave, equipDragonSoul, exchangeDragonSoulFragments, openBossCor, BOSS_COR_DRACONIS_NAME,
   nextDragonSoulDailyReset, openRawCor, RAW_COR_DRACONIS_VNUM, unequipDragonSoul, dragonSoulBonusValue
 } from './alchemy';
@@ -165,7 +165,7 @@ describe('Dragon Soul alchemy', () => {
     const now = 4000;
     const inventory: InventoryEntry[] = [{ id: 'antique-diamond', name: 'Antyczny Smoczy Diament', quantity: 1, source: 'server-proto', vnum: 113050 }];
     const equipped = equipDragonSoul(emptyAlchemySave(now), inventory, 'antique-diamond')!;
-    const active = activateDragonSoulSet(equipped, now)!;
+    const active = equipped;
     expect(activeDragonSoulBonuses(active, inventory, now).int).toBe(16);
     expect(activeDragonSoulBonuses(active, inventory, now).resistances.ice).toBe(16);
   });
@@ -193,7 +193,7 @@ describe('Dragon Soul alchemy', () => {
     expect(activeDragonSoulBonuses(active, inventory, now).resistances).toEqual({ ice: 16, fire: 16, wind: 16, earth: 16, lightning: 16, dark: 16 });
   });
 
-  it('applies equipped primary bonuses only while the 24-hour wheel is active', () => {
+  it('applies equipped primary bonuses permanently without wheel activation', () => {
     const now = 3000;
     const cor: InventoryEntry[] = [{ id: 'cor', name: 'Cor Draconis (surowe)', quantity: 1, source: 'server-proto', vnum: RAW_COR_DRACONIS_VNUM }];
     const opened = openRawCor({ inventory: cor, now, random: () => 0 });
@@ -201,12 +201,8 @@ describe('Dragon Soul alchemy', () => {
     if (!opened.ok) return;
     const stone = opened.inventory.find(item => item.vnum === 110000)!;
     const equipped = equipDragonSoul(opened.alchemy, opened.inventory, stone.id)!;
-    expect(activeDragonSoulBonuses(equipped, opened.inventory, now)).toEqual({ vit: 0, int: 0, str: 0, dex: 0, maxHp: 0, maxMp: 0, blockChance: 0, dodge: 0, additionalApplies: {}, resistances: { ice: 0, fire: 0, wind: 0, earth: 0, lightning: 0, dark: 0 } });
-    const active = activateDragonSoulSet(equipped, now)!;
-    expect(active.activeUntil).toBe(now + 24 * 60 * 60 * 1000);
-    expect(activeDragonSoulBonuses(active, opened.inventory, now).int).toBe(10);
-    expect(activeDragonSoulBonuses(active, opened.inventory, now).resistances.ice).toBe(0);
-    expect(activeDragonSoulBonuses(active, opened.inventory, active.activeUntil).int).toBe(0);
-    expect(unequipDragonSoul(active, 'diamond').equippedStoneIds.diamond).toBeUndefined();
+    expect(activeDragonSoulBonuses(equipped, opened.inventory, now).int).toBe(10);
+    expect(activeDragonSoulBonuses(equipped, opened.inventory, now + 365 * 24 * 60 * 60 * 1000).int).toBe(10);
+    expect(unequipDragonSoul(equipped, 'diamond').equippedStoneIds.diamond).toBeUndefined();
   });
 });
