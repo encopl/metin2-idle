@@ -2412,6 +2412,24 @@ describe('łączenie dropów w ekwipunku', () => {
     expect(result.dropped).toHaveLength(1);
     expect(result.dropped[0].quantity).toBe(3);
   });
+  it('nie scala dropów o tym samym VNUM, ale innej nazwie lub źródle', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const inventory = [
+      { id: 'legacy-name', name: 'Stara nazwa', quantity: 2, source: 'server-proto' as const, vnum: 27001 },
+      { id: 'other-source', name: 'Mikstura', quantity: 3, source: 'wiki' as const, vnum: 27001 },
+      { id: 'matching', name: 'Mikstura', quantity: 4, source: 'server-proto' as const, vnum: 27001 }
+    ];
+    const result = rollDropGroups(inventory, [{ type: 'drop', killDrop: null, entries: [
+      { itemVnum: 27001, itemName: 'Mikstura', quantity: 1, chanceRaw: 400, extraRaw: [] }
+    ] }]);
+    expect(result.inventory).toHaveLength(3);
+    expect(result.inventory.find(item => item.id === 'legacy-name')?.quantity).toBe(2);
+    expect(result.inventory.find(item => item.id === 'other-source')?.quantity).toBe(3);
+    expect(result.inventory.find(item => item.id === 'matching')?.quantity).toBe(5);
+    expect(result.dropped).toHaveLength(1);
+    expect(result.dropped[0]).toMatchObject({ name: 'Mikstura', quantity: 1, source: 'server-proto' });
+  });
+
   it('nie przepełnia stosu ekwipunku przy łączeniu bardzo dużych ilości dropu', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const inventory = [{ id: 'near-limit', name: 'Mikstura', quantity: Number.MAX_SAFE_INTEGER, source: 'server-proto' as const, vnum: 27001 }];
