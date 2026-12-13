@@ -2722,6 +2722,22 @@ describe('hunt target advisor', () => {
     const wounded = rankHuntTargets({ ...player, hp: 1 }, [recommendations[0].mob]);
     expect(wounded[0].sustainable).toBe(false);
   });
+  it('includes weapon resistance and race damage bonuses in estimated kill time', () => {
+    const player = character({
+      level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200,
+      equipment: {
+        weapon: { vnum: 10, name: 'Miecz', slot: 'weapon', weaponType: 'WEAPON_SWORD', applies: [{ type: 'APPLY_ATTBONUS_UNDEAD', value: 50 }], values: [] }
+      }
+    });
+    const [plain, resistant, undead] = rankHuntTargets(player, [
+      { id: 20, name: 'Zwykły', level: 30, hp: 1000, damageMin: 0, damageMax: 0, defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null, type: 'NPC' },
+      { id: 21, name: 'Odporny na miecze', level: 30, hp: 1000, damageMin: 0, damageMax: 0, defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null, type: 'NPC', resistances: { sword: 50 } },
+      { id: 22, name: 'Nieumarły', level: 30, hp: 1000, damageMin: 0, damageMax: 0, defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null, raceFlags: 'UNDEAD', type: 'MONSTER' }
+    ]);
+    expect(resistant.estimatedKillSeconds).toBeCloseTo(plain.estimatedKillSeconds * 2);
+    expect(undead.estimatedKillSeconds).toBeCloseTo(plain.estimatedKillSeconds / 1.5);
+  });
+
   it('accounts for monster HP regeneration when estimating kill time', () => {
     const player = character({ level: 30, attack: 80, defense: 25, maxHp: 1200, hp: 1200 });
     const [target] = rankHuntTargets(player, [
