@@ -38,8 +38,9 @@ describe('reguły ulepszania przedmiotów', () => {
     });
   });
 
-  it('ogranicza losowanie do zakresu 0–1', () => {
-    expect(attemptRefinement(0, 1_000, -10).success).toBe(true);
-    expect(attemptRefinement(0, 1_000, 10).success).toBe(false);
+  it('odrzuca losowanie spoza zakresu 0–1 bez pobierania Yang', () => {
+    expect(attemptRefinement(0, 1_000, -10)).toMatchObject({ ok: false, yangSpent: 0 });
+    expect(attemptRefinement(0, 1_000, 1)).toMatchObject({ ok: false, yangSpent: 0 });
+    expect(attemptRefinement(0, 1_000, Number.NaN)).toMatchObject({ ok: false, yangSpent: 0 });
   });
 });
