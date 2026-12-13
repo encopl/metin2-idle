@@ -17,6 +17,27 @@ const validSave = (overrides: Record<string, unknown> = {}) => ({
   ...overrides
 });
 
+describe('import zapisu – Smocza Alchemia', () => {
+  it('zachowuje prawidłowo założony kamień i postęp dziennej wymiany', () => {
+    const now = Date.now();
+    const character = normalizeCharacter(validSave({
+      inventory: [{ id: 'raw-diamond', name: 'Surowy Smoczy Diament', quantity: 1, source: 'server-proto', vnum: 110042 }],
+      alchemy: { dailyResetAt: now + 60_000, dailyFragmentsExchanged: 20, activeUntil: now + 86_400_000, equippedStoneIds: { diamond: 'raw-diamond' } }
+    }));
+    expect(character.alchemy?.dailyFragmentsExchanged).toBe(20);
+    expect(character.alchemy?.equippedStoneIds.diamond).toBe('raw-diamond');
+  });
+
+  it('odrzuca referencję koła do przedmiotu, który nie jest kamieniem danego rodzaju', () => {
+    const now = Date.now();
+    const character = normalizeCharacter(validSave({
+      inventory: [{ id: 'fragment', name: 'Odłamek', quantity: 10, source: 'server-proto', vnum: 30270 }],
+      alchemy: { dailyResetAt: now + 60_000, dailyFragmentsExchanged: 10, activeUntil: now + 86_400_000, equippedStoneIds: { diamond: 'fragment' } }
+    }));
+    expect(character.alchemy?.equippedStoneIds.diamond).toBeUndefined();
+  });
+});
+
 describe('import zapisu – poziomy ulepszenia', () => {
   it('odrzuca pusty import i powtórzone postacie zamiast nadpisywać zapis niejednoznacznymi danymi', () => {
     expect(() => normalizeImportedCharacters([])).toThrow('nie zawiera żadnej postaci');
