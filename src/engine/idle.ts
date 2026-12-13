@@ -309,8 +309,9 @@ export function rankHuntTargets(
     const damagePerHit = Math.max(1, playerAttack - mob.defense!);
     const damagePerSecond = damagePerHit * attacksPerSecond;
     const regenPerSecond = Number.isSafeInteger(mob.regenCycle) && mob.regenCycle! > 0 &&
-      Number.isSafeInteger(mob.regenPercent) && mob.regenPercent! > 0
-      ? mob.hp! * mob.regenPercent! / 100 / mob.regenCycle!
+      Number.isSafeInteger(mob.regenPercent)
+      // Runtime regeneration restores at least 1 HP per cycle, even at 0%.
+      ? Math.max(1, Math.floor(mob.hp! * Math.max(0, mob.regenPercent!) / 100)) / mob.regenCycle!
       : 0;
     const netDamagePerSecond = damagePerSecond - regenPerSecond;
     const estimatedKillSeconds = netDamagePerSecond > 0
