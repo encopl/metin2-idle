@@ -1,4 +1,5 @@
 import type { InventoryEntry } from '../database/db';
+import { addInventoryUnitSafely } from './inventory';
 
 export type RefineDropSource = 'mob' | 'metin' | 'boss';
 export type RefineScrollDropKind = 'chukbok' | 'hyuniron-china' | 'yongsin' | 'musin' | 'yagong' | 'memo' | 'blue-dragon';
@@ -61,11 +62,13 @@ export function rollRefineScrollDrop(
   const item = kind === 'memo' && scaledSelection - selectedIndex >= 0.5
     ? { id: 'proto:70028', name: 'Notatka Mędrca', vnum: 70028 }
     : baseItem;
-  const next = inventory.map(entry => ({ ...entry }));
-  const existing = item.vnum
-    ? next.find(entry => entry.vnum === item.vnum && (entry.refineLevel ?? 0) === 0)
-    : next.find(entry => entry.id === item.id);
-  if (existing) existing.quantity += 1;
-  else next.push({ id: item.id, name: item.name, quantity: 1, source: item.vnum ? 'server-proto' : 'game-balance', ...(item.vnum ? { vnum: item.vnum } : {}) });
-  return { inventory: next, dropped: [{ id: item.id, name: item.name, quantity: 1, source: item.vnum ? 'server-proto' : 'game-balance', ...(item.vnum ? { vnum: item.vnum } : {}) }] };
+  const source = item.vnum ? 'server-proto' : 'game-balance';
+  const next = addInventoryUnitSafely(inventory, {
+    id: '',
+    name: item.name,
+    quantity: 1,
+    source,
+    ...(item.vnum ? { vnum: item.vnum } : {})
+  });
+  return { inventory: next, dropped: [{ id: item.id, name: item.name, quantity: 1, source, ...(item.vnum ? { vnum: item.vnum } : {}) }] };
 }
