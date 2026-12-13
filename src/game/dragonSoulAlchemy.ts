@@ -175,22 +175,28 @@ function refineDragonSoul(
   const output = dragonSoulStoneForVnum(nextVnum(selected, outcome));
   if (!output) return { inventory, result: null, yang, reason: 'missing', rule };
   let remaining = rule.needCount;
-  let selectedProcessed = false;
-  const consumed = inventory.flatMap(item => {
+  const consumedByIndex = new Map<number, number>();
+  const consumeMaterial = (item: InventoryEntry, index: number) => {
     const candidate = dragonSoulStoneForVnum(item.vnum);
-    // The chosen stone is always the refinement target and must be consumed
-    // before any other matching materials, regardless of inventory order.
     const isSelected = item.id === entryId;
-    if (!isSelected && !selectedProcessed) return [item];
-    if (isSelected) selectedProcessed = true;
     // Invalid legacy stacks are never counted or consumed as refinement materials.
     const validMaterial = isSelected || (
       (item.refineLevel ?? 0) === 0 &&
       !item.dragonSoulAdditionalApplies?.length
     );
-    if (!candidate || !validMaterial || !Number.isSafeInteger(item.quantity) || item.quantity <= 0 || !match(candidate, selected) || remaining <= 0) return [item];
+    if (!candidate || !validMaterial || !Number.isSafeInteger(item.quantity) || item.quantity <= 0 || !match(candidate, selected) || remaining <= 0) return;
     const used = Math.min(item.quantity, remaining);
+    consumedByIndex.set(index, used);
     remaining -= used;
+  };
+  // Consume the chosen target first, then draw the remaining materials from
+  // the rest of the inventory. This must not depend on the target's position.
+  consumeMaterial(entry, inventory.indexOf(entry));
+  inventory.forEach((item, index) => {
+    if (item.id !== entryId) consumeMaterial(item, index);
+  });
+  const consumed = inventory.flatMap((item, index) => {
+    const used = consumedByIndex.get(index) ?? 0;
     return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
   });
   return {
