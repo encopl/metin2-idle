@@ -42,7 +42,6 @@ export function addInventoryItem(inventory: InventoryEntry[], item: InventoryEnt
   });
 }
 
-
 /**
  * Adds exactly one refined item. Existing malformed/full/modified stacks are
  * preserved and never receive the new unit.
@@ -70,7 +69,9 @@ export function addInventoryUnitSafely(inventory: InventoryEntry[], item: Invent
   if (!Number.isSafeInteger(level) || level < 0 || level > 9) {
     throw new RangeError('Inventory refinement level must be between 0 and 9.');
   }
-  const canMerge = item.expiresAt === undefined && !item.dragonSoulAdditionalApplies?.length;
+  // Without a stable proto VNUM, two similarly named entries are not proven
+  // identical. Keep each reward separate rather than risking item loss.
+  const canMerge = item.vnum !== undefined && item.expiresAt === undefined && !item.dragonSoulAdditionalApplies?.length;
   const existing = canMerge ? inventory.find(entry =>
     entry.vnum === item.vnum &&
     entry.name === item.name &&
