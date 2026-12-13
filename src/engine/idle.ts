@@ -349,28 +349,9 @@ export function rankHuntTargets(
       remainingAttackSlotsPerSecond -= castRate;
       remainingManaPerSecond -= castRate * entry.candidate.manaCostWiki;
     }
-    const healSkill = skillsForSpecialization(character.specializationId).find(candidate => {
-      if (candidate.role !== 'heal' || candidate.cooldownSeconds === null) return false;
-      const progress = skillProgressFor(character, candidate);
-      return progress.basicPoints > 0 && candidate.manaCostWiki > 0 &&
-        character.maxMp + bonuses.maxMp >= candidate.manaCostWiki;
-    });
-    let healingPerSecond = 0;
-    if (healSkill) {
-      const progress = skillProgressFor(character, healSkill);
-      const healAmount = Math.max(20, (character.magicAttack + bonuses.magicAttack) * 3 + progress.basicPoints * 5);
-      const healCastRate = Math.min(
-        1 / Math.max(1, healSkill.cooldownSeconds!),
-        remainingManaPerSecond / healSkill.manaCostWiki,
-        remainingAttackSlotsPerSecond
-      );
-      const effectiveHealCastRate = Math.max(0, healCastRate);
-      healingPerSecond = healAmount * effectiveHealCastRate;
-      remainingAttackSlotsPerSecond = Math.max(0, remainingAttackSlotsPerSecond - effectiveHealCastRate);
-      remainingManaPerSecond = Math.max(0, remainingManaPerSecond - effectiveHealCastRate * healSkill.manaCostWiki);
-    }
-    // Healing casts consume the same action slots and MP budget as attack skills.
-    const damagePerSecond = raceAdjustedDamage * remainingAttackSlotsPerSecond + skillDamagePerSecond;
+    // Healing skills are intentionally excluded until their exact runtime heal formula,
+    // target conditions and cast priority are shared with the combat simulator.
+    const healingPerSecond = 0;
     const regenPerSecond = Number.isSafeInteger(mob.regenCycle) && mob.regenCycle! > 0 &&
       Number.isSafeInteger(mob.regenPercent)
       // Runtime regeneration restores at least 1 HP per cycle, even at 0%.
@@ -396,13 +377,9 @@ export function rankHuntTargets(
       battleType === 'RANGE' ? bonuses.dodge : bonuses.blockChance));
     const successfulIncomingPerSecond = incomingPerHit * (1 - avoidanceChance / 100) / IDLE_BALANCE.enemyAttackEvery;
     const netIncomingPerSecond = successfulIncomingPerSecond - healingPerSecond;
-    const healThresholdHp = effectiveMaxHp * 0.8;
-    const timeToHealingThreshold = successfulIncomingPerSecond > 0
-      ? Math.max(0, playerHp - healThresholdHp) / successfulIncomingPerSecond
-      : 0;
-    const estimatedSurvivalSeconds = netIncomingPerSecond <= 0
-      ? Number.MAX_SAFE_INTEGER
-      : timeToHealingThreshold + Math.min(playerHp, healThresholdHp) / netIncomingPerSecond;
+    const estimatedSurvivalSeconds = netIncomingPerSecond > 0
+      ? playerHp / netIncomingPerSecond
+      : Number.MAX_SAFE_INTEGER;
     // Runtime reflect is a flat percentage of the damage actually received from melee hits.
     const reflectedPerHit = battleType === 'MELEE'
       ? Math.floor(incomingPerHit * bonuses.reflectMeleePercent / 100)
