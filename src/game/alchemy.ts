@@ -135,7 +135,7 @@ export function activeDragonSoulBonuses(save: AlchemySave | undefined, inventory
     const definition = definitions.get(type as DragonSoulType);
     if (!stone || !definition || stone.type !== type) return sum;
     const value = dragonSoulBonusValue(definition.value, stone.grade);
-    sum.resistances[definition.resistance] += dragonSoulBonusValue(10, stone.grade);
+    if (stone.grade >= 3) sum.resistances[definition.resistance] += dragonSoulBonusValue(10, stone.grade);
     if (definition.apply === 'INT') sum.int += value;
     if (definition.apply === 'STR') sum.str += value;
     if (definition.apply === 'DEX') sum.dex += value;
