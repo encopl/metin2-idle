@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acceptStoryQuest, currentStoryQuest, emptyStoryQuestSave, recordStoryQuestKill, STORY_QUESTS } from './storyQuests';
+import { acceptStoryQuest, chooseStoryDecision, currentStoryQuest, emptyStoryQuestSave, endingForDecision, recordStoryQuestKill, STORY_QUESTS } from './storyQuests';
 
 describe('long-form story quest chain', () => {
   it('ships a substantial six-chapter story with thirty authored quests', () => {
@@ -97,8 +97,7 @@ describe('long-form story quest chain', () => {
     expect(currentStoryQuest(chosen, 20)?.id).toBe('chronicles-16');
   });
 
-  it('shows a different epilogue for each moral decision', async () => {
-    const { endingForDecision } = await import('./storyQuests');
+  it('shows a different epilogue for each moral decision', () => {
     expect(endingForDecision('reveal')).not.toBe(endingForDecision('protect'));
     expect(endingForDecision('protect')).not.toBe(endingForDecision('unite'));
     expect(endingForDecision('unite')).toContain('niezależny zakon');
