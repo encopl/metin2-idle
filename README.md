@@ -143,8 +143,8 @@ The current checked-in Metin2DB data is a four-record verified sample only. See 
 
 - `public/data/proto_items.json`: 5 743 przedmioty z `item_proto`, z nazwami PL dopasowanymi po VNUM.
 - `public/data/proto_mobs.json`: 1 334 potwory z `mob_proto`, z nazwami PL dopasowanymi po VNUM.
-- `public/data/drop_tables.json`: 578 grup dropu/kill-drop, 4 419 wpisów, 349 unikalnych VNUM-ów potworów.
-- Bestiariusz pokazuje przedmioty z tabel dropu i surową wartość `chanceRaw`; nie opisuje jej jako procentu, dopóki formuła serwera nie zostanie zweryfikowana.
+- `public/data/drop_tables.json`: 578 grup i 4 342 wpisy; plik zachowuje również rekordy archiwalne i niekompletne.
+- Bestiariusz pokazuje przedmioty z tabel dropu i surową wartość `chanceRaw`; nie opisuje jej jako uniwersalnego procentu. Silnik obsługuje rozpoznane grupy `drop`, `kill` i `limit` według neutralnych formuł opisanych w `docs/drop-mechanics-tmp4.md`.
 - W Bestiariuszu można wybrać zwykłego potwora jako cel polowania. Auto walka wykorzystuje jego HP, średni zakres DMG, DEF, EXP i średnią nagrodę Yang; wybrany cel jest zapisywany w postaci i działa przy rozliczaniu offline.
 - Bossowie/King nie są dostępni jako zwykłe cele polowania; pozostają w oddzielnym module bossów.
 - Źródło: `giosoares101/metin2-server`, pliki TMP4 z 2023-08-05. To nie jest oficjalny dump Gameforge PL. Przed publiczną dystrybucją należy zweryfikować licencje i prawa do danych.
@@ -161,7 +161,7 @@ The current checked-in Metin2DB data is a four-record verified sample only. See 
 
 ## Audyt mechaniki dropu TMP4
 
-W `docs/drop-mechanics-tmp4.md` opisano semantykę `Type=drop` i `Type=kill` potwierdzoną w kodzie serwera TMP4. Wartości `chanceRaw` nie są uniwersalnymi procentami. Drop pozostaje wyłączony w silniku do czasu pozyskania wszystkich modyfikatorów i tabel potrzebnych do odtworzenia testu serwera. Dane TMP4 nie są oficjalną bazą Gameforge PL.
+W `docs/drop-mechanics-tmp4.md` opisano semantykę `Type=drop`, `Type=kill` i `Type=limit` potwierdzoną w kodzie TMP4. Silnik wykonuje te trzy typy w neutralnym modelu bez modyfikatorów premium, eventów i tabel różnicy poziomów; nie jest to pełna emulacja serwera. Wpisy z nieznanym typem lub bez dopasowania VNUM pozostają nieaktywne. Dane TMP4 nie są oficjalną bazą Gameforge PL.
 
 
 ## Audyt ulepszania przedmiotów TMP4
