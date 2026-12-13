@@ -30,5 +30,9 @@ A rare custom reward, `Błogosławieństwo Łowcy (7 dni)`, grants:
 
 This is a custom Idle timed effect, not a claim about a standard TMP4 costume. The visual weapon overlay/costume/hair appearance layer is not yet implemented.
 
-## Alchemy
-The imported item snapshot contains no Dragon Stone/alchemy item family; it currently only includes `Sakiewka Alchemika` (VNUM 27998). Therefore, alchemy stones are not awarded or simulated yet. Add the alchemy system only after its stone grades, classes, purity/levels, bonuses, upgrade paths and verified item identities are available.
+## Dragon Soul alchemy (current Idle rules)
+- Ordinary mobs can drop a Dragon Soul fragment (VNUM 30270) at the custom 3% Idle rate. There is no daily cap and no minimum character level.
+- Every 10 fragments are converted automatically into one raw Cor Draconis (VNUM 50255), including during expedition rewards. Partial fragments remain in inventory.
+- Boss victories guarantee one boss Cor Draconis. Opening it awards one random Dragon Soul type at refined-or-better class: 60% refined, 30% rare, 9% antique, 1% legendary.
+- Raw Cor Draconis yields one random raw stone from the six Dragon Soul types. Equipped stones remain active permanently; they do not expire.
+- Fragment, Cor and stone inventory entries are not subject to timed expiry. Unrelated inventory items must remain untouched when fragments are converted or Cor is opened.
