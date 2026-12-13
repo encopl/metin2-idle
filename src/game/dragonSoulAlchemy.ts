@@ -181,8 +181,7 @@ function refineDragonSoul(
     const isSelected = item.id === entryId;
     const validMaterial = isSelected || (
       (item.refineLevel ?? 0) === 0 &&
-      !item.dragonSoulAdditionalApplies?.length &&
-      (item.expiresAt === undefined || (Number.isFinite(item.expiresAt) && item.expiresAt > now))
+      !item.dragonSoulAdditionalApplies?.length
     );
     if (!candidate || !validMaterial || !Number.isSafeInteger(item.quantity) || item.quantity <= 0 || !match(candidate, selected) || remaining <= 0) return [item];
     const used = Math.min(item.quantity, remaining);
