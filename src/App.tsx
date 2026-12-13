@@ -521,7 +521,7 @@ export default function App() {
     let outcome: ReturnType<typeof combineDragonSoulStones> | null = null;
     const next = await updateCharacter(current => {
       if (Object.values(current.alchemy?.equippedStoneIds ?? {}).includes(entryId)) { outcome = { inventory: current.inventory, result: null, reason: 'equipped' }; return current; }
-      outcome = combineDragonSoulStones(current.inventory, entryId);
+      outcome = combineDragonSoulStones(current.inventory, entryId, Object.values(current.alchemy?.equippedStoneIds ?? {}).filter((id): id is string => Boolean(id)));
       return outcome.result ? { ...current, inventory: outcome.inventory } : current;
     });
     if (next) setCharacter(next);
