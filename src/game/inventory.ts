@@ -73,7 +73,11 @@ export function addInventoryItem(
  * Adds exactly one refined item. Existing malformed/full/modified stacks are
  * preserved and never receive the new unit.
  */
-export function addInventoryUnitSafely(inventory: InventoryEntry[], item: InventoryEntry): InventoryEntry[] {
+export function addInventoryUnitSafely(
+  inventory: InventoryEntry[],
+  item: InventoryEntry,
+  options: { stackable?: boolean } = {}
+): InventoryEntry[] {
   if (!Number.isSafeInteger(item.quantity) || item.quantity <= 0) {
     throw new RangeError('Inventory quantity must be a positive safe integer.');
   }
@@ -95,6 +99,11 @@ export function addInventoryUnitSafely(inventory: InventoryEntry[], item: Invent
   const level = item.refineLevel ?? 0;
   if (!Number.isSafeInteger(level) || level < 0 || level > 9) {
     throw new RangeError('Inventory refinement level must be between 0 and 9.');
+  }
+  // Equipment/refined results are unique units even when their proto VNUM matches.
+  // Never merge them into an existing stack.
+  if (options.stackable === false) {
+    return [...inventory, { ...item, id: crypto.randomUUID(), quantity: 1, refineLevel: level }];
   }
   // Without a stable proto VNUM, two similarly named entries are not proven
   // identical. Keep each reward separate rather than risking item loss.
