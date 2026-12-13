@@ -625,13 +625,13 @@ export default function App() {
       const result = claimAchievementRewardSave(current.achievements, achievementId, current.classId, choiceId);
       if (!result) return current;
       claimed = true;
-      const rewarded = grantExp(current, result.achievement.rewardExp, at);
+      const rewarded = result.grantBaseReward ? grantExp(current, result.achievement.rewardExp, at) : current;
       const inventory = result.rewardItems.reduce((items,item)=>addInventoryItem(items,{
         id: crypto.randomUUID(), name: item.name, quantity: item.quantity, source: 'server-proto', vnum: item.vnum
       }), rewarded.inventory);
       return {
         ...rewarded,
-        yang: addYangReward(rewarded.yang, result.achievement.rewardYang),
+        yang: result.grantBaseReward ? addYangReward(rewarded.yang, result.achievement.rewardYang) : rewarded.yang,
         inventory,
         achievements: result.save,
         lastSimulatedAt: at
@@ -654,23 +654,23 @@ export default function App() {
       const result = claimAllAchievementRewardsSave(current.achievements);
       if (!result) return current;
       claimedCount = result.achievements.length;
-      totalExp = result.achievements.reduce((sum,row)=>sum+row.rewardExp,0);
-      totalYang = result.achievements.reduce((sum,row)=>sum+row.rewardYang,0);
+      totalExp = result.baseRewardAchievements.reduce((sum,row)=>sum+row.rewardExp,0);
+      totalYang = result.baseRewardAchievements.reduce((sum,row)=>sum+row.rewardYang,0);
       itemCount = result.rewardItems.reduce((sum,item)=>sum+item.quantity,0);
-      const rewarded = grantExp(current, totalExp, at);
+      const rewarded = totalExp > 0 ? grantExp(current, totalExp, at) : current;
       const inventory = result.rewardItems.reduce((items,item)=>addInventoryItem(items,{
         id: crypto.randomUUID(), name: item.name, quantity: item.quantity, source: 'server-proto', vnum: item.vnum
       }), rewarded.inventory);
       return {
         ...rewarded,
-        yang: addYangReward(rewarded.yang, totalYang),
+        yang: totalYang > 0 ? addYangReward(rewarded.yang, totalYang) : rewarded.yang,
         inventory,
         achievements: result.save,
         lastSimulatedAt: at
       };
     });
     if (next) setCharacter(next);
-    if (claimedCount) setMessage(`Odebrano ${claimedCount} nagród: +${fmt(totalExp)} EXP, +${fmt(totalYang)} Yang i ${itemCount} przedmiotów. Wybory broni odbierz osobno.`);
+    if (claimedCount) setMessage(`Odebrano ${claimedCount} zestawów nagród: +${fmt(totalExp)} EXP, +${fmt(totalYang)} Yang i ${itemCount} przedmiotów. Wybory broni odbierz osobno.`);
   }
     async function acceptSideQuestFromJournal(questId: string) {
     if (!character) return;
@@ -1117,10 +1117,11 @@ export default function App() {
             const save = character.achievements ?? emptyAchievementSave();
             const unlocked = new Set(save.unlockedIds);
             const claimed = new Set(save.claimedIds ?? []);
+            const claimedItems = new Set(save.claimedItemIds ?? []);
             const categories = ['Walka','Postęp','Odkrywanie','Łowca'] as const;
             return <>
               <div className="stat-grid"><div><small>ODKRYTE</small><strong>{save.unlockedIds.length}/{ACHIEVEMENTS.length}</strong></div><div><small>DO ODKRYCIA</small><strong>{ACHIEVEMENTS.length-save.unlockedIds.length}</strong></div><div><small>NAGRODY</small><strong>{fmt(ACHIEVEMENTS.filter(row=>claimed.has(row.id)).reduce((sum,row)=>sum+row.rewardYang,0))} Yang</strong></div></div>
-              {ACHIEVEMENTS.some(row=>unlocked.has(row.id)&&!claimed.has(row.id)&&!row.weaponChoice) ? <button className="primary-button achievement-claim-all" onClick={()=>void claimAllAchievementRewards()}>Odbierz wszystkie dostępne nagrody</button> : null}
+              {ACHIEVEMENTS.some(row=>unlocked.has(row.id)&&(!claimed.has(row.id)||!claimedItems.has(row.id))&&!row.weaponChoice) ? <button className="primary-button achievement-claim-all" onClick={()=>void claimAllAchievementRewards()}>Odbierz wszystkie dostępne nagrody</button> : null}
               {categories.map(category => {
                 const rows = ACHIEVEMENTS.filter(row=>row.category===category);
                 return <div className="achievement-category" key={category}>
@@ -1132,7 +1133,7 @@ export default function App() {
                       const target = row.rule.value;
                       return <div className={`achievement-card ${done?'is-unlocked':''}`} key={row.id}>
                         <div className="achievement-icon">{done?'🏆':row.secret?'❔':'◇'}</div>
-                        <div className="achievement-copy"><strong>{row.secret && !done ? 'Sekretne osiągnięcie' : row.title}</strong><p>{row.secret && !done ? 'Odkryj ukryty epilog jednej z głównych decyzji.' : row.description}</p><small>{done?(claimed.has(row.id)?'NAGRODA ODEBRANA':'ODKRYTO'): `${fmt(Math.min(progress,target))} / ${fmt(target)}`} · nagroda: +{fmt(row.rewardExp)} EXP · +{fmt(row.rewardYang)} Yang</small>{row.rewardItems?.length ? <small className="achievement-item-preview">Przedmioty: {row.rewardItems.map(item=>`${item.name} ×${item.quantity}`).join(', ')}</small> : null}{row.weaponChoice ? <small className="achievement-item-preview">Broń do wyboru: {achievementWeaponChoices(row.id,character.classId).map(option=>option.name).join(' lub ')}</small> : null}{!done ? <div className="mini-track"><i style={{width:`${Math.min(100,progress/target*100)}%`}} /></div> : !claimed.has(row.id) ? row.weaponChoice ? <div className="achievement-choice-list">{achievementWeaponChoices(row.id,character.classId).map(option=><button className="primary-button achievement-claim" key={option.id} onClick={()=>void claimAchievementReward(row.id,option.id)}>Wybierz: {option.name}</button>)}</div> : <button className="primary-button achievement-claim" onClick={()=>void claimAchievementReward(row.id)}>Odbierz nagrodę</button> : null}</div>
+                        <div className="achievement-copy"><strong>{row.secret && !done ? 'Sekretne osiągnięcie' : row.title}</strong><p>{row.secret && !done ? 'Odkryj ukryty epilog jednej z głównych decyzji.' : row.description}</p><small>{done?(claimed.has(row.id)&&claimedItems.has(row.id)?'NAGRODA ODEBRANA':claimed.has(row.id)?'PRZEDMIOTY DO ODBIORU':'ODKRYTO'): `${fmt(Math.min(progress,target))} / ${fmt(target)}`} · nagroda: +{fmt(row.rewardExp)} EXP · +{fmt(row.rewardYang)} Yang</small>{row.rewardItems?.length ? <small className="achievement-item-preview">Przedmioty: {row.rewardItems.map(item=>`${item.name} ×${item.quantity}`).join(', ')}</small> : null}{row.weaponChoice ? <small className="achievement-item-preview">Broń do wyboru: {achievementWeaponChoices(row.id,character.classId).map(option=>option.name).join(' lub ')}</small> : null}{!done ? <div className="mini-track"><i style={{width:`${Math.min(100,progress/target*100)}%`}} /></div> : (!claimed.has(row.id)||!claimedItems.has(row.id)) ? row.weaponChoice ? <div className="achievement-choice-list">{achievementWeaponChoices(row.id,character.classId).map(option=><button className="primary-button achievement-claim" key={option.id} onClick={()=>void claimAchievementReward(row.id,option.id)}>Wybierz: {option.name}</button>)}</div> : <button className="primary-button achievement-claim" onClick={()=>void claimAchievementReward(row.id)}>Odbierz nagrodę</button> : null}</div>
                       </div>;
                     })}
                   </div>
