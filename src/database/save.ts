@@ -298,7 +298,7 @@ function readMobDrops(value: unknown): NonNullable<MobCombatTarget['drops']> {
         typeof entry.chanceRaw === 'number' && Number.isFinite(entry.chanceRaw) &&
         entry.chanceRaw >= 0 && entry.chanceRaw <= Number.MAX_SAFE_INTEGER &&
         (entry.itemName === null || typeof entry.itemName === 'string') &&
-        (entry.extraRaw === undefined || (Array.isArray(entry.extraRaw) && entry.extraRaw.every(value => Number.isSafeInteger(value))));
+        (entry.extraRaw === undefined || (Array.isArray(entry.extraRaw) && entry.extraRaw.every(value => Number.isSafeInteger(value)))));
     }).map(entry => ({
       itemVnum: entry.itemVnum as number,
       itemName: typeof entry.itemName === 'string' ? entry.itemName : null,
