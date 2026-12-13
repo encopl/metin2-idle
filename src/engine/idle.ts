@@ -161,12 +161,15 @@ export function addYangReward(currentYang: number, rewardYang: number): number {
   return addSafeIntegerCount(currentYang, rewardYang);
 }
 export function equipmentBonuses(c: CharacterSave) {
-  const result = { attack: 0, defense: 0, maxHp: 0, maxMp: 0, magicAttack: 0, magicDefense: 0, dodge: 0, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0 };
+  const result = { attack: 0, defense: 0, maxHp: 0, maxHpPercent: 0, maxMp: 0, maxMpPercent: 0, magicAttack: 0, magicDefense: 0, dodge: 0, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0 };
   const statAdds = { vit: 0, int: 0, str: 0, dex: 0 };
   for (const item of Object.values(c.equipment ?? {})) {
     if (!item) continue;
     for (const apply of item.applies ?? []) {
       if (apply.type === 'APPLY_MAX_HP') result.maxHp += apply.value;
+      if (apply.type === 'APPLY_MAX_HP_PCT' && Number.isFinite(apply.value)) result.maxHpPercent += Math.max(0, apply.value);
+      if (apply.type === 'APPLY_MAX_SP') result.maxMp += apply.value;
+      if (apply.type === 'APPLY_MAX_SP_PCT' && Number.isFinite(apply.value)) result.maxMpPercent += Math.max(0, apply.value);
       if (apply.type === 'APPLY_ATT_GRADE_BONUS' || apply.type === 'APPLY_ATT_GRADE') result.attack += apply.value;
       if (apply.type === 'APPLY_DEF_GRADE_BONUS' || apply.type === 'APPLY_DEF_GRADE') result.defense += apply.value;
       if (apply.type === 'APPLY_CON') statAdds.vit += apply.value;
@@ -227,10 +230,10 @@ export function characterBonuses(c: CharacterSave, at = Date.now()) {
   const defense = gear.defense + spec.defense + status.defense + passive.defense + biologist.defense + (alchemyStatus.defense - status.defense) + (additional.DEF_BONUS ?? 0);
   const maxHpBase = gear.maxHp + spec.maxHp + status.maxHp + passive.maxHp + timedHp + biologist.maxHp + alchemy.maxHp + (alchemyStatus.maxHp - status.maxHp);
   const maxHpFlat = Math.max(0, additional.MAX_HP ?? 0);
-  const maxHp = maxHpBase + maxHpFlat + Math.floor((maxHpBase + maxHpFlat) * Math.max(0, additional.MAX_HP_PCT ?? 0) / 100);
+  const maxHp = maxHpBase + maxHpFlat + Math.floor((maxHpBase + maxHpFlat) * (Math.max(0, additional.MAX_HP_PCT ?? 0) + gear.maxHpPercent) / 100);
   const maxMpBase = gear.maxMp + status.maxMp + biologist.maxMp + alchemy.maxMp + (alchemyStatus.maxMp - status.maxMp);
   const maxMpFlat = Math.max(0, additional.MAX_SP ?? 0);
-  const maxMp = maxMpBase + maxMpFlat + Math.floor((maxMpBase + maxMpFlat) * Math.max(0, additional.MAX_SP_PCT ?? 0) / 100);
+  const maxMp = maxMpBase + maxMpFlat + Math.floor((maxMpBase + maxMpFlat) * (Math.max(0, additional.MAX_SP_PCT ?? 0) + gear.maxMpPercent) / 100);
   return { attack, defense, maxHp, maxMp, magicAttack: gear.magicAttack + status.magicAttack + (alchemyStatus.magicAttack - status.magicAttack) + (additional.MAGIC_ATT_GRADE ?? 0), magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense + (alchemyStatus.magicDefense - status.magicDefense) + (additional.MAGIC_DEF_GRADE ?? 0), skillDamageBonusPercent: Math.max(0, additional.SKILL_DAMAGE_BONUS ?? 0), normalHitDamageBonusPercent: Math.max(0, additional.NORMAL_HIT_DAMAGE_BONUS ?? 0), normalHitDefendBonusPercent: Math.max(0, additional.NORMAL_HIT_DEFEND_BONUS ?? 0), resistCriticalChance: Math.max(0, additional.RESIST_CRITICAL ?? 0), resistPenetrateChance: Math.max(0, additional.RESIST_PENETRATE ?? 0), reflectMeleePercent: Math.max(0, additional.REFLECT_MELEE ?? 0), dodge: gear.dodge + status.dodge + alchemy.dodge, blockChance: gear.blockChance + alchemy.blockChance, stunChance: gear.stunChance, penetrateChance: gear.penetrateChance, criticalChance: gear.criticalChance, moveSpeedPercent: biologist.moveSpeedPercent ?? 0, attackSpeedPercent: biologist.attackSpeedPercent ?? 0, monsterDamageReductionPercent: Math.max(0, Math.min(90, biologist.monsterDamageReductionPercent ?? 0)), playerDamageReductionPercent: biologist.playerDamageReductionPercent ?? 0, playerDamageBonusPercent: biologist.playerDamageBonusPercent ?? 0 };
 }
 
