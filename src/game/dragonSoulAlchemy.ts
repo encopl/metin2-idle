@@ -296,8 +296,7 @@ export function refineDragonSoulStep(
   entryId: string,
   yang: number,
   random = Math.random,
-  protectedEntryIds: readonly string[] = [],
-  now = Date.now()
+  protectedEntryIds: readonly string[] = []
 ): DragonSoulRefineResult {
   const selected = dragonSoulStoneForVnum(inventory.find(item => item.id === entryId)?.vnum);
   if (!selected) return { inventory, result: null, yang, reason: 'missing' };
@@ -307,7 +306,6 @@ export function refineDragonSoulStep(
     inventory, entryId, yang, protectedEntryIds, rule,
     (candidate, stone) => candidate.type === stone.type && candidate.grade === stone.grade && candidate.step === stone.step,
     (stone, step) => DRAGON_SOUL_TYPES.find(type => type.id === stone.type)!.baseVnum + stone.grade * 1_000 + step * 100 + stone.strength * 10 + stone.variant,
-    random,
-    now
+    random
   );
 }
