@@ -1,6 +1,7 @@
 import type { BattleEvent, CharacterSave, ExpeditionSave, InventoryEntry, MobCombatTarget, MobDropEntry, MobDropGroup } from '../database/db';
 import { specializationBonuses } from '../game/specializationRules';
 import { dragonSoulStoneForVnum } from '../game/dragonSoulAlchemy';
+import { recordHuntQuestKill } from '../game/huntQuests';
 import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { statusBonuses, statusPointsForLevel } from '../game/status';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
@@ -629,6 +630,15 @@ function resolveMobDefeat(
     if (scrollLoot.dropped.length) {
       c.battleLog = addLog(c.battleLog, `📜 Zdobyto: ${scrollLoot.dropped[0].name} ×1.`, 'loot', at);
     }
+  }
+  const huntResult = recordHuntQuestKill(c.huntQuests, c.targetMob?.id ?? -1);
+  c.huntQuests = huntResult.save;
+  if (huntResult.completed) {
+    c = grantExp(c, huntResult.completed.rewardExp, at);
+    c.yang = addYangReward(c.yang, huntResult.completed.rewardYang);
+    c.battleLog = addLog(c.battleLog,
+      `📜 Ukończono zlecenie „Polowanie: ${huntResult.completed.mobName}”: +${huntResult.completed.rewardExp} EXP i +${huntResult.completed.rewardYang} Yang.`,
+      'reward', at);
   }
   state.enemyHp = enemyFor(c.level, c.targetMob).hp;
   state.enemyClock = 0;
