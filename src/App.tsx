@@ -628,7 +628,8 @@ export default function App() {
       const rewarded = result.grantBaseReward ? grantExp(current, result.achievement.rewardExp, at) : current;
       const inventory = result.rewardItems.reduce((items,item)=> {
         const protoItem = protoItems.find(proto => proto.id === item.vnum);
-        const stackable = Boolean(protoItem) && !protoItem.antiFlag.split('|').map(flag => flag.trim()).includes('ANTI_STACK');
+        const antiFlags = (protoItem?.antiFlag ?? '').split('|').map(flag => flag.trim());
+        const stackable = Boolean(protoItem) && !antiFlags.includes('ANTI_STACK');
         return addInventoryItem(items, {
           id: crypto.randomUUID(), name: item.name, quantity: item.quantity, source: 'server-proto', vnum: item.vnum
         }, { stackable });
@@ -664,7 +665,8 @@ export default function App() {
       const rewarded = totalExp > 0 ? grantExp(current, totalExp, at) : current;
       const inventory = result.rewardItems.reduce((items,item)=> {
         const protoItem = protoItems.find(proto => proto.id === item.vnum);
-        const stackable = Boolean(protoItem) && !protoItem.antiFlag.split('|').map(flag => flag.trim()).includes('ANTI_STACK');
+        const antiFlags = (protoItem?.antiFlag ?? '').split('|').map(flag => flag.trim());
+        const stackable = Boolean(protoItem) && !antiFlags.includes('ANTI_STACK');
         return addInventoryItem(items, {
           id: crypto.randomUUID(), name: item.name, quantity: item.quantity, source: 'server-proto', vnum: item.vnum
         }, { stackable });
