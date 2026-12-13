@@ -49,7 +49,9 @@ export function attemptScrollRefinement(input: {
   const nextProto = protoItems.find(item => item.id === proto.refine);
   if (!nextProto) return { ok: false, reason: 'Brak docelowego VNUM w item_proto.' };
   const level = target.refineLevel ?? 0;
-  const lowerProto = protoItems.find(item => item.refine === proto.id) ?? null;
+  // Downgrade musi pozostać w tej samej rodzinie ulepszania; różne typy/sety
+  // mogą wskazywać ten sam wynik w niestandardowych prototypach.
+  const lowerProto = protoItems.find(item => item.refine === proto.id && item.refineSet === proto.refineSet && item.type === proto.type) ?? null;
   const memoRequiredLevel = typeof scrollProto.values?.[1] === 'number' ? scrollProto.values[1] as number : undefined;
   const rule = resolveRefineScrollRule(kind, {
     refineLevel: level,
