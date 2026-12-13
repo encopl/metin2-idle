@@ -962,7 +962,8 @@ describe('silnik walki i nagród', () => {
     const result = simulate(character({ level: 1, inventory: fragments }), 0, now);
     expect(result.inventory.filter(item => item.vnum === 30270)).toHaveLength(1);
     expect(result.inventory.find(item => item.vnum === 30270)?.quantity).toBe(5);
-    expect(result.inventory.filter(item => item.vnum === 50255)).toHaveLength(2);
+    expect(result.inventory.filter(item => item.vnum === 50255)).toHaveLength(1);
+    expect(result.inventory.find(item => item.vnum === 50255)?.quantity).toBe(2);
     expect(result.battleLog.some(event => event.text.includes('automatycznie utworzono 2 Cor Draconis'))).toBe(true);
   });
 
@@ -1204,7 +1205,7 @@ describe('walki z bossami', () => {
     const timedBuff = { id: 'temporary-hp', name: 'Tymczasowe PŻ', expiresAt: 2_500, maxHp: 100, monsterDamagePercent: 0 };
     const mobFighter = character({ hp: 1_250, maxHp: 1_000, autoCombat: false, timedExpeditionBuffs: [timedBuff] });
     const mobResult = simulate(mobFighter, 3, now);
-    const expectedMaxHp = 1_000 + characterBonuses(character(), 3_000).maxHp;
+    const expectedMaxHp = mobFighter.maxHp + characterBonuses(mobFighter, 3_000).maxHp;
     expect(mobResult.hp).toBe(expectedMaxHp);
 
     const targetBoss: BossRecord = {
