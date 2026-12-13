@@ -158,8 +158,10 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
       requiredText(raw.expedition.id) && requiredText(raw.expedition.name) &&
       typeof raw.expedition.startedAt === 'number' && Number.isFinite(raw.expedition.startedAt) &&
       typeof raw.expedition.endsAt === 'number' && Number.isFinite(raw.expedition.endsAt) &&
-      typeof raw.expedition.durationSeconds === 'number' && Number.isFinite(raw.expedition.durationSeconds)
-        ? { id: raw.expedition.id, name: raw.expedition.name, startedAt: raw.expedition.startedAt, endsAt: raw.expedition.endsAt, durationSeconds: raw.expedition.durationSeconds }
+      typeof raw.expedition.durationSeconds === 'number' && Number.isFinite(raw.expedition.durationSeconds) &&
+      (raw.expedition.kind === undefined || ['training', 'exploration', 'hunt'].includes(String(raw.expedition.kind))) &&
+      (raw.expedition.difficulty === undefined || ['normal', 'hard', 'elite'].includes(String(raw.expedition.difficulty)))
+        ? { id: raw.expedition.id, name: raw.expedition.name, kind: raw.expedition.kind === 'exploration' || raw.expedition.kind === 'hunt' ? raw.expedition.kind : 'training', difficulty: raw.expedition.difficulty === 'hard' || raw.expedition.difficulty === 'elite' ? raw.expedition.difficulty : 'normal', startedAt: raw.expedition.startedAt, endsAt: raw.expedition.endsAt, durationSeconds: raw.expedition.durationSeconds }
         : (() => { throw new Error('Plik zawiera nieprawidłową wyprawę.'); })(),
     autoCombat: typeof raw.autoCombat === 'boolean' ? raw.autoCombat : true,
     combatState,
