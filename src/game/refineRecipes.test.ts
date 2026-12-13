@@ -32,6 +32,10 @@ describe('adapter tabeli SQL refine_proto', () => {
     expect(validateRefineRecipe({ ...sqlRow, count1: 0 })).toBe(false);
   });
 
+  it('odrzuca więcej niż pięć materiałów', () => {
+    expect(validateRefineRecipe({ refineSet: 2, successChance: 50, yangCost: 1, materials: Array.from({ length: 6 }, (_, index) => ({ vnum: index + 1, quantity: 1 })) })).toBe(false);
+  });
+
   it('odrzuca duplikaty ID receptury i raportuje indeksy odrzuconych rekordów', () => {
     const loaded = loadRefineRecipes([sqlRow, sqlRow, null]);
     expect(loaded.recipes).toHaveLength(1);
