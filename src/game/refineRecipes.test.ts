@@ -60,6 +60,12 @@ describe('rozliczanie receptury źródłowej', () => {
     expect(attemptImportedRefinement(recipe, 499, 1).ok).toBe(false);
   });
 
+  it('odrzuca ułamkowe i niebezpieczne saldo Yang przed próbą ulepszania', () => {
+    expect(attemptImportedRefinement(recipe, 499.5, 1).ok).toBe(false);
+    expect(attemptImportedRefinement(recipe, Number.MAX_SAFE_INTEGER + 1, 1).ok).toBe(false);
+    expect(attemptImportedRefinement(recipe, 500, 101).ok).toBe(false);
+  });
+
   it('zużywa materiały z wielu stosów i scala wymagania tego samego VNUM', () => {
     const inventory = [
       { id: 'a', vnum: 200, quantity: 1 },
