@@ -49,12 +49,17 @@ export function attemptScrollRefinement(input: {
       !Array.isArray(recipe.materials) || recipe.materials.length > 5) {
     return { ok: false, reason: 'Nieprawidłowe dane próby ulepszania.' };
   }
-  if (inventory.some(item => !item || typeof item.id !== 'string' || !item.id.trim() || !Number.isSafeInteger(item.quantity) || item.quantity < 0 ||
-      (item.vnum !== undefined && (!Number.isSafeInteger(item.vnum) || item.vnum <= 0)) ||
-      (item.refineLevel !== undefined && (!Number.isSafeInteger(item.refineLevel) || item.refineLevel < 0 || item.refineLevel > 9)) ||
-      (item.expiresAt !== undefined && (!Number.isSafeInteger(item.expiresAt) || item.expiresAt <= 0)) ||
-      (item.dragonSoulAdditionalApplies !== undefined && (!Array.isArray(item.dragonSoulAdditionalApplies) ||
-        !item.dragonSoulAdditionalApplies.every(apply => Boolean(apply && typeof apply.type === 'string' && Number.isFinite(apply.value)))))) {
+  if (inventory.some(item => {
+    if (!item || typeof item.id !== 'string' || !item.id.trim() ||
+        !Number.isSafeInteger(item.quantity) || item.quantity < 0) return true;
+    if (item.vnum !== undefined && (!Number.isSafeInteger(item.vnum) || item.vnum <= 0)) return true;
+    if (item.refineLevel !== undefined && (!Number.isSafeInteger(item.refineLevel) || item.refineLevel < 0 || item.refineLevel > 9)) return true;
+    if (item.expiresAt !== undefined && (!Number.isSafeInteger(item.expiresAt) || item.expiresAt <= 0)) return true;
+    if (item.dragonSoulAdditionalApplies !== undefined &&
+        (!Array.isArray(item.dragonSoulAdditionalApplies) ||
+         !item.dragonSoulAdditionalApplies.every(apply => Boolean(apply && typeof apply.type === 'string' && Number.isFinite(apply.value))))) return true;
+    return false;
+  })) {
     return { ok: false, reason: 'Ekwipunek zawiera nieprawidłową ilość, identyfikator lub poziom ulepszenia.' };
   }
   if (new Set(inventory.map(item => item.id)).size !== inventory.length) {
