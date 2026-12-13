@@ -81,12 +81,16 @@ describe('Dragon Soul alchemy', () => {
 
   it('automatically converts every ten unexpired fragments into raw Cor', () => {
     const now = 9000;
-    const inventory: InventoryEntry[] = [{ id: 'fragments', name: 'Odłamek Smocz. Kamienia', quantity: 25, source: 'server-proto', vnum: DRAGON_SOUL_FRAGMENT_VNUM, expiresAt: now + 60_000 }];
+    const inventory: InventoryEntry[] = [
+      { id: 'fragments', name: 'Odłamek Smocz. Kamienia', quantity: 25, source: 'server-proto', vnum: DRAGON_SOUL_FRAGMENT_VNUM, expiresAt: now + 60_000 },
+      { id: 'old-stone', name: 'Smoczy Diament', quantity: 1, source: 'server-proto', vnum: 110000, expiresAt: now - 1 }
+    ];
     const result = autoConvertDragonSoulFragments(inventory, emptyAlchemySave(now), 30, now);
     expect(result.corCreated).toBe(2);
     expect(result.alchemy.dailyFragmentsExchanged).toBe(20);
     expect(result.inventory.filter(item => item.vnum === RAW_COR_DRACONIS_VNUM).reduce((sum, item) => sum + item.quantity, 0)).toBe(2);
     expect(result.inventory.find(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM)?.quantity).toBe(5);
+    expect(result.inventory.find(item => item.id === 'old-stone')).toBeDefined();
   });
 
   it('enforces level 30 and the daily fragment cap for automatic conversion', () => {
