@@ -3,6 +3,7 @@ import { addYangReward, applyDragonSoulKillRecovery, applyDragonSoulSteal, apply
 import { activeDragonSoulBonuses, BOSS_COR_DRACONIS_NAME, BOSS_COR_DRACONIS_DROP_CHANCE } from '../game/alchemy';
 import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
+import { addInventoryUnitSafely } from '../game/inventory';
 import { isUnavailableItemVnum } from '../game/itemRules';
 
 export const BOSS_MAX_ELEMENTAL_RESISTANCE = 75;
@@ -222,17 +223,12 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
     const loot = rollDropGroups(n.inventory, boss.drops ?? [], n.level);
     n.inventory = loot.inventory;
     if (Math.random() < BOSS_COR_DRACONIS_DROP_CHANCE) {
-      const existingBossCor = n.inventory.find(item =>
-        item.name === BOSS_COR_DRACONIS_NAME &&
-        item.source === 'game-balance' &&
-        item.expiresAt === undefined &&
-        !item.dragonSoulAdditionalApplies?.length &&
-        Number.isSafeInteger(item.quantity) &&
-        item.quantity > 0 &&
-        item.quantity < Number.MAX_SAFE_INTEGER
-      );
-      if (existingBossCor) existingBossCor.quantity += 1;
-      else n.inventory.push({ id: crypto.randomUUID(), name: BOSS_COR_DRACONIS_NAME, quantity: 1, source: 'game-balance' });
+      n.inventory = addInventoryUnitSafely(n.inventory, {
+        id: '',
+        name: BOSS_COR_DRACONIS_NAME,
+        quantity: 1,
+        source: 'game-balance'
+      });
       loot.dropped.push({ id: crypto.randomUUID(), name: BOSS_COR_DRACONIS_NAME, quantity: 1, source: 'game-balance' });
     }
     const scrollLoot = rollRefineScrollDrop(n.inventory, {
