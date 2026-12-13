@@ -39,6 +39,13 @@ test('mob_proto ma 1334 rekordy i wyłącznie rozpoznane flagi ras/żywiołów',
   }
 });
 
+test('mob_proto zawiera bezpieczne wartości regeneracji HP dla symulacji walki', () => {
+  for (const mob of proto.records) {
+    assert.ok(Number.isSafeInteger(mob.regenCycle) && mob.regenCycle >= 0, `Nieprawidłowy regenCycle mob VNUM ${mob.id}`);
+    assert.ok(Number.isSafeInteger(mob.regenPercent) && mob.regenPercent >= 0 && mob.regenPercent <= 100, `Nieprawidłowy regenPercent mob VNUM ${mob.id}`);
+  }
+});
+
 test('wszystkie bossy mają unikalny VNUM istniejący w mob_proto i jawne bonusy', () => {
   const mobIds = new Set(proto.records.map(mob => String(mob.id)));
   const seen = new Set();
