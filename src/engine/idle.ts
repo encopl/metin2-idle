@@ -494,19 +494,22 @@ const EXPEDITION_BONUS_ITEMS: Record<keyof typeof EXPEDITION_KINDS, { vnum?: num
     { vnum: 71094, name: 'Rada Pustelnika' },
     { vnum: 71001, name: 'Zwój Egzorcyzmu' },
     { vnum: 30006, name: 'Ząb Orka' },
-    { vnum: 30047, name: 'Księga Klątw' },\n    { name: 'Skrzynia Zwierzaka', source: 'game-balance' }
+    { vnum: 30047, name: 'Księga Klątw' },
+    { name: 'Skrzynia Zwierzaka', source: 'game-balance' }
   ],
   exploration: [
     { vnum: 30015, name: 'Pamiątka Po Demonie' },
     { vnum: 30060, name: 'Język Żaby' },
     { vnum: 30165, name: 'Konar Zelkova' },
-    { vnum: 71026, name: 'Magiczny Metal' }
+    { vnum: 71026, name: 'Magiczny Metal' },
+    { name: 'Skrzynia Zwierzaka', source: 'game-balance' }
   ],
   hunt: [
     { vnum: 71026, name: 'Magiczny Metal' },
     { vnum: 71094, name: 'Rada Pustelnika' },
     { vnum: 71001, name: 'Zwój Egzorcyzmu' },
-    { vnum: 30086, name: 'Pamiątka Po Demonie+' },\n    { name: 'Skrzynia Zwierzaka', source: 'game-balance' }
+    { vnum: 30086, name: 'Pamiątka Po Demonie+' },
+    { name: 'Skrzynia Zwierzaka', source: 'game-balance' }
   ]
 };
 
@@ -522,7 +525,14 @@ export function applyExpeditionBonusReward(c: CharacterSave, expedition: Expedit
       reward: selected.name
     };
   }
-  if (!selected.vnum) {\n    const inventory = c.inventory.map(item => ({ ...item }));\n    const existing = inventory.find(item => item.name === selected.name && !item.vnum);\n    if (existing) existing.quantity += 1;\n    else inventory.push({ id: crypto.randomUUID(), name: selected.name, quantity: 1, source: selected.source ?? 'game-balance' });\n    return { character: { ...c, inventory }, reward: selected.name };\n  }\n  const inventory = c.inventory.map(item => ({ ...item }));
+  if (!selected.vnum) {
+    const inventory = c.inventory.map(item => ({ ...item }));
+    const existing = inventory.find(item => item.name === selected.name && !item.vnum);
+    if (existing) existing.quantity += 1;
+    else inventory.push({ id: crypto.randomUUID(), name: selected.name, quantity: 1, source: selected.source ?? 'game-balance' });
+    return { character: { ...c, inventory }, reward: selected.name };
+  }
+  const inventory = c.inventory.map(item => ({ ...item }));
   const existing = inventory.find(item => item.vnum === selected.vnum && (item.refineLevel ?? 0) === 0);
   if (existing) existing.quantity += 1;
   else inventory.push({ id: crypto.randomUUID(), name: selected.name, quantity: 1, source: 'server-proto', vnum: selected.vnum });
