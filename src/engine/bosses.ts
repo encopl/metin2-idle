@@ -1,6 +1,6 @@
 import type { BossFightSave, BossRecord, CharacterSave, MobCombatTarget, MobDropEntry, MobDropGroup } from '../database/db';
 import { applyMobWeaponResistance, characterBonuses, equipmentApplyResistance, IDLE_BALANCE, metin2CombatChance, mobWeaponResistance, POISON_LEVEL_ADJUST, rollDropGroups } from './idle';
-import { skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
+import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
 import { isUnavailableItemVnum } from '../game/itemRules';
 
@@ -285,7 +285,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
       const bossMagicResistance = typeof boss.resistances?.magic === 'number' ? Math.max(0, Math.min(100, boss.resistances.magic)) : 0;
       const skillBase = isMagicalSkill ? Math.floor(magicAttack * (1 - bossMagicResistance / 100)) : attack;
       const skillBonus = skill?.role === 'attack'
-        ? Math.floor(skillBase * skillDamageRatio(skill, (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0)))
+        ? Math.floor(skillBase * skillDamageRatio(skill, (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0)) * skillAttributeDamageMultiplier(n))
         : 0;
       const penetrateChance = metin2CombatChance(gear.penetrateChance);
       const penetrates = penetrateChance > 0 && Math.random() * 100 < penetrateChance;
