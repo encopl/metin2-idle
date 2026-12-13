@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { classes } from './game/classes';
-import { canClassUseItem, canEquipItemData, compareItemBonuses, formatBlockedClasses } from './game/itemRules';
+import { canClassUseItem, canEquipItemData, compareItemBonuses, formatBlockedClasses, isAvailableItemData, isUnavailableItemVnum } from './game/itemRules';
 import { exportSave, getCharacter, importSave, saveCharacter } from './database/save';
 import type { BossRecord, CharacterSave, MobCombatTarget, EquipmentSlot, EquippedItem } from './database/db';
 import { bossCooldownLeft, bossElementResistance, bossRaceDamageBonus, canFightBoss, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, formatCooldown, simulateBossFight, startBossFight } from './engine/bosses';
@@ -123,11 +123,11 @@ export default function App() {
       fetch('./data/proto_mobs.json').then(r => r.ok ? r.json() : null).catch(() => null),
       fetch('./data/drop_tables.json').then(r => r.ok ? r.json() : null).catch(() => null)
     ]).then(([itemsData, mobsData, dropsData]) => {
-      setProtoItems(Array.isArray(itemsData?.records) ? itemsData.records : []);
+      setProtoItems(Array.isArray(itemsData?.records) ? itemsData.records.filter(isAvailableItemData) : []);
       const dropIndex = new Map<number, ProtoDropGroup[]>();
       for (const group of (Array.isArray(dropsData?.records) ? dropsData.records : [])) {
         const list = dropIndex.get(group.mobId) ?? [];
-        list.push({ type: group.type, killDrop: group.killDrop ?? null, entries: group.entries ?? [] });
+        list.push({ type: group.type, killDrop: group.killDrop ?? null, entries: (group.entries ?? []).filter((entry: ProtoDropEntry) => !isUnavailableItemVnum(entry.itemVnum)) });
         dropIndex.set(group.mobId, list);
       }
       setProtoMobs(Array.isArray(mobsData?.records) ? mobsData.records.map((mob: ProtoMob) => ({ ...mob, drops: dropIndex.get(mob.id) ?? [] })) : []);
@@ -403,7 +403,7 @@ export default function App() {
   const latestEvents = useMemo(() => character?.battleLog.slice(-8).reverse() ?? [], [character?.battleLog]);
   const filteredItems = useMemo(() => {
     const q = catalogQuery.trim().toLocaleLowerCase('pl-PL');
-    return protoItems.filter(item => (!equipableOnly || (!!character && canEquipItemData(item, character.classId, character.level))) && (!q || item.name?.toLocaleLowerCase('pl-PL').includes(q) || String(item.id).includes(q) || item.type.toLowerCase().includes(q))).slice(0, 60);
+    return protoItems.filter(item => isAvailableItemData(item) && (!equipableOnly || (!!character && canEquipItemData(item, character.classId, character.level))) && (!q || item.name?.toLocaleLowerCase('pl-PL').includes(q) || String(item.id).includes(q) || item.type.toLowerCase().includes(q))).slice(0, 60);
   }, [protoItems, catalogQuery, equipableOnly, character?.classId, character?.level]);
   const refinementCandidates: { item: ProtoItem; next: ProtoItem | null; chain: ProtoItem[]; issue: string | null }[] = character
     ? [...new Set([
@@ -446,7 +446,7 @@ export default function App() {
   }, [wikiCatalog.monsters, catalogQuery]);
   const filteredWikiItems = useMemo(() => {
     const q = catalogQuery.trim().toLocaleLowerCase('pl-PL');
-    return (wikiCatalog.items ?? []).filter(row => !q || row.name.toLocaleLowerCase('pl-PL').includes(q) || row.id.toLowerCase().includes(q)).slice(0, 60);
+    return (wikiCatalog.items ?? []).filter(item => !/^(ksi[eę]ga|opaska) zapomnienia$/i.test(item.name.trim())).filter(row => !q || row.name.toLocaleLowerCase('pl-PL').includes(q) || row.id.toLowerCase().includes(q)).slice(0, 60);
   }, [wikiCatalog.items, catalogQuery]);
   const filteredWikiNpcs = useMemo(() => {
     const q = catalogQuery.trim().toLocaleLowerCase('pl-PL');
