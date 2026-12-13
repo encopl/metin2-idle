@@ -108,7 +108,7 @@ export function normalizeAlchemySave(save: AlchemySave | undefined, now: number)
   };
 }
 const consumeVnum = (inventory: InventoryEntry[], vnum: number, quantity: number, now: number): InventoryEntry[] | null => {
-  const validInventory = inventory.filter(item => item.expiresAt === undefined || item.expiresAt > now);
+  const validInventory = inventory.filter(item => item.expiresAt === undefined || item.expiresAt > now || dragonSoulStoneForVnum(item.vnum) !== null);
   const available = validInventory.reduce((sum, item) => sum + (item.vnum === vnum ? item.quantity : 0), 0);
   if (available < quantity) return null;
   let remaining = quantity;
