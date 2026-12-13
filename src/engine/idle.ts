@@ -191,7 +191,7 @@ export function characterBonuses(c: CharacterSave) {
   }, { attack: 0, defense: 0, magicDefense: 0, maxHp: 0 });
   const timedHp = (c.timedExpeditionBuffs ?? []).filter(buff => buff.expiresAt > Date.now()).reduce((sum, buff) => sum + buff.maxHp, 0);
   const biologist = c.biologist?.permanentBonus ?? { attack: 0, defense: 0, maxHp: 0, maxMp: 0 };
-  return { attack: gear.attack + spec.attack + status.attack + passive.attack + biologist.attack, defense: gear.defense + spec.defense + status.defense + passive.defense + biologist.defense, maxHp: gear.maxHp + spec.maxHp + status.maxHp + passive.maxHp + timedHp + biologist.maxHp, maxMp: gear.maxMp + status.maxMp + biologist.maxMp, magicAttack: gear.magicAttack + status.magicAttack, magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense, dodge: gear.dodge + status.dodge, blockChance: gear.blockChance, stunChance: gear.stunChance, penetrateChance: gear.penetrateChance, criticalChance: gear.criticalChance };
+  return { attack: gear.attack + spec.attack + status.attack + passive.attack + biologist.attack, defense: gear.defense + spec.defense + status.defense + passive.defense + biologist.defense, maxHp: gear.maxHp + spec.maxHp + status.maxHp + passive.maxHp + timedHp + biologist.maxHp, maxMp: gear.maxMp + status.maxMp + biologist.maxMp, magicAttack: gear.magicAttack + status.magicAttack, magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense, dodge: gear.dodge + status.dodge, blockChance: gear.blockChance, stunChance: gear.stunChance, penetrateChance: gear.penetrateChance, criticalChance: gear.criticalChance, moveSpeedPercent: biologist.moveSpeedPercent ?? 0, attackSpeedPercent: biologist.attackSpeedPercent ?? 0 };
 }
 // Neutral-rate interpretation verified against the source server code:
  // Type=drop: chanceRaw is a percentage scaled by 10,000 and compared with a 4,000,000 range.
@@ -301,7 +301,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
       }
     }
     const enemy = enemyFor(c.level, c.targetMob); const gear = characterBonuses(c); state.enemyHp = Math.min(state.enemyHp, enemy.hp);
-    state.playerClock++; state.enemyClock++; state.skillClock++;
+    state.playerClock += (100 + gear.attackSpeedPercent) / 100; state.enemyClock++; state.skillClock++;
     state.effectClock = (state.effectClock ?? 0) + 1;
     if (state.poisonSeconds && state.poisonSeconds > 0) state.poisonSeconds--;
     if (state.burnSeconds && state.burnSeconds > 0) state.burnSeconds--;
