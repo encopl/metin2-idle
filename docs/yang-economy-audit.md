@@ -37,6 +37,11 @@ Aktualny `refine_recipes.json` ma status `no_verified_refine_proto` i celowo nie
 - Niepowodzenie w tym wariancie nie niszczy ani nie obniża przedmiotu.
 - Te wyliczenia dotyczą wyłącznie fallbacku Idle; nie należy ich traktować jako oficjalnych kosztów ani szans TMP4.
 
+## Bezpieczne naliczanie salda
+- Nagrody za zwykłe potwory, bossów i wyprawy korzystają ze wspólnej funkcji bezpiecznego dodawania Yang.
+- Saldo jest nieujemną liczbą całkowitą i nie przekracza `Number.MAX_SAFE_INTEGER`; niepoprawne historyczne saldo jest normalizowane do zera przed dodaniem nagrody.
+- Losowanie zakresu Yang odrzuca niebezpieczną szerokość zakresu, aby nie tworzyć nieprecyzyjnych wartości JavaScript. Normalne zakresy z prototypów pozostają bez zmian.
+
 ## Wnioski
 
 1. Nie wykryto prostego farmienia wielomilionowego Yang przez zwykłe cele polowania: najbardziej odstające rekordy są oznaczone jako BOSS/KING i wyłączone z wyboru zwykłego celu.
