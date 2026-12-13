@@ -2748,10 +2748,13 @@ describe('hunt target advisor', () => {
     const base = rankHuntTargets(character({
       level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200
     }), [target])[0];
+    const now = Date.now();
+    const ruby = { id: 'ruby-hunt-reflect', name: 'Szlifowany Smoczy Rubin', quantity: 1, source: 'server-proto' as const, vnum: 121000 };
     const reflector = rankHuntTargets(character({
       level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200,
-      alchemy: { additionalApplies: { REFLECT_MELEE: 100 } }
-    }), [target])[0];
+      inventory: [{ ...ruby, dragonSoulAdditionalApplies: [{ type: 'REFLECT_MELEE', value: 100 }] }],
+      alchemy: { ...emptyAlchemySave(now), equippedStoneIds: { ruby: ruby.id } }
+    }), [target], now)[0];
 
     expect(reflector.estimatedKillSeconds).toBeLessThan(base.estimatedKillSeconds);
     expect(reflector.estimatedSurvivalSeconds).toBe(base.estimatedSurvivalSeconds);
