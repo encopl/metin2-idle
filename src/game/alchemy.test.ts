@@ -85,6 +85,18 @@ describe('Dragon Soul alchemy', () => {
     expect(converted.alchemy.dailyFragmentsExchanged).toBe(50);
   });
 
+  it('does not mutate the source inventory when merging converted Cor into an existing stack', () => {
+    const now = 11_000;
+    const source = [
+      ...fragments(10),
+      { id: 'existing-cor', name: 'Cor Draconis (surowe)', quantity: 3, source: 'server-proto' as const, vnum: RAW_COR_DRACONIS_VNUM }
+    ];
+    const result = autoConvertDragonSoulFragments(source, emptyAlchemySave(now), 1, now);
+    expect(result.inventory.find(item => item.id === 'existing-cor')?.quantity).toBe(4);
+    expect(source.find(item => item.id === 'existing-cor')?.quantity).toBe(3);
+    expect(source.find(item => item.id === 'fragments')?.quantity).toBe(10);
+  });
+
   it('merges converted Cor into a safe stack and avoids overflow', () => {
     const now = 10_000;
     const existing = { id: 'existing-cor', name: 'Cor Draconis (surowe)', quantity: 3, source: 'server-proto' as const, vnum: RAW_COR_DRACONIS_VNUM };
