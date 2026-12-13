@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const items = JSON.parse(readFileSync(new URL('../public/data/proto_items.json', import.meta.url), 'utf8'));
-const itemByVnum = new Map(items.filter(item => Number.isSafeInteger(item.id)).map(item => [item.id, item]));
+const itemByVnum = new Map((Array.isArray(items) ? items : items.records).filter(item => Number.isSafeInteger(item.id)).map(item => [item.id, item]));
 const taskSource = readFileSync(new URL('../src/game/biologistTasks.ts', import.meta.url), 'utf8');
 
 test('wszystkie nagrody przedmiotowe Biologa mają zgodny VNUM, nazwę i stackability w item_proto', () => {
