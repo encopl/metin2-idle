@@ -11,7 +11,7 @@ import { masteryFromBookSuccesses, masteryFromSpiritStoneSuccesses, SKILL_BOOK_S
 import { initialStatus, type StatusKey, STATUS_LIMIT } from './game/status';
 import { companionForId, COMPANIONS, PET_CHEST_TOTAL_DROP_CHANCE } from './game/companions';
 import { hasRefinePath, refineStep } from './game/refinement';
-import { attemptImportedRefinement, consumeRefineMaterials, findRefineRecipe, loadRefineRecipes, type RefineRecipe } from './game/refineRecipes';
+import { attemptImportedRefinement, consumeRefineMaterials, findRefineRecipe, hasUniqueInventoryIds, loadRefineRecipes, type RefineRecipe } from './game/refineRecipes';
 import { attemptScrollRefinement, refineScrollKindFromProto } from './game/refineScrollUsage';
 import { resolveRefineScrollRule } from './game/refineScrolls';
 import { addInventoryItem, addInventoryUnitSafely } from './game/inventory';
@@ -335,8 +335,16 @@ export default function App() {
     const roll = Math.floor(Math.random() * 100) + 1;
     let message = 'Nie udało się ulepszyć przedmiotu.';
     const next = await updateCharacter(current => {
-      const entry = current.inventory.find(item => item.id === entryId && item.quantity > 0);
+      if (!hasUniqueInventoryIds(current.inventory)) {
+        message = 'Ekwipunek zawiera puste lub powtórzone identyfikatory. Ulepszanie zostało zablokowane dla ochrony przed utratą przedmiotów.';
+        return current;
+      }
+      const entry = current.inventory.find(item => item.id === entryId && Number.isSafeInteger(item.quantity) && item.quantity > 0);
       if (!entry?.vnum) { message = 'Nie znaleziono przedmiotu do ulepszenia.'; return current; }
+      if (entry.expiresAt !== undefined && (!Number.isSafeInteger(entry.expiresAt) || entry.expiresAt <= Date.now())) {
+        message = 'Nie można ulepszyć wygasłego przedmiotu.';
+        return current;
+      }
       const proto = protoItems.find(item => item.id === entry.vnum);
       if (!proto || !hasRefinePath(proto)) { message = 'Prototyp nie wskazuje prawidłowej ścieżki ulepszania.'; return current; }
       // TMP4 uses a separate refineSet for each +level; the refine VNUM
@@ -344,6 +352,10 @@ export default function App() {
       const nextProto = protoItems.find(item => item.id === proto.refine && item.type === proto.type);
       if (!nextProto) { message = `Brak zgodnego docelowego VNUM ${proto.refine} w tej samej rodzinie ulepszania.`; return current; }
       const level = entry.refineLevel ?? 0;
+      if (!Number.isSafeInteger(level) || level < 0 || level > 8) {
+        message = 'Nieprawidłowy poziom przedmiotu. Maksymalny poziom ulepszenia to +9.';
+        return current;
+      }
       const recipe = findRefineRecipe(refineRecipes, proto.refineSet);
       if (!recipe) {
         message = `Brak zweryfikowanej receptury refine_proto dla RefineSet ${proto.refineSet}. Ulepszanie zostało zablokowane, aby nie zgadywać kosztów ani szans.`;
@@ -360,7 +372,9 @@ export default function App() {
       if (result.success) {
         inventory = addInventoryUnitSafely(inventory, {
           id: '', name: nextProto.name ?? `Przedmiot ${nextProto.id}`, quantity: 1,
-          source: 'server-proto', vnum: nextProto.id, refineLevel: level + 1
+          source: 'server-proto', vnum: nextProto.id, refineLevel: level + 1,
+          ...(entry.expiresAt !== undefined ? { expiresAt: entry.expiresAt } : {}),
+          ...(entry.dragonSoulAdditionalApplies?.length ? { dragonSoulAdditionalApplies: entry.dragonSoulAdditionalApplies.map(apply => ({ ...apply })) } : {})
         }, { stackable: false });
       }
       message = result.success
