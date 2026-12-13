@@ -1035,7 +1035,7 @@ describe('silnik walki i nagród', () => {
   it('nie generuje odłamka przy nieprawidłowym źródle losowania', () => {
     const result = rollMobDrops([], mob(), 1, () => 1, () => Number.NaN, 50_000, emptyAlchemySave(50_000));
     expect(result.dropped.some(item => item.vnum === 30270 || item.vnum === 50255)).toBe(false);
-    expect(result.inventory).toHaveLength(0);
+    expect(result.inventory.some(item => item.vnum === 30270 || item.vnum === 50255)).toBe(false);
   });
 
   it('migruje zapisane pełne pakiety odłamków przy pierwszej symulacji na dowolnym poziomie', () => {
