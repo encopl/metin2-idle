@@ -44,3 +44,15 @@ export function attemptRefinement(
     ? { ok: true, success: true, nextLevel: level + 1, yangSpent: step.yangCost, message: `Ulepszanie udane! Przedmiot osiągnął +${level + 1}.` }
     : { ok: true, success: false, nextLevel: level, yangSpent: step.yangCost, message: `Ulepszanie nieudane. Przedmiot pozostaje na +${level}; Yang zostały zużyte.` };
 }
+
+export type RefinableProtoLink = { id: number; refine: number | null; refineSet: number | null };
+
+/** A real TMP4 refine link must point to another VNUM and use a positive refine_set. */
+export function hasRefinePath(item: RefinableProtoLink | null | undefined): boolean {
+  return Boolean(item &&
+    Number.isSafeInteger(item.id) && item.id > 0 &&
+    Number.isSafeInteger(item.refine) && (item.refine as number) > 0 &&
+    item.refine !== item.id &&
+    Number.isSafeInteger(item.refineSet) && (item.refineSet as number) > 0
+  );
+}
