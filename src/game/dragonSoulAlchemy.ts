@@ -141,7 +141,7 @@ function refineDragonSoul(
     return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
   });
   return {
-    inventory: [...consumed, { id: crypto.randomUUID(), name: output.name, quantity: 1, source: 'server-proto', vnum: output.vnum }],
+    inventory: [...consumed, { ...entry, id: crypto.randomUUID(), name: output.name, quantity: 1, source: 'server-proto', vnum: output.vnum }],
     result: output,
     yang: yang - rule.fee,
     rule
@@ -217,7 +217,7 @@ export function refineDragonSoulStrength(
   });
   const nextInventory = afterMaterial.flatMap(item => {
     if (item.id !== entryId || !success) return [item];
-    if (item.quantity > 1) return [{ ...item, quantity: item.quantity - 1 }, { id: crypto.randomUUID(), name: resultStone.name, quantity: 1, source: 'server-proto' as const, vnum: resultStone.vnum }];
+    if (item.quantity > 1) return [{ ...item, quantity: item.quantity - 1 }, { ...item, id: crypto.randomUUID(), name: resultStone.name, quantity: 1, source: 'server-proto' as const, vnum: resultStone.vnum }];
     return [{ ...item, name: resultStone.name, vnum: resultStone.vnum }];
   });
   return { inventory: nextInventory, result: resultStone, yang: yang - material.fee, success, chance, materialVnum };
