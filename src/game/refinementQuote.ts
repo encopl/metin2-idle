@@ -1,4 +1,6 @@
 import { consumeRefineMaterials } from './refineRecipes';
+import { addInventoryUnitSafely } from './inventory';
+import type { InventoryEntry } from '../database/db';
 /**
  * Wycena ulepszania w alternatywnych punktach/usługach.
  * Wartości są wyłącznie danymi wejściowymi z receptury/questu — moduł nie
@@ -74,7 +76,7 @@ export function rollRefinementQuote(quote: RefinementQuote, roll: number) {
 
 export type RefinementServiceExecutionInput = {
   quote: RefinementQuote;
-  inventory: { id: string; name: string; quantity: number; source: 'game-balance' | 'wiki' | 'server-proto'; vnum?: number; refineLevel?: number }[];
+  inventory: InventoryEntry[];
   targetEntryId: string;
   targetVnum: number;
   targetLevel: number;
@@ -98,7 +100,9 @@ export type RefinementServiceExecution =
 export function executeRefinementService(input: RefinementServiceExecutionInput): RefinementServiceExecution {
   const { quote, inventory, targetEntryId, targetVnum, targetLevel, resultVnum, resultName, roll, yang, failurePolicy, downgradeVnum, downgradeName } = input;
   if (!quote.ok) return { ok: false, reason: quote.reason };
-  if (!Array.isArray(inventory) || !Number.isSafeInteger(yang) || yang < 0 ||
+  if (!Array.isArray(inventory) || new Set(inventory.map(item => item?.id)).size !== inventory.length ||
+      inventory.some(item => !item || typeof item.id !== 'string' || !item.id.trim()) ||
+      !Number.isSafeInteger(yang) || yang < 0 ||
       !Number.isSafeInteger(targetVnum) || targetVnum <= 0 ||
       !Number.isSafeInteger(resultVnum) || resultVnum <= 0 ||
       !Number.isSafeInteger(targetLevel) || targetLevel < 0 ||
@@ -134,10 +138,8 @@ export function executeRefinementService(input: RefinementServiceExecutionInput)
         ? { vnum: downgradeVnum!, name: downgradeName ?? ('Przedmiot ' + downgradeVnum), level: Math.max(0, targetLevel - 1) }
         : null;
   if (output) {
-    const existing = nextInventory.find(item => item.vnum === output.vnum && (item.refineLevel ?? 0) === output.level);
-    if (existing) existing.quantity += 1;
-    else nextInventory.push({
-      id: 'service-refine:' + output.vnum + ':' + output.level + ':' + roll + ':' + targetEntryId,
+    nextInventory = addInventoryUnitSafely(nextInventory, {
+      id: '',
       name: output.name,
       quantity: 1,
       source: target.source,
