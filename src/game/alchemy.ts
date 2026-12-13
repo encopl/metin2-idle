@@ -9,6 +9,9 @@ export function dragonSoulBonusValue(baseValue: number, grade: number): number {
 
 export const DRAGON_SOUL_FRAGMENT_VNUM = 30270;
 export const RAW_COR_DRACONIS_VNUM = 50255;
+export const BOSS_COR_DRACONIS_NAME = 'Cor Draconis (boss)';
+export const DRAGON_SOUL_FRAGMENT_DROP_CHANCE = 0.03;
+export const BOSS_COR_DRACONIS_DROP_CHANCE = 1;
 export const DRAGON_SOUL_FRAGMENTS_PER_COR = 10;
 export const DRAGON_SOUL_DAILY_FRAGMENT_LIMIT = 50;
 export const DRAGON_SOUL_DAILY_RESET_HOUR_UTC = 0;
@@ -106,6 +109,26 @@ export function openRawCor(input: { inventory: InventoryEntry[]; alchemy?: Alche
     stone
   };
 }
+export type OpenBossCorResult =
+  | { ok: true; inventory: InventoryEntry[]; stone: NonNullable<ReturnType<typeof dragonSoulStoneForVnum>> }
+  | { ok: false; inventory: InventoryEntry[]; reason: 'missing-cor' };
+/** Boss Cor is an Idle reward chest: it always yields a refined-or-better stone, never a raw one. */
+export function openBossCor(inventory: InventoryEntry[], random = Math.random): OpenBossCorResult {
+  const corIndex = inventory.findIndex(item => item.name === BOSS_COR_DRACONIS_NAME && item.source === 'game-balance' && item.quantity > 0);
+  if (corIndex < 0) return { ok: false, inventory, reason: 'missing-cor' };
+  const nextInventory = inventory.flatMap((item, index) => index !== corIndex ? [item] : item.quantity > 1 ? [{ ...item, quantity: item.quantity - 1 }] : []);
+  const roll = () => Math.max(0, Math.min(0.999999, Number.isFinite(random()) ? randomValue(random) : 0));
+  const gradeRoll = roll();
+  const grade = gradeRoll < 0.60 ? 1 : gradeRoll < 0.90 ? 2 : gradeRoll < 0.99 ? 3 : 4;
+  const type = DRAGON_SOUL_TYPES[Math.floor(roll() * DRAGON_SOUL_TYPES.length)];
+  const variant = Math.floor(roll() * 10);
+  const vnum = type.vnumPrefix * 10_000 + grade * 1_000 + variant;
+  const stone = dragonSoulStoneForVnum(vnum);
+  if (!stone) return { ok: false, inventory, reason: 'missing-cor' };
+  return { ok: true, inventory: [...nextInventory, { id: crypto.randomUUID(), name: stone.name, quantity: 1, source: 'server-proto', vnum }], stone };
+}
+function randomValue(random: () => number): number { return random(); }
+
 export function equipDragonSoul(save: AlchemySave, inventory: InventoryEntry[], stoneId: string): AlchemySave | null {
   const entry = inventory.find(item => item.id === stoneId && item.quantity > 0);
   const stone = dragonSoulStoneForVnum(entry?.vnum);
