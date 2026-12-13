@@ -41,6 +41,27 @@ describe('drop zwojów ulepszania', () => {
     expect(second.inventory[0].quantity).toBe(2);
   });
 
+  it('nie scala zwojów oznaczonych ANTI_STACK, nawet przy identycznym VNUM', () => {
+    const context = { source: 'mob' as const, characterLevel: 50, sourceLevel: 50 };
+    const first = rollRefineScrollDrop([], context, 0, 0.21);
+    expect(first.dropped[0]).toMatchObject({ vnum: 39022, quantity: 1 });
+    const second = rollRefineScrollDrop(first.inventory, context, 0, 0.21);
+    expect(second.inventory).toHaveLength(2);
+    expect(second.inventory.map(item => item.quantity)).toEqual([1, 1]);
+  });
+
+  it('zachowuje osobne egzemplarze Magicznego Kamienia i Notatek Kowala', () => {
+    const context = { source: 'boss' as const, characterLevel: 75, sourceLevel: 80 };
+    const iron = rollRefineScrollDrop([], context, 0, 0.15);
+    const ironAgain = rollRefineScrollDrop(iron.inventory, context, 0, 0.15);
+    expect(ironAgain.inventory).toHaveLength(2);
+    expect(ironAgain.inventory.every(item => item.vnum === 25041 && item.quantity === 1)).toBe(true);
+    const memo = rollRefineScrollDrop([], { source: 'boss', characterLevel: 1, sourceLevel: 1 }, 0, 0);
+    const memoAgain = rollRefineScrollDrop(memo.inventory, { source: 'boss', characterLevel: 1, sourceLevel: 1 }, 0, 0);
+    expect(memoAgain.inventory).toHaveLength(2);
+    expect(memoAgain.inventory.every(item => item.vnum === 70027 && item.quantity === 1)).toBe(true);
+  });
+
   it('łączy istniejący stos po VNUM nawet przy innym wewnętrznym ID', () => {
     const oldStack = [{ id: 'legacy-scroll-stack', name: 'Zwój Błogosławieństwa', quantity: 3, source: 'server-proto' as const, vnum: 25040 }];
     const result = rollRefineScrollDrop(oldStack, { source: 'metin', characterLevel: 50, sourceLevel: 50 }, 0, 0);
