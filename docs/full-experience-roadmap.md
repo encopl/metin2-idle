@@ -1,0 +1,104 @@
+# Metin2 Idle — roadmap do pełnego doświadczenia
+
+Ten dokument ustala docelowy zakres produktu. Celem nie jest wyłącznie uruchamialny MVP ani katalog mechanik. Celem jest spójna, długa rozgrywka RPG inspirowana pętlą progresji Metin2, z własnym balansem Idle i jasno oznaczonym pochodzeniem danych.
+
+## Zasady projektu
+
+1. Nie nazywamy gry „pełną”, dopóki główna pętla rozgrywki, progresja, ekonomia, zawartość, onboarding, zapisy i aktualizacje nie tworzą kompletnego doświadczenia.
+2. Dane z TMP4 2023, polskiej Wiki i autorskiego balansu Idle pozostają rozdzielone. Nie przedstawiamy ich jako jednej oficjalnej bazy Gameforge.
+3. Brakujących wartości źródłowych nie zgadujemy. Autorskie wartości muszą być oznaczone jako balans Idle.
+4. Każda nowa mechanika musi mieć testy logiki, obsługę starszych zapisów, walidację danych wejściowych i opis wpływu na ekonomię.
+5. Najpierw doprowadzamy istniejące systemy do jakości produkcyjnej, a następnie rozszerzamy zawartość. Nie dokładamy systemów, które nie łączą się z pętlą gry.
+6. Lokalny zapis PWA jest trybem jednoosobowym. Konta, synchronizacja między urządzeniami, handel i wspólny świat wymagają osobnego backendu; nie udajemy multiplayera na IndexedDB.
+
+## Docelowa pętla rozgrywki
+
+Wybór postaci i celu → przygotowanie ekwipunku, statusu i umiejętności → polowanie lub aktywność w świecie → walka, EXP, Yang i łup → decyzje o ekwipunku, ulepszaniu i materiałach → zadania, biolog, alchemia i bossowie → trudniejsze obszary i cele długoterminowe → postęp offline i powrót do kolejnych decyzji.
+
+Każdy ekran ma wspierać tę pętlę. Katalog danych bez aktywnej mechaniki nie jest równoważny grywalnej zawartości.
+
+## Etapy i kryteria akceptacji
+
+### A. Fundament i niezawodność
+- [ ] Powtarzalny build, testy jednostkowe i kontrola typów w CI.
+- [ ] PWA instalowana na iOS i desktopie; pełny cache aplikacji i danych; czytelny ekran błędu/offline.
+- [ ] Migracje IndexedDB wersja po wersji, testy importu/eksportu i odzyskiwania zapisów.
+- [ ] Symulacja czasu offline odporna na zmianę zegara, wielokrotne uruchomienie i przerwanie zapisu.
+- [ ] Wersjonowanie danych i balansu, bez cichego resetowania istniejących postaci.
+- [ ] Backup i możliwość eksportu zapisu przed aktualizacją.
+
+### B. Pełny onboarding i postać
+- [ ] Kreator postaci z klasą, specjalizacją, opisem stylu gry i potwierdzeniem wyboru.
+- [ ] Wprowadzenie do walki, statusu, PE, ekwipunku, dropu i zapisu offline.
+- [ ] Karta postaci pokazuje bazowe statystyki, premie z każdego źródła i wartości końcowe.
+- [ ] Rozdawanie i reset punktów statusu z walidacją oraz jasnym kosztem.
+- [ ] Umiejętności: nauka, poziomy, mistrzostwa, księgi, kamienie i cooldowny przedstawione w jednym spójnym panelu.
+- [ ] Zmiana specjalizacji lub jej ograniczenia opisane i obsłużone bez utraty postępu.
+
+### C. Walka i polowanie
+- [ ] Jeden spójny silnik obrażeń dla auto-ataków, aktywnych umiejętności, bossów i polowań offline.
+- [ ] Jawne typy obrażeń, odporności, przebicie, krytyk, unik, blok, trucizna, ogłuszenie i regeneracja.
+- [ ] Walka pokazuje czytelny log, paski PŻ/PE, efekty, tempo i powód śmierci.
+- [ ] Dobór celu uwzględnia poziom, ryzyko, EXP/min, Yang/min, drop i czas zabicia; rekomendacje nie zastępują rzeczywistej symulacji.
+- [ ] Strefy polowania i progresja poziomów mają sensowne przejścia, a cele nie są wyłącznie listą rekordów.
+- [ ] Testy regresji dla każdej klasy i specjalizacji oraz reprezentatywnych typów przeciwników.
+
+### D. Ekwipunek, ekonomia i crafting
+- [ ] Plecak z filtrowaniem, sortowaniem, stackowaniem, szczegółami przedmiotu i porównaniem z wyposażeniem.
+- [ ] Wszystkie sloty, ograniczenia klasowe/poziomowe, bonusy i źródła przedmiotów są spójne.
+- [ ] Ulepszanie ma zweryfikowane receptury, materiały, koszty, szanse, porażki i ochronę przed błędami danych.
+- [ ] Sklepy/NPC, sprzedaż, zakup, usuwanie i odzysk przedmiotów mają kontrolę ekonomii i potwierdzenia ryzykownych operacji.
+- [ ] System materiałów, wytwarzania i receptur ma realne zastosowanie w progresji.
+- [ ] Audyt źródeł i odpływów Yang oraz materiałów po każdym większym rozszerzeniu.
+
+### E. Świat, misje i zawartość
+- [ ] Mapy są połączone w logiczną progresję; gracz rozumie, gdzie i dlaczego ma iść.
+- [ ] NPC mają aktywne funkcje, nie tylko wpisy w encyklopedii.
+- [ ] Misje główne, poboczne, dzienne i łańcuchy zadań mają warunki, śledzenie celów, nagrody i zapis postępu.
+- [ ] Metiny, zwykłe potwory, bossowie i eventowe cele są rozróżnione mechanicznie.
+- [ ] Drop jest czytelny, możliwy do audytu i powiązany z faktycznym źródłem.
+- [ ] Bestiariusz, atlas i dziennik zadań są interfejsem do mechanik, a nie samym katalogiem.
+
+### F. Systemy długoterminowe
+- [ ] Biolog z pełnym łańcuchem zadań, cooldownami, szansami i stałymi bonusami.
+- [ ] Smocza Alchemia: klasy, czystość, stopnie, poziomy, bonusy, ulepszanie i zarządzanie zestawem.
+- [ ] Zwierzaki/kompani: zdobywanie, rozwój, bonusy, aktywacja i czytelny wpływ na postać.
+- [ ] Wyprawy mają odrębne cele, ryzyko, nagrody i sensowną relację z aktywnym polowaniem.
+- [ ] Bossowie mają mechaniki, nagrody, cooldowny i skalowanie adekwatne do poziomu postaci.
+- [ ] Długoterminowe cele, osiągnięcia, tytuły i dziennik postępu.
+
+### G. UX, dostępność i jakość
+- [ ] Interfejs dopracowany pod iPhone 15 Pro/Pro Max, małe ekrany i desktop.
+- [ ] Wszystkie przyciski mają stany ładowania, błędu, sukcesu i blokady z wyjaśnieniem.
+- [ ] Ekrany nie wymagają przewijania poziomego; ważne akcje są osiągalne jedną ręką na telefonie.
+- [ ] Dostępność: kontrast, focus, etykiety, obsługa klawiaturą i ograniczenie animacji.
+- [ ] Pierwsza sesja ma jasne cele; gracz zawsze wie, co może zrobić dalej.
+- [ ] Telemetria lokalna lub anonimowe zdarzenia diagnostyczne tylko po świadomej decyzji i z poszanowaniem prywatności.
+
+### H. Multiplayer i usługi online — osobny zakres
+- [ ] Jeśli celem będzie wspólny świat, trzeba zaprojektować backend autorytatywny: konta, sesje, postacie, synchronizację, walidację ekonomii i ochronę przed manipulacją.
+- [ ] Handel, rankingi, gildie, PvP i wspólne bossy wymagają serwerowej walidacji; nie mogą opierać się na lokalnym zapisie klienta.
+- [ ] Polityka prywatności, bezpieczeństwo, kopie zapasowe, moderacja i koszty utrzymania muszą być zaplanowane przed publicznym multiplayerem.
+
+## Definicja „pełnego doświadczenia”
+
+Wersję można uznać za pełne, spójne doświadczenie single-player Idle RPG, gdy:
+- nowy gracz przechodzi onboarding bez pomocy autora;
+- może rozwijać postać przez wiele etapów, a nie tylko testować pojedyncze mechaniki;
+- polowanie, misje, bossowie, ekwipunek, ulepszanie, ekonomia, biolog, alchemia i wyprawy są wzajemnie powiązane;
+- każda kluczowa nagroda ma źródło i zastosowanie;
+- nie ma krytycznych błędów utraty postępu ani blokujących błędów zapisu;
+- build, testy i aktualizacja PWA są powtarzalne;
+- wszystkie ograniczenia danych i autorskiego balansu są uczciwie opisane.
+
+„Pełne doświadczenie” w rozumieniu MMORPG z innymi graczami jest osobnym celem i wymaga backendu. Obecna architektura IndexedDB jest lokalnym trybem single-player.
+
+## Najbliższa kolejność prac
+
+1. Zamknąć niezawodność CI/PWA i testy aktualizacji.
+2. Przeprowadzić audyt całej pętli: postać → polowanie → drop → plecak → ekwipunek → ulepszanie → progres.
+3. Naprawić luki i niespójności w istniejących mechanikach przed dodawaniem nowych.
+4. Zbudować aktywną warstwę świata: progresję lokacji, NPC i misje.
+5. Zintegrować długoterminowe systemy z nagrodami i ekonomią.
+6. Przeprowadzić testy balansu na kilku profilach postaci od początku do późnej gry.
+7. Dopiero potem oznaczyć wydanie jako pełne doświadczenie single-player.
