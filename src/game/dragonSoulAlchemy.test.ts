@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { combineDragonSoulStones, dragonSoulStoneForVnum, DRAGON_SOUL_GRADES, DRAGON_SOUL_TYPES } from './dragonSoulAlchemy';
+import { combineDragonSoulStones, dragonSoulStoneForVnum, DRAGON_SOUL_GRADES, DRAGON_SOUL_TYPES, DRAGON_SOUL_GRADE_REFINE_RULES, DRAGON_SOUL_STEP_REFINE_RULES, refineDragonSoulGrade, refineDragonSoulStep } from './dragonSoulAlchemy';
 
 describe('Smocza Alchemia', () => {
   it('maps all six proto stone families and five grades to their real VNUMs', () => {
@@ -69,6 +69,61 @@ describe('Smocza Alchemia', () => {
     expect(result.result).toBeNull();
     expect(result.reason).toBe('quantity');
     expect(result.inventory).toEqual(inventory);
+  });
+
+  it('imports exact class and step refinement costs, counts and outcome weights', () => {
+    expect(DRAGON_SOUL_GRADE_REFINE_RULES).toEqual([
+      { input: 0, needCount: 15, fee: 30000, outcomes: [70, 25, 5, 0, 0] },
+      { input: 1, needCount: 10, fee: 50000, outcomes: [25, 70, 5, 0, 0] },
+      { input: 2, needCount: 5, fee: 70000, outcomes: [8, 15, 75, 2, 0] },
+      { input: 3, needCount: 3, fee: 100000, outcomes: [2, 3, 8, 85, 2] }
+    ]);
+    expect(DRAGON_SOUL_STEP_REFINE_RULES).toEqual([
+      { input: 0, needCount: 4, fee: 20000, outcomes: [70, 25, 5, 0, 0] },
+      { input: 1, needCount: 3, fee: 30000, outcomes: [25, 70, 5, 0, 0] },
+      { input: 2, needCount: 2, fee: 40000, outcomes: [10, 20, 80, 1, 0] },
+      { input: 3, needCount: 1, fee: 50000, outcomes: [2, 3, 5, 89, 1] }
+    ]);
+  });
+
+  it('refines Dragon Stone class using source weights, Yang and the selected VNUM step/strength', () => {
+    const inventory = Array.from({ length: 15 }, (_, index) => ({
+      id: `stone-${index}`, name: 'Surowy Smoczy Diament', quantity: 1,
+      source: 'server-proto' as const, vnum: index === 0 ? 110137 : 110001 + index
+    }));
+    const result = refineDragonSoulGrade(inventory, 'stone-0', 30000, () => 0.75);
+    expect(result.result).toMatchObject({ type: 'diamond', grade: 1, step: 1, strength: 3, variant: 7, vnum: 111137 });
+    expect(result.yang).toBe(0);
+    expect(result.inventory).toHaveLength(1);
+    expect(result.inventory[0]).toMatchObject({ vnum: 111137, quantity: 1 });
+  });
+
+  it('refines Dragon Stone step using the source outcome weights', () => {
+    const inventory = Array.from({ length: 3 }, (_, index) => ({
+      id: `step-${index}`, name: 'Surowy Smoczy Diament', quantity: 1,
+      source: 'server-proto' as const, vnum: 110137 + index * 10
+    }));
+    const result = refineDragonSoulStep(inventory, 'step-0', 30000, () => 0.96);
+    expect(result.result).toMatchObject({ type: 'diamond', grade: 0, step: 2, strength: 3, variant: 7, vnum: 110237 });
+    expect(result.yang).toBe(0);
+    expect(result.inventory).toHaveLength(1);
+  });
+
+  it('protects equipped stones and checks Yang and required counts before refinement', () => {
+    const inventory = Array.from({ length: 15 }, (_, index) => ({
+      id: `protected-${index}`, name: 'Surowy Smoczy Rubin', quantity: 1,
+      source: 'server-proto' as const, vnum: 120000
+    }));
+    expect(refineDragonSoulGrade(inventory, 'protected-0', 30000, () => 0, ['protected-0']).reason).toBe('equipped');
+    expect(refineDragonSoulGrade(inventory, 'protected-0', 29999, () => 0).reason).toBe('yang');
+    expect(refineDragonSoulGrade(inventory.slice(0, 14), 'protected-0', 30000, () => 0).reason).toBe('quantity');
+  });
+
+  it('rejects maximum class and maximum step refinements', () => {
+    const legendary = [{ id: 'legendary', name: 'Legendarny Rubin', quantity: 1, source: 'server-proto' as const, vnum: 124000 }];
+    const highestStep = [{ id: 'highest', name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110400 }];
+    expect(refineDragonSoulGrade(legendary, 'legendary', 999999, () => 0).reason).toBe('max-grade');
+    expect(refineDragonSoulStep(highestStep, 'highest', 999999, () => 0).reason).toBe('max-step');
   });
 
   it('does not consume stones if fewer than three or at maximum grade', () => {
