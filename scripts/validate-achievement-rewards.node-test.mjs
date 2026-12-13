@@ -22,6 +22,7 @@ test('wszystkie przedmiotowe nagrody osiągnięć mają poprawny VNUM, nazwę i 
       assert.equal(item.name, expectedName, 'Nazwa nagrody osiągnięcia nie zgadza się dla VNUM ' + vnum);
       assert.ok(Number.isSafeInteger(quantity) && quantity > 0, 'Nieprawidłowa ilość nagrody VNUM ' + vnum);
       assert.ok(!['ITEM_WEAPON', 'ITEM_ARMOR'].includes(item.type), 'Wyposażenie VNUM ' + vnum + ' nie powinno być zwykłą nagrodą przedmiotową');
+      assert.equal(typeof item.antiFlag, 'string', 'Brak metadanych antiFlag w item_proto dla VNUM ' + vnum);
       checked += 1;
     }
   }
