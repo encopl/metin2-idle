@@ -38,6 +38,29 @@ test('item_proto zawiera pełne 150 zakresów Smoczych Kamieni z poprawnym slote
   assert.equal(byRangeStart.size, 150, 'brak dodatkowych nieobsłużonych zakresów ITEM_DS');
 });
 
+test('wszystkie stałe nagrody przedmiotowe wypraw mają zgodny VNUM i nazwę w item_proto', () => {
+  const rewards = [
+    [71094, 'Rada Pustelnika'], [71001, 'Zwój Egzorcyzmu'], [30006, 'Ząb Orka'],
+    [30047, 'Księga Klątw'], [30220, 'Kamień Duszy Jinunggyi'],
+    [30015, 'Pamiątka Po Demonie'], [30060, 'Język Żaby'], [30165, 'Konar Zelkova'],
+    [71026, 'Magiczny Metal'], [30221, 'Świątynny Kamień Duszy'], [30050, 'Matowy Lód'],
+    [30167, 'Czerw. Konar Duchodrzewa'], [30270, 'Odłamek Smocz. Kamienia'],
+    [110000, 'Surowy Smoczy Diament'], [120000, 'Surowy Smoczy Rubin'],
+    [130000, 'Surowy Smoczy Jadeit'], [140000, 'Surowy Smoczy Szafir'],
+    [150000, 'Surowy Smoczy Granat'], [160000, 'Surowy Smoczy Onyks'],
+    [30086, 'Pamiątka Po Demonie+'], [30166, 'Certyfikat Tugyisa'], [30168, 'Notatka Przywódcy']
+  ];
+  for (const [vnum, expectedName] of rewards) {
+    const item = itemByVnum.get(vnum) ?? items.find(row => {
+      if (typeof row.id !== 'string') return false;
+      const match = /^(\\d+)~(\\d+)$/.exec(row.id);
+      return Boolean(match && vnum >= Number(match[1]) && vnum <= Number(match[2]));
+    });
+    assert.ok(item, `Brak item_proto dla nagrody wyprawy VNUM ${vnum}`);
+    assert.equal(item.name, expectedName, `Nieprawidłowa nazwa nagrody wyprawy VNUM ${vnum}`);
+  }
+});
+
 test('VNUM-y surowych odłamków i Cor mają zgodny typ prototypu', () => {
   assert.equal(itemByVnum.get(30_270)?.name, 'Odłamek Smocz. Kamienia');
   assert.equal(itemByVnum.get(30_270)?.type, 'ITEM_QUEST');
