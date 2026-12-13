@@ -222,6 +222,14 @@ describe('Dragon Soul alchemy', () => {
   });
 
 
+  it('safely loads legacy alchemy saves without an equippedStoneIds field', () => {
+    const legacySave = { dailyResetAt: 0, dailyFragmentsExchanged: 0 } as ReturnType<typeof emptyAlchemySave>;
+    expect(activeDragonSoulBonuses(legacySave, [], 20_000)).toMatchObject({
+      int: 0, str: 0, vit: 0, dex: 0, maxHp: 0, maxMp: 0,
+      resistances: { ice: 0, fire: 0, wind: 0, earth: 0, lightning: 0, dark: 0 }
+    });
+  });
+
   it('does not equip or activate Dragon Soul stones with invalid stack quantities', () => {
     const now = 20_000;
     for (const quantity of [0, -1, 1.25]) {
