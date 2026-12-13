@@ -77,7 +77,7 @@ export function exchangeDragonSoulFragments(input: { level: number; inventory: I
   if (!inventory) return { ok: false, reason: 'missing-fragments', inventory: input.inventory, alchemy, corCreated: 0 };
   return {
     ok: true,
-    inventory: addInventoryItem(inventory, { id: crypto.randomUUID(), name: 'Cor Draconis (surowe)', quantity: 1, source: 'server-proto', vnum: RAW_COR_DRACONIS_VNUM }),
+    inventory: [...inventory, { id: crypto.randomUUID(), name: 'Cor Draconis (surowe)', quantity: 1, source: 'server-proto', vnum: RAW_COR_DRACONIS_VNUM }],
     alchemy: { ...alchemy, dailyFragmentsExchanged: alchemy.dailyFragmentsExchanged + DRAGON_SOUL_FRAGMENTS_PER_COR },
     corCreated: 1
   };
