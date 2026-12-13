@@ -16,6 +16,7 @@ export interface SideQuest {
   objectiveText: string;
   conclusion: string;
   prerequisiteIds: string[];
+  requiredStoryDecision?: { decisionId: string; choiceId: string };
 }
 
 export const SIDE_QUESTS: SideQuest[] = [
@@ -103,13 +104,39 @@ export const SIDE_QUESTS: SideQuest[] = [
     objectiveText:'Odnajdź zwiadowcę i pokonaj Zarażonego Człowieka, który blokuje drogę do jego schronienia.',
     conclusion:'Zwiadowca odzyskuje przytomność i przekazuje Sorze mapę podziemnego miasta. Na jej brzegu widnieje symbol identyczny z pieczęcią z pierwszej sagi. To nie koniec historii — to dopiero nowy kierunek.'
   }
+  ,
+  {
+    id:'side-secret-reveal',chain:'three-oaths',chainTitle:'Kroniki bez zasłony',title:'Prawda ma świadków',giver:'Mira, kronikarka pojednania',
+    levelRequired:24,targetMobId:391,targetMobName:'Mi-Jung',requiredKills:1,rewardExp:2400,rewardYang:1600,prerequisiteIds:['side-03'],
+    requiredStoryDecision:{decisionId:'three-oaths',choiceId:'reveal'},
+    introduction:'Wybrałeś ujawnienie kronik. Mira otrzymała listy z trzech stolic, ale ktoś próbuje zniszczyć ostatnie świadectwa. Mi-Jung strzeże komnaty, w której ukryto kopię zeznań. Jeśli zniknie, prawda znów stanie się tylko plotką.',
+    objectiveText:'Odzyskaj świadectwa. Pokonaj Mi-Jung strzegącą komnaty kronik.',
+    conclusion:'Mira odczytuje nazwiska poległych na głos. Po raz pierwszy ich rodziny poznają prawdę. „Nie naprawiliśmy przeszłości” — mówi — „ale przestaliśmy ją ukrywać”.'
+  },
+  {
+    id:'side-secret-protect',chain:'three-oaths',chainTitle:'Cisza strażników',title:'Sekret, który ocala',giver:'Ahn-Ryong, strażnik pieczęci',
+    levelRequired:24,targetMobId:503,targetMobName:'Dziki Łucznik',requiredKills:12,rewardExp:2200,rewardYang:1500,prerequisiteIds:['side-03'],
+    requiredStoryDecision:{decisionId:'three-oaths',choiceId:'protect'},
+    introduction:'Postanowiłeś chronić niewinnych i zachować część kronik w tajemnicy. Ahn-Ryong wskazuje na grupę łowców, którzy szukają ukrytych kopii. Nie wiedzą, co naprawdę zawierają, ale ich zleceniodawca nie może pozwolić, by dokumenty przetrwały.',
+    objectiveText:'Zabezpiecz drogę do skrytki. Pokonaj 12 Dzikich Łuczników.',
+    conclusion:'Ostatnia kopia trafia do komnaty strażników. Ahn-Ryong zamyka drzwi i mówi: „Nie każda prawda musi zostać zapomniana. Czasem musi poczekać na właściwy moment”.'
+  },
+  {
+    id:'side-secret-unite',chain:'three-oaths',chainTitle:'Przysięga bez tronu',title:'Pierwsi świadkowie',giver:'Mira, kronikarka wspólnoty',
+    levelRequired:24,targetMobId:631,targetMobName:'Elit. Ork',requiredKills:8,rewardExp:2600,rewardYang:1750,prerequisiteIds:['side-03'],
+    requiredStoryDecision:{decisionId:'three-oaths',choiceId:'unite'},
+    introduction:'Wybrałeś drogę niezależnej wspólnoty. Mira i Ahn-Ryong szukają pierwszych świadków, którzy zgodzą się pilnować pieczęci bez rozkazów imperiów. Wspólny obóz atakują Elitarni Orkowie, zwabieni przez tych, którzy chcą rozbić rodzący się zakon.',
+    objectiveText:'Obroń miejsce pierwszego zgromadzenia. Pokonaj 8 Elitarnych Orków.',
+    conclusion:'Trzy osoby z trzech imperiów składają tę samą przysięgę. Nie ma wśród nich władcy ani kapłana. Mira zapisuje pierwsze zdanie nowej kroniki: „Pieczęci strzeże ten, kto nie pragnie tronu”.'
+  }
+
 ];
 
 export function emptySideQuestSave(): SideQuestSave {
   return { activeQuestId: null, progress: 0, completedIds: [] };
 }
 
-export function currentSideQuest(save: SideQuestSave | null | undefined, level: number): SideQuest | null {
+export function currentSideQuest(save: SideQuestSave | null | undefined, level: number, storyDecisions: Record<string, string> = {}): SideQuest | null {
   const state = save ?? emptySideQuestSave();
   if (!Number.isSafeInteger(level) || level < 1 || state.activeQuestId ||
       !Number.isSafeInteger(state.progress) || state.progress < 0 ||
@@ -117,6 +144,7 @@ export function currentSideQuest(save: SideQuestSave | null | undefined, level: 
   return SIDE_QUESTS.find(quest =>
     !state.completedIds.includes(quest.id) &&
     quest.prerequisiteIds.every(id => state.completedIds.includes(id)) &&
+    (!quest.requiredStoryDecision || storyDecisions[quest.requiredStoryDecision.decisionId] === quest.requiredStoryDecision.choiceId) &&
     level >= quest.levelRequired
   ) ?? null;
 }
@@ -124,10 +152,11 @@ export function currentSideQuest(save: SideQuestSave | null | undefined, level: 
 export function acceptSideQuest(
   save: SideQuestSave | null | undefined,
   questId: string,
-  level: number
+  level: number,
+  storyDecisions: Record<string, string> = {}
 ): SideQuestSave | null {
   const state = save ?? emptySideQuestSave();
-  const available = currentSideQuest(state, level);
+  const available = currentSideQuest(state, level, storyDecisions);
   if (!available || available.id !== questId) return null;
   return { ...state, activeQuestId: questId, progress: 0 };
 }
