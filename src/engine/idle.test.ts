@@ -1342,6 +1342,21 @@ describe('łączenie dropów w ekwipunku', () => {
     expect(reward.character.inventory).toContainEqual(expect.objectContaining({ vnum: 71094, quantity: 1, source: 'server-proto' }));
   });
 
+  it('dodaje materiały późniejszych badań Biologa do odpowiednich wypraw', () => {
+    const now = Date.now();
+    const exploration = startExpedition(character(), 'Góra Sohan', 1800, now, 'exploration').expedition!;
+    const explorationRolls = [0, 0.625];
+    const ice = applyExpeditionBonusReward(character(), exploration, now, () => explorationRolls.shift() ?? 0.99);
+    expect(ice.reward).toBe('Matowy Lód');
+    expect(ice.character.inventory).toContainEqual(expect.objectContaining({ vnum: 30050, quantity: 1 }));
+
+    const hunt = startExpedition(character(), 'Kraina Gigantów', 1800, now, 'hunt').expedition!;
+    const huntRolls = [0, 0.58];
+    const certificate = applyExpeditionBonusReward(character(), hunt, now, () => huntRolls.shift() ?? 0.99);
+    expect(certificate.reward).toBe('Certyfikat Tugyisa');
+    expect(certificate.character.inventory).toContainEqual(expect.objectContaining({ vnum: 30166, quantity: 1 }));
+  });
+
   it('rzadki bonus łowcy trwa siedem dni i daje 2000 PŻ oraz 10 procent na potwory', () => {
     const now = Date.now();
     const expedition = startExpedition(character(), 'Polowanie', 1800, now, 'hunt').expedition!;
