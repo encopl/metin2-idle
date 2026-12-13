@@ -239,3 +239,13 @@ describe('import zapisu – tabele dropu celu polowania', () => {
     }))).toThrow('nieprawidłowy cel polowania');
   });
 });
+
+
+it('zachowuje czas spowolnienia w zapisie zwykłej walki i walki z bossem', () => {
+  const character = normalizeCharacter(validSave({
+    combatState: { enemyHp: 47, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, slowSeconds: 8 },
+    activeBossFight: { bossId: 'boss-1', bossHp: 500, playerClock: 0, bossClock: 0, slowSeconds: 12 }
+  }));
+  expect(character.combatState.slowSeconds).toBe(8);
+  expect(character.activeBossFight?.slowSeconds).toBe(12);
+});
