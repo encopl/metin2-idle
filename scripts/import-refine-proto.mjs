@@ -13,8 +13,9 @@ if (!inputPath) {
   process.exit(2);
 }
 
-const positiveInt = value => Number.isSafeInteger(Number(value)) && Number(value) > 0;
-const nonNegativeInt = value => Number.isSafeInteger(Number(value)) && Number(value) >= 0;
+const hasNumericValue = value => value !== null && value !== undefined && value !== '';
+const positiveInt = value => hasNumericValue(value) && Number.isSafeInteger(Number(value)) && Number(value) > 0;
+const nonNegativeInt = value => hasNumericValue(value) && Number.isSafeInteger(Number(value)) && Number(value) >= 0;
 const parsed = JSON.parse(await readFile(resolve(inputPath), 'utf8'));
 const rows = Array.isArray(parsed) ? parsed : parsed?.records;
 if (!Array.isArray(rows)) throw new Error('Plik wejściowy musi być tablicą rekordów lub obiektem { records: [...] }.');
