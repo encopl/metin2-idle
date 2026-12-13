@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isStackableItem } from './itemRules';
-import { blockedClassesByAntiFlag, canClassUseItem, canEquipItemData, formatBlockedClasses, compareItemBonuses, isAvailableItemData, isUnavailableItemVnum } from './itemRules';
+import { blockedClassesByAntiFlag, canClassUseItem, canEquipItemData, formatBlockedClasses, compareItemBonuses, isAvailableItemData, isUnavailableItemVnum, isStackableItem } from './itemRules';
 
 describe('ograniczenia klas przedmiotów z antiFlag', () => {
   it('mapuje flagi profesji na klasy gry', () => {
