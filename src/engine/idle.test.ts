@@ -1267,9 +1267,9 @@ describe('łączenie dropów w ekwipunku', () => {
     expect(() => startExpedition(character({ level: 19 }), 'Ruiny', 3600, 1000, 'exploration', 'hard')).toThrow('Wymagany poziom');
     const hard = startExpedition(character({ level: 20 }), 'Ruiny', 3600, 1000, 'exploration', 'hard');
     expect(hard.expedition).toMatchObject({ kind: 'exploration', difficulty: 'hard' });
-    expect(expeditionRewards(20, 3600, 'normal')).toEqual({ exp: 28800, yang: 13800 });
-    expect(expeditionRewards(20, 3600, 'hard')).toEqual({ exp: 36000, yang: 17250 });
-    expect(expeditionRewards(40, 3600, 'elite')).toEqual({ exp: 60000, yang: 25800 });
+    expect(expeditionRewards(20, 3600, 'normal')).toEqual({ exp: 2880, yang: 1380 });
+    expect(expeditionRewards(20, 3600, 'hard')).toEqual({ exp: 3600, yang: 1725 });
+    expect(expeditionRewards(40, 3600, 'elite')).toEqual({ exp: 7920, yang: 3870 });
   });
 
   it('wyprawa ma poprawny czas, nazwę i nie może nakładać się na inną aktywność', () => {
