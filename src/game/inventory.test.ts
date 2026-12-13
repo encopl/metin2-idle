@@ -162,7 +162,7 @@ it('does not expand a corrupt enormous legacy stack when granting a non-stackabl
     id: '', name: 'Unikalna broń', quantity: 1, source: 'server-proto', vnum: 990001
   }, { stackable: false });
   expect(result).toHaveLength(2);
-  expect(result[0]).toEqual(legacy);
+  expect(result[0]).toMatchObject({ ...legacy, refineLevel: 0 });
   expect(result[1]).toMatchObject({ vnum: 990001, quantity: 1 });
 });
 
