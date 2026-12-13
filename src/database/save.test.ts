@@ -395,3 +395,105 @@ it('odrzuca nieprawidłowe i nadmiernie długie znaczniki czasu dziennika', () =
     battleLog: [{ at: '2'.repeat(100), text: 'Wpis', kind: 'info' }]
   }))).toThrow('nieprawidłowy wpis dziennika walki');
 });
+
+
+describe('import zapisu – progresja zadań i osiągnięć', () => {
+  it('zachowuje sagę, wybory fabularne, zadania poboczne, kampanię, kontrakt i osiągnięcia', () => {
+    const character = normalizeCharacter(validSave({
+      storyQuests: {
+        activeQuestId: 'chronicles-12', progress: 4,
+        completedIds: ['chronicles-01', 'chronicles-02'],
+        pendingDecisionId: 'three-oaths',
+        decisions: { 'three-oaths': 'reveal' }
+      },
+      sideQuests: {
+        activeQuestId: 'side-13', progress: 6,
+        completedIds: ['side-01', 'side-02', 'side-secret-reveal']
+      },
+      campaign: {
+        completedChapterIds: ['prologue', 'wildlands'],
+        activeChapterId: 'frontier', progress: 27
+      },
+      huntQuests: {
+        active: {
+          id: 'hunt-103-tier-2', mobId: 103, mobName: 'Alfa Wilk',
+          mobLevel: 24, requiredKills: 10, progress: 7,
+          rewardExp: 1200, rewardYang: 800
+        },
+        completedIds: ['hunt-101-tier-1']
+      },
+      achievements: {
+        unlockedIds: ['first-blood', 'weapon-30'],
+        claimedIds: ['first-blood'],
+        claimedItemIds: ['first-blood']
+      }
+    }));
+
+    expect(character.storyQuests).toEqual({
+      activeQuestId: 'chronicles-12', progress: 4,
+      completedIds: ['chronicles-01', 'chronicles-02'],
+      pendingDecisionId: 'three-oaths',
+      decisions: { 'three-oaths': 'reveal' }
+    });
+    expect(character.sideQuests).toEqual({
+      activeQuestId: 'side-13', progress: 6,
+      completedIds: ['side-01', 'side-02', 'side-secret-reveal']
+    });
+    expect(character.campaign).toEqual({
+      completedChapterIds: ['prologue', 'wildlands'],
+      activeChapterId: 'frontier', progress: 27
+    });
+    expect(character.huntQuests).toEqual({
+      active: {
+        id: 'hunt-103-tier-2', mobId: 103, mobName: 'Alfa Wilk',
+        mobLevel: 24, requiredKills: 10, progress: 7,
+        rewardExp: 1200, rewardYang: 800
+      },
+      completedIds: ['hunt-101-tier-1']
+    });
+    expect(character.achievements).toEqual({
+      unlockedIds: ['first-blood', 'weapon-30'],
+      claimedIds: ['first-blood'],
+      claimedItemIds: ['first-blood']
+    });
+  });
+
+  it('inicjalizuje brakujące pola progresji w starszych zapisach bez błędu', () => {
+    const character = normalizeCharacter(validSave());
+    expect(character.storyQuests).toEqual({
+      activeQuestId: null, progress: 0, completedIds: [],
+      pendingDecisionId: null, decisions: {}
+    });
+    expect(character.sideQuests).toEqual({ activeQuestId: null, progress: 0, completedIds: [] });
+    expect(character.campaign).toEqual({ completedChapterIds: [], activeChapterId: null, progress: 0 });
+    expect(character.huntQuests).toEqual({ active: null, completedIds: [] });
+    expect(character.achievements).toEqual({ unlockedIds: [], claimedIds: [], claimedItemIds: [] });
+  });
+
+  it('bezpiecznie usuwa błędne identyfikatory i ogranicza nieprawidłowy postęp', () => {
+    const character = normalizeCharacter(validSave({
+      storyQuests: {
+        activeQuestId: 42, progress: -10,
+        completedIds: ['chronicles-01', '', 'chronicles-01', 7],
+        pendingDecisionId: false, decisions: { 'three-oaths': 'reveal', invalid: 7 }
+      },
+      campaign: { completedChapterIds: ['prologue', 'prologue', null], activeChapterId: 5, progress: 1.5 },
+      achievements: { unlockedIds: ['first-blood', '', 'first-blood', 3], claimedIds: null, claimedItemIds: ['first-blood'] },
+      huntQuests: {
+        active: { id: 'bad', mobId: 0, mobName: '', mobLevel: 0, requiredKills: 0, progress: 0, rewardExp: -1, rewardYang: 0 },
+        completedIds: ['hunt-1', 'hunt-1']
+      }
+    }));
+    expect(character.storyQuests).toMatchObject({
+      activeQuestId: null, progress: 0, completedIds: ['chronicles-01'],
+      pendingDecisionId: null, decisions: { 'three-oaths': 'reveal' }
+    });
+    expect(character.campaign).toEqual({
+      completedChapterIds: ['prologue'], activeChapterId: null, progress: 0
+    });
+    expect(character.achievements).toEqual({
+      unlockedIds: ['first-blood'], claimedIds: [], claimedItemIds: ['first-blood']
+    });
+    expect(character.huntQuests).toEqual({ active: null, completedIds: ['hunt-1'] });
+  });
+});
