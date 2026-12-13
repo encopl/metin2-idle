@@ -108,9 +108,11 @@ export default function App() {
     }).then(next => { if (next) setCharacter(next); });
   }, [character, protoItems]);
   useEffect(() => {
-    Promise.all([getCharacter(), fetch('./data/bosses.json').then(r => r.ok ? r.json() : []).catch(() => []), fetch('./data/wiki/monsters.json').then(r => r.ok ? r.json() : []).catch(() => []), fetch('./data/drop_tables.json').then(r => r.ok ? r.json() : null).catch(() => null)]).then(async ([saved, bossRows, wikiMonsterRows, dropData]) => {
+    Promise.all([getCharacter(), fetch('./data/bosses.json').then(r => r.ok ? r.json() : []).catch(() => []), fetch('./data/wiki/monsters.json').then(r => r.ok ? r.json() : []).catch(() => []), fetch('./data/drop_tables.json').then(r => r.ok ? r.json() : null).catch(() => null), fetch('./data/drop_level_limits.json').then(r => r.ok ? r.json() : null).catch(() => null)]).then(async ([saved, bossRows, wikiMonsterRows, dropData, levelLimitsData]) => {
       const enrichedBosses = enrichBossesFromWiki(Array.isArray(bossRows) ? bossRows : [], Array.isArray(wikiMonsterRows) ? wikiMonsterRows : []);
-      const bossesWithDrops = enrichBossesWithDropTables(enrichedBosses, Array.isArray(dropData?.records) ? dropData.records : []);
+      const bossLevelLimits = new Map<number, number>((Array.isArray(levelLimitsData?.records) ? levelLimitsData.records : []).map((row: {mobId:number;levelLimit:number}) => [row.mobId, row.levelLimit]));
+      const bossDropRows = (Array.isArray(dropData?.records) ? dropData.records : []).map((group: {mobId:number;type:string}) => ({ ...group, levelLimit: group.type === 'limit' ? bossLevelLimits.get(group.mobId) : undefined }));
+      const bossesWithDrops = enrichBossesWithDropTables(enrichedBosses, bossDropRows);
       setBosses(bossesWithDrops);
       if (!saved) return;
       const recoveryTime = Date.now();
@@ -135,8 +137,9 @@ export default function App() {
     Promise.all([
       fetch('./data/proto_items.json').then(r => r.ok ? r.json() : null).catch(() => null),
       fetch('./data/proto_mobs.json').then(r => r.ok ? r.json() : null).catch(() => null),
-      fetch('./data/drop_tables.json').then(r => r.ok ? r.json() : null).catch(() => null)
-    ]).then(([itemsData, mobsData, dropsData]) => {
+      fetch('./data/drop_tables.json').then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch('./data/drop_level_limits.json').then(r => r.ok ? r.json() : null).catch(() => null)
+    ]).then(([itemsData, mobsData, dropsData, levelLimitsData]) => {
       setProtoItems(Array.isArray(itemsData?.records) ? itemsData.records.filter(isAvailableItemData) : []);
       const levelLimitIndex = new Map<number, number>((Array.isArray(levelLimitsData?.records) ? levelLimitsData.records : []).filter((row: {mobId:number;levelLimit:number}) => Number.isSafeInteger(row.mobId) && Number.isSafeInteger(row.levelLimit)).map((row: {mobId:number;levelLimit:number}) => [row.mobId, row.levelLimit]));
       const dropIndex = new Map<number, ProtoDropGroup[]>();
