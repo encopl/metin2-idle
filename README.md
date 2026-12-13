@@ -441,3 +441,10 @@ Integracja z ekranami NPC i questów pozostaje zależna od dostarczenia zweryfik
 - Po oddaniu kamienia końcowego Badania Biologa 1 przyznają 1 × Czerwoną Ebonitową Szkatułę (VNUM 50109).
 - Po oddaniu kamienia końcowego Badania Biologa 2 przyznają 1 × Drogocenną Ebonitową Szkatułkę (VNUM 50110).
 - Przedmioty są przyznawane tylko przy finalizacji badania, razem ze stałym bonusem. VNUM-y i nazwy prototypów zweryfikowano w `public/data/proto_items.json`; nazwy odpowiadają nagrodom z polskiej Metin2 Wiki.
+
+
+#### Obsługa grup dropu z limitem poziomu
+
+- Dodano obsługę grup `Type=limit` z serwerowego `mob_drop_item.txt`. Wymagany poziom postaci (`Level_limit`) jest przechowywany osobno w `public/data/drop_level_limits.json`; zawiera 71 progów przepisanych z pliku źródłowego.
+- Grupy limitowane sprawdzają poziom gracza, a każdy wpis losują niezależnie. Szansa wynika z kodu serwera: `dwPct = chanceRaw × 10 000`, losowanie od 1 do 1 000 000, czyli `chanceRaw / 100` jako prawdopodobieństwo (np. 0,55 = 0,55%).
+- Ta sama zasada działa podczas zwykłego polowania i walk z bossami. Grupy bez zweryfikowanego progu nie są losowane.
