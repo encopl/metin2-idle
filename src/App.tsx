@@ -16,7 +16,7 @@ import { attemptScrollRefinement, refineScrollKindFromProto } from './game/refin
 import { resolveRefineScrollRule } from './game/refineScrolls';
 import { addInventoryItem } from './game/inventory';
 import { biologistCooldownLeft, emptyBiologistSave, turnInBiologistItem } from './game/biologist';
-import { activateDragonSoulSet, activeDragonSoulBonuses, DRAGON_SOUL_FRAGMENT_VNUM, DRAGON_SOUL_TYPES, emptyAlchemySave, equipDragonSoul, exchangeDragonSoulFragments, openRawCor, RAW_COR_DRACONIS_VNUM, unequipDragonSoul } from './game/alchemy';
+import { activateDragonSoulSet, DRAGON_SOUL_FRAGMENT_VNUM, DRAGON_SOUL_TYPES, emptyAlchemySave, equipDragonSoul, exchangeDragonSoulFragments, openRawCor, RAW_COR_DRACONIS_VNUM, unequipDragonSoul } from './game/alchemy';
 import { BIOLOGIST_TASKS } from './game/biologistTasks';
 import { combineDragonSoulStones, dragonSoulStoneForVnum } from './game/dragonSoulAlchemy';
 
@@ -520,12 +520,13 @@ export default function App() {
     if (!character) return;
     let outcome: ReturnType<typeof combineDragonSoulStones> | null = null;
     const next = await updateCharacter(current => {
+      if (Object.values(current.alchemy?.equippedStoneIds ?? {}).includes(entryId)) { outcome = { inventory: current.inventory, result: null, reason: 'equipped' }; return current; }
       outcome = combineDragonSoulStones(current.inventory, entryId);
       return outcome.result ? { ...current, inventory: outcome.inventory } : current;
     });
     if (next) setCharacter(next);
     const result = outcome as ReturnType<typeof combineDragonSoulStones> | null;
-    setMessage(result?.result ? 'Alchemia udana: ' + result.result.name + '. Zużyto 3 kamienie.' : result?.reason === 'quantity' ? 'Potrzebujesz 3 identycznych kamieni tego samego rodzaju i stopnia.' : result?.reason === 'max-grade' ? 'Kamień osiągnął maksymalny stopień.' : 'Nie znaleziono prawidłowego kamienia alchemii.');
+    setMessage(result?.result ? 'Alchemia udana: ' + result.result.name + '. Zużyto 3 kamienie.' : result?.reason === 'quantity' ? 'Potrzebujesz 3 identycznych kamieni tego samego rodzaju i stopnia.' : result?.reason === 'max-grade' ? 'Kamień osiągnął maksymalny stopień.' : result?.reason === 'equipped' ? 'Zdejmij kamień z koła przed połączeniem.' : 'Nie znaleziono prawidłowego kamienia alchemii.');
   }
   async function exchangeAlchemyFragments() {
     if (!character) return;
