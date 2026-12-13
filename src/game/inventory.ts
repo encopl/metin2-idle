@@ -33,7 +33,10 @@ export function addInventoryItem(inventory: InventoryEntry[], item: InventoryEnt
   const first = matches[0];
   let merged = false;
   return next.flatMap(entry => {
-    if (entry.vnum !== item.vnum || entry.name !== item.name || entry.source !== item.source || (entry.refineLevel ?? 0) !== level || entry.expiresAt !== item.expiresAt || !sameDragonSoulApplies(entry.dragonSoulAdditionalApplies, item.dragonSoulAdditionalApplies)) return [entry];
+    if (entry.vnum !== item.vnum || entry.name !== item.name || entry.source !== item.source ||
+        !Number.isSafeInteger(entry.quantity) || entry.quantity <= 0 ||
+        (entry.refineLevel ?? 0) !== level || entry.expiresAt !== item.expiresAt ||
+        !sameDragonSoulApplies(entry.dragonSoulAdditionalApplies, item.dragonSoulAdditionalApplies)) return [entry];
     if (entry.id === first.id && !merged) {
       merged = true;
       return [{ ...entry, quantity: total }];
