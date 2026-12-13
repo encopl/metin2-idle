@@ -167,6 +167,70 @@ export function refineDragonSoulGrade(
   );
 }
 
+
+export interface DragonSoulStrengthMaterial {
+  vnum: number;
+  name: string;
+  fee: number;
+  chances: readonly number[];
+}
+
+/** MATERIAL_DS_REFINE_* items and RefineStrengthTables from the imported TMP4 proto. */
+export const DRAGON_SOUL_STRENGTH_MATERIALS: readonly DragonSoulStrengthMaterial[] = [
+  { vnum: 100300, name: 'Zielona Smocza Fasola', fee: 10_000, chances: [100, 80, 70, 50, 30, 20] },
+  { vnum: 100400, name: 'Niebieska Smocza Fasola', fee: 20_000, chances: [100, 88, 77, 55, 33, 22] },
+  { vnum: 100500, name: 'Różowa Smocza Fasola', fee: 30_000, chances: [100, 90, 80, 60, 40, 30] }
+];
+
+export interface DragonSoulStrengthResult {
+  inventory: InventoryEntry[];
+  result: DragonSoulStone | null;
+  yang: number;
+  success: boolean;
+  chance: number;
+  materialVnum: number;
+  reason?: 'missing' | 'missing-material' | 'max-strength' | 'equipped' | 'yang';
+}
+
+export function refineDragonSoulStrength(
+  inventory: InventoryEntry[],
+  entryId: string,
+  materialVnum: number,
+  yang: number,
+  random = Math.random,
+  protectedEntryIds: readonly string[] = []
+): DragonSoulStrengthResult {
+  const entry = inventory.find(item => item.id === entryId && item.quantity > 0);
+  const stone = dragonSoulStoneForVnum(entry?.vnum);
+  const material = DRAGON_SOUL_STRENGTH_MATERIALS.find(item => item.vnum === materialVnum);
+  if (!entry || !stone) return { inventory, result: null, yang, success: false, chance: 0, materialVnum, reason: 'missing' };
+  if (stone.strength >= 5) return { inventory, result: stone, yang, success: false, chance: 0, materialVnum, reason: 'max-strength' };
+  if (!material || !inventory.some(item => item.vnum === materialVnum && item.quantity > 0)) {
+    return { inventory, result: stone, yang, success: false, chance: 0, materialVnum, reason: 'missing-material' };
+  }
+  if (protectedEntryIds.includes(entryId)) {
+    return { inventory, result: stone, yang, success: false, chance: material.chances[stone.strength], materialVnum, reason: 'equipped' };
+  }
+  if (!Number.isSafeInteger(yang) || yang < material.fee) {
+    return { inventory, result: stone, yang, success: false, chance: material.chances[stone.strength], materialVnum, reason: 'yang' };
+  }
+  const chance = material.chances[stone.strength];
+  const rawRoll = random();
+  const success = Math.max(0, Math.min(0.999999999, Number.isFinite(rawRoll) ? rawRoll : 0)) * 100 < chance;
+  const nextVnum = DRAGON_SOUL_TYPES.find(type => type.id === stone.type)!.baseVnum +
+    stone.grade * 1_000 + stone.step * 100 + (success ? stone.strength + 1 : stone.strength) * 10 + stone.variant;
+  const resultStone = dragonSoulStoneForVnum(nextVnum);
+  if (!resultStone) return { inventory, result: stone, yang, success: false, chance, materialVnum, reason: 'missing' };
+  let materialRemaining = 1;
+  const nextInventory = inventory.flatMap(item => {
+    if (item.vnum !== materialVnum || materialRemaining <= 0) return [item];
+    const used = Math.min(item.quantity, materialRemaining);
+    materialRemaining -= used;
+    return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
+  }).map(item => item.id === entryId && success ? { ...item, name: resultStone.name, vnum: resultStone.vnum } : item);
+  return { inventory: nextInventory, result: resultStone, yang: yang - material.fee, success, chance, materialVnum };
+}
+
 export function refineDragonSoulStep(
   inventory: InventoryEntry[],
   entryId: string,
