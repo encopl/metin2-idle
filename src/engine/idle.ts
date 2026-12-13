@@ -275,7 +275,7 @@ export function rollMobDrops(inventory: InventoryEntry[], target: Pick<MobCombat
   let nextInventory = special.inventory;
   const dropped = [...normal.dropped, ...special.dropped];
   if (fragmentRandom() < DRAGON_SOUL_FRAGMENT_DROP_CHANCE) {
-    const fragment = { id: crypto.randomUUID(), name: 'Odłamek Smocz. Kamienia', quantity: 1, source: 'server-proto' as const, vnum: DRAGON_SOUL_FRAGMENT_VNUM, expiresAt: now + 24 * 60 * 60 * 1000 };
+    const fragment = { id: crypto.randomUUID(), name: 'Odłamek Smocz. Kamienia', quantity: 1, source: 'server-proto' as const, vnum: DRAGON_SOUL_FRAGMENT_VNUM };
     nextInventory = [...nextInventory, fragment];
     dropped.push(fragment);
     const converted = autoConvertDragonSoulFragments(nextInventory, alchemy, characterLevel, now);
@@ -293,7 +293,7 @@ const addLog = (log: BattleEvent[], text: string, kind: BattleEvent['kind'], at:
 
 export function simulate(character: CharacterSave, elapsedSeconds: number, now = Date.now()): CharacterSave {
   const seconds = Math.max(0, Math.min(Math.floor(elapsedSeconds), IDLE_BALANCE.offlineCapSeconds));
-  let c: CharacterSave = { ...character, battleLog: [...character.battleLog], inventory: character.inventory.filter(item => item.expiresAt === undefined || item.expiresAt > now || dragonSoulStoneForVnum(item.vnum) !== null) };
+  let c: CharacterSave = { ...character, battleLog: [...character.battleLog], inventory: character.inventory.filter(item => item.vnum === DRAGON_SOUL_FRAGMENT_VNUM || item.expiresAt === undefined || item.expiresAt > now || dragonSoulStoneForVnum(item.vnum) !== null) };
   const activeSkill = skillForSpecialization(c.specializationId);
   const activeSkills = skillsForSpecialization(c.specializationId);
   const state = { ...c.combatState, skillClocks: { ...(c.combatState.skillClocks ?? {}) } };
@@ -613,7 +613,7 @@ export function applyExpeditionBonusReward(c: CharacterSave, expedition: Expedit
   }
   const inventory = c.inventory.map(item => ({ ...item }));
   const isDragonSoulStone = selected.vnum >= 110000 && selected.vnum <= 164499;
-  const expiresAt = selected.vnum === 30270 ? at + 24 * 60 * 60 * 1000 : undefined;
+  const expiresAt = undefined;
   const existing = isDragonSoulStone ? undefined : inventory.find(item => item.vnum === selected.vnum && (item.refineLevel ?? 0) === 0 && item.expiresAt === expiresAt);
   if (existing) existing.quantity += 1;
   else inventory.push({ id: crypto.randomUUID(), name: selected.name, quantity: 1, source: 'server-proto', vnum: selected.vnum, ...(expiresAt ? { expiresAt } : {}) });
