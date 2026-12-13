@@ -1,5 +1,4 @@
 import type { InventoryEntry } from '../database/db';
-import { addInventoryItem } from './inventory';
 
 export const DRAGON_SOUL_GRADES = [
   { id: 0, name: 'Surowy', vnumOffset: 0 },
@@ -73,12 +72,12 @@ export function combineDragonSoulStones(inventory: InventoryEntry[], entryId: st
   const nextVnum = DRAGON_SOUL_TYPES.find(type => type.id === stone.type)!.baseVnum + DRAGON_SOUL_GRADES[stone.grade + 1].vnumOffset;
   const next = dragonSoulStoneForVnum(nextVnum);
   if (!next) return { inventory, result: null, reason: 'max-grade' };
-  const upgraded = addInventoryItem(consumed, {
-    id: `dragon-soul-${next.vnum}-${Date.now()}`,
+  const upgraded = [...consumed, {
+    id: crypto.randomUUID(),
     name: next.name,
     quantity: 1,
-    source: 'server-proto',
+    source: 'server-proto' as const,
     vnum: next.vnum
-  });
+  }];
   return { inventory: upgraded, result: next };
 }
