@@ -619,7 +619,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
       } else if (!specialEnemy) {
         const incomingDefense = magicEnemy ? c.magicDefense + gear.magicDefense : c.defense + gear.defense;
         let rawDamage = Math.max(1, enemy.attack - incomingDefense);
-        if (magicEnemy && enchant) {
+        if (enchant) {
           const penetrateChance = combatChanceAfterResistance(enchant.penetrate ?? 0, defensiveBonuses.resistPenetrateChance);
           const criticalChance = combatChanceAfterResistance(enchant.critical ?? 0, defensiveBonuses.resistCriticalChance);
           const penetrates = penetrateChance > 0 && Math.random() * 100 < penetrateChance;
