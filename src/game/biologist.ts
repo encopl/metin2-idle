@@ -66,7 +66,9 @@ function validProgress(progress: BiologistSave): boolean {
     new Set(progress.completedTaskIds).size === progress.completedTaskIds.length &&
     typeof progress.permanentBonus === 'object' && progress.permanentBonus !== null &&
     BONUS_KEYS.every(key => Number.isSafeInteger(progress.permanentBonus[key]) && progress.permanentBonus[key] >= 0) &&
-    (progress.awaitingCompletionItem === undefined || typeof progress.awaitingCompletionItem === 'boolean'));
+    (progress.awaitingCompletionItem === undefined || typeof progress.awaitingCompletionItem === 'boolean') &&
+    (progress.taskId !== null || progress.acceptedCount === 0) &&
+    (progress.awaitingCompletionItem !== true || progress.taskId !== null));
 }
 
 function cloneProgress(progress: BiologistSave): BiologistSave {
@@ -90,7 +92,7 @@ function grantRewardItems(inventory: InventoryEntry[], task: BiologistTask): Inv
 function consumeOne(inventory: InventoryEntry[], vnum: number): InventoryEntry[] | null {
   const index = inventory.findIndex(item => item.vnum === vnum &&
     Number.isSafeInteger(item.quantity) && item.quantity > 0 &&
-    item.expiresAt === undefined && !item.dragonSoulAdditionalApplies?.length);
+    (item.refineLevel ?? 0) === 0 && item.expiresAt === undefined && !item.dragonSoulAdditionalApplies?.length);
   if (index < 0) return null;
   const next = inventory.map(item => ({ ...item }));
   next[index].quantity -= 1;
@@ -118,7 +120,9 @@ export function turnInBiologistItem(input: { level: number; inventory: Inventory
     progress: safeProgress ? cloneProgress(progress) : emptyBiologistSave(),
     accepted: false, completed: false, chance
   });
-  if (!validTask(task) || !safeInventory || !safeProgress || !Number.isSafeInteger(now) || now < 0) return fail('invalid-task');
+  if (!validTask(task) || !safeInventory || !safeProgress || !Number.isSafeInteger(now) || now < 0 ||
+      !Number.isSafeInteger(now + task.cooldownMs) ||
+      !BONUS_KEYS.every(key => Number.isSafeInteger(progress.permanentBonus[key] + (task.reward[key] ?? 0)))) return fail('invalid-task');
   if (!Number.isSafeInteger(input.level) || input.level < task.levelRequired) return fail('level');
   if (progress.nextAttemptAt > now) return fail('cooldown');
   if (progress.completedTaskIds.includes(task.id) ||
