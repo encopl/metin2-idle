@@ -28,10 +28,11 @@ function readInventory(value: unknown): InventoryEntry[] {
     if (!isRecord(entry) || !requiredText(entry.id) || !requiredText(entry.name) ||
       typeof entry.quantity !== 'number' || !Number.isInteger(entry.quantity) || entry.quantity < 1 ||
       (entry.source !== 'game-balance' && entry.source !== 'wiki' && entry.source !== 'server-proto') ||
-      (entry.vnum !== undefined && (typeof entry.vnum !== 'number' || !Number.isInteger(entry.vnum) || entry.vnum < 0))) {
+      (entry.vnum !== undefined && (typeof entry.vnum !== 'number' || !Number.isInteger(entry.vnum) || entry.vnum <= 0)) ||
+      (entry.refineLevel !== undefined && (typeof entry.refineLevel !== 'number' || !Number.isInteger(entry.refineLevel) || entry.refineLevel < 0 || entry.refineLevel > 9))) {
       throw new Error('Plik zawiera nieprawidłowy przedmiot w plecaku.');
     }
-    return { id: entry.id, name: entry.name, quantity: entry.quantity, source: entry.source, ...(typeof entry.vnum === 'number' ? { vnum: entry.vnum } : {}) };
+    return { id: entry.id, name: entry.name, quantity: entry.quantity, source: entry.source, ...(typeof entry.vnum === 'number' ? { vnum: entry.vnum } : {}), refineLevel: typeof entry.refineLevel === 'number' ? entry.refineLevel : 0 };
   }).filter(entry => !isUnavailableItemVnum(entry.vnum) && !/^(ksi[eę]ga|opaska) zapomnienia$/i.test(entry.name.trim()));
 }
 
@@ -43,7 +44,8 @@ function readEquipment(value: unknown): CharacterSave['equipment'] {
     const raw = value[slot];
     if (raw === undefined || raw === null) continue;
     if (!isRecord(raw) || !Number.isInteger(raw.vnum) || (raw.vnum as number) < 0 ||
-      !requiredText(raw.name) || raw.slot !== slot || !Array.isArray(raw.applies) || !Array.isArray(raw.values)) {
+      !requiredText(raw.name) || raw.slot !== slot || !Array.isArray(raw.applies) || !Array.isArray(raw.values) ||
+      (raw.refineLevel !== undefined && (typeof raw.refineLevel !== 'number' || !Number.isInteger(raw.refineLevel) || raw.refineLevel < 0 || raw.refineLevel > 9))) {
       throw new Error('Plik zawiera nieprawidłowy założony przedmiot.');
     }
     if (isUnavailableItemVnum(raw.vnum as number) || /^(ksi[eę]ga|opaska) zapomnienia$/i.test(String(raw.name).trim())) continue;
@@ -54,7 +56,7 @@ function readEquipment(value: unknown): CharacterSave['equipment'] {
       return { type: apply.type, value: apply.value };
     });
     if (!raw.values.every(v => typeof v === 'number' && Number.isFinite(v))) throw new Error('Plik zawiera nieprawidłowe wartości przedmiotu.');
-    const item: EquippedItem = { vnum: raw.vnum as number, name: raw.name, slot, ...(requiredText(raw.weaponType) ? { weaponType: raw.weaponType } : {}), applies, values: raw.values as number[] };
+    const item: EquippedItem = { vnum: raw.vnum as number, name: raw.name, slot, ...(requiredText(raw.weaponType) ? { weaponType: raw.weaponType } : {}), refineLevel: typeof raw.refineLevel === 'number' ? raw.refineLevel : 0, applies, values: raw.values as number[] };
     result[slot] = item;
   }
   return result;
@@ -72,7 +74,7 @@ function readBattleLog(value: unknown): BattleEvent[] {
   });
 }
 
-function normalizeCharacter(raw: unknown): CharacterSave {
+export function normalizeCharacter(raw: unknown): CharacterSave {
   if (!isRecord(raw) || !requiredText(raw.id) || !requiredText(raw.name) ||
     !['warrior', 'sura', 'shaman', 'ninja'].includes(String(raw.classId)) ||
     !requiredText(raw.specializationId) ||
