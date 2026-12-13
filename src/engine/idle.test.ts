@@ -979,24 +979,27 @@ describe('kategorie rasowe i żywioły zwykłych potworów', () => {
     expect(equipmentBonuses(geared).criticalChance).toBe(100);
   });
 
-  it('stosuje krytyki i przebicie obrony z enchantów zwykłego potwora także dla ataków wręcz', () => {
-    const target = mob({
-      hp: 10000,
-      damageMin: 100,
-      damageMax: 100,
-      battleType: 'MELEE',
-      enchant: { critical: 100, penetrate: 100 },
-      drops: []
-    });
-    const result = simulate(character({
-      hp: 1000,
-      maxHp: 1000,
-      targetMob: target,
-      combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 2, skillClock: 0, respawn: 0 }
-    }), 3, 3000);
-    expect(result.battleLog.some(event => event.text.includes('przebija Twoją obronę'))).toBe(true);
-    expect(result.battleLog.some(event => event.text.includes('zadaje cios krytyczny'))).toBe(true);
-    expect(result.hp).toBeLessThan(1000);
+  it('stosuje krytyki i przebicie obrony z enchantów zwykłych potworów dla ataków wręcz i dystansowych', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    for (const battleType of ['MELEE', 'RANGE'] as const) {
+      const target = mob({
+        hp: 10000,
+        damageMin: 100,
+        damageMax: 100,
+        battleType,
+        enchant: { critical: 100, penetrate: 100 },
+        drops: []
+      });
+      const result = simulate(character({
+        hp: 1000,
+        maxHp: 1000,
+        targetMob: target,
+        combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 2, skillClock: 0, respawn: 0 }
+      }), 3, 3000);
+      expect(result.battleLog.some(event => event.text.includes('przebija Twoją obronę'))).toBe(true);
+      expect(result.battleLog.some(event => event.text.includes('zadaje cios krytyczny'))).toBe(true);
+      expect(result.hp).toBeLessThan(1000);
+    }
   });
 
   it('rzeczywiście zwiększa obrażenia zadawane zwykłemu potworowi dzięki bonusowi rasowemu', () => {
