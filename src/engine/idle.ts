@@ -627,16 +627,56 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
   }
   return c;
 }
+function levelsAffordableWithExp(level: number, exp: number): number {
+  const available = BigInt(exp);
+  const maxLevels = BigInt(Number.MAX_SAFE_INTEGER - level);
+  const costFor = (count: bigint) =>
+    count * (80n + 45n * BigInt(level)) + 45n * count * (count - 1n) / 2n;
+  let low = 0n;
+  let high = maxLevels;
+  while (low < high) {
+    const middle = (low + high + 1n) / 2n;
+    if (costFor(middle) <= available) low = middle;
+    else high = middle - 1n;
+  }
+  return Number(low);
+}
+
 export function grantExp(c: CharacterSave, amount: number, at: number): CharacterSave {
   const currentExp = Number.isSafeInteger(c.exp) ? Math.max(0, c.exp) : 0;
   const safeAmount = Number.isSafeInteger(amount) ? Math.max(0, amount) : 0;
   const safeLevel = Number.isSafeInteger(c.level) && c.level >= 1 ? c.level : 1;
-  let next = { ...c, level: safeLevel, exp: Math.min(Number.MAX_SAFE_INTEGER, currentExp + safeAmount) };
-  const previousLevel = next.level;
-  while (next.exp >= expNeeded(next.level)) {
-    next.exp -= expNeeded(next.level); next.level++; next.skillPoints = Math.min(119, next.skillPoints + 1);
-    next.maxHp += 12; next.hp = next.maxHp + characterBonuses(next, at).maxHp; next.magicAttack += 2; next.magicDefense += 1; next.maxMp += IDLE_BALANCE.mpPerLevel; next.mp = Math.min(next.maxMp + characterBonuses(next, at).maxMp, next.mp + IDLE_BALANCE.mpPerLevel); next.statusPoints = Math.min(270, next.statusPoints + (next.level <= 90 ? 3 : 0)); next.attack += 2; next.defense += 1;
-    next.battleLog = addLog(next.battleLog, `Awans na poziom ${next.level}! Statystyki wzrosły.`, 'level', at);
+  const previousLevel = safeLevel;
+  const availableExp = Math.min(Number.MAX_SAFE_INTEGER, currentExp + safeAmount);
+  const levelsGained = levelsAffordableWithExp(safeLevel, availableExp);
+  const spentExp = BigInt(levelsGained) * (80n + 45n * BigInt(safeLevel)) +
+    45n * BigInt(levelsGained) * BigInt(levelsGained - 1) / 2n;
+  const remainingExp = Number(BigInt(availableExp) - spentExp);
+  const levelsWithStatusPoints = Math.max(0, Math.min(90, safeLevel + levelsGained) - safeLevel);
+  const next: CharacterSave = {
+    ...c,
+    level: safeLevel + levelsGained,
+    exp: remainingExp,
+    skillPoints: Math.min(119, (Number.isSafeInteger(c.skillPoints) ? Math.max(0, c.skillPoints) : 0) + levelsGained),
+    statusPoints: Math.min(270, (Number.isSafeInteger(c.statusPoints) ? Math.max(0, c.statusPoints) : 0) + levelsWithStatusPoints * 3),
+    maxHp: c.maxHp + levelsGained * 12,
+    maxMp: c.maxMp + levelsGained * IDLE_BALANCE.mpPerLevel,
+    attack: c.attack + levelsGained * 2,
+    defense: c.defense + levelsGained,
+    magicAttack: c.magicAttack + levelsGained * 2,
+    magicDefense: c.magicDefense + levelsGained
+  };
+  if (levelsGained > 0) {
+    const bonuses = characterBonuses(next, at);
+    next.hp = next.maxHp + bonuses.maxHp;
+    next.mp = Math.min(next.maxMp + bonuses.maxMp, c.mp + levelsGained * IDLE_BALANCE.mpPerLevel);
+    const loggedLevels = Math.min(levelsGained, 30);
+    const levelEvents = Array.from({ length: loggedLevels }, (_, index) => ({
+      at: new Date(at).toISOString(),
+      text: `Awans na poziom ${next.level - loggedLevels + index + 1}! Statystyki wzrosły.`,
+      kind: 'level' as const
+    }));
+    next.battleLog = [...c.battleLog, ...levelEvents].slice(-30);
   }
   if (previousLevel < 30 && next.level >= 30) {
     const converted = autoConvertDragonSoulFragments(next.inventory, next.alchemy, next.level, at);
