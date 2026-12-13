@@ -209,7 +209,7 @@ describe('import zapisu – tabele dropu celu polowania', () => {
   it('filtruje uszkodzone grupy i wpisy dropu przed symulacją walki', () => {
     const targetMob = {
       id: 101, name: 'Potwór', level: 10, hp: 100, damageMin: 5, damageMax: 10,
-      defense: 2, exp: 30, goldMin: 4, goldMax: 6,
+      defense: 2, exp: 30, goldMin: 4, goldMax: 6, raceBonus: 'APPLY_INVALID', element: 'void',
       drops: [
         { type: 'drop', killDrop: null, entries: [
           { itemVnum: 600, itemName: 'Poprawny', quantity: 1, chanceRaw: 0.55 },
@@ -222,6 +222,8 @@ describe('import zapisu – tabele dropu celu polowania', () => {
       ]
     };
     const character = normalizeCharacter(validSave({ targetMob }));
+    expect(character.targetMob?.raceBonus).toBeNull();
+    expect(character.targetMob?.element).toBe('neutral');
     expect(character.targetMob?.drops).toEqual([{
       type: 'drop', killDrop: null,
       entries: [{ itemVnum: 600, itemName: 'Poprawny', quantity: 1, chanceRaw: 0.55, extraRaw: [] }]
