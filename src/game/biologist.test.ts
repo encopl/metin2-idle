@@ -20,3 +20,10 @@ it('requires and consumes the final spirit stone before granting the reward', ()
   expect(final.progress.permanentBonus.moveSpeedPercent).toBe(10);
   expect(final.inventory.some(item => item.vnum === 900002)).toBe(false);
 });
+
+it('does not allow a later research stage before its prerequisite', () => {
+  const later: BiologistTask = { ...task, id: 'later', requiresTaskId: 'earlier' };
+  const result = turnInBiologistItem({ level: 20, inventory, task: later, now: 1000, random: () => 0 });
+  expect(result.reason).toBe('invalid-task');
+  expect(result.inventory[0].quantity).toBe(3);
+});
