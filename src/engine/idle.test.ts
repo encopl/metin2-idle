@@ -2369,6 +2369,19 @@ describe('walki z bossami', () => {
 describe('łączenie dropów w ekwipunku', () => {
   afterEach(() => vi.restoreAllMocks());
 
+  it('zachowuje broń i wyposażenie jako osobne sztuki nawet bez ANTI_STACK', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const existing = { id: 'old-sword', name: 'Miecz', quantity: 2, source: 'server-proto' as const, vnum: 290 };
+    const result = rollDropGroups([existing], [{ type: 'drop', killDrop: null, entries: [
+      { itemVnum: 290, itemName: 'Miecz', quantity: 2, chanceRaw: 400, extraRaw: [], stackable: false }
+    ] }]);
+    expect(result.inventory).toHaveLength(3);
+    expect(result.inventory[0]).toEqual(existing);
+    expect(result.inventory.slice(1).map(item => item.quantity)).toEqual([1, 1]);
+    expect(new Set(result.inventory.map(item => item.id)).size).toBe(3);
+    expect(result.dropped.map(item => item.quantity)).toEqual([1, 1]);
+  });
+
   it('nigdy nie przyznaje Księgi Zapomnienia nawet gdy znajduje się w tabeli dropu', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const result = rollDropGroups([], [{ type: 'drop', killDrop: null, entries: [
