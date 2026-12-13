@@ -302,7 +302,11 @@ function enqueueCharacterWrite<T>(characterId: string, operation: () => Promise<
 }
 
 export async function flushCharacterWrites() {
-  await Promise.all([...pendingCharacterWrites.values()].map(write => write.catch(() => undefined)));
+  // Drain writes that were queued while an earlier batch was still settling.
+  while (pendingCharacterWrites.size > 0) {
+    const batch = [...pendingCharacterWrites.values()];
+    await Promise.all(batch.map(write => write.catch(() => undefined)));
+  }
 }
 
 export async function updateCharacter(
