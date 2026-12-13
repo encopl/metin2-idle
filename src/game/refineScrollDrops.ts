@@ -62,7 +62,9 @@ export function rollRefineScrollDrop(
     ? { id: 'proto:70028', name: 'Notatka Mędrca', vnum: 70028 }
     : baseItem;
   const next = inventory.map(entry => ({ ...entry }));
-  const existing = next.find(entry => entry.id === item.id);
+  const existing = item.vnum
+    ? next.find(entry => entry.vnum === item.vnum && (entry.refineLevel ?? 0) === 0)
+    : next.find(entry => entry.id === item.id);
   if (existing) existing.quantity += 1;
   else next.push({ id: item.id, name: item.name, quantity: 1, source: item.vnum ? 'server-proto' : 'game-balance', ...(item.vnum ? { vnum: item.vnum } : {}) });
   return { inventory: next, dropped: [{ id: item.id, name: item.name, quantity: 1, source: item.vnum ? 'server-proto' : 'game-balance', ...(item.vnum ? { vnum: item.vnum } : {}) }] };
