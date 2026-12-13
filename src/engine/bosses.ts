@@ -1,6 +1,6 @@
 import type { BossFightSave, BossRecord, CharacterSave, MobCombatTarget, MobDropEntry, MobDropGroup } from '../database/db';
 import { addYangReward, applyDragonSoulKillRecovery, applyDragonSoulSteal, applyMobWeaponResistance, characterBonuses, combatChanceAfterResistance, equipmentApplyResistance, grantExp, IDLE_BALANCE, metin2CombatChance, mobWeaponResistance, POISON_LEVEL_ADJUST, rollDropGroups } from './idle';
-import { activeDragonSoulBonuses, autoConvertDragonSoulFragments, BOSS_COR_DRACONIS_NAME, BOSS_COR_DRACONIS_DROP_CHANCE } from '../game/alchemy';
+import { activeDragonSoulBonuses, BOSS_COR_DRACONIS_NAME, BOSS_COR_DRACONIS_DROP_CHANCE } from '../game/alchemy';
 import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
 import { isUnavailableItemVnum } from '../game/itemRules';
