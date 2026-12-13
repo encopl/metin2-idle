@@ -39,7 +39,7 @@ export function turnInBiologistItem(input: { level: number; inventory: Inventory
     const finalInventory = consumeOne(input.inventory, task.completionItemVnum);
     if (!finalInventory) return fail('missing-completion-item');
     const completedProgress: BiologistSave = { ...progress, taskId: null, acceptedCount: 0, awaitingCompletionItem: false, nextAttemptAt: 0, completedTaskIds: [...progress.completedTaskIds, task.id], permanentBonus: { ...progress.permanentBonus } };
-    for (const key of ['attack', 'defense', 'maxHp', 'maxMp', 'moveSpeedPercent', 'attackSpeedPercent'] as const) completedProgress.permanentBonus[key] += task.reward[key] ?? 0;
+    for (const key of ['attack', 'defense', 'maxHp', 'maxMp', 'moveSpeedPercent', 'attackSpeedPercent', 'monsterDamageReductionPercent'] as const) completedProgress.permanentBonus[key] += task.reward[key] ?? 0;
     return { ok: true, inventory: grantRewardItems(finalInventory, task), progress: completedProgress, accepted: true, completed: true, chance };
   }
   const inventory = consumeOne(input.inventory, task.itemVnum); if (!inventory) return fail('missing-item');
