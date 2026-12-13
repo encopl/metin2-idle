@@ -41,6 +41,12 @@ describe('drop zwojów ulepszania', () => {
     expect(second.inventory[0].quantity).toBe(2);
   });
 
+  it('łączy istniejący stos po VNUM nawet przy innym wewnętrznym ID', () => {
+    const oldStack = [{ id: 'legacy-scroll-stack', name: 'Zwój Błogosławieństwa', quantity: 3, source: 'server-proto' as const, vnum: 25040 }];
+    const result = rollRefineScrollDrop(oldStack, { source: 'metin', characterLevel: 50, sourceLevel: 50 }, 0, 0);
+    expect(result.inventory).toHaveLength(1);
+    expect(result.inventory[0]).toMatchObject({ id: 'legacy-scroll-stack', vnum: 25040, quantity: 4 });
+  });
   it('stosuje jawny 5-procentowy autorski rate i nie dropi przy wyniku granicznym', () => {
     expect(REFINE_SCROLL_DROP_CHANCE).toBe(5);
     expect(rollRefineScrollDrop([], { source: 'mob', characterLevel: 50, sourceLevel: 50 }, 5, 0).dropped).toHaveLength(0);
