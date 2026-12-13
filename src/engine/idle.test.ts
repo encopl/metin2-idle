@@ -4,6 +4,7 @@ import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFigh
 import { characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, rollDropGroups, rollMobDrops, rollYangReward, simulate, startExpedition, elapsedSimulationSeconds, expeditionRewards, applyExpeditionBonusReward, openPetChest, IDLE_BALANCE } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { emptyBiologistSave } from '../game/biologist';
+import { activateDragonSoulSet, emptyAlchemySave, equipDragonSoul } from '../game/alchemy';
 import { dodgeFromDexterity, initialStatus, statusBonuses } from '../game/status';
 
 function character(overrides: Partial<CharacterSave> = {}): CharacterSave {
@@ -197,6 +198,23 @@ describe('bony przebicia, bloku i uniku', () => {
       combatState: { enemyHp: 10000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
     });
     expect(simulate(equipped, 3, 3000).hp).toBe(100);
+  });
+});
+
+describe('aktywna Smocza Alchemia', () => {
+  it('dodaje podstawowe bonusy założonych kamieni do statystyk postaci', () => {
+    const inventory = [
+      { id: 'ruby', name: 'Surowy Smoczy Rubin', quantity: 1, source: 'server-proto' as const, vnum: 120050 },
+      { id: 'garnet', name: 'Surowy Smoczy Granat', quantity: 1, source: 'server-proto' as const, vnum: 150099 }
+    ];
+    const now = Date.now();
+    let alchemy = emptyAlchemySave(now);
+    alchemy = equipDragonSoul(alchemy, inventory, 'ruby')!;
+    alchemy = equipDragonSoul(alchemy, inventory, 'garnet')!;
+    const inactive = character({ inventory, alchemy });
+    const active = character({ inventory, alchemy: activateDragonSoulSet(alchemy, now)! });
+    expect(characterBonuses(active).attack).toBeGreaterThan(characterBonuses(inactive).attack);
+    expect(characterBonuses(active).maxHp).toBe(characterBonuses(inactive).maxHp + 1500);
   });
 });
 
