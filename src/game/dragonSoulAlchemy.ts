@@ -51,6 +51,34 @@ export interface DragonSoulRefineRule {
   outcomes: readonly number[];
 }
 
+/** WeightTables: zero means that the stone cannot be strengthened from its current strength. [grade][step][strength]. */
+export const DRAGON_SOUL_WEIGHT_TABLES: readonly (readonly (readonly number[])[])[] = [
+  [
+    [1, 2, 3, 0, 0, 0, 0], [2, 3, 4, 0, 0, 0, 0], [3, 4, 5, 6, 0, 0, 0],
+    [4, 5, 6, 7, 0, 0, 0], [5, 6, 7, 8, 10, 0, 0]
+  ],
+  [
+    [3, 4, 5, 6, 0, 0, 0], [4, 5, 6, 8, 0, 0, 0], [5, 6, 8, 10, 0, 0, 0],
+    [6, 8, 10, 12, 15, 0, 0], [8, 10, 12, 15, 20, 0, 0]
+  ],
+  [
+    [6, 7, 9, 11, 15, 0, 0], [7, 9, 11, 15, 20, 0, 0], [9, 11, 15, 20, 25, 0, 0],
+    [11, 15, 20, 25, 30, 0, 0], [15, 20, 25, 30, 40, 0, 0]
+  ],
+  [
+    [10, 12, 15, 18, 20, 0, 0], [12, 15, 18, 20, 25, 0, 0], [15, 18, 20, 25, 35, 0, 0],
+    [18, 20, 25, 35, 40, 0, 0], [20, 25, 35, 40, 60, 80, 0]
+  ],
+  [
+    [30, 35, 40, 45, 50, 0, 0], [35, 40, 45, 50, 55, 0, 0], [40, 45, 50, 55, 65, 0, 0],
+    [45, 50, 55, 65, 75, 90, 0], [50, 55, 65, 75, 90, 105, 120]
+  ]
+] as const;
+
+export function canRefineDragonSoulStrength(stone: DragonSoulStone): boolean {
+  return stone.strength < 6 && (DRAGON_SOUL_WEIGHT_TABLES[stone.grade]?.[stone.step]?.[stone.strength] ?? 0) > 0;
+}
+
 /** Imported from dragon_soul_table.txt: class refinement (RefineGradeTables). */
 export const DRAGON_SOUL_GRADE_REFINE_RULES: readonly DragonSoulRefineRule[] = [
   { input: 0, needCount: 15, fee: 30_000, outcomes: [70, 25, 5, 0, 0] },
@@ -190,7 +218,7 @@ export function refineDragonSoulStrength(
   const stone = dragonSoulStoneForVnum(entry?.vnum);
   const material = DRAGON_SOUL_STRENGTH_MATERIALS.find(item => item.vnum === materialVnum);
   if (!entry || !stone) return { inventory, result: null, yang, success: false, chance: 0, materialVnum, reason: 'missing' };
-  if (stone.strength >= 6) return { inventory, result: stone, yang, success: false, chance: 0, materialVnum, reason: 'max-strength' };
+  if (!canRefineDragonSoulStrength(stone)) return { inventory, result: stone, yang, success: false, chance: 0, materialVnum, reason: 'max-strength' };
   if (protectedEntryIds.includes(entryId)) {
     return { inventory, result: stone, yang, success: false, chance: material?.chances[stone.strength] ?? 0, materialVnum, reason: 'equipped' };
   }
