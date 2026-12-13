@@ -448,3 +448,9 @@ Integracja z ekranami NPC i questów pozostaje zależna od dostarczenia zweryfik
 - Dodano obsługę grup `Type=limit` z serwerowego `mob_drop_item.txt`. Wymagany poziom postaci (`Level_limit`) jest przechowywany osobno w `public/data/drop_level_limits.json`; zawiera 71 progów przepisanych z pliku źródłowego.
 - Grupy limitowane sprawdzają poziom gracza, a każdy wpis losują niezależnie. Szansa wynika z kodu serwera: `dwPct = chanceRaw × 10 000`, losowanie od 1 do 1 000 000, czyli `chanceRaw / 100` jako prawdopodobieństwo (np. 0,55 = 0,55%).
 - Ta sama zasada działa podczas zwykłego polowania i walk z bossami. Grupy bez zweryfikowanego progu nie są losowane.
+
+## Materiały specjalne – Wieża Demonów i Matowy Lód
+
+- Pamiątka Po Demonie (VNUM 30015) może wypaść z demonów Wieży Demonów: Demonów Żołnierzy, Łuczników, Włóczników i Szamanów oraz ich wariantów Podłych i Brutalnych. Identyfikatory potworów pochodzą z dołączonego polskojęzycznego `mob_proto` TMP4.
+- Początkowa szansa Pamiątki Po Demonie wynosi 5% na pokonanego kwalifikującego się demona. Jest to jawny balans Idle, nie potwierdzona oficjalna wartość serwera.
+- „Lodowa kulka” jest nazywana w katalogu „Matowy Lód” (VNUM 30050). Przedmiot jest już obecny w źródłowej grupie dropu Podziemnego Lodowego Golema (VNUM 1137); zachowujemy źródłową nazwę i tabelę.
