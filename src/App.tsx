@@ -178,7 +178,7 @@ export default function App() {
   }
   async function handleImport(file?: File) {
     if (!file) return;
-    try { await importSave(file); const saved = await getCharacter(); if (saved) { const next = { ...saved, lastSimulatedAt: Date.now() }; setCharacter(next); await saveCharacter(next); } setMessage('Zapis został zaimportowany.'); }
+    try { await importSave(file); const next = await updateCharacter(current => ({ ...current, lastSimulatedAt: Date.now() })); if (next) setCharacter(next); setMessage('Zapis został zaimportowany.'); }
     catch (e) { setMessage(e instanceof Error ? e.message : 'Błąd importu zapisu.'); }
   }
   async function chooseHuntTarget(mob: ProtoMob) {
