@@ -1,6 +1,6 @@
 import type { CharacterSave } from '../database/db';
 
-export interface AchievementSave { unlockedIds: string[] }
+export interface AchievementSave { unlockedIds: string[]; claimedIds: string[] }
 
 type AchievementRule =
   | { kind: 'kills'; value: number }
@@ -37,7 +37,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id:'secret-keeper',title:'Ten, który zna prawdę',description:'Ukończ jeden z sekretnych epilogów.',category:'Odkrywanie',rule:{kind:'side',value:13},rewardExp:3000,rewardYang:2200,secret:true }
 ];
 
-export function emptyAchievementSave(): AchievementSave { return { unlockedIds: [] }; }
+export function emptyAchievementSave(): AchievementSave { return { unlockedIds: [], claimedIds: [] }; }
 
 function progressFor(rule: AchievementRule, character: CharacterSave): number {
   if (rule.kind === 'kills') return character.kills;
@@ -55,5 +55,5 @@ export function evaluateAchievements(character: CharacterSave): { save: Achievem
     !unlockedIds.has(row.id) && progressFor(row.rule, character) >= row.rule.value
   );
   for (const row of unlocked) unlockedIds.add(row.id);
-  return { save: { unlockedIds: [...unlockedIds] }, unlocked };
+  return { save: { unlockedIds: [...unlockedIds], claimedIds: [...new Set(previous.claimedIds ?? [])] }, unlocked };
 }
