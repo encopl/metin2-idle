@@ -118,6 +118,7 @@ describe('rozliczanie receptury źródłowej', () => {
     expect(consumeRefineMaterials(validInventory, [{ vnum: 200, quantity: 0 }])).toBeNull();
     expect(consumeRefineMaterials(validInventory, [{ vnum: -1, quantity: 1 }])).toBeNull();
     expect(consumeRefineMaterials([{ id: 'a', vnum: 200, quantity: -1 }], [{ vnum: 200, quantity: 1 }])).toBeNull();
+    expect(consumeRefineMaterials([{ id: 'zero', vnum: 200, quantity: 0 }], [{ vnum: 200, quantity: 1 }])).toBeNull();
     expect(consumeRefineMaterials([{ id: 'a', vnum: 200, quantity: Number.NaN }], [{ vnum: 200, quantity: 1 }])).toBeNull();
     expect(validInventory[0].quantity).toBe(2);
   });
