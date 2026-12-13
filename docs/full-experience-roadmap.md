@@ -56,6 +56,7 @@ Każdy ekran ma wspierać tę pętlę. Katalog danych bez aktywnej mechaniki nie
 - [ ] NPC mają aktywne funkcje, nie tylko wpisy w encyklopedii.
 - [ ] Misje główne, poboczne, dzienne i łańcuchy zadań mają warunki, śledzenie celów, nagrody i zapis postępu.
 - [x] Pierwsza aktywna warstwa misji: tablica kontraktów polowania, dobór potworów względem poziomu, zapis aktywnego zlecenia, licznik zabójstw, automatyczna nagroda EXP/Yang i archiwum ukończonych kontraktów. To autorski balans Idle, oddzielony od katalogu Wiki.
+- [x] Pierwsza długa saga fabularna: 30 autorskich zadań w 6 rozdziałach, dialogi i zakończenia, zleceniodawcy, wymagania poziomu, cele walki, zapis aktywnego zadania, automatyczne nagrody i dziennik postępu. Treść jest wyraźnie oddzielona od misji źródłowych Wiki.
 - [ ] Metiny, zwykłe potwory, bossowie i eventowe cele są rozróżnione mechanicznie.
 - [ ] Drop jest czytelny, możliwy do audytu i powiązany z faktycznym źródłem.
 - [ ] Bestiariusz, atlas i dziennik zadań są interfejsem do mechanik, a nie samym katalogiem.
