@@ -64,6 +64,8 @@ describe('rozliczanie receptury źródłowej', () => {
     expect(attemptImportedRefinement(recipe, 499.5, 1).ok).toBe(false);
     expect(attemptImportedRefinement(recipe, Number.MAX_SAFE_INTEGER + 1, 1).ok).toBe(false);
     expect(attemptImportedRefinement(recipe, 500, 101).ok).toBe(false);
+    expect(attemptImportedRefinement({ ...recipe, yangCost: -1 }, 500, 1).ok).toBe(false);
+    expect(attemptImportedRefinement({ ...recipe, successChance: 101 }, 500, 1).ok).toBe(false);
   });
 
   it('zużywa materiały z wielu stosów i scala wymagania tego samego VNUM', () => {
