@@ -724,7 +724,15 @@ export function applyExpeditionBonusReward(c: CharacterSave, expedition: Expedit
   const inventory = c.inventory.map(item => ({ ...item }));
   const isDragonSoulStone = selected.vnum >= 110000 && selected.vnum <= 164499;
   const expiresAt = undefined;
-  const existing = isDragonSoulStone ? undefined : inventory.find(item => item.vnum === selected.vnum && (item.refineLevel ?? 0) === 0 && item.expiresAt === expiresAt && Number.isSafeInteger(item.quantity) && item.quantity > 0 && item.quantity < Number.MAX_SAFE_INTEGER);
+  const existing = isDragonSoulStone ? undefined : inventory.find(item =>
+    item.vnum === selected.vnum &&
+    (item.refineLevel ?? 0) === 0 &&
+    item.expiresAt === expiresAt &&
+    !item.dragonSoulAdditionalApplies?.length &&
+    Number.isSafeInteger(item.quantity) &&
+    item.quantity > 0 &&
+    item.quantity < Number.MAX_SAFE_INTEGER
+  );
   if (existing) existing.quantity += 1;
   else inventory.push({ id: crypto.randomUUID(), name: selected.name, quantity: 1, source: 'server-proto', vnum: selected.vnum, ...(expiresAt ? { expiresAt } : {}) });
   if (selected.vnum === DRAGON_SOUL_FRAGMENT_VNUM) {
