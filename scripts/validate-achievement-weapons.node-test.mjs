@@ -23,7 +23,7 @@ test('bronie wybierane z osiągnięć istnieją w item_proto i spełniają ogran
       assert.equal(item.name, expectedName, `Nazwa broni VNUM ${vnum} nie zgadza się z item_proto`);
       const levelLimit = item.limits?.find(limit => limit.type === 'LEVEL')?.value ?? 0;
       assert.ok(levelLimit <= requiredLevel, `Broń VNUM ${vnum} wymaga poziomu ${levelLimit}, a nagroda jest na poziomie ${requiredLevel}`);
-      const antiFlags = String(item.antiFlag ?? '').split(/[|,\\s]+/);
+      const antiFlags = String(item.antiFlag ?? '').split(/[|,\s]+/);
       assert.ok(!antiFlags.includes(antiFlagByClass[classId]), `Broń VNUM ${vnum} jest zablokowana dla klasy ${classId}`);
       checked += 1;
     }
