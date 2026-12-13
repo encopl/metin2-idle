@@ -253,6 +253,8 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
   for (let sec = 0; sec < Math.max(0, Math.min(28800, Math.floor(elapsedSeconds))); sec++) {
     const at = now - (Math.max(0, Math.floor(elapsedSeconds)) - sec - 1) * 1000;
     if (!n.activeBossFight) break;
+    const effectiveMaxHp = n.maxHp + characterBonuses(n, at).maxHp;
+    if (n.hp > effectiveMaxHp) n.hp = effectiveMaxHp;
     n.combatState.mpRegenClock = (n.combatState.mpRegenClock ?? 0) + 1;
     if (n.combatState.mpRegenClock >= IDLE_BALANCE.mpRegenEvery) {
       n.combatState.mpRegenClock = 0;
