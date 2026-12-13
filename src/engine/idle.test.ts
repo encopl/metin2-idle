@@ -1370,9 +1370,11 @@ describe('łączenie dropów w ekwipunku', () => {
   it('może przyznać odłamek i surowy Smoczy Kamień z wyprawy', () => {
     const now = Date.now();
     const expedition = startExpedition(character(), 'Góra Sohan', 1800, now, 'exploration').expedition!;
-    const shard = applyExpeditionBonusReward(character(), expedition, now, () => 0);
-    expect(shard.reward).toBe('Pamiątka Po Demonie');
-    const rolls = [0, 0.47];
+    const shardRolls = [0, 0.47];
+    const shard = applyExpeditionBonusReward(character(), expedition, now, () => shardRolls.shift() ?? 0.99);
+    expect(shard.reward).toBe('Odłamek Smocz. Kamienia');
+    expect(shard.character.inventory).toContainEqual(expect.objectContaining({ vnum: 30270, quantity: 1 }));
+    const rolls = [0, 0.53];
     const stone = applyExpeditionBonusReward(character(), expedition, now, () => rolls.shift() ?? 0.99);
     expect(stone.reward).toBe('Surowy Smoczy Diament');
     expect(stone.character.inventory).toContainEqual(expect.objectContaining({ vnum: 110000, quantity: 1, source: 'server-proto' }));
