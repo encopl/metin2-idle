@@ -4,6 +4,7 @@ import { skillDamageRatio, skillForSpecialization, skillsForSpecialization, skil
 import { statusBonuses } from '../game/status';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
 import { isUnavailableItemVnum } from '../game/itemRules';
+import { isDemonTowerMob, rollDemonMemorialDrop } from '../game/specialMaterialDrops';
 
 // To są jawnie oznaczone parametry autorskiego balansu Idle, a nie statystyki z Wiki Metin2.
 export const IDLE_BALANCE = { offlineCapSeconds: 8 * 60 * 60, playerAttackEvery: 2, enemyAttackEvery: 3, respawnSeconds: 5, skillEvery: 12, mpRegenEvery: 5, mpPerLevel: 5 } as const;
@@ -246,8 +247,9 @@ export function rollDropGroups(inventory: InventoryEntry[], groups: MobDropGroup
   return { inventory: next, dropped };
 }
 
-export function rollMobDrops(inventory: InventoryEntry[], target: Pick<MobCombatTarget, 'drops'>, characterLevel = 0): { inventory: InventoryEntry[]; dropped: InventoryEntry[] } {
-  return rollDropGroups(inventory, target.drops ?? [], characterLevel);
+export function rollMobDrops(inventory: InventoryEntry[], target: Pick<MobCombatTarget, 'id' | 'drops'>, characterLevel = 0): { inventory: InventoryEntry[]; dropped: InventoryEntry[] } {
+  const normal = rollDropGroups(inventory, target.drops ?? [], characterLevel);
+  return rollDemonMemorialDrop(normal.inventory, target.id);
 }
 
 const expNeeded = (level: number) => 80 + level * 45;
@@ -379,7 +381,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
           c = grantExp(c, enemy.exp, t);
           c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}: +${enemy.exp} EXP, +${yangReward} Yang.`, 'reward', t);
         }
-        if (!overleveled && c.targetMob?.drops?.length) {
+        if (!overleveled && c.targetMob && (c.targetMob.drops?.length || isDemonTowerMob(c.targetMob.id))) {
           const result = rollMobDrops(c.inventory, c.targetMob, c.level);
           c.inventory = result.inventory;
           if (result.dropped.length) {
