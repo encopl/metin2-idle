@@ -45,7 +45,7 @@ export function dragonSoulStoneForVnum(vnum: number | undefined): DragonSoulSton
  * explicit game-balance choice; the source table provides the real VNUM families.
  */
 export function combineDragonSoulStones(inventory: InventoryEntry[], entryId: string): {
-  inventory: InventoryEntry[]; result: DragonSoulStone | null; reason?: 'missing' | 'quantity' | 'max-grade'
+  inventory: InventoryEntry[]; result: DragonSoulStone | null; reason?: 'missing' | 'quantity' | 'max-grade' | 'equipped'
 } {
   const entry = inventory.find(item => item.id === entryId && item.quantity > 0);
   const stone = dragonSoulStoneForVnum(entry?.vnum);
