@@ -615,8 +615,14 @@ export default function App() {
     'KILL_SP_RECOVER', 'MAX_SP_PCT', 'BLOCK', 'DODGE', 'REFLECT_MELEE', 'RESIST_CRITICAL',
     'RESIST_PENETRATE'
   ]);
+  // Keep source attributes visible, but make effects not simulated in PvE explicit to players.
+  const dragonSoulInactiveInPveApplies = new Set([
+    'HP_REGEN', 'SP_REGEN', 'SKILL_DEFEND_BONUS', 'NORMAL_HIT_DEFEND_BONUS',
+    'ATT_BONUS_TO_WARRIOR', 'ATT_BONUS_TO_ASSASSIN', 'ATT_BONUS_TO_SURA',
+    'ATT_BONUS_TO_SHAMAN', 'RESIST_WARRIOR', 'RESIST_ASSASSIN', 'RESIST_SURA', 'RESIST_SHAMAN'
+  ]);
   const formatDragonSoulApply = (apply: { type: string; value: number }) =>
-    `${dragonSoulApplyLabels[apply.type] ?? apply.type} +${apply.value}${dragonSoulPercentApplies.has(apply.type) ? '%' : ''}`;
+    `${dragonSoulApplyLabels[apply.type] ?? apply.type} +${apply.value}${dragonSoulPercentApplies.has(apply.type) ? '%' : ''}${dragonSoulInactiveInPveApplies.has(apply.type) ? ' (nieaktywne w PvE)' : ''}`;
   const formatRefineOdds = (outcomes: readonly number[]) => { const total = outcomes.reduce((sum, value) => sum + value, 0) || 1; return outcomes.map(value => `${(value / total * 100).toFixed(1)}%`).join(' / '); };
   const equippedAlchemyStone = (type: typeof DRAGON_SOUL_TYPES[number]['type']) => {
     const id = alchemySave.equippedStoneIds[type];
