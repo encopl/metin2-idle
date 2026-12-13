@@ -236,7 +236,7 @@ export default function App() {
   }
   async function clearHuntTarget() {
     if (!character) return;
-    const next = await updateCharacter(current => ({ ...current, targetMob: null, combatState: { ...current.combatState, enemyHp: 34 + current.level * 13, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }, lastSimulatedAt: Date.now() }));
+    const next = await updateCharacter(current => ({ ...current, targetMob: null, combatState: { ...current.combatState, enemyHp: 34 + current.level * 13, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 0 }, lastSimulatedAt: Date.now() }));
     if (next) setCharacter(next);
     setMessage('Wrócono do treningowego przeciwnika.');
   }
