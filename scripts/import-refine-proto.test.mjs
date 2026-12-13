@@ -17,7 +17,7 @@ test('importuje 15-kolumnowy locale/common/refine_table.txt', async () => {
       '10 30053 1 0 0 0 0 0 0 0 0 600 0 0 95',
       '11 30073 2 27799 1 0 0 0 0 0 0 1200 0 0 80',
       ''
-    ].join('\\n'));
+    ].join('\n'));
     const run = spawnSync(process.execPath, [importer, input, output], { encoding: 'utf8' });
     assert.equal(run.status, 0, run.stderr);
     const parsed = JSON.parse(await readFile(output, 'utf8'));
@@ -37,7 +37,7 @@ test('odrzuca niekompletną parę VNUM/count bez zapisu częściowego', async ()
   try {
     const input = join(dir, 'refine_table.txt');
     const output = join(dir, 'refine_recipes.json');
-    await writeFile(input, '10 30053 0 0 0 0 0 0 0 0 0 600 0 0 95\\n');
+    await writeFile(input, '10 30053 0 0 0 0 0 0 0 0 0 600 0 0 95\n');
     const run = spawnSync(process.execPath, [importer, input, output], { encoding: 'utf8' });
     assert.notEqual(run.status, 0);
     await assert.rejects(readFile(output, 'utf8'));
