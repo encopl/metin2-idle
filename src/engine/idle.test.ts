@@ -935,7 +935,28 @@ describe('silnik walki i nagród', () => {
         body: { vnum: 20, name: 'Zbroja', slot: 'body', applies: [{ type: 'APPLY_MAX_HP', value: 50 }, { type: 'APPLY_DEF_GRADE', value: 2 }], values: [0, 4] }
       }
     });
-    expect(equipmentBonuses(c)).toEqual({ attack: 13, defense: 6, maxHp: 50, maxMp: 0, magicAttack: 0, magicDefense: 0, dodge: 0, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0 });
+    expect(equipmentBonuses(c)).toEqual({ attack: 13, defense: 6, maxHp: 50, maxHpPercent: 0, maxMp: 0, maxMpPercent: 0, magicAttack: 0, magicDefense: 0, dodge: 0, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0 });
+  });
+
+  it('stosuje płaskie i procentowe bonusy maksymalnego PŻ oraz PE z wyposażenia', () => {
+    const equipped = character({
+      maxHp: 1000,
+      maxMp: 500,
+      equipment: {
+        body: { vnum: 31, name: 'Zbroja życia', slot: 'body', applies: [
+          { type: 'APPLY_MAX_HP', value: 100 },
+          { type: 'APPLY_MAX_HP_PCT', value: 10 }
+        ], values: [] },
+        bracelet: { vnum: 32, name: 'Bransoleta energii', slot: 'bracelet', applies: [
+          { type: 'APPLY_MAX_SP', value: 50 },
+          { type: 'APPLY_MAX_SP_PCT', value: 20 }
+        ], values: [] }
+      }
+    });
+    expect(equipmentBonuses(equipped)).toMatchObject({
+      maxHp: 100, maxHpPercent: 10, maxMp: 50, maxMpPercent: 20
+    });
+    expect(characterBonuses(equipped)).toMatchObject({ maxHp: 1210, maxMp: 660 });
   });
 
   it('przelicza bonusy statusu z ekwipunku, w tym INT, WIT, ZRĘ i uniki', () => {
