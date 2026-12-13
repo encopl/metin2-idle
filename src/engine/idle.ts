@@ -5,6 +5,7 @@ import { recordHuntQuestKill } from '../game/huntQuests';
 import { recordCampaignKill } from '../game/campaign';
 import { recordStoryQuestKill } from '../game/storyQuests';
 import { recordSideQuestKill } from '../game/sideQuests';
+import { evaluateAchievements } from '../game/achievements';
 import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { statusBonuses, statusPointsForLevel } from '../game/status';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
@@ -671,6 +672,15 @@ function resolveMobDefeat(
     c.yang = addYangReward(c.yang, huntResult.completed.rewardYang);
     c.battleLog = addLog(c.battleLog,
       `📜 Ukończono zlecenie „Polowanie: ${huntResult.completed.mobName}”: +${huntResult.completed.rewardExp} EXP i +${huntResult.completed.rewardYang} Yang.`,
+      'reward', at);
+  }
+  const achievementResult = evaluateAchievements(c);
+  c.achievements = achievementResult.save;
+  for (const achievement of achievementResult.unlocked) {
+    c = grantExp(c, achievement.rewardExp, at);
+    c.yang = addYangReward(c.yang, achievement.rewardYang);
+    c.battleLog = addLog(c.battleLog,
+      `🏆 Osiągnięcie „${achievement.title}”: +${achievement.rewardExp} EXP i +${achievement.rewardYang} Yang.`,
       'reward', at);
   }
   state.enemyHp = enemyFor(c.level, c.targetMob).hp;
