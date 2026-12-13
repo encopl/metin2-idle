@@ -205,7 +205,9 @@ function grantBossExp(c: CharacterSave, amount: number, at: number): CharacterSa
   return n;
 }
 export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined, elapsedSeconds: number, now = Date.now()): CharacterSave {
-  if (!c.activeBossFight || !boss || boss.id !== c.activeBossFight.bossId || !isBossCombatDataValid(boss)) return { ...c, lastSimulatedAt: now };
+  if (!c.activeBossFight) return { ...c, lastSimulatedAt: now };
+  // Keep the unprocessed interval when boss data is temporarily unavailable or mismatched.
+  if (!boss || boss.id !== c.activeBossFight.bossId || !isBossCombatDataValid(boss)) return c;
   let n: CharacterSave = { ...c, bossCooldowns: { ...(c.bossCooldowns ?? {}) }, activeBossFight: { ...c.activeBossFight }, battleLog: [...c.battleLog] };
   const fight = n.activeBossFight!;
   const activeSkill = skillForSpecialization(n.specializationId);
