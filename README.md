@@ -367,16 +367,18 @@ Audyt jest tylko do odczytu. Wypisuje brakujące receptury, dodatkowe/osierocone
 - Testy obejmują granice szansy, walidację kosztów i materiałów oraz darmowy wariant questowy.
 
 
-## Skrzynia Zwierzaka i kompan Boczuś
+## Skrzynia Zwierzaka i kompani
 
 - Każdy rodzaj wyprawy (trening, eksploracja i polowanie) może przyznać Skrzynię Zwierzaka w ramach 20-procentowej szansy na dodatkową nagrodę.
 - Skrzynia jest autorskim przedmiotem balansu Idle i pojawia się w plecaku z przyciskiem „Otwórz skrzynię”.
-- Otwarcie skrzyni przywołuje Boczusia na 7 dni: +1500 maksymalnych PŻ oraz +10% obrażeń przeciwko potworom.
-- Ponowne otwarcie skrzyni podczas aktywnego efektu przedłuża czas Boczusia o kolejne 7 dni zamiast tworzyć duplikat efektu.
-- Czas działania kompana jest przechowywany w lokalnym zapisie postaci i działa również podczas nieobecności.
-
-- Aktywny Boczuś jest widoczny także na karcie postaci wraz z odliczaniem pozostałego czasu i podsumowaniem bonusów.
-- Bonusy czasowe z wypraw są sumowane z innymi aktywnymi premiami czasowymi i wygasają według zapisanej daty.
+- Każde otwarcie ma 16% łącznej szansy na kompana. Tabela szans jest jawna i oparta na autorskim balansie Idle:
+  - Boczuś: 10% — +1500 maks. PŻ i +10% obrażeń przeciwko potworom.
+  - Fenek: 5% — +800 maks. PŻ i +15% obrażeń przeciwko potworom.
+  - Mini Azrael: 1% — +500 maks. PŻ i +20% obrażeń przeciwko potworom.
+- Każdy kompan działa przez 7 dni. Ponowne zdobycie tego samego kompana przedłuża jego czas o kolejne 7 dni zamiast tworzyć duplikat efektu.
+- Różni kompani mogą być aktywni jednocześnie; każdy efekt jest przechowywany w lokalnym zapisie postaci i działa również podczas nieobecności.
+- Aktywni kompani są widoczni na karcie postaci wraz z odliczaniem pozostałego czasu i podsumowaniem bonusów.
+- Bonusy czasowe z wypraw i kompanów są sumowane z innymi aktywnymi premiami czasowymi i wygasają według zapisanej daty.
 
 
 ### Ochrona ulepszonych przedmiotów jako materiałów
