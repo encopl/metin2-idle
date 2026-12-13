@@ -1384,6 +1384,19 @@ describe('łączenie dropów w ekwipunku', () => {
     expect(result.dropped).toHaveLength(1);
     expect(result.dropped[0].quantity).toBe(3);
   });
+  it('automatycznie zamienia odłamek z wyprawy na Cor w ramach dziennego limitu', () => {
+    const now = 80_000;
+    const inventory = Array.from({ length: 9 }, (_, index) => ({ id: `exp-fragment-${index}`, name: 'Odłamek Smocz. Kamienia', quantity: 1, source: 'server-proto' as const, vnum: 30270, expiresAt: now + 60_000 }));
+    const c = character({ level: 30, inventory, alchemy: emptyAlchemySave(now) });
+    const expedition = startExpedition(c, 'Eksploracja', 1800, now, 'exploration').expedition!;
+    const rolls = [0, 0.5];
+    const result = applyExpeditionBonusReward(c, expedition, now, () => rolls.shift() ?? 0.99);
+    expect(result.reward).toContain('Cor Draconis (surowe) ×1');
+    expect(result.character.inventory.some(item => item.vnum === 30270)).toBe(false);
+    expect(result.character.inventory).toContainEqual(expect.objectContaining({ vnum: 50255, quantity: 1 }));
+    expect(result.character.alchemy?.dailyFragmentsExchanged).toBe(10);
+  });
+
   it('przyznaje bonusowy przedmiot z szansą 20 procent tylko po ukończeniu wyprawy', () => {
     const now = Date.now();
     const expedition = startExpedition(character(), 'Trening', 1800, now).expedition!;
