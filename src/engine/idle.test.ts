@@ -1499,10 +1499,11 @@ describe('walki z bossami', () => {
   });
 
   it('przenosi flagę COWARD z mob_proto i wyklucza uciekającego przeciwnika z walk solo', () => {
-    const [enriched] = enrichBossesWithProto([{ ...boss, id: '5001' }], [{
+    const [enriched] = enrichBossesWithProto([{ ...boss, id: '5001', name: 'Pirat Tanaka' }], [{
       id: 5001, type: 'MONSTER', aiFlags: 'COWARD', battleType: 'MELEE',
       resistances: {}, enchant: null, regenCycle: 0, regenPercent: 0
     }]);
+    expect(enriched.name).toBe('Pirat Tanaka');
     expect(enriched.aiFlags).toBe('COWARD');
     expect(isBossCombatDataValid(enriched)).toBe(false);
     expect(canFightBoss(character(), enriched, 1000)).toBe(false);
