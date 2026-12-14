@@ -23,7 +23,7 @@ import { CAMPAIGN_CHAPTERS, currentCampaignChapter, emptyCampaignSave } from './
 import { findNpcQuestGiver, npcDestinationFor } from './game/npcInteractions';
 import { acceptStoryQuest as acceptStoryQuestSave, chooseStoryDecision, currentStoryQuest, emptyStoryQuestSave, endingForDecision, STORY_DECISIONS, STORY_QUESTS } from './game/storyQuests';
 import { acceptSideQuest as acceptSideQuestSave, currentSideQuest, emptySideQuestSave, SIDE_QUESTS } from './game/sideQuests';
-import { ACHIEVEMENTS, achievementWeaponChoices, claimAchievementReward as claimAchievementRewardSave, claimAllAchievementRewards as claimAllAchievementRewardsSave, emptyAchievementSave } from './game/achievements';
+import { ACHIEVEMENTS, achievementProgress, achievementWeaponChoices, claimAchievementReward as claimAchievementRewardSave, claimAllAchievementRewards as claimAllAchievementRewardsSave, emptyAchievementSave } from './game/achievements';
 import { dragonSoulAdditionalAppliesForStone } from './game/dragonSoulApplies';
 import { dragonSoulStoneForVnum, refineDragonSoulGrade, refineDragonSoulStep, refineDragonSoulStrength, canRefineDragonSoulStrength, DRAGON_SOUL_GRADE_REFINE_RULES, DRAGON_SOUL_STEP_REFINE_RULES, DRAGON_SOUL_STRENGTH_MATERIALS } from './game/dragonSoulAlchemy';
 import { isWeaponSkinUnlocked, weaponSkinForId, WEAPON_SKINS } from './game/weaponSkins';
@@ -1160,7 +1160,7 @@ export default function App() {
                   <div className="achievement-grid">
                     {rows.map(row => {
                       const done = unlocked.has(row.id);
-                      const progress = row.rule.kind==='kills' ? character.kills : row.rule.kind==='level' ? character.level : row.rule.kind==='story' ? character.storyQuests?.completedIds.length ?? 0 : row.rule.kind==='side' ? character.sideQuests?.completedIds.length ?? 0 : row.rule.kind==='sideQuest' ? (row.rule.ids.some(id => character.sideQuests?.completedIds.includes(id)) ? 1 : 0) : row.rule.kind==='campaign' ? character.campaign?.completedChapterIds.length ?? 0 : row.rule.kind==='bossVictory' ? character.bossVictories?.[row.rule.bossId] ?? 0 : character.huntQuests?.completedIds.length ?? 0;
+                      const progress = achievementProgress(row, character);
                       const target = row.rule.kind === 'sideQuest' ? 1 : row.rule.value;
                       return <div className={`achievement-card ${done?'is-unlocked':''}`} key={row.id}>
                         <div className="achievement-icon">{done?'🏆':row.secret?'❔':'◇'}</div>
