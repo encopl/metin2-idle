@@ -716,7 +716,7 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
     ? Math.max(0, Math.min(Math.floor(elapsedSeconds), IDLE_BALANCE.offlineCapSeconds))
     : 0;
   let c: CharacterSave = { ...character, battleLog: [...character.battleLog], inventory: character.inventory.filter(item => isAvailableItemData({ id: item.vnum, name: item.name }) && (item.vnum === DRAGON_SOUL_FRAGMENT_VNUM || item.expiresAt === undefined || item.expiresAt > now || dragonSoulStoneForVnum(item.vnum) !== null)) };
-  if (c.targetMob?.mobType && !['MONSTER', 'STONE'].includes(c.targetMob.mobType.toUpperCase())) {
+  if (c.targetMob && !['MONSTER', 'STONE'].includes(c.targetMob.mobType?.toUpperCase() ?? '')) {
     c = {
       ...c,
       targetMob: null,
