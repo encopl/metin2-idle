@@ -251,6 +251,9 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
   const fight = n.activeBossFight!;
   const resolveBossVictory = (at: number) => {
     n.kills = addSafeIntegerCount(n.kills, 1);
+    const bossVictories = { ...(n.bossVictories ?? {}) };
+    bossVictories[boss.id] = addSafeIntegerCount(bossVictories[boss.id] ?? 0, 1);
+    n.bossVictories = bossVictories;
     n = applyDragonSoulKillRecovery(n, at);
     n.yang = addYangReward(n.yang, boss.yang!);
     n = grantBossExp(n, boss.exp!, at);
