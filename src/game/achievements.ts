@@ -68,6 +68,10 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id:'red-dragon-legend',title:'Władca Smoczego Żaru',description:'Pokonaj Czerwonego Smoka 10 razy.',category:'Walka',rule:{kind:'bossVictory',bossId:'2291',value:10},rewardExp:38000,rewardYang:230000 },
   { id:'tree-spirit-hunter',title:'Ostatni Szept Lasu',description:'Pokonaj Olbrzymiego Ducha Drzewa (VNUM 2306).',category:'Walka',rule:{kind:'bossVictory',bossId:'2306',value:1},rewardExp:10000,rewardYang:32000 },
   { id:'tree-spirit-legend',title:'Strażnik Pradawnych Korzeni',description:'Pokonaj Olbrzymiego Ducha Drzewa 10 razy.',category:'Walka',rule:{kind:'bossVictory',bossId:'2306',value:10},rewardExp:34000,rewardYang:200000 },
+  { id:'demon-king-hunter',title:'Pogromca Króla Demonów',description:'Pokonaj Króla Demonów w Wieży Demonów.',category:'Walka',rule:{kind:'bossVictory',bossId:'1091',value:1},rewardExp:12000,rewardYang:45000 },
+  { id:'demon-king-legend',title:'Postrach Demonicznej Wieży',description:'Pokonaj Króla Demonów 10 razy.',category:'Walka',rule:{kind:'bossVictory',bossId:'1091',value:10},rewardExp:60000,rewardYang:250000 },
+  { id:'elite-demon-king-hunter',title:'Pogromca Elitarnego Króla',description:'Pokonaj Elitarnego Króla Demonów w Wieży Demonów.',category:'Walka',rule:{kind:'bossVictory',bossId:'1092',value:1},rewardExp:20000,rewardYang:80000 },
+  { id:'elite-demon-king-legend',title:'Kat Elitarnego Króla',description:'Pokonaj Elitarnego Króla Demonów 10 razy.',category:'Walka',rule:{kind:'bossVictory',bossId:'1092',value:10},rewardExp:100000,rewardYang:400000 },
   // Wieża Demonów and Reaper milestones are original Metin2 Idle progression rewards.
   { id:'demon-tower-first-clear',title:'Zdobywca Wieży Demonów',description:'Ukończ pełny run Wieży Demonów.',category:'Walka',rule:{kind:'towerRuns',value:1},rewardExp:15000,rewardYang:20000 },
   { id:'demon-tower-veteran',title:'Postrach Wieży Demonów',description:'Ukończ Wieżę Demonów 10 razy.',category:'Walka',rule:{kind:'towerRuns',value:10},rewardExp:75000,rewardYang:150000 },
