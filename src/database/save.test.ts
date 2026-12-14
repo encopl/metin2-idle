@@ -230,14 +230,14 @@ describe('import zapisu – pełna alchemia i Biolog', () => {
 describe('import zapisu – Wieża Demonów', () => {
   it('normalizuje brakujący stan Wieży dla starszych zapisów', () => {
     const character = normalizeCharacter(validSave());
-    expect(character.demonTower).toEqual({ status: 'idle', stageIndex: 0, startedAt: null, upgradeUsed: false, blacksmith: null, completedRuns: 0 });
+    expect(character.demonTower).toEqual({ status: 'idle', stageIndex: 0, stageProgress: 0, startedAt: null, upgradeUsed: false, blacksmith: null, completedRuns: 0 });
   });
 
   it('zachowuje prawidłowy aktywny run i losowego kowala', () => {
     const character = normalizeCharacter(validSave({
-      demonTower: { status: 'active', stageIndex: 6, startedAt: 1_900_000_000_000, upgradeUsed: false, blacksmith: 'weaponsmith', completedRuns: 4 }
+      demonTower: { status: 'active', stageIndex: 6, stageProgress: 2, startedAt: 1_900_000_000_000, upgradeUsed: false, blacksmith: 'weaponsmith', completedRuns: 4 }
     }));
-    expect(character.demonTower).toMatchObject({ status: 'active', stageIndex: 6, blacksmith: 'weaponsmith', completedRuns: 4 });
+    expect(character.demonTower).toMatchObject({ status: 'active', stageIndex: 6, stageProgress: 2, blacksmith: 'weaponsmith', completedRuns: 4 });
   });
 
   it('odrzuca nieprawidłowy lub niespójny stan Wieży Demonów', () => {
