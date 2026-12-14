@@ -34,6 +34,7 @@ describe('autorski katalog nakładek na broń', () => {
     expect(isWeaponSkinUnlocked('beran-wrath', 1, ['beran-slayer'])).toBe(true);
     expect(isWeaponSkinUnlocked('beran-wrath', 99, [])).toBe(false);
     expect(isWeaponSkinUnlocked('beran-emperor', 1, ['beran-legend'])).toBe(true);
+    expect(isWeaponSkinUnlocked('beran-eclipse', 1, ['beran-conqueror'])).toBe(true);
     expect(unlockedWeaponSkins(1, ['weapon-75']).map(skin => skin.id)).toEqual(['steel-glow', 'azure-tempest']);
     expect(isWeaponSkinUnlocked('obsidian-king', 1, ['first-blood'])).toBe(false);
   });
