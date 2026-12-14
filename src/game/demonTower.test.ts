@@ -67,6 +67,25 @@ describe('Wieża Demonów', () => {
     expect(c.demonTower).toMatchObject({ status: 'completed', stageIndex: 9, completedRuns: 1 });
     expect(c.bossVictories).toMatchObject({ '1091': 1, '1092': 1, '1093': 1 });
     expect(c.inventory.some(item => item.name === DEMON_TOWER_REAPER_CHEST_NAME)).toBe(true);
+    expect(c.achievements?.unlockedIds).toEqual(expect.arrayContaining(['demon-tower-first-clear', 'reaper-slayer']));
+  });
+
+  it('losuje dokładnie jednego z trzech kowali po zwycięstwie nad Elit. Królem Demonów', () => {
+    const expected = [
+      { roll: 0, smith: 'jeweler' },
+      { roll: 0.34, smith: 'weaponsmith' },
+      { roll: 0.68, smith: 'armorer' }
+    ] as const;
+    for (const row of expected) {
+      let c = player({ level: 75 });
+      c.demonTower = startDemonTower(c.demonTower, c.level, 1000)!;
+      for (let floor = 0; floor < 5; floor++) c = clearCurrentStage(c, 2000 + floor);
+      expect(currentDemonTowerStage(c.demonTower)?.id).toBe('elite-demon-king');
+      c = clearCurrentStage(c, 3000, () => row.roll);
+      expect(c.demonTower?.blacksmith).toBe(row.smith);
+      expect(c.demonTower?.stageIndex).toBe(6);
+      expect(c.demonTower?.upgradeUsed).toBe(false);
+    }
   });
 
   it('nalicza zwycięstwo nad Królem Demonów dopiero po pokonaniu jego strażników', () => {
