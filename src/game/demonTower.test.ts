@@ -307,6 +307,21 @@ describe('Wieża Demonów', () => {
     expect(attemptDemonTowerUpgrade(c, 'weapon', proto, 1)).toBeNull();
   });
 
+  it('odrzuca przedmioty spoza item_proto oraz wpisy z niezgodną nazwą lub czasowe', () => {
+    const c = player({
+      demonTower: { status: 'active', stageIndex: 6, stageProgress: 0, startedAt: 1000, upgradeUsed: false, blacksmith: 'weaponsmith', completedRuns: 0 },
+      inventory: [{ id: 'weapon', name: 'Miecz+0', quantity: 1, source: 'server-proto', vnum: 100, refineLevel: 0 }]
+    });
+    const proto = [
+      { id: 100, name: 'Miecz+0', type: 'ITEM_WEAPON', subtype: 'WEAPON_SWORD', wear: 'WEAR_WEAPON', refine: 101, refineSet: 1 },
+      { id: 101, name: 'Miecz+1', type: 'ITEM_WEAPON', subtype: 'WEAPON_SWORD', wear: 'WEAR_WEAPON', refine: 0, refineSet: 1 }
+    ];
+    expect(attemptDemonTowerUpgrade({ ...c, inventory: [{ ...c.inventory[0], source: 'game-balance' }] }, 'weapon', proto, 1)).toBeNull();
+    expect(attemptDemonTowerUpgrade({ ...c, inventory: [{ ...c.inventory[0], name: 'Podmieniony miecz' }] }, 'weapon', proto, 1)).toBeNull();
+    expect(attemptDemonTowerUpgrade({ ...c, inventory: [{ ...c.inventory[0], expiresAt: 9_999_999 }] }, 'weapon', proto, 1)).toBeNull();
+    expect(attemptDemonTowerUpgrade(c, 'weapon', proto, 1)).not.toBeNull();
+  });
+
   it('nie pozwala kowalowi ulepszać niewłaściwego rodzaju przedmiotu', () => {
     const c = player({
       demonTower: { status: 'active', stageIndex: 6, stageProgress: 0, startedAt: 1000, upgradeUsed: false, blacksmith: 'jeweler', completedRuns: 0 },
