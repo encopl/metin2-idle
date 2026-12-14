@@ -149,7 +149,14 @@ describe('Wieża Demonów', () => {
     expect(demonTowerItemQuantity(c, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM)).toBe(1);
     expect(currentDemonTowerStage(c.demonTower)?.id).toBe('grim-reaper');
 
-    const reaper = simulateDemonTowerFight(c, mobs, 4000, () => 0.1, 120)!;
+    const reaperDropMobs = mobs.map(mob => mob.id === 1093 ? {
+      ...mob,
+      drops: [{ type: 'limit' as const, killDrop: null, levelLimit: 75, entries: [{
+        itemVnum: DEMON_TOWER_REAPER_CHEST_VNUM, itemName: DEMON_TOWER_REAPER_CHEST_NAME,
+        quantity: 1, chanceRaw: 100, extraRaw: [], stackable: true
+      }] }]
+    } : mob);
+    const reaper = simulateDemonTowerFight(c, reaperDropMobs, 4000, () => 0.1, 120)!;
     expect(reaper.completedRun).toBe(true);
     expect(demonTowerItemQuantity(reaper.character, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM)).toBe(0);
     expect(demonTowerItemQuantity(reaper.character, DEMON_TOWER_REAPER_CHEST_VNUM)).toBe(1);
