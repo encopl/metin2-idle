@@ -132,7 +132,7 @@ Repozytorium: https://github.com/encopl/metin2-idle
 - `2e8740a`, `41c10a6` — usunięcie mutacji wejściowego ekwipunku przy automatycznej konwersji Cor oraz test niezmienności.
 - `e43c4ab`, `ef06c4f` — test zgodności nagród wypraw z item_proto; poprawka walidacji zakresów VNUM Smoczych Kamieni.
 
-Ostatni sprawdzony workflow: **49191786389 — success** (Build PWA, type-check i testy); wdrożenie **49191786432 — success**.
+Ostatni sprawdzony commit: `ab534943` (14.12.2026). Build and type-check: workflow `49202744360` — success; 48 testów walidatorów Node, 28 plików Vitest i 592 testy — success. Pełny audyt npm: 0 podatności. Workflow publikacyjny `49202744369` wykonał build, ale krok Upload Pages artifact został pominięty, a job deploy ma status skipped — GitHub Pages nadal nie jest publicznie wdrożone.
 
 
 ### Szkatułka Umarłego Rozpruwacza — otwieranie
@@ -144,8 +144,8 @@ Ostatni sprawdzony workflow: **49191786389 — success** (Build PWA, type-check 
 
 
 ### CI i publikacja PWA
-- Workflow Build and type-check wykonuje walidatory źródeł, TypeScript, 28 plików testowych i build produkcyjny. Dla commita a83f2d38: 592 testy zaliczone.
+- Workflow Build and type-check wykonuje walidatory źródeł, TypeScript, 28 plików testowych i build produkcyjny. Dla commita `ab534943`: 592 testy Vitest oraz 48 testów walidatorów źródeł zaliczone.
 - Pełny audyt npm (zależności produkcyjne i developerskie) wykazuje obecnie 0 podatności. Zaktualizowano Vitest do 5.1.2 i Vite do 6.4.6; Node 22.23.5 spełnia wymaganie Vitest 5 (>=22.12.0).
 - Raport npm audit jest publikowany jako artefakt CI na 30 dni, aby łatwo porównywać kolejne aktualizacje. Build blokuje ponadto podatności high/critical w pełnym drzewie zależności.
 - Zastosowano podział bundla na osobne chunki React, Dexie i aplikacji: główny JS 338,66 kB (gzip 97,19 kB), vendor React 143,05 kB, storage 99,69 kB; zniknęło ostrzeżenie o pojedynczym chunku >500 kB.
-- GitHub Pages nie jest jeszcze włączone dla repozytorium. Workflow zachowuje gotowy katalog dist jako artefakt metin2-idle-pwa-build na 30 dni. Aby uruchomić automatyczną publikację, w ustawieniach repozytorium trzeba wybrać Settings → Pages → Build and deployment → Source: GitHub Actions, a następnie ponownie uruchomić workflow. Nie deklarować publicznego wdrożenia, dopóki krok Deploy to GitHub Pages faktycznie się nie wykona.
+- GitHub Pages nie jest jeszcze włączone dla repozytorium. Workflow zachowuje gotowy katalog `dist` jako artefakt `metin2-idle-pwa-build` na 30 dni. Ostatni run `49202744369` potwierdza, że upload artefaktu Pages został pominięty, a job deploy nie wystartował. Aby uruchomić automatyczną publikację, w ustawieniach repozytorium trzeba wybrać Settings → Pages → Build and deployment → Source: GitHub Actions, a następnie ponownie uruchomić workflow. Nie deklarować publicznego wdrożenia, dopóki krok Deploy to GitHub Pages faktycznie się nie wykona.
