@@ -18,7 +18,8 @@ export const WEAPON_SKINS: readonly WeaponSkinDefinition[] = [
   { id: 'azure-tempest', name: 'Błękitna Burza', description: 'Chłodny błękit i motyw błyskawic.', icon: '⚡', unlockLevel: 75, unlockAchievementId: 'weapon-75' },
   { id: 'obsidian-king', name: 'Obsydianowy Król', description: 'Ciemna, królewska oprawa dla wyposażenia endgame.', icon: '👑', unlockLevel: 90, unlockAchievementId: 'five-thousand-blades' },
   { id: 'beran-wrath', name: 'Gniew Berana', description: 'Kosmetyczna pamiątka pierwszego zwycięstwa nad Beran-Setaou.', icon: '🐉', unlockLevel: 0, unlockAchievementId: 'beran-slayer' },
-  { id: 'beran-emperor', name: 'Władca Sanktuarium', description: 'Rzadki wygląd za dziesięć zwycięstw nad Beran-Setaou.', icon: '🐲', unlockLevel: 0, unlockAchievementId: 'beran-legend' }
+  { id: 'beran-emperor', name: 'Władca Sanktuarium', description: 'Rzadki wygląd za dziesięć zwycięstw nad Beran-Setaou.', icon: '🐲', unlockLevel: 0, unlockAchievementId: 'beran-legend' },
+  { id: 'beran-eclipse', name: 'Zaćmienie Smoka', description: 'Wyjątkowa nakładka za 25 zwycięstw nad Beran-Setaou.', icon: '🌑', unlockLevel: 0, unlockAchievementId: 'beran-conqueror' }
 ] as const;
 
 const WEAPON_SKINS_BY_ID = new Map(WEAPON_SKINS.map(skin => [skin.id, skin]));
