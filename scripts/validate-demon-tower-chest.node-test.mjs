@@ -32,6 +32,18 @@ test('wszystkie 46 dostępnych nagród mają zgodny VNUM i nazwę w lokalnym ite
   assert.equal(rows.filter(row => row.vnum === null).length, 1, 'one external VNUM remains unverified');
 });
 
+
+const reaperChestDrop = drops.records.find(group =>
+  group.mobId === 1093 && group.type === 'limit' &&
+  group.entries.some(entry => entry.itemVnum === 50082 && entry.itemName === 'Szkat. Umarłego Rozpruw.')
+);
+test('Umarły Rozpruwacz ma potwierdzony 100% drop szkatułki od poziomu 75', () => {
+  assert.ok(reaperChestDrop, 'missing Reaper chest limit-drop group');
+  assert.equal(levelLimitByMob.get(1093), 75);
+  const chest = reaperChestDrop.entries.find(entry => entry.itemVnum === 50082);
+  assert.equal(chest?.chanceRaw, 100);
+});
+
 test('część puli dostępna w lokalnym prototypie jest jawnie niepełna', () => {
   const availableWeight = rows.filter(row => row.vnum !== null && proto.some(item => item.id === row.vnum && item.name === row.name))
     .reduce((sum, row) => sum + row.weight, 0);
