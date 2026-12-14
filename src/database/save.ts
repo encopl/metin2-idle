@@ -215,8 +215,8 @@ function readDemonTower(value: unknown): NonNullable<CharacterSave['demonTower']
   if (value === undefined || value === null) return empty;
   if (!isRecord(value) ||
       !['idle', 'active', 'completed'].includes(String(value.status)) ||
-      !Number.isSafeInteger(value.stageIndex) || (value.stageIndex as number) < 0 || (value.stageIndex as number) > 8 ||
-      (value.stageProgress !== undefined && (!Number.isSafeInteger(value.stageProgress) || (value.stageProgress as number) < 0 || (value.stageProgress as number) > 5)) ||
+      !Number.isSafeInteger(value.stageIndex) || (value.stageIndex as number) < 0 || (value.stageIndex as number) > 9 ||
+      (value.stageProgress !== undefined && (!Number.isSafeInteger(value.stageProgress) || (value.stageProgress as number) < 0 || (value.stageProgress as number) > 8)) ||
       !(value.startedAt === null || (Number.isSafeInteger(value.startedAt) && (value.startedAt as number) >= 0)) ||
       (value.upgradeUsed !== undefined && typeof value.upgradeUsed !== 'boolean') ||
       !(value.blacksmith === null || value.blacksmith === undefined || ['jeweler', 'weaponsmith', 'armorer'].includes(String(value.blacksmith))) ||
@@ -227,8 +227,8 @@ function readDemonTower(value: unknown): NonNullable<CharacterSave['demonTower']
   const stageIndex = value.stageIndex as number;
   const stageProgress = safeInteger(value.stageProgress, 0);
   const startedAt = value.startedAt as number | null;
-  if ((status === 'active' && (startedAt === null || stageIndex >= 8)) ||
-      (status === 'completed' && (stageIndex !== 8 || stageProgress !== 0)) ||
+  if ((status === 'active' && (startedAt === null || stageIndex >= 9)) ||
+      (status === 'completed' && (stageIndex !== 9 || stageProgress !== 0)) ||
       (status === 'idle' && (stageIndex !== 0 || stageProgress !== 0))) {
     throw new Error('Plik zawiera niespójny postęp Wieży Demonów.');
   }
