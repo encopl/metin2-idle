@@ -60,7 +60,7 @@ Repozytorium: https://github.com/encopl/metin2-idle
 - Klasy i specjalizacje, katalog umiejętności, punkty statusu i progresja ksiąg/kamieni duchowych.
 - Ekwipunek, porównywanie bonusów, ograniczenia klasowe i poziomowe.
 - Chowańce działają jako czasowe aktywne bonusy PŻ i obrażeń przeciw potworom; walidacja zapisu pobiera wartości z kanonicznej definicji kompana.
-- Audyt kosmetyków: obecny model ekwipunku ma 9 zwykłych slotów i nie obsługuje jeszcze osobnych slotów kostiumu, fryzury ani nakładki na broń. W aktualnym `proto_items.json` jest 654 wpisów `ITEM_COSTUME` (podtypy `COSTUME_BODY` i `COSTUME_HAIR`); wszystkie mają `wear: NONE`, a 156 ma niezerowe bonusy `APPLY`. Obecny interfejs nie może więc bezpiecznie traktować ich jak zwykłego pancerza lub hełmu. Dane nie zawierają osobnego podtypu nakładki na broń. Przed wdrożeniem potrzebny jest odrębny model slotów kosmetycznych i jawna obsługa bonusów z item_proto; nie wolno dopisywać bonusów do rekordów, które ich nie mają.
+- Sloty kostiumu i fryzury zostały dodane jako odrębne miejsca ekwipunku; źródłowe bonusy APPLY wchodzą do statystyk i podsumowania bonusów bossowych. Nadal brak osobnego slotu nakładki na broń. W aktualnym `proto_items.json` jest 654 wpisów `ITEM_COSTUME` (podtypy `COSTUME_BODY` i `COSTUME_HAIR`); wszystkie mają `wear: NONE`, a 156 ma niezerowe bonusy `APPLY`. Obecny interfejs nie może więc bezpiecznie traktować ich jak zwykłego pancerza lub hełmu. Dane nie zawierają osobnego podtypu nakładki na broń. Wymagana jest dalsza walidacja importu/eksportu zapisów, ograniczeń poziomu i klasy oraz testy zakładania i zdejmowania; nie wolno dopisywać bonusów do rekordów, które ich nie mają.
 - Wyprawy, nagrody, chowańce, Biolog i dziennik walki.
 
 ## Ważne ograniczenia źródeł i balansu
@@ -92,8 +92,8 @@ Repozytorium: https://github.com/encopl/metin2-idle
    - Weryfikować VNUM-y, nazwy, stackowanie, ograniczenia poziomowe i brak wyłączonych przedmiotów.
 
 5. **Kosmetyki i wyposażenie endgame**
-   - Dodać osobne sloty kostiumu ciała i fryzury z mapowaniem `COSTUME_BODY` / `COSTUME_HAIR`, bez zmieniania istniejących dziewięciu slotów.
-   - Zachować oryginalne APPLY z item_proto i uwzględniać je w statystykach oraz walce z bossami; walidować klasę, czas i duplikaty.
+   - Ukończono: osobne sloty kostiumu ciała i fryzury z mapowaniem `COSTUME_BODY` / `COSTUME_HAIR`, bez zmieniania istniejących dziewięciu slotów.
+   - Ukończono podstawową obsługę źródłowych APPLY w statystykach i bonusach bossowych; do dalszej weryfikacji pozostają ograniczenia czasu/duplikaty i pełna walidacja importu/eksportu.
    - Zaprojektować osobny system nakładek na broń jako autorską zawartość Idle dopiero po zdefiniowaniu jawnego katalogu i balansu; obecny dump nie dostarcza takiego slotu.
    - Dodać migrację i testy importu starych zapisów, zakładania, zdejmowania i wygasania kosmetyków.
 
