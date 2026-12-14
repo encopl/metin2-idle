@@ -1368,6 +1368,19 @@ describe('walki z bossami', () => {
     expect(enriched).toMatchObject({ mobType: 'MONSTER', regenCycle: 29, regenPercent: 32, battleType: 'MELEE' });
   });
 
+  it('zamyka starszą walkę z bossiem COWARD bez przyznawania nagród', () => {
+    const now = 100_000;
+    const fleeingBoss = { ...boss, id: 'legacy-coward', aiFlags: 'COWARD' };
+    const legacyFight = {
+      ...character(),
+      activeBossFight: { bossId: fleeingBoss.id, bossHp: 1, playerClock: 0, bossClock: 0, skillClock: 0, skillClocks: {} }
+    };
+    const result = simulateBossFight(legacyFight, fleeingBoss, 10, now);
+    expect(result.activeBossFight).toBeNull();
+    expect(result.kills).toBe(0);
+    expect(result.battleLog.at(-1)?.text).toContain('ucieka');
+  });
+
   it('wstrzymuje regenerację bossa, gdy działa trucizna', () => {
     const now = 100_000;
     const regeneratingBoss = { ...boss, hp: 100, attack_min: 0, attack_max: 0, regenCycle: 2, regenPercent: 10 };
