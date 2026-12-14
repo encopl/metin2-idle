@@ -111,6 +111,27 @@ test('mob_proto ma 1334 rekordy i wyłącznie rozpoznane flagi ras/żywiołów',
   }
 });
 
+test('Beran-Setaou zachowuje źródłowe parametry endgame, a Pirat Tanaka pozostaje uciekającym eventowym NPC', () => {
+  const mobById = new Map(proto.records.map(mob => [mob.id, mob]));
+  const beran = mobById.get(2493);
+  assert.ok(beran, 'Brak Beran-Setaou VNUM 2493 w mob_proto');
+  assert.equal(beran.name, 'Beran-Setaou');
+  assert.equal(beran.hp, 5_000_000);
+  assert.equal(beran.defense, 739);
+  assert.equal(beran.goldMin, 23_400_000);
+  assert.equal(beran.goldMax, 35_100_000);
+  const beranBoss = bosses.find(boss => String(boss.id) === '2493');
+  assert.ok(beranBoss, 'Brak Beran-Setaou w katalogu bossów');
+  assert.equal(beranBoss.yang, (beran.goldMin + beran.goldMax) / 2,
+    'Nagroda Berana musi odpowiadać środkowi źródłowego zakresu Yang');
+
+  const tanaka = mobById.get(5001);
+  assert.ok(tanaka, 'Brak Pirata Tanaki VNUM 5001 w mob_proto');
+  assert.equal(tanaka.name, 'Pirat Tanaka');
+  assert.ok((tanaka.aiFlags ?? '').split(',').map(flag => flag.trim().toUpperCase()).includes('COWARD'),
+    'Pirat Tanaka musi zachować źródłową flagę COWARD');
+});
+
 test('autorskie zadania wskazują istniejące potwory o zgodnych nazwach i kompletnych statystykach', () => {
   const mobById = new Map(proto.records.map(mob => [mob.id, mob]));
   const questFiles = [
