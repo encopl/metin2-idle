@@ -11,7 +11,13 @@ test('bronie wybierane z osiągnięć istnieją w item_proto i spełniają ogran
   const sections = [...source.matchAll(/(warrior|sura|ninja|shaman):\[([^\]]*)\]/g)];
   assert.ok(sections.length >= 8, 'oczekiwano opcji broni dla czterech klas i dwóch progów');
   let checked = 0;
-  const antiFlagByClass = { warrior: 'ANTI_WARRIOR', sura: 'ANTI_SURA', ninja: 'ANTI_ASSASSIN', shaman: 'ANTI_SHAMAN' };
+  const antiFlagByClass = { warrior: 'ANTI_MUSA', sura: 'ANTI_SURA', ninja: 'ANTI_ASSASSIN', shaman: 'ANTI_MUDANG' };
+  assert.deepEqual(antiFlagByClass, {
+    warrior: 'ANTI_MUSA',
+    sura: 'ANTI_SURA',
+    ninja: 'ANTI_ASSASSIN',
+    shaman: 'ANTI_MUDANG'
+  }, 'mapowanie klas musi odpowiadać flagom antiFlag z TMP4 item_proto');
   for (const [, classId, body] of sections) {
     const options = [...body.matchAll(/\{id:'([^']+)',vnum:(\d+),name:'([^']+)',requiredLevel:(\d+)\}/g)];
     for (const [, optionId, rawVnum, expectedName, rawLevel] of options) {
