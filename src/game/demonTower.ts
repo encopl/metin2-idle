@@ -1,9 +1,8 @@
 import type { CharacterSave, DemonTowerSave, InventoryEntry } from '../database/db';
 import { addInventoryUnitSafely } from './inventory';
-import { grantExp, addYangReward } from '../engine/idle';
+import { grantExp, addYangReward, hydrateMobCombatTarget, simulate } from '../engine/idle';
 import { evaluateAchievements } from './achievements';
 import { copyRefinementMetadata } from './refineRecipes';
-import { hydrateMobCombatTarget, simulate } from '../engine/idle';
 
 export type DemonTowerBlacksmith = 'jeweler' | 'weaponsmith' | 'armorer';
 export type DemonTowerStatus = 'idle' | 'active' | 'completed';
@@ -173,7 +172,7 @@ export function completeDemonTowerStage(
     if (!opened) return null;
     nextCharacter = opened;
   }
-  if (stage.id === 'death-metins' && stageCompleted) {
+  if (stage.id === 'zin-bong-in-key' && stageCompleted) {
     const unlocked = consumeDemonTowerItem(nextCharacter, DEMON_TOWER_ZIN_SA_GUI_MAP_VNUM, 1);
     if (!unlocked) return null;
     nextCharacter = unlocked;
