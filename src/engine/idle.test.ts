@@ -1446,6 +1446,15 @@ describe('walki z bossami', () => {
     }
   });
 
+  it('nie pozwala walczyć z NPC, bramami, budynkami ani punktami teleportacji', () => {
+    for (const mobType of ['NPC', 'GOTO', 'DOOR', 'BUILDING']) {
+      expect(isBossCombatDataValid({ ...boss, mobType }), mobType).toBe(false);
+      expect(canFightBoss(character(), { ...boss, mobType }, 1000), mobType).toBe(false);
+    }
+    expect(isBossCombatDataValid({ ...boss, mobType: 'MONSTER' })).toBe(true);
+    expect(isBossCombatDataValid({ ...boss, mobType: 'STONE' })).toBe(true);
+  });
+
   it('przypisuje rasę i żywioł bossa na podstawie zweryfikowanych danych Wiki', () => {
     const [enriched] = enrichBossesFromWiki([boss], [{
       id: 'mw:123',
