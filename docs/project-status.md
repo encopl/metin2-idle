@@ -158,7 +158,6 @@ Ostatni sprawdzony commit: `05cb1692` (14.12.2026). Build and type-check: workfl
 - Dodano `docs/beran-drop-audit.md`: audyt dwóch grup dropu Berana (23 wpisy `drop`, 13 wpisów `limit`), zgodności wszystkich 36 VNUM-ów i nazw z lokalnym `item_proto` oraz źródłowych szans.
 - Grupa `limit` Berana wymaga poziomu 90. Powtarzające się VNUM-y są odrębnymi losowaniami i nie mogą być scalane przed rollowaniem.
 - Dodano walidator regresyjny sprawdzający kompletność obu grup, próg 90 i zgodność VNUM/nazw z `proto_items.json`.
-- Wykryto anomalię do weryfikacji przed wdrożeniem sprzedaży u NPC: Marmur Błogosławieństwa VNUM 70024 ma w źródłowym katalogu `shopSell=30000000` i `shopBuy=50000`. Nie zmieniono danych ani nie założono, że `shopSell` jest ceną wypłacaną graczowi.
 
 - Rozszerzono audyt na wszystkie bossy: 47 z 626 rekordów ma w aktualnym imporcie obsługiwane grupy dropu, łącznie 942 wpisy; wszystkie mają dokładne rekordy i nazwy w `item_proto`. Brak grup dla pozostałych bossów nie jest dowodem braku dropu na serwerze źródłowym. Szczegóły: `docs/boss-drop-coverage-audit.md`.
 - Walidator źródeł sprawdza teraz również kompletność i zgodność wszystkich zaimportowanych dropów bossów oraz osobno pełny zestaw dropów Berana.
@@ -168,4 +167,5 @@ Ostatni sprawdzony commit: `05cb1692` (14.12.2026). Build and type-check: workfl
 - Obliczenia neutralnych szans dropu bossów wydzielono do `src/game/bossDropChance.ts` i objęto testami jednostkowymi dla trzech typów grup, triggera ważonego `kill`, progów `limit` i danych nieprawidłowych.
 - Panel szkatułki Umarłego Rozpruwacza pokazuje teraz również sumę wag dostępnych i pominiętych nagród, aby jawnie przedstawić skalę normalizacji zastępczej puli.
 
-- Rozszerzony audyt anomalii wartości prototypów: poza Marmurem Błogosławieństwa (VNUM 39004/70024) analogiczną parę `shopSell/shopBuy` mają Magiczne Rudy Miedzi (39005/70035). Wszystkie cztery rekordy zachowano bez zmian do czasu potwierdzenia semantyki źródłowych pól.
+
+- Doprecyzowano semantykę pól cenowych `item_proto`: `shopSell`/`gold` to cena sprzedaży NPC graczowi, a `shopBuy`/`shop_buy_price` to podstawa odkupu przedmiotu od gracza (w opisie TMP4 wartość jest dzielona przez 5). Różnice tych pól dla Marmuru Błogosławieństwa i Magicznej Rudy Miedzi nie są same w sobie anomalią; źródłowych wartości nie zmieniono. Szczegóły i źródła: `docs/beran-drop-audit.md`.
