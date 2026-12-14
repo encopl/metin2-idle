@@ -37,6 +37,7 @@ export interface CampaignSave { completedChapterIds: string[]; activeChapterId: 
 export interface StoryQuestSave { activeQuestId: string | null; progress: number; completedIds: string[]; pendingDecisionId?: string | null; decisions?: Record<string, string> }
 export interface SideQuestSave { activeQuestId: string | null; progress: number; completedIds: string[] }
 export interface AchievementSave { unlockedIds: string[]; claimedIds: string[]; claimedItemIds: string[] }
+export interface DemonTowerSave { status: 'idle' | 'active' | 'completed'; stageIndex: number; startedAt: number | null; upgradeUsed: boolean; blacksmith: 'jeweler' | 'weaponsmith' | 'armorer' | null; completedRuns: number }
 export interface CharacterSave {
   biologist?: import('../game/biologist').BiologistSave;
   huntQuests?: HuntQuestSave;
@@ -44,6 +45,7 @@ export interface CharacterSave {
   storyQuests?: StoryQuestSave;
   sideQuests?: SideQuestSave;
   achievements?: AchievementSave;
+  demonTower?: DemonTowerSave;
   alchemy?: import('../game/alchemy').AlchemySave;
   id: string; name: string; classId: 'warrior' | 'sura' | 'shaman' | 'ninja'; specializationId: string;
   level: number; exp: number; skillPoints: number; skillLevel: number; skillMastery: 'basic' | 'master' | 'grand-master' | 'perfect'; skillBookSuccesses: number; skillStoneSuccesses: number; skillNextBookAt: number; skillProgress?: Record<string, SkillProgressSave>; createdAt: string; updatedAt: string;
