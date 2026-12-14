@@ -311,7 +311,7 @@ export function rankHuntTargets(
   const rows: HuntRecommendation[] = [];
   for (const mob of mobs) {
     const mobType = mob.type?.toUpperCase();
-    if (mobType && mobType !== 'MONSTER' && mobType !== 'STONE') continue;
+    if (mobType !== 'MONSTER' && mobType !== 'STONE') continue;
     const required = [mob.hp, mob.damageMin, mob.damageMax, mob.defense, mob.exp, mob.goldMin, mob.goldMax];
     if (required.some(value => !Number.isSafeInteger(value) || (value as number) < 0) || mob.hp! <= 0) continue;
     if (mob.level !== null && mob.level !== undefined && character.level - mob.level >= 16) continue;
