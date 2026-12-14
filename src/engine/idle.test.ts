@@ -2124,6 +2124,14 @@ describe('walki z bossami', () => {
     expect(soloBossIncomingDamage(200, 196, 1000)).toBe(1);
     expect(soloBossIncomingDamage(0, 0, 1000)).toBe(0);
   });
+  it('boss bez bazowego ataku nie zadaje sztucznego minimalnego obrażenia', () => {
+    const harmlessBoss = { ...boss, hp: 10_000, attack_min: 0, attack_max: 0 };
+    const started = startBossFight(character({ hp: 1000, maxHp: 1000, attack: 1 }), harmlessBoss, 1000);
+    const result = simulateBossFight(started, harmlessBoss, 4, 5000);
+    expect(result.hp).toBe(1000);
+    expect(result.battleLog.some(event => event.text.includes('zadaje Ci'))).toBe(false);
+  });
+
   it('pozwala pokonać silnego bossa solo z odpowiednim pancerzem, ale karze brak wyposażenia', () => {
     const hardBoss = { ...boss, hp: 18000, attack_min: 200, attack_max: 200, defense: 999 };
     const unarmored = startBossFight(character({ hp: 1000, maxHp: 1000, attack: 1 }), hardBoss, 1000);
