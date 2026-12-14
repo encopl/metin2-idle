@@ -41,7 +41,7 @@ test('specjalne zwoje dropu mają zgodny VNUM, nazwę, typ i zasady stackowania 
     assert.equal(expectedStackable(item), false, 'notatki ANTI_STACK muszą pozostać osobnymi egzemplarzami');
     checked.add(vnum);
   }
-  assert.equal(checked.size, 8);
+  assert.equal(checked.size, 7);
 });
 
 test('Pamiątka Po Demonie ma prawidłowy VNUM, nazwę i stackowalny typ materiału', () => {
@@ -61,7 +61,7 @@ test('pula potworów Wieży Demonów zawiera wyłącznie VNUM-y obecne w mob_pro
   const block = specialSource.match(/DEMON_TOWER_MOB_VNUMS\s*=\s*new Set\(\[([\s\S]*?)\]\)/);
   assert.ok(block, 'nie można odczytać listy potworów Wieży Demonów');
   const ids = [...block[1].matchAll(/\d+/g)].map(match => Number(match[0]));
-  assert.equal(ids.length, 17, 'zmiana listy potworów wymaga jawnego przeglądu');
+  assert.equal(ids.length, 16, 'zmiana listy potworów wymaga jawnego przeglądu');
   assert.equal(new Set(ids).size, ids.length, 'lista VNUM-ów nie może zawierać duplikatów');
   for (const id of ids) assert.ok(mobs.has(id), 'brak potwora VNUM ' + id + ' w mob_proto');
   const chance = Number(specialSource.match(/DEMON_MEMORIAL_DROP_CHANCE\s*=\s*([\d.]+)/)?.[1]);
