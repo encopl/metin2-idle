@@ -159,6 +159,30 @@ describe('osiągnięcia', () => {
     expect(otherBoss.unlocked.map(row => row.id)).not.toContain('beran-slayer');
   });
 
+  it('odblokowuje indywidualne kamienie milowe dla siedmiu kolejnych bossów', () => {
+    const milestones = [
+      { bossId: '693', first: 'orc-king-hunter', tenth: 'orc-king-legend' },
+      { bossId: '1095', first: 'blue-death-hunter', tenth: 'blue-death-legend' },
+      { bossId: '1192', first: 'ice-witch-hunter', tenth: 'ice-witch-legend' },
+      { bossId: '2092', first: 'spider-baroness-hunter', tenth: 'spider-baroness-legend' },
+      { bossId: '2094', first: 'spider-king-hunter', tenth: 'spider-king-legend' },
+      { bossId: '2291', first: 'red-dragon-hunter', tenth: 'red-dragon-legend' },
+      { bossId: '2306', first: 'tree-spirit-hunter', tenth: 'tree-spirit-legend' }
+    ];
+    for (const milestone of milestones) {
+      const first = evaluateAchievements(player({ bossVictories: { [milestone.bossId]: 1 } }));
+      expect(first.unlocked.map(row => row.id)).toContain(milestone.first);
+      expect(first.unlocked.map(row => row.id)).not.toContain(milestone.tenth);
+      expect(first.unlocked.every(row => row.rewardExp > 0 && row.rewardYang > 0)).toBe(true);
+      const tenth = evaluateAchievements(player({ bossVictories: { [milestone.bossId]: 10 } }));
+      expect(tenth.unlocked.map(row => row.id)).toEqual(expect.arrayContaining([milestone.first, milestone.tenth]));
+      expect(tenth.unlocked.every(row => row.rewardExp > 0 && row.rewardYang > 0)).toBe(true);
+    }
+    const unrelated = evaluateAchievements(player({ bossVictories: { '693': 10 } }));
+    expect(unrelated.unlocked.map(row => row.id)).not.toContain('blue-death-hunter');
+    expect(unrelated.unlocked.map(row => row.id)).not.toContain('red-dragon-hunter');
+  });
+
   it('inicjalizuje pusty zapis osiągnięć bez naruszania innych danych', () => {
     expect(emptyAchievementSave()).toEqual({ unlockedIds: [], claimedIds: [], claimedItemIds: [] });
   });
