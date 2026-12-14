@@ -11,22 +11,30 @@ const start = source.indexOf('export const DEMON_TOWER_REAPER_CHEST_REWARDS');
 const end = source.indexOf('] as const;', start);
 assert.ok(start >= 0 && end > start, 'Reaper chest reward table must exist');
 const table = source.slice(start, end);
-const rows = [...table.matchAll(/\{ vnum: (\d+), name: ("(?:[^"\\]|\\.)*"), weight: ([0-9.]+) \}/g)]
-  .map(match => ({ vnum: Number(match[1]), name: JSON.parse(match[2]), weight: Number(match[3]) }));
+const rows = [...table.matchAll(/\{ vnum: (null|\d+), name: ("(?:[^"\\]|\\.)*"), weight: ([0-9.]+) \}/g)]
+  .map(match => ({ vnum: match[1] === 'null' ? null : Number(match[1]), name: JSON.parse(match[2]), weight: Number(match[3]) }));
 
-test('szkatułka Rozpruwacza: wszystkie zaimportowane VNUM-y i nazwy są zgodne z item_proto', () => {
-  assert.equal(rows.length, 46, 'expected only the 46 source rewards present in local item_proto');
-  assert.equal(new Set(rows.map(row => row.vnum)).size, rows.length, 'duplicate reward VNUM');
-  for (const row of rows) {
-    assert.ok(Number.isFinite(row.weight) && row.weight > 0, 'invalid weight for ' + row.vnum);
-    const item = proto.find(entry => entry.id === row.vnum);
-    assert.ok(item, 'missing item_proto VNUM ' + row.vnum);
-    assert.equal(item.name, row.name, 'name mismatch for VNUM ' + row.vnum);
-  }
+test('pełna lista 60 nagród szkatułki zachowuje nazwy i wagi źródłowe', () => {
+  assert.equal(rows.length, 60);
+  assert.equal(new Set(rows.map(row => row.name)).size, rows.length, 'duplicate reward name');
+  assert.ok(rows.every(row => Number.isFinite(row.weight) && row.weight > 0));
+  const total = rows.reduce((sum, row) => sum + row.weight, 0);
+  assert.ok(Math.abs(total - 100.007) < 0.000001, 'unexpected rounded source-weight sum ' + total);
 });
 
-test('waga puli jest jawnie niepełna, a nie podszywa się pod oficjalne 100%', () => {
-  const total = rows.reduce((sum, row) => sum + row.weight, 0);
-  assert.ok(total > 0 && total < 100, 'expected partial source weight pool, got ' + total);
-  assert.ok(Math.abs(total - 76.589) < 0.000001, 'unexpected source-weight sum ' + total);
+test('wszystkie 46 dostępnych nagród mają zgodny VNUM i nazwę w lokalnym item_proto', () => {
+  const available = rows.filter(row => row.vnum !== null && proto.some(item => item.id === row.vnum && item.name === row.name));
+  assert.equal(available.length, 46);
+  for (const row of rows.filter(row => row.vnum !== null)) {
+    const item = proto.find(entry => entry.id === row.vnum);
+    if (item) assert.equal(item.name, row.name, 'name mismatch for VNUM ' + row.vnum);
+  }
+  assert.equal(rows.filter(row => row.vnum === null).length, 2, 'two external VNUMs remain unverified');
+});
+
+test('część puli dostępna w lokalnym prototypie jest jawnie niepełna', () => {
+  const availableWeight = rows.filter(row => row.vnum !== null && proto.some(item => item.id === row.vnum && item.name === row.name))
+    .reduce((sum, row) => sum + row.weight, 0);
+  assert.ok(availableWeight > 0 && availableWeight < 100);
+  assert.ok(Math.abs(availableWeight - 76.589) < 0.000001);
 });
