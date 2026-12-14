@@ -50,7 +50,7 @@ describe('Wieża Demonów', () => {
     expect(startDemonTower({ ...previous, status: 'active' }, 90, 3000)).toBeNull();
   });
 
-  it('prowadzi przez dziewięć pięter i daje jednego losowego kowala po Elit. Królu Demonów', () => {
+  it('prowadzi przez osiem pięter i daje jednego losowego kowala po Elit. Królu Demonów', () => {
     let c = player({ level: 75 });
     c.demonTower = startDemonTower(c.demonTower, c.level, 1000)!;
     expect(currentDemonTowerStage(c.demonTower)?.floor).toBe(1);
