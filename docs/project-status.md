@@ -49,19 +49,21 @@ Repozytorium: https://github.com/encopl/metin2-idle
 - Nagrody wypraw mają test zgodności VNUM/nazw z `item_proto`.
 
 ### Osiągnięcia i nagrody
-- Katalog osiągnięć obejmuje 20 celów: walkę (1/100/500/1000/5000 pokonanych przeciwników), poziomy (10/25/30/40/50/60/75), sagę, zadania poboczne, kampanię, kontrakty łowieckie i sekretny epilog.
+- Katalog osiągnięć obejmuje obecnie 37 celów: walkę (1/100/500/1000/5000 pokonanych przeciwników), poziomy (10/25/30/40/50/60/75), sagę, zadania poboczne, kampanię, kontrakty łowieckie, sekretny epilog oraz indywidualne kamienie milowe zwycięstw bossowych.
 - Kamienie milowe walki 500 i 5000 oraz poziomów 10, 40 i 60 mają nagrody przedmiotowe; testy regresji sprawdzają progi odblokowania i wybrane zestawy nagród.
-- Nagrody obsługują EXP, Yang, przedmioty oraz wybór broni klasowej na poziomach 30 i 75.
+- Nagrody obsługują EXP, Yang, przedmioty oraz wybór broni klasowej na poziomach 30 i 75. Nowe osiągnięcia bossowe mają autorskie nagrody EXP/Yang; progi 10 zwycięstw odblokowują kosmetyczne nakładki na broń, bez APPLY i wpływu na walkę.
 - Odbiór pojedynczy i zbiorczy rozdziela stan wypłaty EXP/Yang od stanu wypłaty przedmiotów, aby starsze zapisy mogły odebrać nowe przedmioty bez podwójnego przyznania waluty.
 - Walidatory builda sprawdzają wszystkie warianty broni osiągnięć względem item_proto (VNUM, nazwa, typ, poziom i ograniczenia klasowe) oraz wszystkie pozycje w blokach nagród przedmiotowych.
 - Kontrola katalogu: 14 opcji broni zgodnych z item_proto; wszystkie 40 wystąpień nagród przedmiotowych mają zgodny VNUM, nazwę i typ w item_proto.
+
+- Osiągnięcia bossowe są powiązane z konkretnymi VNUM-ami z `mob_proto` i katalogu bossów. Dla siedmiu dodatkowych bossów dodano progi 1 i 10 zwycięstw; próg 10 odblokowuje indywidualną kosmetyczną nakładkę. Nazwy, ID i rangi są walidowane w buildzie. EXP/Yang i kosmetyki są autorską progresją Metin2 Idle, a nie oficjalnymi dropami Gameforge.
 
 ### Rozwój postaci i systemy poboczne
 - Klasy i specjalizacje, katalog umiejętności, punkty statusu i progresja ksiąg/kamieni duchowych.
 - Ekwipunek, porównywanie bonusów, ograniczenia klasowe i poziomowe.
 - Chowańce działają jako czasowe aktywne bonusy PŻ i obrażeń przeciw potworom; walidacja zapisu pobiera wartości z kanonicznej definicji kompana.
 - Sloty kostiumu i fryzury działają jako osobne miejsca ekwipunku i są zachowywane w imporcie zapisów; dziewięć klasycznych slotów pozostało bez zmian. Źródłowe APPLY wchodzą do statystyk i podsumowania bonusów bossowych. W aktualnym `proto_items.json` jest 654 wpisów `ITEM_COSTUME` (`COSTUME_BODY` / `COSTUME_HAIR`), wszystkie z `wear: NONE`, a 156 ma niezerowe bonusy `APPLY`. Kostiumy z `REAL_TIME` lub `REAL_TIME_FIRST_USE` są tymczasowo blokowane z jasnym komunikatem, dopóki system wygasania nie będzie obsługiwany; kostiumy stałe i z ograniczeniem poziomu są dostępne. Źródło nie definiuje podtypu nakładki na broń, dlatego siedem dostępnych wyglądów należy traktować jako jawnie autorski katalog Idle. Nie wolno dopisywać bonusów do rekordów, które ich nie mają.
-- Dodano autorski katalog siedmiu nakładek na broń (`src/game/weaponSkins.ts`): Stalowy Blask (poziom 1), Karmazynowy Smok (40 lub Doświadczony wędrowiec), Błękitna Burza (75 lub Legenda pola bitwy), Obsydianowy Król (90 lub Postrach krain), Gniew Berana (1 zwycięstwo), Władca Sanktuarium (10 zwycięstw) i Zaćmienie Smoka (25 zwycięstw). To identyfikatory Idle, nie VNUM-y; nie mają APPLY ani wpływu na walkę. Wybór jest zapisywany w `weaponSkinId`, walidowany przy imporcie, widoczny jako osobna sekcja w ekwipunku i odzwierciedlany ikoną w slocie broni. Starsze zapisy bez wyboru pozostają zgodne. Podpięcie identyfikatora do pełnego renderowania modelu broni pozostaje osobnym krokiem — obecnie działa katalog, odblokowanie poziomem lub osiągnięciem, wybór, zapis i wskaźnik wizualny.
+- Dodano autorski katalog czternastu nakładek na broń (`src/game/weaponSkins.ts`): cztery wyglądy poziomowe, trzy nagrody za zwycięstwa nad Beranem oraz siedem nagród za 10 zwycięstw nad Odrodzonym Wodzem Orków, Niebieską Śmiercią, Silną Lodową Wiedźmą, Baronówną Pająków, Królem Pająków, Czerwonym Smokiem i Olbrzymim Duchem Drzewa. To identyfikatory Idle, nie VNUM-y; nie mają APPLY ani wpływu na walkę. Wybór jest zapisywany w `weaponSkinId`, walidowany przy imporcie, widoczny jako osobna sekcja w ekwipunku i odzwierciedlany ikoną w slocie broni. Starsze zapisy bez wyboru pozostają zgodne. Podpięcie identyfikatora do pełnego renderowania modelu broni pozostaje osobnym krokiem — obecnie działa katalog, odblokowanie poziomem lub osiągnięciem, wybór, zapis i wskaźnik wizualny.
 - Wyprawy, nagrody, chowańce, Biolog i dziennik walki.
 
 ## Ważne ograniczenia źródeł i balansu
