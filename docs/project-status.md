@@ -179,6 +179,7 @@ Ostatni sprawdzony commit: `05cb1692` (14.12.2026). Build and type-check: workfl
 - Link do działającej wersji dodano do `README.md`. Publikacja uruchamia się automatycznie po zmianach na `main`.
 
 ### Dalsze prace — bossowie Wieży Demonów i hardening symulacji
+- Walidacja aktywnego piętra odrzuca teraz nieprawidłowy licznik postępu (ujemny, NaN, nieskończony lub poza zakresem). Uszkodzony zapis nie jest już po cichu interpretowany jako postęp 0, co mogłoby ponownie przyznać nagrody z piętra; test regresyjny obejmuje wszystkie te przypadki.
 - Dodano osobne osiągnięcia za Króla Demonów (VNUM 1091) i Elitarnego Króla Demonów (VNUM 1092): pierwsze zwycięstwo i 10 zwycięstw. Każde ma własne nagrody EXP/Yang i niezależny warunek progresu.
 - Rozszerzono testy, aby potwierdzić, że zwycięstwa nad jednym z tych bossów nie odblokowują trofeów drugiego.
 - Zabezpieczono wejście do symulacji walki Wieży Demonów: nieprawidłowy/ujemny czas i budżet większy niż 1800 sekund są odrzucane. Dodano testy regresyjne.
