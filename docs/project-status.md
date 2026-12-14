@@ -83,6 +83,7 @@ Repozytorium: https://github.com/encopl/metin2-idle
 
 - `public/data/proto_mobs.json` i `public/data/proto_items.json` pochodzą z repozytorium upstream `giosoares101/metin2-server`, migawka TMP4 z 2023-08-05, locale PL. To nie jest potwierdzony oficjalny dump Gameforge PL.
 - `public/data/refine_recipes.json` ma status `no_verified_refine_proto` i pustą listę receptur. To celowe: nie wolno dopisywać niezweryfikowanych materiałów, kosztów ani szans.
+- Audyt 5 743 rekordów `item_proto` wykazał 2 651 poprawnych wejść do łańcuchów ulepszania; wszystkie sprawdzone cele istnieją i zachowują typ, bez cykli. Nadal brakuje tabeli receptur, a 73 linki nie mają `refineSet`, 41 wskazuje samych siebie, a jeden set nie ma celu. Szczegóły: `docs/refine-proto-audit.md`; walidacja regresyjna działa w CI.
 - Zwykłe ulepszanie wyposażenia i użycie zwojów są obecnie zablokowane do czasu pozyskania i weryfikacji `refine_proto`; kod tabeli fallbacku `src/game/refinement.ts` nie jest aktywną ścieżką UI. Nie należy opisywać go jako działającego systemu. Osobną, autorską mechaniką pozostaje jednorazowa próba u losowego kowala Wieży Demonów: bez materiałów, z kosztem i szansą Idle oraz utratą przedmiotu przy porażce.
 - Niektóre rekordy mobów (np. nazwy `??`, nietypowe relacje EXP/HP/Yang) wymagają weryfikacji przed zmianą balansu.
 
