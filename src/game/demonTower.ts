@@ -3,6 +3,7 @@ import { addInventoryUnitSafely } from './inventory';
 import { grantExp, addYangReward, hydrateMobCombatTarget, simulate, IDLE_BALANCE } from '../engine/idle';
 import { evaluateAchievements } from './achievements';
 import { copyRefinementMetadata } from './refineRecipes';
+import { effectiveRefineLevel } from './itemRules';
 
 export type DemonTowerBlacksmith = 'jeweler' | 'weaponsmith' | 'armorer';
 export type DemonTowerStatus = 'idle' | 'active' | 'completed';
@@ -471,6 +472,24 @@ export function demonTowerUpgradeYangCost(refineLevel: number): number {
   return 1_000 * (refineLevel + 1) * (refineLevel + 1);
 }
 
+/** The single eligibility rule shared by the smith action and the panel list. */
+export function demonTowerUpgradeCandidate(
+  entry: InventoryEntry,
+  protoItems: readonly DemonTowerItem[],
+  blacksmith: DemonTowerBlacksmith | null
+): { proto: DemonTowerItem; nextProto: DemonTowerItem & { name: string }; level: number } | null {
+  if (entry.quantity !== 1 || !entry.vnum || entry.source !== 'server-proto' || entry.expiresAt !== undefined) return null;
+  const proto = protoItems.find(item => item.id === entry.vnum);
+  // Never turn a similarly numbered custom/temporary item into a server-proto
+  // equipment upgrade. Both VNUM and canonical proto name must match.
+  if (!proto || entry.name !== proto.name || !demonTowerSmithForItem(blacksmith, proto)) return null;
+  const level = effectiveRefineLevel(proto.name, entry.refineLevel);
+  if (!Number.isSafeInteger(level) || level < 0 || level > 8) return null;
+  const nextProto = protoItems.find(item => item.id === proto.refine && item.type === proto.type);
+  if (!nextProto?.name) return null;
+  return { proto, nextProto: { ...nextProto, name: nextProto.name }, level };
+}
+
 export function attemptDemonTowerUpgrade(
   character: CharacterSave,
   entryId: string,
@@ -480,19 +499,10 @@ export function attemptDemonTowerUpgrade(
   const state = character.demonTower ?? emptyDemonTowerSave();
   if (state.status !== 'active' || state.stageIndex !== 6 || state.stageProgress !== 0 || !state.blacksmith || state.upgradeUsed ||
       !Number.isFinite(roll) || roll < 1 || roll > 100 || !hasUniqueTowerInventoryIds(character.inventory)) return null;
-  const entry = character.inventory.find(item =>
-    item.id === entryId && item.quantity === 1 && item.vnum &&
-    item.source === 'server-proto' && item.expiresAt === undefined
-  );
-  if (!entry?.vnum) return null;
-  const proto = protoItems.find(item => item.id === entry.vnum);
-  // Never turn a similarly numbered custom/temporary item into a server-proto
-  // equipment upgrade. Both VNUM and canonical proto name must match.
-  if (!proto || entry.name !== proto.name || !demonTowerSmithForItem(state.blacksmith, proto)) return null;
-  const level = entry.refineLevel ?? 0;
-  if (!Number.isSafeInteger(level) || level < 0 || level > 8) return null;
-  const nextProto = protoItems.find(item => item.id === proto.refine && item.type === proto.type);
-  if (!nextProto || !nextProto.name) return null;
+  const entry = character.inventory.find(item => item.id === entryId);
+  const candidate = entry ? demonTowerUpgradeCandidate(entry, protoItems, state.blacksmith) : null;
+  if (!entry || !candidate) return null;
+  const { nextProto, level } = candidate;
   const cost = demonTowerUpgradeYangCost(level);
   if (character.yang < cost) return null;
 

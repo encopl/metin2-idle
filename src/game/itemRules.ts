@@ -100,3 +100,22 @@ export function compareItemBonuses(
     .map(row => row.type.replace('APPLY_', '') + ': ' + (row.delta > 0 ? '+' : '') + row.delta);
   return differences.length ? differences : ['Brak różnic w dodatkowych bonusach.'];
 }
+
+/** Plus level encoded in a canonical item_proto name ("Miecz+4" -> 4). */
+export function nameRefineLevel(name: string | null | undefined): number | null {
+  const match = name?.trim().match(/\+(\d)$/);
+  return match ? Number(match[1]) : null;
+}
+
+/**
+ * Dropped equipment is stored under its proto name ("... +4") without refineLevel,
+ * so the name is authoritative and the saved counter is only a fallback.
+ */
+export function effectiveRefineLevel(name: string | null | undefined, storedLevel?: number): number {
+  return nameRefineLevel(name) ?? storedLevel ?? 0;
+}
+
+/** Appends "+N" only when the name does not already carry a level. */
+export function itemDisplayName(name: string, storedLevel?: number): string {
+  return nameRefineLevel(name) === null ? `${name} +${storedLevel ?? 0}` : name;
+}

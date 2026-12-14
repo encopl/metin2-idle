@@ -1,15 +1,17 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { CharacterSave } from './database/db';
 import { updateCharacter } from './database/save';
 import {
-  attemptDemonTowerUpgrade, currentDemonTowerStage,
+  attemptDemonTowerUpgrade, currentDemonTowerStage, demonTowerFightBlocker, demonTowerUpgradeCandidate,
   DEMON_TOWER_BLACKSMITHS, DEMON_TOWER_ENTRY_LEVEL, DEMON_TOWER_POST_BLACKSMITH_LEVEL,
   DEMON_TOWER_REAPER_CHEST_NAME, DEMON_TOWER_REAPER_CHEST_REWARDS, DEMON_TOWER_OPENING_STONE_VNUM, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM,
   DEMON_TOWER_ZIN_SA_GUI_MAP_VNUM,
-  demonTowerItemQuantity, demonTowerSmithForItem, demonTowerUpgradeChance,
+  demonTowerItemQuantity, demonTowerUpgradeChance,
   demonTowerUpgradeYangCost, emptyDemonTowerSave, simulateDemonTowerFight, startDemonTower,
   type DemonTowerItem, type DemonTowerMob
 } from './game/demonTower';
+import { ACHIEVEMENTS, achievementProgress } from './game/achievements';
+import { itemDisplayName } from './game/itemRules';
 
 type Props = {
   character: CharacterSave;
@@ -21,6 +23,9 @@ type Props = {
 
 const number = (value: number) => Math.floor(value).toLocaleString('pl-PL');
 
+const towerAchievements = ACHIEVEMENTS.filter(row => row.rule.kind === 'towerRuns' ||
+  (row.rule.kind === 'bossVictory' && ['1091', '1092', '1093'].includes(row.rule.bossId)));
+
 export default function DemonTowerPanel({ character, protoMobs, protoItems, onSaved, onMessage }: Props) {
   const [selectedItemId, setSelectedItemId] = useState('');
   const [showReaperLoot, setShowReaperLoot] = useState(false);
@@ -28,17 +33,32 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
   const stage = currentDemonTowerStage(state);
   const smith = DEMON_TOWER_BLACKSMITHS.find(row => row.id === state.blacksmith) ?? null;
   const candidates = useMemo(() => character.inventory.flatMap(entry => {
-    if (!entry.vnum || entry.quantity !== 1) return [];
-    const proto = protoItems.find(item => item.id === entry.vnum);
-    if (!proto || !demonTowerSmithForItem(state.blacksmith, proto)) return [];
-    const level = entry.refineLevel ?? 0;
-    const next = protoItems.find(item => item.id === proto.refine && item.type === proto.type);
-    if (!next || level < 0 || level > 8) return [];
-    return [{ entry, proto, next, level, chance: demonTowerUpgradeChance(level), cost: demonTowerUpgradeYangCost(level) }];
+    const candidate = demonTowerUpgradeCandidate(entry, protoItems, state.blacksmith);
+    if (!candidate) return [];
+    const { nextProto: next, level } = candidate;
+    return [{ entry, next, level, chance: demonTowerUpgradeChance(level), cost: demonTowerUpgradeYangCost(level) }];
   }), [character.inventory, protoItems, state.blacksmith]);
   const selected = candidates.find(row => row.entry.id === selectedItemId) ?? candidates[0];
   const targetMob = stage ? protoMobs.find(mob => mob.id === stage.mobIds[state.stageProgress]) : undefined;
+  const blocker = demonTowerFightBlocker(character);
   const towerProgress = stage ? (state.stageIndex + state.stageProgress / stage.mobIds.length) / 9 * 100 : 100;
+
+  // A fight or upgrade is an async write; ignore repeated taps until it settles.
+  const busyRef = useRef(false);
+  const [busy, setBusy] = useState(false);
+  async function once(action: () => Promise<void>) {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      await action();
+    } catch {
+      onMessage('Nie udało się zapisać postępu Wieży Demonów.');
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
 
   async function mutate(mutator: (current: CharacterSave) => CharacterSave, message: string) {
     const next = await updateCharacter(mutator);
@@ -56,6 +76,11 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
   }
 
   async function clearStage() {
+    const blocked = demonTowerFightBlocker(character);
+    if (blocked) {
+      onMessage(blocked);
+      return;
+    }
     let resultMessage = stage?.id === 'zin-bong-in-key' && demonTowerItemQuantity(character, DEMON_TOWER_ZIN_SA_GUI_MAP_VNUM) < 1
       ? 'Przejście jest zamknięte. Najpierw zdobądź Mapę Wieży Zin-Sa-Gui z Metinu Morderstwa.'
       : stage?.id === 'grim-reaper' && demonTowerItemQuantity(character, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM) < 1
@@ -124,7 +149,7 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
   const reaperAvailableWeight = reaperLoot.reduce((sum, row) => sum + row.weight, 0);
   const reaperMissingWeight = Math.max(0, reaperSourceWeight - reaperAvailableWeight);
 
-  return <section className="panel">
+  return <section className="panel tower-panel">
     <div className="section-kicker">DUNGEON · PARTER + 8 PIĘTER · SOLO IDLE</div>
     <div className="panel-heading"><div><h2>Wieża Demonów</h2><p className="muted">Wejście od poziomu {DEMON_TOWER_ENTRY_LEVEL}. Piętra, demony, metiny, trzech bossów i losowy kowal DT.</p></div><span className="status-pill">{completedRuns} ukończonych</span></div>
     <div className="stat-grid">
@@ -135,7 +160,7 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
     {state.status === 'idle' || state.status === 'completed' ? <div className="notice">
       <strong>{state.status === 'completed' ? 'Wieża zdobyta!' : 'Przygotuj się na parter i osiem pięter.'}</strong>
       <p className="muted tiny">Każdy przeciwnik korzysta z właściwego silnika walki Idle: statystyk mob_proto, obrażeń, umiejętności, odporności, PŻ i dropów. Postęp jest zapisywany.</p>
-      <button className="primary-button" disabled={character.level < DEMON_TOWER_ENTRY_LEVEL} onClick={() => void beginRun()}>
+      <button className="primary-button" disabled={busy || character.level < DEMON_TOWER_ENTRY_LEVEL} onClick={() => void once(beginRun)}>
         {state.status === 'completed' ? 'Rozpocznij kolejny run' : 'Wejdź do Wieży Demonów'}
       </button>
       {character.level < DEMON_TOWER_ENTRY_LEVEL && <small className="muted">Wymagany poziom 40. Twój poziom: {character.level}.</small>}
@@ -143,7 +168,7 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
     {state.status === 'active' && stage ? <>
       <div className="section-kicker spaced">POSTĘP WYPRAWY · {stage.floor === 0 ? 'PARTER' : `PIĘTRO ${stage.floor} / 8`}</div>
       <div className="mini-track"><i style={{ width: `${Math.min(100, towerProgress)}%` }} /></div>
-      <div className="boss-row">
+      <div className="boss-row tower-target">
         <div><strong>{stage.title}</strong><small>{stage.description}</small>
           <small className="muted">Cel {state.stageProgress + 1} / {stage.mobIds.length}: {targetMob?.name ?? `VNUM ${stage.mobIds[state.stageProgress]}`}</small>
           {targetMob && <small className="muted">PŻ przeciwnika: {number(targetMob.hp ?? 0)} · Atak: {number(targetMob.damageMin ?? 0)}–{number(targetMob.damageMax ?? 0)} · Obrona: {number(targetMob.defense ?? 0)}</small>}
@@ -152,8 +177,9 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
           {stage.id === 'zin-bong-in-key' && <small className="muted">Mapa Wieży Zin-Sa-Gui: {demonTowerItemQuantity(character, DEMON_TOWER_ZIN_SA_GUI_MAP_VNUM) > 0 ? 'posiadana — zostanie zużyta po zwycięstwie' : 'brak'}. Nagroda za zwycięstwo: Klucz Zin-Bong-In (VNUM 30304).</small>}
           {stage.id === 'grim-reaper' && <small className="muted">Klucz Zin-Bong-In: {demonTowerItemQuantity(character, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM) > 0 ? 'posiadany — przejście otwarte' : 'brak — przejście zamknięte'}.</small>}
         </div>
-        <button className="primary-button" disabled={Boolean(stage.requiresLevel && character.level < stage.requiresLevel) || !targetMob || (stage.id === 'zin-bong-in-key' && demonTowerItemQuantity(character, DEMON_TOWER_ZIN_SA_GUI_MAP_VNUM) < 1) || (stage.id === 'grim-reaper' && demonTowerItemQuantity(character, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM) < 1)} onClick={() => void clearStage()}>{stage.bossId && targetMob?.id === Number(stage.bossId) ? 'Rozpocznij walkę z bossem' : targetMob?.type === 'STONE' ? 'Rozpocznij niszczenie Metina' : 'Rozpocznij walkę'}</button>
+        <button className="primary-button" disabled={busy || Boolean(blocker) || Boolean(stage.requiresLevel && character.level < stage.requiresLevel) || !targetMob || (stage.id === 'zin-bong-in-key' && demonTowerItemQuantity(character, DEMON_TOWER_ZIN_SA_GUI_MAP_VNUM) < 1) || (stage.id === 'grim-reaper' && demonTowerItemQuantity(character, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM) < 1)} onClick={() => void once(clearStage)}>{stage.bossId && targetMob?.id === Number(stage.bossId) ? 'Rozpocznij walkę z bossem' : targetMob?.type === 'STONE' ? 'Rozpocznij niszczenie Metina' : 'Rozpocznij walkę'}</button>
       </div>
+      {blocker && <div className="notice">{blocker}</div>}
       {stage.requiresLevel && character.level < stage.requiresLevel && <div className="notice">To piętro wymaga poziomu {DEMON_TOWER_POST_BLACKSMITH_LEVEL}. Twój postęp jest zachowany.</div>}
       {stage.id === 'zin-bong-in-key' && demonTowerItemQuantity(character, DEMON_TOWER_ZIN_SA_GUI_MAP_VNUM) < 1 && <div className="notice">Nie możesz wejść na to piętro bez Mapy Wieży Zin-Sa-Gui. Zdobądź ją z Metinu Morderstwa na poprzednim piętrze.</div>}
       {stage.id === 'grim-reaper' && demonTowerItemQuantity(character, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM) < 1 && <div className="notice">Nie możesz jeszcze rozpocząć walki z Umarłym Rozpruwaczem. Wróć po Klucz Zin-Bong-In zdobywany na poprzednim piętrze.</div>}
@@ -164,10 +190,10 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
         <p className="muted tiny">Szansa jest zwiększona o 10 punktów procentowych względem autorskiej tabeli Idle. Koszt Yang również jest balansem Idle, ponieważ źródłowy refine_proto nie jest dostępny. Nieudana próba niszczy przedmiot i pobiera Yang; materiały ulepszające nie są wymagane.</p>
         {state.upgradeUsed ? <strong>Próba na ten run została już wykorzystana.</strong> : candidates.length ? <>
           <select value={selected?.entry.id ?? ''} onChange={event => setSelectedItemId(event.target.value)}>
-            {candidates.map(row => <option key={row.entry.id} value={row.entry.id}>{row.entry.name} +{row.level} → {row.next.name} +{row.level + 1}</option>)}
+            {candidates.map(row => <option key={row.entry.id} value={row.entry.id}>{itemDisplayName(row.entry.name, row.level)} → {itemDisplayName(row.next.name, row.level + 1)}</option>)}
           </select>
           {selected && <p className="tiny">Szansa: <b>{selected.chance}%</b> · Koszt: <b>{number(selected.cost)} Yang</b> · Saldo: {number(character.yang)} Yang.</p>}
-          <button className="primary-button" disabled={!selected || character.yang < (selected?.cost ?? 0)} onClick={() => void upgradeAtSmith()}>Wykonaj jedyną próbę ulepszenia</button>
+          <button className="primary-button" disabled={busy || !selected || character.yang < (selected?.cost ?? 0)} onClick={() => void once(upgradeAtSmith)}>Wykonaj jedyną próbę ulepszenia</button>
         </> : <p className="muted tiny">W plecaku nie ma przedmiotu obsługiwanego przez tego kowala z dostępnym kolejnym poziomem ulepszenia.</p>}
       </div>}
       <div className="notice"><b>Ważne:</b> po pokonaniu Elit. Króla Demonów pojawia się dokładnie jeden losowy kowal: Jubiler, Brońmistrz albo Płatnerz. Po jego opuszczeniu przechodzisz dalej; niewykorzystana próba nie przechodzi na kolejny run.</div>
@@ -196,8 +222,17 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
     </div>
     <div className="section-kicker spaced">OSIĄGNIĘCIA WIEŻY</div>
     <div className="boss-list">
-      {[1, 10, 25].map(target => <div className="boss-row" key={`tower-${target}`}><div><strong>{target === 1 ? 'Zdobywca Wieży Demonów' : target === 10 ? 'Postrach Wieży Demonów' : 'Władca Dziewięciu Pięter'}</strong><small>Ukończone pełne runy</small></div><span>{Math.min(target, completedRuns)}/{target}</span></div>)}
-      {[1, 10, 25].map(target => <div className="boss-row" key={`reaper-${target}`}><div><strong>{target === 1 ? 'Pogromca Umarłego Rozpruwacza' : target === 10 ? 'Postrach Szczytu Wieży' : 'Koszmar Umarłego Rozpruwacza'}</strong><small>Zwycięstwa nad VNUM 1093</small></div><span>{Math.min(target, reaperVictories)}/{target}</span></div>)}
+      {towerAchievements.map(row => {
+        const goal = row.rule.kind === 'sideQuest' ? 1 : row.rule.value;
+        const current = Math.min(goal, achievementProgress(row, character));
+        const unlocked = character.achievements?.unlockedIds.includes(row.id) ?? false;
+        return <div className="boss-row" key={row.id}>
+          <div><strong>{unlocked ? '🏆 ' : ''}{row.title}</strong><small>{row.description}</small>
+            <small>Nagroda: {number(row.rewardExp)} EXP · {number(row.rewardYang)} Yang</small>
+            <div className="mini-track"><i style={{ width: `${current / goal * 100}%` }} /></div></div>
+          <span>{current}/{goal}</span>
+        </div>;
+      })}
     </div>
   </section>;
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CharacterSave } from '../database/db';
-import { demonTowerFightBlocker, simulateDemonTowerFight, startDemonTower, type DemonTowerMob } from './demonTower';
+import { effectiveRefineLevel, itemDisplayName } from './itemRules';
+import { attemptDemonTowerUpgrade, demonTowerFightBlocker, simulateDemonTowerFight, startDemonTower, type DemonTowerMob } from './demonTower';
 
 const NOW = 1_000_000_000;
 const stone: DemonTowerMob = { id: 8015, name: 'Metin Twardości', type: 'STONE', level: 50, hp: 1000, damageMin: 0, damageMax: 0, defense: 0, exp: 10, goldMin: 10, goldMax: 10 };
@@ -55,5 +56,33 @@ describe('Wieża Demonów – walka nie zaburza reszty gry', () => {
     const king: DemonTowerMob = { ...stone, id: 1091, name: 'Król Demonów', type: 'MONSTER' };
     const result = simulateDemonTowerFight(before, [king], NOW)!;
     expect(result.character.battleLog.some(event => event.text.includes('Pogromca Króla Demonów'))).toBe(true);
+  });
+});
+
+describe('Wieża Demonów – kowal a przedmioty z dropu', () => {
+  const protos = [
+    { id: 100, name: 'Miecz+4', type: 'ITEM_WEAPON', subtype: 'WEAPON_SWORD', wear: 'WEAR_WEAPON', refine: 101, refineSet: 1 },
+    { id: 101, name: 'Miecz+5', type: 'ITEM_WEAPON', subtype: 'WEAPON_SWORD', wear: 'WEAR_WEAPON', refine: 102, refineSet: 1 }
+  ];
+  const atSmith = () => hero({
+    yang: 1_000_000,
+    inventory: [{ id: 'drop', name: 'Miecz+4', quantity: 1, source: 'server-proto', vnum: 100 }],
+    demonTower: { ...startDemonTower(undefined, 75, NOW)!, stageIndex: 6, blacksmith: 'weaponsmith' }
+  });
+
+  it('liczy szansę i koszt z poziomu w nazwie, nie z brakującego refineLevel', () => {
+    // +4: 60% i 25 000 Yang. Poprzednio przedmiot był traktowany jak +0 (100%, 1000 Yang).
+    const failed = attemptDemonTowerUpgrade(atSmith(), 'drop', protos, 61)!;
+    expect(failed.success).toBe(false);
+    expect(failed.character.yang).toBe(975_000);
+    const success = attemptDemonTowerUpgrade(atSmith(), 'drop', protos, 60)!;
+    expect(success.character.inventory[0]).toMatchObject({ vnum: 101, refineLevel: 5 });
+  });
+
+  it('nie dubluje poziomu w wyświetlanej nazwie', () => {
+    expect(itemDisplayName('Miecz+4', 0)).toBe('Miecz+4');
+    expect(itemDisplayName('Miecz +7', 7)).toBe('Miecz +7');
+    expect(itemDisplayName('Pas', 3)).toBe('Pas +3');
+    expect(effectiveRefineLevel('Miecz+4', 0)).toBe(4);
   });
 });
