@@ -65,9 +65,19 @@ Grupa limit nie losuje się poniżej 90 poziomu. Od poziomu 90 każdy jej wpis w
 - Nagrody bez dokładnego lokalnego rekordu przedmiotu są odrzucane.
 - Istniejące testy jednostkowe sprawdzają próg poziomowy grup `limit`, brak losowania bez potwierdzonego progu oraz ważony wybór grup `kill`.
 
-## Uwaga ekonomiczna: Marmur Błogosławieństwa
+## Interpretacja pól cenowych item_proto
 
-W lokalnym `item_proto` wykryto cztery rekordy z bardzo dużą różnicą pól `shopSell` i `shopBuy`: Marmur Błogosławieństwa VNUM 39004 i 70024 (`shopSell: 30000000`, `shopBuy: 50000`) oraz Magiczna Ruda Miedzi VNUM 39005 i 70035 (`shopSell: 25000000`, `shopBuy: 50000`). Wymaga to potwierdzenia semantyki obu pól względem źródłowego prototypu, zanim powstanie mechanika sprzedaży u NPC. Nie interpretuję tych pól jako faktycznej ceny sprzedaży gracza i nie zmieniam danych źródłowych.
+Wcześniejsza obserwacja różnicy między `shopSell` i `shopBuy` nie jest sama w sobie anomalią. W źródłowym `item_proto.txt` odpowiadają one dwóm różnym kierunkom transakcji:
+- `shopSell` (źródłowe `gold`) — cena, za którą NPC sprzedaje przedmiot graczowi;
+- `shopBuy` (źródłowe `shop_buy_price`) — bazowa wartość, według której NPC odkupuje przedmiot od gracza.
+
+Opis TMP4 wskazuje, że cena `shop_buy_price` jest dzielona przez 5 przy sprzedaży przedmiotu NPC. To oznacza, że np. Marmur Błogosławieństwa VNUM 39004/70024 (`shopSell: 30000000`, `shopBuy: 50000`) nie daje graczowi 30 mln Yang za sprzedaż — te pola opisują różne kierunki transakcji. Analogicznie Magiczna Ruda Miedzi VNUM 39005/70035 ma `shopSell: 25000000`, `shopBuy: 50000`.
+
+Źródła objaśniające semantykę:
+- [TMP4: shop_buy_price — wartość sprzedaży przedmiotu NPC i dzielenie przez 5](https://metin2.dev/topic/26202-shop_buy_price/)
+- [Metin2Dev: GOLD i SHOP_BUY_PRICE — kierunki transakcji](https://metin2.dev/topic/26257-configure-your-weaponsarmoritems/)
+
+Nie zmieniono źródłowych wartości. Przed implementacją sklepu Idle należy jawnie rozdzielić cenę kupna od NPC i cenę sprzedaży do NPC, a dokładny mnożnik/podatek potwierdzić dla przyjętej wersji serwera.
 
 ## Wnioski i dalsze kroki
 
