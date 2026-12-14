@@ -98,8 +98,8 @@ Repozytorium: https://github.com/encopl/metin2-idle
    - Ukończono: obsługa źródłowych APPLY w statystykach i bonusach bossowych; czasowe kostiumy pozostają zablokowane do wdrożenia wygasania.
    - Ukończono: autorski katalog siedmiu nakładek na broń z progami poziomowymi i alternatywnymi odblokowaniami przez osiągnięcia, w tym trzy kosmetyczne nagrody za 1, 10 i 25 zwycięstw nad Beran-Setaou; lista bossów pokazuje osobisty licznik pokonań.
    - Ukończono: licznik zwycięstw nad bossami per VNUM, walidacja importu i progres osiągnięć bossowych; porażki i przeciwnicy COWARD nie zwiększają licznika. Następnie podłączyć wybrany identyfikator do warstwy renderowania wyglądu broni; nie dopisywać fikcyjnych VNUM-ów ani bonusów do item_proto.
-   - Dodać pełne testy zakładania/zdejmowania oraz wdrożyć semantykę `REAL_TIME` (od zdobycia) i `REAL_TIME_FIRST_USE` (od pierwszego założenia), w tym wygaśnięcie już założonego przedmiotu.
-   - Dodać autorski, jawnie zbalansowany slot nakładki na broń; nie kopiować fikcyjnych APPLY do źródłowego item_proto.
+   - Dodać pełne testy zakładania/zdejmowania nakładek oraz warstwę renderowania ich wyglądu w interfejsie; nie symulować modelu 3D samą ikoną.
+   - Wdrożyć semantykę `REAL_TIME` (od zdobycia) i `REAL_TIME_FIRST_USE` (od pierwszego założenia), w tym wygaśnięcie już założonego przedmiotu.
 
 6. **Jakość techniczna**
    - Rozszerzać testy migracji i odporności na niekompletne/stare zapisy.
