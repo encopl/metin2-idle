@@ -295,6 +295,7 @@ test('drop Berana-Setaou jest kompletny, zgodny z item_proto i ograniczony pozio
 test('wszystkie zaimportowane dropy bossów mają dokładne rekordy item_proto', () => {
   const dropTables = readJson('../public/data/drop_tables.json');
   const protoItems = readJson('../public/data/proto_items.json');
+  const dropLimits = readJson('../public/data/drop_level_limits.json');
   const bossIds = new Set(bosses.map(boss => Number(boss.id)));
   const itemById = new Map(protoItems.records.map(item => [item.id, item]));
   const bossGroups = dropTables.records.filter(row =>
