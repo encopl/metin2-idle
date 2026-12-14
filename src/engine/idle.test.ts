@@ -328,16 +328,20 @@ describe('konwersja szans według mechaniki Metin2', () => {
 describe('bony przebicia, bloku i uniku', () => {
   it('wlicza bonusy kostiumu i fryzury do statystyk oraz bonusów bossowych', () => {
     const equipped = character({ equipment: {
-      costumeBody: { vnum: 45143, name: 'Kostium endgame', slot: 'costumeBody', values: [], applies: [
-        { type: 'APPLY_ATT_GRADE_BONUS', value: 15 },
+      costumeBody: { vnum: 41001, name: 'Kostium Zająca (brąz.)', slot: 'costumeBody', values: [5, 0, 0, 40031, 0, 0], applies: [] },
+      costumeHair: { vnum: 45143, name: 'Maska Tengu+', slot: 'costumeHair', values: [], applies: [
+        { type: 'APPLY_CAST_SPEED', value: 20 },
         { type: 'APPLY_ATTBONUS_MONSTER', value: 30 }
-      ] },
-      costumeHair: { vnum: 74001, name: 'Fryzura', slot: 'costumeHair', values: [], applies: [
-        { type: 'APPLY_MAX_HP', value: 500 }
       ] }
     } });
-    expect(equipmentBonuses(equipped)).toMatchObject({ attack: 15, maxHp: 500 });
+    expect(equipmentBonuses(equipped).attack).toBe(0);
     expect(equipmentBossBonusSummary(equipped)).toContain('Silny przeciwko Potworom +30%');
+    const hpHair = character({ equipment: {
+      costumeHair: { vnum: 74013, name: 'Afro Wojownika', slot: 'costumeHair', values: [], applies: [
+        { type: 'APPLY_MAX_HP_PCT', value: 1 }
+      ] }
+    } });
+    expect(equipmentBonuses(hpHair).maxHpPercent).toBe(1);
   });
 
   it('odczytuje APPLY_STUN_PCT jako bonus szansy ogłuszenia', () => {
