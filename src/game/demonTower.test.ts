@@ -31,11 +31,22 @@ function player(overrides: Partial<CharacterSave> = {}): CharacterSave {
   } as CharacterSave;
 }
 
+function clearCurrentStage(character: CharacterSave, at: number, random = () => 0.1): CharacterSave {
+  let current = character;
+  let result = completeDemonTowerStage(current, mobs, at, random);
+  while (result) {
+    current = result.character;
+    if (result.stageCompleted) return current;
+    result = completeDemonTowerStage(current, mobs, at + 1, random);
+  }
+  throw new Error('Nie udało się ukończyć piętra Wieży Demonów w teście.');
+}
+
 describe('Wieża Demonów', () => {
   it('wymaga 40 poziomu i rozpoczyna nowy run bez resetowania historycznych ukończeń', () => {
     expect(startDemonTower(emptyDemonTowerSave(), 39, 1000)).toBeNull();
     const previous = { ...emptyDemonTowerSave(), completedRuns: 3, status: 'completed' as const, stageIndex: 9 };
-    expect(startDemonTower(previous, 40, 2000)).toMatchObject({ status: 'active', stageIndex: 0, startedAt: 2000, completedRuns: 3, upgradeUsed: false });
+    expect(startDemonTower(previous, 40, 2000)).toMatchObject({ status: 'active', stageIndex: 0, stageProgress: 0, startedAt: 2000, completedRuns: 3, upgradeUsed: false });
     expect(startDemonTower({ ...previous, status: 'active' }, 90, 3000)).toBeNull();
   });
 
@@ -43,18 +54,14 @@ describe('Wieża Demonów', () => {
     let c = player({ level: 75 });
     c.demonTower = startDemonTower(c.demonTower, c.level, 1000)!;
     expect(currentDemonTowerStage(c.demonTower)?.floor).toBe(1);
-    for (let i = 0; i < 5; i++) {
-      const result = completeDemonTowerStage(c, mobs, 2000 + i, () => 0.7);
-      expect(result).not.toBeNull();
-      c = result!.character;
-    }
+    for (let i = 0; i < 5; i++) c = clearCurrentStage(c, 2000 + i, () => 0.7);
     expect(currentDemonTowerStage(c.demonTower)?.id).toBe('elite-demon-king');
-    const elite = completeDemonTowerStage(c, mobs, 3000, () => 0.7)!;
-    c = elite.character;
+    const elite = clearCurrentStage(c, 3000, () => 0.7);
+    c = elite;
     expect(c.demonTower?.blacksmith).toBe('armorer');
     expect(c.demonTower?.upgradeUsed).toBe(false);
     expect(currentDemonTowerStage(c.demonTower)?.floor).toBe(7);
-    for (let i = 0; i < 3; i++) c = completeDemonTowerStage(c, mobs, 4000 + i, () => 0.1)!.character;
+    for (let i = 0; i < 3; i++) c = clearCurrentStage(c, 4000 + i, () => 0.1);
     expect(c.demonTower).toMatchObject({ status: 'completed', stageIndex: 9, completedRuns: 1 });
     expect(c.bossVictories).toMatchObject({ '1091': 1, '1092': 1, '1093': 1 });
     expect(c.inventory.some(item => item.name === DEMON_TOWER_REAPER_CHEST_NAME)).toBe(true);
@@ -63,7 +70,7 @@ describe('Wieża Demonów', () => {
   it('blokuje piętro siódme poniżej poziomu 75, nie kasując postępu', () => {
     let c = player({ level: 40 });
     c.demonTower = startDemonTower(c.demonTower, c.level, 1000)!;
-    for (let i = 0; i < 6; i++) c = completeDemonTowerStage(c, mobs, 2000 + i, () => 0.2)!.character;
+    for (let i = 0; i < 6; i++) c = clearCurrentStage(c, 2000 + i, () => 0.2);
     expect(currentDemonTowerStage(c.demonTower)?.floor).toBe(7);
     expect(completeDemonTowerStage(c, mobs, 3000)).toBeNull();
     c.level = 75;
@@ -77,7 +84,7 @@ describe('Wieża Demonów', () => {
     expect(demonTowerUpgradeChance(9)).toBe(0);
     expect(demonTowerUpgradeYangCost(0)).toBe(1000);
     const c = player({
-      demonTower: { status: 'active', stageIndex: 6, startedAt: 1000, upgradeUsed: false, blacksmith: 'weaponsmith', completedRuns: 0 },
+      demonTower: { status: 'active', stageIndex: 6, stageProgress: 0, startedAt: 1000, upgradeUsed: false, blacksmith: 'weaponsmith', completedRuns: 0 },
       inventory: [{ id: 'weapon', name: 'Miecz+0', quantity: 1, source: 'server-proto', vnum: 100, refineLevel: 0 }]
     });
     const proto = [
@@ -95,7 +102,7 @@ describe('Wieża Demonów', () => {
 
   it('blokuje kowala po opuszczeniu piętra Elit. Króla Demonów', () => {
     const c = player({
-      demonTower: { status: 'active', stageIndex: 7, startedAt: 1000, upgradeUsed: false, blacksmith: 'weaponsmith', completedRuns: 0 },
+      demonTower: { status: 'active', stageIndex: 7, stageProgress: 0, startedAt: 1000, upgradeUsed: false, blacksmith: 'weaponsmith', completedRuns: 0 },
       inventory: [{ id: 'weapon', name: 'Miecz+0', quantity: 1, source: 'server-proto', vnum: 100, refineLevel: 0 }]
     });
     const proto = [
