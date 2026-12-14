@@ -305,6 +305,7 @@ export default function App() {
     const next = await updateCharacter(current => {
       const owned = current.inventory.find(item => item.id === entryId && item.vnum === vnum && item.quantity > 0);
       if (!owned) { message = 'Przedmiot nie znajduje się w plecaku.'; return current; }
+      if (hasUnsupportedTimedEquipmentDuration(proto)) { message = 'Ten kostium ma licznik REAL_TIME/REAL_TIME_FIRST_USE. Zakładanie zostanie odblokowane po wdrożeniu pełnej obsługi wygasania.'; return current; }
       if (!canClassUseItem(proto.antiFlag, current.classId)) {
         message = `Ta klasa nie może używać tego przedmiotu. Ograniczenie: ${formatBlockedClasses(proto.antiFlag)}.`;
         return current;
