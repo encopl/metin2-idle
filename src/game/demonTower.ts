@@ -189,7 +189,7 @@ export function simulateDemonTowerFight(
     exp: proto.exp,
     goldMin: proto.goldMin,
     goldMax: proto.goldMax
-  }, proto);
+  }, { ...proto, regenCycle: proto.regenCycle ?? null, regenPercent: proto.regenPercent ?? null });
   const startingKills = character.kills;
   const startedAt = Math.max(0, now);
   let fighter: CharacterSave = {
