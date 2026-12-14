@@ -8,7 +8,7 @@ export interface WeaponSkinDefinition {
   name: string;
   description: string;
   icon: string;
-  unlockLevel: number;
+  unlockLevel: number; // 0 means achievement-only unlock.
   unlockAchievementId?: string;
 }
 
@@ -17,8 +17,8 @@ export const WEAPON_SKINS: readonly WeaponSkinDefinition[] = [
   { id: 'crimson-dragon', name: 'Karmazynowy Smok', description: 'Czerwone zdobienia inspirowane smoczą łuską.', icon: '🔥', unlockLevel: 40, unlockAchievementId: 'seasoned-adventurer' },
   { id: 'azure-tempest', name: 'Błękitna Burza', description: 'Chłodny błękit i motyw błyskawic.', icon: '⚡', unlockLevel: 75, unlockAchievementId: 'weapon-75' },
   { id: 'obsidian-king', name: 'Obsydianowy Król', description: 'Ciemna, królewska oprawa dla wyposażenia endgame.', icon: '👑', unlockLevel: 90, unlockAchievementId: 'five-thousand-blades' },
-  { id: 'beran-wrath', name: 'Gniew Berana', description: 'Kosmetyczna pamiątka pierwszego zwycięstwa nad Beran-Setaou.', icon: '🐉', unlockLevel: 1, unlockAchievementId: 'beran-slayer' },
-  { id: 'beran-emperor', name: 'Władca Sanktuarium', description: 'Rzadki wygląd za dziesięć zwycięstw nad Beran-Setaou.', icon: '🐲', unlockLevel: 1, unlockAchievementId: 'beran-legend' }
+  { id: 'beran-wrath', name: 'Gniew Berana', description: 'Kosmetyczna pamiątka pierwszego zwycięstwa nad Beran-Setaou.', icon: '🐉', unlockLevel: 0, unlockAchievementId: 'beran-slayer' },
+  { id: 'beran-emperor', name: 'Władca Sanktuarium', description: 'Rzadki wygląd za dziesięć zwycięstw nad Beran-Setaou.', icon: '🐲', unlockLevel: 0, unlockAchievementId: 'beran-legend' }
 ] as const;
 
 const WEAPON_SKINS_BY_ID = new Map(WEAPON_SKINS.map(skin => [skin.id, skin]));
@@ -29,7 +29,7 @@ export function weaponSkinForId(id: unknown): WeaponSkinDefinition | undefined {
 
 export function isWeaponSkinUnlocked(id: unknown, level: number, achievementIds: readonly string[] = []): boolean {
   const skin = weaponSkinForId(id);
-  return Boolean(skin && ((Number.isSafeInteger(level) && level >= skin.unlockLevel) ||
+  return Boolean(skin && (((skin.unlockLevel > 0) && Number.isSafeInteger(level) && level >= skin.unlockLevel) ||
     (skin.unlockAchievementId && achievementIds.includes(skin.unlockAchievementId))));
 }
 
