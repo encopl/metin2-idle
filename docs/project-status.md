@@ -177,3 +177,9 @@ Ostatni sprawdzony commit: `05cb1692` (14.12.2026). Build and type-check: workfl
 - Build dla tego wdrożenia: workflow `49206215607`, 52/52 testy Node, 29/29 plików Vitest, 597/597 testów Vitest, audyt npm bez podatności, build produkcyjny zakończony powodzeniem.
 - Artefakt `github-pages`: 1 303 931 bajtów.
 - Link do działającej wersji dodano do `README.md`. Publikacja uruchamia się automatycznie po zmianach na `main`.
+
+### Dalsze prace — bossowie Wieży Demonów i hardening symulacji
+- Dodano osobne osiągnięcia za Króla Demonów (VNUM 1091) i Elitarnego Króla Demonów (VNUM 1092): pierwsze zwycięstwo i 10 zwycięstw. Każde ma własne nagrody EXP/Yang i niezależny warunek progresu.
+- Rozszerzono testy, aby potwierdzić, że zwycięstwa nad jednym z tych bossów nie odblokowują trofeów drugiego.
+- Zabezpieczono wejście do symulacji walki Wieży Demonów: nieprawidłowy/ujemny czas i budżet większy niż 1800 sekund są odrzucane. Dodano testy regresyjne.
+- Poprzedni commit `20acfd5` zawiera walidację pochodzenia przedmiotów kluczowych Wieży: fałszywe VNUM-y z przedmiotów niestandardowych i uszkodzone ilości nie otwierają przejść.
