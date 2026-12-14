@@ -59,6 +59,14 @@ Testy walidacyjne sprawdzają:
 Źródło TMP4 nie jest oficjalnym dumpem Gameforge PL.
 
 
+
+## Kontrola anomalii ekonomii bossów
+
+- VNUM **5001 – Pirat Tanaka** ma w snapshotcie TMP4 poziom 1, 1 EXP i 50 000 Yang, a w `mob_proto` flagę AI `COWARD`. To nie jest normalny cel stacjonarnej walki solo; bez obsługi tej flagi można by traktować go jak powtarzalne źródło 50 000 Yang z 30-minutowym cooldownem.
+- Import bossów przenosi teraz `aiFlags` z dokładnego VNUM `mob_proto`. Cele z flagą `COWARD` pozostają widoczne w katalogu, ale nie można rozpocząć z nimi walki solo. Starsze zapisy z aktywną walką z takim celem są bezpiecznie zamykane bez nagrody.
+- Atak bossa o wartości 0 nie zadaje sztucznego minimalnego 1 punktu obrażeń. Zachowuje to sens danych dla celów, które nie mają ataku bazowego.
+- Pozostałe skrajne wartości (np. Beran-Setaou: 29 250 000 Yang; Lodowa Wiedźma: 535 000–1 070 000 Yang zależnie od wariantu) pozostają zgodne z importowanym `mob_proto`. Nie zmieniamy ich bez potwierdzonego źródła i osobnej decyzji o autorskim balansie Idle.
+
 ## Dodatkowe dropy specjalne Idle
 
 Poniższe mechaniki są osobną warstwą autorskiego balansu i nie pochodzą z tabeli `mob_drop_item.txt`:
