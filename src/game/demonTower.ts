@@ -201,7 +201,12 @@ export function currentDemonTowerStage(save: DemonTowerSave | null | undefined):
   const state = save ?? emptyDemonTowerSave();
   if (state.status !== 'active' || !Number.isSafeInteger(state.stageIndex) ||
       state.stageIndex < 0 || state.stageIndex >= DEMON_TOWER_STAGES.length) return null;
-  return DEMON_TOWER_STAGES[state.stageIndex];
+  const stage = DEMON_TOWER_STAGES[state.stageIndex];
+  // Never reinterpret a corrupt progress counter as zero: that could replay
+  // an already-cleared floor or award its rewards again after save corruption.
+  if (!Number.isSafeInteger(state.stageProgress) || state.stageProgress < 0 ||
+      state.stageProgress >= stage.mobIds.length) return null;
+  return stage;
 }
 
 
