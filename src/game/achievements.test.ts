@@ -183,6 +183,25 @@ describe('osiągnięcia', () => {
     expect(unrelated.unlocked.map(row => row.id)).not.toContain('red-dragon-hunter');
   });
 
+  it('odblokowuje trofea Wieży Demonów i Umarłego Rozpruwacza według osobnego progresu', () => {
+    const firstRun = evaluateAchievements(player({
+      demonTower: { status: 'completed', stageIndex: 9, startedAt: 1000, upgradeUsed: true, blacksmith: 'jeweler', completedRuns: 1 },
+      bossVictories: { '1093': 1 }
+    }));
+    expect(firstRun.unlocked.map(row => row.id)).toEqual(expect.arrayContaining(['demon-tower-first-clear', 'reaper-slayer']));
+    expect(firstRun.unlocked.map(row => row.id)).not.toContain('demon-tower-veteran');
+    expect(firstRun.unlocked.map(row => row.id)).not.toContain('reaper-legend');
+    const milestones = evaluateAchievements(player({
+      demonTower: { status: 'completed', stageIndex: 9, startedAt: 1000, upgradeUsed: true, blacksmith: 'armorer', completedRuns: 25 },
+      bossVictories: { '1093': 25 }
+    }));
+    expect(milestones.unlocked.map(row => row.id)).toEqual(expect.arrayContaining([
+      'demon-tower-first-clear', 'demon-tower-veteran', 'demon-tower-master',
+      'reaper-slayer', 'reaper-legend', 'reaper-conqueror'
+    ]));
+    expect(evaluateAchievements(player({ bossVictories: { '1092': 25 } })).unlocked.map(row => row.id)).not.toContain('reaper-slayer');
+  });
+
   it('inicjalizuje pusty zapis osiągnięć bez naruszania innych danych', () => {
     expect(emptyAchievementSave()).toEqual({ unlockedIds: [], claimedIds: [], claimedItemIds: [] });
   });
