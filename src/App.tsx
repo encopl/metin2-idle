@@ -259,6 +259,7 @@ export default function App() {
     catch (e) { setMessage(e instanceof Error ? e.message : 'Błąd importu zapisu.'); }
   }
   async function chooseHuntTarget(mob: ProtoMob) {
+    if (mob.type !== 'MONSTER' && mob.type !== 'STONE') { setMessage('Można wybrać wyłącznie potwora lub kamień Metin.'); return; }
     if (!character || mob.hp === null || mob.damageMin === null || mob.damageMax === null || mob.defense === null || mob.exp === null || mob.goldMin === null || mob.goldMax === null) { setMessage('Ten potwór nie ma kompletnych statystyk walki w źródłowym prototypie.'); return; }
     const target = hydrateMobCombatTarget({ id: mob.id, name: mob.name ?? `Potwór ${mob.id}`, level: mob.level, hp: mob.hp, damageMin: mob.damageMin, damageMax: mob.damageMax, defense: mob.defense, exp: mob.exp, goldMin: mob.goldMin, goldMax: mob.goldMax }, mob);
     const next = await updateCharacter(current => ({ ...current, targetMob: target, combatState: { ...current.combatState, enemyHp: target.hp, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 0 }, lastSimulatedAt: Date.now() }));
