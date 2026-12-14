@@ -3182,7 +3182,7 @@ describe('hunt target advisor', () => {
     const player = character({ level: 75, attack: 20, defense: 5, maxHp: 1000, hp: 1000 });
     const [target] = rankHuntTargets(player, [{
       id: 7, name: 'Łupieżca', level: 75, hp: 100, damageMin: 1, damageMax: 1, defense: 0,
-      exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null,
+      exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null, type: 'MONSTER',
       drops: [
         { type: 'drop', killDrop: null, entries: [{ itemVnum: 30006, itemName: 'Ząb', quantity: 2, chanceRaw: 0.2, extraRaw: [] }] },
         { type: 'kill', killDrop: 2, entries: [
@@ -3227,7 +3227,7 @@ describe('hunt target advisor', () => {
   it('does not predict incoming damage from SPECIAL battle-type monsters', () => {
     const player = character({ level: 30, attack: 80, defense: 25, maxHp: 1200, hp: 100 });
     const [target] = rankHuntTargets(player, [
-      { id: 6, name: 'Specjalny', level: 30, hp: 300, damageMin: 500, damageMax: 600, defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null, battleType: 'SPECIAL' }
+      { id: 6, name: 'Specjalny', level: 30, hp: 300, damageMin: 500, damageMax: 600, defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null, type: 'MONSTER', battleType: 'SPECIAL' }
     ]);
     expect(target.estimatedSurvivalSeconds).toBe(Number.MAX_SAFE_INTEGER);
     expect(target.sustainable).toBe(true);
