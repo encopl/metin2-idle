@@ -13,6 +13,10 @@ describe('active hunting contracts', () => {
     expect(buildHuntContracts(20, [mob])).toEqual([]);
     expect(buildHuntContracts(1, [mob], ['hunt-101-tier-0'])).toEqual([]);
   });
+  it('rejects unknown and missing mob types instead of assuming they are combat targets', () => {
+    expect(buildHuntContracts(1, [{ ...mob, id: 207, type: undefined as unknown as string }])).toEqual([]);
+    expect(buildHuntContracts(1, [{ ...mob, id: 208, type: 'NPC' }])).toEqual([]);
+  });
   it('excludes NPCs and map objects from generated hunt contracts', () => {
     expect(buildHuntContracts(1, [
       { ...mob, id: 201, type: 'NPC' },
