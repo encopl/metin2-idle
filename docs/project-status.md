@@ -146,5 +146,5 @@ Ostatni sprawdzony workflow: **49191786389 — success** (Build PWA, type-check 
 ### CI i publikacja PWA
 - Workflow Build and type-check wykonuje walidatory źródeł, TypeScript, 28 plików testowych i build produkcyjny. Dla commita a83f2d38: 592 testy zaliczone.
 - Pełny audyt npm (zależności produkcyjne i developerskie) wykazuje obecnie 0 podatności. Zaktualizowano Vitest do 5.1.2 i Vite do 6.4.6; Node 22.23.5 spełnia wymaganie Vitest 5 (>=22.12.0).
-- Raport npm audit jest publikowany jako artefakt CI na 30 dni, aby łatwo porównywać kolejne aktualizacje.
+- Raport npm audit jest publikowany jako artefakt CI na 30 dni, aby łatwo porównywać kolejne aktualizacje. Build blokuje ponadto podatności high/critical w pełnym drzewie zależności.
 - GitHub Pages nie jest jeszcze włączone dla repozytorium. Workflow zachowuje gotowy katalog dist jako artefakt metin2-idle-pwa-build na 30 dni. Aby uruchomić automatyczną publikację, w ustawieniach repozytorium trzeba wybrać Settings → Pages → Build and deployment → Source: GitHub Actions, a następnie ponownie uruchomić workflow. Nie deklarować publicznego wdrożenia, dopóki krok Deploy to GitHub Pages faktycznie się nie wykona.
