@@ -53,7 +53,7 @@ describe('Wieża Demonów', () => {
     expect(result).not.toBeNull();
     expect(result?.character.kills).toBe(c.kills + 1);
     expect(result?.character.demonTower).toMatchObject({ stageIndex: 1, stageProgress: 0, status: 'active' });
-    expect(result?.character.targetMob?.id).toBe(1001);
+    expect(result?.character.targetMob).toBeNull();
     expect(result?.character.battleLog.some(row => row.text.includes('Pokonano Metin Twardości'))).toBe(true);
   });
 
