@@ -1642,7 +1642,7 @@ describe('walki z bossami', () => {
     expect(mobResult.hp).toBe(expectedMaxHp);
 
     const targetBoss: BossRecord = {
-      id: 'temporary-hp-boss', name: 'Boss testowy', level: 10, hp: 18_000,
+      id: 'temporary-hp-boss', name: 'Boss testowy', mobType: 'MONSTER', level: 10, hp: 18_000,
       attack_min: 0, attack_max: 0, defense: 0, exp: 10, yang: 5,
       source: { url: 'https://example.invalid/wiki', page_id: null }
     };
