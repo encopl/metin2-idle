@@ -235,9 +235,9 @@ describe('import zapisu – Wieża Demonów', () => {
 
   it('zachowuje prawidłowy aktywny run i losowego kowala', () => {
     const character = normalizeCharacter(validSave({
-      demonTower: { status: 'active', stageIndex: 6, stageProgress: 2, startedAt: 1_900_000_000_000, upgradeUsed: false, blacksmith: 'weaponsmith', completedRuns: 4 }
+      demonTower: { status: 'active', stageIndex: 1, stageProgress: 2, startedAt: 1_900_000_000_000, upgradeUsed: false, blacksmith: 'weaponsmith', completedRuns: 4 }
     }));
-    expect(character.demonTower).toMatchObject({ status: 'active', stageIndex: 6, stageProgress: 2, blacksmith: 'weaponsmith', completedRuns: 4 });
+    expect(character.demonTower).toMatchObject({ status: 'active', stageIndex: 1, stageProgress: 2, blacksmith: 'weaponsmith', completedRuns: 4 });
   });
 
   it('odrzuca nieprawidłowy lub niespójny stan Wieży Demonów', () => {
