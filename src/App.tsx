@@ -528,7 +528,7 @@ export default function App() {
   async function acceptHuntContractFromBoard(contract: HuntContract) {
     if (!character || character.huntQuests?.active) return;
     const mob = protoMobs.find(row => row.id === contract.mobId);
-    if (!mob || mob.hp === null || mob.damageMin === null || mob.damageMax === null || mob.defense === null || mob.exp === null || mob.goldMin === null || mob.goldMax === null) {
+    if (!mob || mob.type !== 'MONSTER' || mob.hp === null || mob.damageMin === null || mob.damageMax === null || mob.defense === null || mob.exp === null || mob.goldMin === null || mob.goldMax === null) {
       setMessage('Nie można przyjąć zlecenia: dane potwora są niekompletne.');
       return;
     }
@@ -570,7 +570,7 @@ export default function App() {
     let questTarget: MobCombatTarget | null = null;
     if (quest.targetMobId !== undefined) {
       const mob = protoMobs.find(row => row.id === quest.targetMobId);
-      if (!mob || mob.hp === null || mob.damageMin === null || mob.damageMax === null || mob.defense === null || mob.exp === null || mob.goldMin === null || mob.goldMax === null) {
+      if (!mob || mob.type !== 'MONSTER' || mob.hp === null || mob.damageMin === null || mob.damageMax === null || mob.defense === null || mob.exp === null || mob.goldMin === null || mob.goldMax === null) {
         setMessage(`Nie można rozpocząć zadania: brak kompletnych danych potwora ${quest.targetMobName ?? quest.targetMobId}.`);
         return;
       }
