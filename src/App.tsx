@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { classes } from './game/classes';
-import { canClassUseItem, canEquipItemData, compareItemBonuses, formatBlockedClasses, isAvailableItemData, isStackableItem } from './game/itemRules';
+import { canClassUseItem, canEquipItemData, equipmentSlotForItem, compareItemBonuses, formatBlockedClasses, isAvailableItemData, isStackableItem } from './game/itemRules';
 import { exportSave, flushCharacterWrites, getCharacter, importSave, saveCharacter, updateCharacter } from './database/save';
 import type { BossRecord, CharacterSave, EquipmentSlot, EquippedItem, MobCombatTarget } from './database/db';
 import { bossCooldownLeft, isBossCombatDataValid, isBossNameUsable, bossElementResistance, bossRaceDamageBonus, canFightBoss, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, formatCooldown, simulateBossFight, startBossFight } from './engine/bosses';
@@ -38,9 +38,11 @@ const equipmentSlots: { id: EquipmentSlot; label: string; wear: string }[] = [
   { id: 'head', label: 'Hełm', wear: 'WEAR_HEAD' }, { id: 'shield', label: 'Tarcza', wear: 'WEAR_SHIELD' },
   { id: 'bracelet', label: 'Bransoleta', wear: 'WEAR_WRIST' }, { id: 'boots', label: 'Buty', wear: 'WEAR_FOOTS' },
   { id: 'necklace', label: 'Naszyjnik', wear: 'WEAR_NECK' }, { id: 'earrings', label: 'Kolczyki', wear: 'WEAR_EAR' },
-  { id: 'belt', label: 'Pas', wear: 'WEAR_BELT' }
+  { id: 'belt', label: 'Pas', wear: 'WEAR_BELT' },
+  { id: 'costumeBody', label: 'Kostium', wear: 'COSTUME_BODY' },
+  { id: 'costumeHair', label: 'Fryzura', wear: 'COSTUME_HAIR' }
 ];
-const slotForItem = (item: ProtoItem): EquipmentSlot | null => equipmentSlots.find(slot => item.wear?.split('|').map(v => v.trim()).includes(slot.wear))?.id ?? null;
+const slotForItem = (item: ProtoItem): EquipmentSlot | null => equipmentSlotForItem(item);
 const fmt = (n: number) => Math.floor(n).toLocaleString('pl-PL');
 const applyLabel = (type: string) => ({
   APPLY_ATTBONUS_UNDEAD: 'Silny przeciwko Nieumarłym',
@@ -58,7 +60,7 @@ const applyLabel = (type: string) => ({
 } as Record<string, string>)[type] ?? type.replace('APPLY_', '').replaceAll('_', ' ');
 
 const itemGlyph = (type?: string, subtype?: string, slot?: EquipmentSlot) => {
-  if (slot) return ({ weapon: '⚔', body: '🛡', head: '⛑', shield: '🛡', bracelet: '◈', boots: '🥾', necklace: '📿', earrings: '✧', belt: '♜' } as Record<EquipmentSlot, string>)[slot];
+  if (slot) return ({ weapon: '⚔', body: '🛡', head: '⛑', shield: '🛡', bracelet: '◈', boots: '🥾', necklace: '📿', earrings: '✧', belt: '♜', costumeBody: '🧥', costumeHair: '💇' } as Record<EquipmentSlot, string>)[slot];
   const key = `${type ?? ''} ${subtype ?? ''}`.toLowerCase();
   if (/weapon|sword|dagger|bow|arrow|bell|fan|claw|twohand/.test(key)) return '⚔';
   if (/armor|armour|body|helmet|shield|costume/.test(key)) return '🛡';
