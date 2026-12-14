@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import type { CharacterSave } from '../database/db';
+import { demonTowerFightBlocker, simulateDemonTowerFight, startDemonTower, type DemonTowerMob } from './demonTower';
+
+const NOW = 1_000_000_000;
+const stone: DemonTowerMob = { id: 8015, name: 'Metin Twardości', type: 'STONE', level: 50, hp: 1000, damageMin: 0, damageMax: 0, defense: 0, exp: 10, goldMin: 10, goldMax: 10 };
+
+function hero(overrides: Partial<CharacterSave> = {}): CharacterSave {
+  return {
+    id: 'tower-fight', name: 'Tester', classId: 'warrior', specializationId: 'body', level: 75,
+    exp: 0, skillPoints: 0, skillLevel: 0, skillMastery: 'basic', skillBookSuccesses: 0,
+    skillStoneSuccesses: 0, skillNextBookAt: 0, createdAt: '2026-01-01', updatedAt: '2026-01-01',
+    hp: 5000, maxHp: 5000, mp: 100, maxMp: 100, status: { str: 1, dex: 1, int: 1, vit: 1 },
+    statusPoints: 0, attack: 100, defense: 10, magicAttack: 10, magicDefense: 10, yang: 0, kills: 0,
+    lastSimulatedAt: NOW - 5000, totalOfflineSeconds: 0, battleLog: [], inventory: [], expedition: null,
+    autoCombat: false, combatState: { enemyHp: 55, playerClock: 1, enemyClock: 2, skillClock: 0, respawn: 0, poisonSeconds: 12 },
+    demonTower: startDemonTower(undefined, 75, NOW - 10_000)!,
+    ...overrides
+  };
+}
+
+describe('Wieża Demonów – walka nie zaburza reszty gry', () => {
+  it('zachowuje wybrany cel polowania, jego stan walki i znacznik offline', () => {
+    const hunt = { id: 101, name: 'Dziki Pies', mobType: 'MONSTER', level: 1, hp: 126, damageMin: 1, damageMax: 2, defense: 1, exp: 1, goldMin: 1, goldMax: 1 };
+    const before = hero({ targetMob: hunt });
+    const result = simulateDemonTowerFight(before, [stone], NOW)!;
+    expect(result.character.targetMob).toEqual(hunt);
+    expect(result.character.combatState).toEqual(before.combatState);
+    expect(result.character.lastSimulatedAt).toBe(before.lastSimulatedAt);
+    expect(result.character.autoCombat).toBe(false);
+  });
+
+  it('nie zapisuje zdarzeń z przyszłości i nie wygasza przedmiotów przed czasem', () => {
+    const before = hero({ inventory: [{ id: 'timed', name: 'Czasowy', quantity: 1, source: 'server-proto', vnum: 25040, expiresAt: NOW + 2000 }] });
+    const result = simulateDemonTowerFight(before, [stone], NOW)!;
+    expect(result.character.inventory.some(item => item.id === 'timed')).toBe(true);
+    expect(result.character.battleLog.every(event => Date.parse(event.at) <= NOW)).toBe(true);
+  });
+
+  it('blokuje walkę podczas wyprawy, więc nie da się jej zakończyć przed czasem', () => {
+    const expedition = { id: 'e', name: 'Trening', kind: 'training' as const, difficulty: 'normal' as const, startedAt: NOW, endsAt: NOW + 60_000, durationSeconds: 60 };
+    const before = hero({ expedition });
+    expect(demonTowerFightBlocker(before)).toContain('wyprawie');
+    expect(simulateDemonTowerFight(before, [stone], NOW)).toBeNull();
+  });
+
+  it('blokuje walkę podczas polowania na bossa i przy zerowych PŻ', () => {
+    const boss = { bossId: '693', bossHp: 10, playerClock: 0, bossClock: 0, skillClock: 0 };
+    expect(simulateDemonTowerFight(hero({ activeBossFight: boss }), [stone], NOW)).toBeNull();
+    expect(simulateDemonTowerFight(hero({ hp: 0 }), [stone], NOW)).toBeNull();
+  });
+
+  it('zapisuje w dzienniku osiągnięcie odblokowane w Wieży', () => {
+    const before = hero({ demonTower: { ...startDemonTower(undefined, 75, NOW - 10_000)!, stageIndex: 2, stageProgress: 5 } });
+    const king: DemonTowerMob = { ...stone, id: 1091, name: 'Król Demonów', type: 'MONSTER' };
+    const result = simulateDemonTowerFight(before, [king], NOW)!;
+    expect(result.character.battleLog.some(event => event.text.includes('Pogromca Króla Demonów'))).toBe(true);
+  });
+});

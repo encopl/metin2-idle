@@ -1,6 +1,6 @@
 import type { CharacterSave, DemonTowerSave, InventoryEntry } from '../database/db';
 import { addInventoryUnitSafely } from './inventory';
-import { grantExp, addYangReward, hydrateMobCombatTarget, simulate } from '../engine/idle';
+import { grantExp, addYangReward, hydrateMobCombatTarget, simulate, IDLE_BALANCE } from '../engine/idle';
 import { evaluateAchievements } from './achievements';
 import { copyRefinementMetadata } from './refineRecipes';
 
@@ -332,7 +332,15 @@ export function completeDemonTowerStage(
     completedRuns: state.completedRuns + (completedRun ? 1 : 0)
   };
   nextCharacter.demonTower = nextState;
-  nextCharacter.achievements = evaluateAchievements(nextCharacter).save;
+  const achievementResult = evaluateAchievements(nextCharacter);
+  nextCharacter.achievements = achievementResult.save;
+  if (achievementResult.unlocked.length) {
+    nextCharacter.battleLog = [...nextCharacter.battleLog, ...achievementResult.unlocked.map(achievement => ({
+      at: new Date(now).toISOString(),
+      text: `🏆 Odblokowano osiągnięcie „${achievement.title}”. Odbierz nagrodę w dzienniku dokonań.`,
+      kind: 'info' as const
+    }))].slice(-30);
+  }
   nextCharacter.lastSimulatedAt = now;
   const nextStage = currentDemonTowerStage(nextState);
   return { character: nextCharacter, completedStage: stage, nextStage, completedRun, stageCompleted, target };
@@ -355,6 +363,18 @@ function countReaperChests(inventory: readonly InventoryEntry[]): number {
       : total, 0);
 }
 
+/**
+ * A Tower fight is resolved instantly, so it may only start while the character is
+ * free. Otherwise the combat engine would skip every tick (boss hunt) or finish a
+ * running expedition ahead of its real end time.
+ */
+export function demonTowerFightBlocker(character: CharacterSave): string | null {
+  if (character.expedition) return 'Postać jest na wyprawie. Wróć do Wieży Demonów po jej zakończeniu.';
+  if (character.activeBossFight) return 'Trwa polowanie na bossa. Zakończ je przed walką w Wieży Demonów.';
+  if (!(character.hp > 0)) return 'Postać odzyskuje siły (w razie potrzeby włącz Auto Combat) i spróbuj ponownie.';
+  return null;
+}
+
 export function simulateDemonTowerFight(
   character: CharacterSave,
   mobs: readonly DemonTowerMob[],
@@ -366,7 +386,8 @@ export function simulateDemonTowerFight(
   const stage = currentDemonTowerStage(state);
   const progress = Number.isSafeInteger(state.stageProgress) && state.stageProgress >= 0 ? state.stageProgress : 0;
   if (!stage || progress >= stage.mobIds.length || !Number.isSafeInteger(now) || now < 0 ||
-      !Number.isSafeInteger(maxFightSeconds) || maxFightSeconds < 1 || maxFightSeconds > 1800) return null;
+      !Number.isSafeInteger(maxFightSeconds) || maxFightSeconds < 1 || maxFightSeconds > 1800 ||
+      demonTowerFightBlocker(character)) return null;
   if (stage.requiresLevel !== undefined && character.level < stage.requiresLevel) return null;
   if (stage.id === 'zin-bong-in-key' && demonTowerItemQuantity(character, DEMON_TOWER_ZIN_SA_GUI_MAP_VNUM) < 1) return null;
   if (stage.id === 'grim-reaper' && demonTowerItemQuantity(character, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM) < 1) return null;
@@ -390,43 +411,41 @@ export function simulateDemonTowerFight(
   }, { ...proto, regenCycle: proto.regenCycle ?? null, regenPercent: proto.regenPercent ?? null });
   const startingKills = character.kills;
   const startingReaperChests = countReaperChests(character.inventory);
-  const startedAt = Math.max(0, now);
+  // The fight starts from a clean enemy state: effects of the interrupted hunting
+  // target (poison, stun, clocks) must not leak onto the Tower opponent.
   let fighter: CharacterSave = {
     ...character,
     autoCombat: true,
     targetMob: target,
-    lastSimulatedAt: startedAt,
     combatState: {
-      ...character.combatState,
       enemyHp: target.hp,
       playerClock: 0,
       enemyClock: 0,
       skillClock: 0,
       respawn: 0,
-      enemyRegenClock: 0,
+      mpRegenClock: character.combatState.mpRegenClock ?? 0,
       skillClocks: { ...(character.combatState.skillClocks ?? {}) }
     }
   };
 
   for (let second = 1; second <= maxFightSeconds; second++) {
-    fighter = simulate(fighter, 1, startedAt + second * 1000);
+    // Every tick uses the real wall clock. Advancing into the future would expire
+    // timed items early and freeze idle training until the clock caught up.
+    fighter = simulate(fighter, 1, now);
     if (fighter.kills > startingKills) {
       const reaperChestDropped = countReaperChests(fighter.inventory) > startingReaperChests;
-      const result = completeDemonTowerStage(fighter, mobs, startedAt + second * 1000, random, true, reaperChestDropped);
+      const result = completeDemonTowerStage(fighter, mobs, now, random, true, reaperChestDropped);
       if (!result) return null;
+      // Restore the hunt the player had selected, including its progress and the
+      // offline watermark, so the Tower never consumes pending idle time.
       const nextCharacter: CharacterSave = {
         ...result.character,
         autoCombat: character.autoCombat,
-        targetMob: null,
-        combatState: {
-          ...result.character.combatState,
-          enemyHp: 34 + result.character.level * 13,
-          playerClock: 0,
-          enemyClock: 0,
-          skillClock: 0,
-          respawn: 0,
-          enemyRegenClock: 0
-        }
+        targetMob: character.targetMob ?? null,
+        lastSimulatedAt: character.lastSimulatedAt,
+        combatState: result.character.hp > 0
+          ? { ...character.combatState }
+          : { ...character.combatState, respawn: IDLE_BALANCE.respawnSeconds }
       };
       return { ...result, character: nextCharacter };
     }
