@@ -110,6 +110,9 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
     row.vnum === null || !protoItems.some(item => item.id === row.vnum && item.name === row.name)
   ), [protoItems]);
   const reaperVictories = character.bossVictories?.['1093'] ?? 0;
+  const reaperSourceWeight = DEMON_TOWER_REAPER_CHEST_REWARDS.reduce((sum, row) => sum + row.weight, 0);
+  const reaperAvailableWeight = reaperLoot.reduce((sum, row) => sum + row.weight, 0);
+  const reaperMissingWeight = Math.max(0, reaperSourceWeight - reaperAvailableWeight);
   const completedRuns = state.completedRuns ?? 0;
   const reaperLoot = useMemo(() => {
     const available = DEMON_TOWER_REAPER_CHEST_REWARDS.flatMap(row => {
@@ -178,7 +181,7 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
     <div className="section-kicker spaced">SZKATUŁKA UMARŁEGO ROZPRUWACZA</div>
     <div className="notice">
       <div className="boss-row">
-        <div><strong>{reaperLoot.length} / {DEMON_TOWER_REAPER_CHEST_REWARDS.length} nagród dostępnych</strong><small>Lista obejmuje tylko przedmioty z potwierdzonym VNUM i zgodną nazwą w lokalnym item_proto. Procenty są normalizowane dla dostępnych pozycji — to balans zastępczy Idle, nie oficjalne szanse.</small></div>
+        <div><strong>{reaperLoot.length} / {DEMON_TOWER_REAPER_CHEST_REWARDS.length} nagród dostępnych</strong><small>Lista obejmuje tylko przedmioty z potwierdzonym VNUM i zgodną nazwą w lokalnym item_proto. Dostępna waga: {reaperAvailableWeight.toFixed(3).replace('.', ',')} z {reaperSourceWeight.toFixed(3).replace('.', ',')} (pominięto {reaperMissingWeight.toFixed(3).replace('.', ',')}). Procenty są normalizowane dla dostępnych pozycji — to balans zastępczy Idle, nie oficjalne szanse.</small></div>
         <button className="secondary-button" aria-expanded={showReaperLoot} onClick={() => setShowReaperLoot(value => !value)}>{showReaperLoot ? 'Ukryj zawartość' : 'Pokaż zawartość'}</button>
       </div>
       <small className="muted">Szanse wyświetlane poniżej są normalizowane z wag źródłowych wyłącznie dla dostępnych pozycji. To zastępczy balans Idle, a nie oficjalne procenty Gameforge. Brakujące prototypy nie są losowane.</small>
