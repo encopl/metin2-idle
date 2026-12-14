@@ -206,8 +206,11 @@ export function currentDemonTowerStage(save: DemonTowerSave | null | undefined):
 
 
 export function demonTowerItemQuantity(character: Pick<CharacterSave, 'inventory'>, vnum: number): number {
+  // Quest keys and seals are generated from the server-proto source. Custom or
+  // temporary entries with a copied VNUM must never satisfy Tower gates.
   return character.inventory.reduce((total, item) =>
-    item.vnum === vnum && Number.isSafeInteger(item.quantity) && item.quantity > 0
+    item.vnum === vnum && item.source === 'server-proto' &&
+    Number.isSafeInteger(item.quantity) && item.quantity > 0
       ? Math.min(Number.MAX_SAFE_INTEGER, total + item.quantity)
       : total, 0);
 }
@@ -216,7 +219,8 @@ function consumeDemonTowerItem(character: CharacterSave, vnum: number, quantity:
   if (!Number.isSafeInteger(quantity) || quantity <= 0 || demonTowerItemQuantity(character, vnum) < quantity) return null;
   let remaining = quantity;
   const inventory = character.inventory.flatMap(item => {
-    if (item.vnum !== vnum || remaining <= 0) return [item];
+    if (item.vnum !== vnum || item.source !== 'server-proto' || remaining <= 0 ||
+        !Number.isSafeInteger(item.quantity) || item.quantity <= 0) return [item];
     const take = Math.min(item.quantity, remaining);
     remaining -= take;
     return item.quantity > take ? [{ ...item, quantity: item.quantity - take }] : [];
