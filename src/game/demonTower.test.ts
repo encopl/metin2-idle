@@ -132,6 +132,41 @@ describe('Wieża Demonów', () => {
   });
 
 
+  it('odrzuca uszkodzony licznik ukończonych runów i chroni go przed przepełnieniem', () => {
+    const active = {
+      ...emptyDemonTowerSave(),
+      status: 'active' as const,
+      stageIndex: 0,
+      stageProgress: 0,
+      startedAt: 1000
+    };
+    for (const completedRuns of [-1, Number.NaN, Number.POSITIVE_INFINITY, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+      const corrupted = { ...active, completedRuns };
+      expect(currentDemonTowerStage(corrupted)).toBeNull();
+      expect(simulateDemonTowerFight(player({ demonTower: corrupted }), mobs, 2000, () => 0.1, 120)).toBeNull();
+      expect(startDemonTower(corrupted, 75, 3000)).toBeNull();
+    }
+    const finalRun = player({
+      demonTower: {
+        ...active,
+        stageIndex: 8,
+        stageProgress: 0,
+        completedRuns: Number.MAX_SAFE_INTEGER
+      },
+      inventory: [{
+        id: 'tower-key',
+        name: 'Klucz Zin-Bong-In',
+        quantity: 1,
+        source: 'server-proto',
+        vnum: DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM
+      }],
+      attack: 500,
+      defense: 5000
+    });
+    expect(simulateDemonTowerFight(finalRun, mobs, 4000, () => 0.1, 120)).toBeNull();
+    expect(finalRun.demonTower?.completedRuns).toBe(Number.MAX_SAFE_INTEGER);
+  });
+
   it('odrzuca uszkodzony licznik postępu piętra zamiast resetować go do zera', () => {
     const base = player({
       demonTower: { status: 'active', stageIndex: 1, stageProgress: 0, startedAt: 1000, upgradeUsed: false, blacksmith: null, completedRuns: 0 }
