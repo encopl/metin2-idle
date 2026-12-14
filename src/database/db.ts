@@ -3,7 +3,7 @@ import { initialStatus, statusPointsForLevel, type CharacterStatus } from '../ga
 
 export interface BattleEvent { at: string; text: string; kind: 'hit' | 'damage' | 'heal' | 'critical' | 'loot' | 'reward' | 'level' | 'death' | 'info' }
 export interface InventoryEntry { id: string; name: string; quantity: number; source: 'game-balance' | 'wiki' | 'server-proto'; vnum?: number; refineLevel?: number; expiresAt?: number; dragonSoulAdditionalApplies?: { type: string; value: number }[] }
-export type EquipmentSlot = 'weapon' | 'body' | 'head' | 'shield' | 'bracelet' | 'boots' | 'necklace' | 'earrings' | 'belt';
+export type EquipmentSlot = 'weapon' | 'body' | 'head' | 'shield' | 'bracelet' | 'boots' | 'necklace' | 'earrings' | 'belt' | 'costumeBody' | 'costumeHair';
 export interface EquippedItem { vnum: number; name: string; slot: EquipmentSlot; weaponType?: string; refineLevel?: number; applies: { type: string; value: number }[]; values: number[] }
 export type EquipmentSave = Partial<Record<EquipmentSlot, EquippedItem | null>>;
 export type ExpeditionKind = 'training' | 'exploration' | 'hunt';
