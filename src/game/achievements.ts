@@ -92,6 +92,10 @@ function progressFor(rule: AchievementRule, character: CharacterSave): number {
   return character.bossVictories?.[rule.bossId] ?? 0;
 }
 
+export function achievementProgress(achievement: Achievement, character: CharacterSave): number {
+  return progressFor(achievement.rule, character);
+}
+
 export function achievementWeaponChoices(achievementId: string, classId: string): AchievementWeaponOption[] {
   const achievement = ACHIEVEMENTS.find(row => row.id === achievementId);
   return achievement?.weaponChoice?.byClass[classId] ?? [];
