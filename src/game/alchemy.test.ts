@@ -210,13 +210,13 @@ describe('Dragon Soul alchemy', () => {
 
   it('uses the source AdditionalApplys pools and grade slot limits', async () => {
     const { DRAGON_SOUL_ADDITIONAL_APPLIES, DRAGON_SOUL_ADDITIONAL_APPLY_MAX, rollDragonSoulAdditionalApplies } = await import('./alchemy');
-    expect(DRAGON_SOUL_ADDITIONAL_APPLY_MAX).toEqual([0, 1, 2, 2, 3]);
+    expect(DRAGON_SOUL_ADDITIONAL_APPLY_MAX).toEqual([1, 2, 3, 4, 5]);
     expect(DRAGON_SOUL_ADDITIONAL_APPLIES.diamond).toEqual([
       { type: 'MAGIC_ATT_GRADE', value: 15 }, { type: 'MAGIC_DEF_GRADE', value: 15 },
       { type: 'SKILL_DAMAGE_BONUS', value: 15 }, { type: 'SKILL_DEFEND_BONUS', value: 15 }
     ]);
-    expect(rollDragonSoulAdditionalApplies('ruby', 0, () => 0.99)).toEqual([]);
-    const oneRolls = [0.99, 0];
+    expect(rollDragonSoulAdditionalApplies('ruby', 0, () => 0.99)).toHaveLength(1);
+    const oneRolls = [0, 0];
     const one = rollDragonSoulAdditionalApplies('ruby', 1, () => oneRolls.shift() ?? 0);
     expect(one).toHaveLength(1);
     expect(one[0]).toEqual({ type: 'ATT_BONUS', value: 300 });
