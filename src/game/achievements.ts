@@ -52,6 +52,21 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id:'beran-slayer',title:'Pogromca Berana',description:'Pokonaj Beran-Setaou przynajmniej raz.',category:'Walka',rule:{kind:'bossVictory',bossId:'2493',value:1},rewardExp:10000,rewardYang:1000000 },
   { id:'beran-legend',title:'Postrach Smoczego Sanktuarium',description:'Pokonaj Beran-Setaou 10 razy.',category:'Walka',rule:{kind:'bossVictory',bossId:'2493',value:10},rewardExp:50000,rewardYang:5000000 },
   { id:'beran-conqueror',title:'Pogromca Smoczego Sanktuarium',description:'Pokonaj Beran-Setaou 25 razy.',category:'Walka',rule:{kind:'bossVictory',bossId:'2493',value:25},rewardExp:100000,rewardYang:10000000 },
+  // Boss milestones below are original Metin2 Idle progression rewards, not official server drops.
+  { id:'orc-king-hunter',title:'Łamacz Orkowych Hord',description:'Pokonaj Odrodzonego Wodza Orków (VNUM 693).',category:'Walka',rule:{kind:'bossVictory',bossId:'693',value:1},rewardExp:8000,rewardYang:25000 },
+  { id:'orc-king-legend',title:'Postrach Doliny Orków',description:'Pokonaj Odrodzonego Wodza Orków 10 razy.',category:'Walka',rule:{kind:'bossVictory',bossId:'693',value:10},rewardExp:30000,rewardYang:180000 },
+  { id:'blue-death-hunter',title:'Kres Niebieskiej Śmierci',description:'Pokonaj Niebieską Śmierć (VNUM 1095).',category:'Walka',rule:{kind:'bossVictory',bossId:'1095',value:1},rewardExp:12000,rewardYang:35000 },
+  { id:'blue-death-legend',title:'Pogromca Niebieskiej Śmierci',description:'Pokonaj Niebieską Śmierć 10 razy.',category:'Walka',rule:{kind:'bossVictory',bossId:'1095',value:10},rewardExp:45000,rewardYang:260000 },
+  { id:'ice-witch-hunter',title:'Łowca Lodowej Wiedźmy',description:'Pokonaj Silną Lodową Wiedźmę (VNUM 1192).',category:'Walka',rule:{kind:'bossVictory',bossId:'1192',value:1},rewardExp:9000,rewardYang:30000 },
+  { id:'ice-witch-legend',title:'Pogromca Wiecznej Zimy',description:'Pokonaj Silną Lodową Wiedźmę 10 razy.',category:'Walka',rule:{kind:'bossVictory',bossId:'1192',value:10},rewardExp:32000,rewardYang:190000 },
+  { id:'spider-baroness-hunter',title:'Koniec Pajęczej Baronowej',description:'Pokonaj Baronównę Pająków (VNUM 2092).',category:'Walka',rule:{kind:'bossVictory',bossId:'2092',value:1},rewardExp:10000,rewardYang:32000 },
+  { id:'spider-baroness-legend',title:'Władca Pajęczego Gniazda',description:'Pokonaj Baronównę Pająków 10 razy.',category:'Walka',rule:{kind:'bossVictory',bossId:'2092',value:10},rewardExp:35000,rewardYang:210000 },
+  { id:'spider-king-hunter',title:'Pogromca Króla Pająków',description:'Pokonaj Króla Pająków (VNUM 2094).',category:'Walka',rule:{kind:'bossVictory',bossId:'2094',value:1},rewardExp:8500,rewardYang:28000 },
+  { id:'spider-king-legend',title:'Władca Pajęczych Katakumb',description:'Pokonaj Króla Pająków 10 razy.',category:'Walka',rule:{kind:'bossVictory',bossId:'2094',value:10},rewardExp:28000,rewardYang:170000 },
+  { id:'red-dragon-hunter',title:'Smoczy Pogromca',description:'Pokonaj Czerwonego Smoka (VNUM 2291).',category:'Walka',rule:{kind:'bossVictory',bossId:'2291',value:1},rewardExp:11000,rewardYang:35000 },
+  { id:'red-dragon-legend',title:'Władca Smoczego Żaru',description:'Pokonaj Czerwonego Smoka 10 razy.',category:'Walka',rule:{kind:'bossVictory',bossId:'2291',value:10},rewardExp:38000,rewardYang:230000 },
+  { id:'tree-spirit-hunter',title:'Ostatni Szept Lasu',description:'Pokonaj Olbrzymiego Ducha Drzewa (VNUM 2306).',category:'Walka',rule:{kind:'bossVictory',bossId:'2306',value:1},rewardExp:10000,rewardYang:32000 },
+  { id:'tree-spirit-legend',title:'Strażnik Pradawnych Korzeni',description:'Pokonaj Olbrzymiego Ducha Drzewa 10 razy.',category:'Walka',rule:{kind:'bossVictory',bossId:'2306',value:10},rewardExp:34000,rewardYang:200000 },
   { id:'secret-keeper',title:'Ten, który zna prawdę',description:'Ukończ sekretny epilog swojej ścieżki.',category:'Odkrywanie',rule:{kind:'sideQuest',ids:['side-secret-reveal','side-secret-protect','side-secret-unite']},rewardExp:3000,rewardYang:2200,rewardItems:[{vnum:25041,name:'Magiczny Kamień',quantity:1},{vnum:39015,name:'Kamień Kowala',quantity:1},{vnum:70009,name:'Szkatułka',quantity:2}],secret:true }
 ];
 
