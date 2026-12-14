@@ -87,7 +87,7 @@ export function openDemonTowerReaperChest(
   const chest = character.inventory.find(item =>
     item.id === entryId && item.vnum === DEMON_TOWER_REAPER_CHEST_VNUM &&
     item.name === DEMON_TOWER_REAPER_CHEST_NAME && item.source === 'server-proto' &&
-    item.quantity === 1 && item.expiresAt === undefined &&
+    Number.isSafeInteger(item.quantity) && item.quantity > 0 && item.expiresAt === undefined &&
     (item.refineLevel ?? 0) === 0 && !item.dragonSoulAdditionalApplies?.length
   );
   if (!chest) return null;
@@ -108,7 +108,7 @@ export function openDemonTowerReaperChest(
     vnum: selected.vnum,
     refineLevel
   };
-  const inventory = character.inventory.filter(item => item.id !== chest.id);
+  const inventory = character.inventory.flatMap(item => item.id !== chest.id ? [item] : item.quantity > 1 ? [{ ...item, quantity: item.quantity - 1 }] : []);
   return {
     character: { ...character, inventory: addInventoryUnitSafely(inventory, reward, { stackable: false }), lastSimulatedAt: Date.now() },
     reward: { ...reward, id: 'generated' }
