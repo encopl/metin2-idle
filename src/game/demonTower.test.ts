@@ -67,6 +67,19 @@ describe('Wieża Demonów', () => {
     expect(c.inventory.some(item => item.name === DEMON_TOWER_REAPER_CHEST_NAME)).toBe(true);
   });
 
+  it('rozlicza demony i metiny pojedynczo, zachowując progres piętra', () => {
+    let c = player({ level: 75 });
+    c.demonTower = startDemonTower(c.demonTower, c.level, 1000)!;
+    c = clearCurrentStage(c, 2000);
+    expect(currentDemonTowerStage(c.demonTower)?.id).toBe('demon-wave');
+    const firstDemon = completeDemonTowerStage(c, mobs, 2001)!;
+    expect(firstDemon.stageCompleted).toBe(false);
+    expect(firstDemon.character.demonTower).toMatchObject({ stageIndex: 1, stageProgress: 1 });
+    expect(firstDemon.character.kills).toBe(c.kills + 1);
+    const secondDemon = completeDemonTowerStage(firstDemon.character, mobs, 2002)!;
+    expect(secondDemon.character.demonTower).toMatchObject({ stageIndex: 1, stageProgress: 2 });
+  });
+
   it('blokuje piętro siódme poniżej poziomu 75, nie kasując postępu', () => {
     let c = player({ level: 40 });
     c.demonTower = startDemonTower(c.demonTower, c.level, 1000)!;
@@ -114,7 +127,7 @@ describe('Wieża Demonów', () => {
 
   it('nie pozwala kowalowi ulepszać niewłaściwego rodzaju przedmiotu', () => {
     const c = player({
-      demonTower: { status: 'active', stageIndex: 6, startedAt: 1000, upgradeUsed: false, blacksmith: 'jeweler', completedRuns: 0 },
+      demonTower: { status: 'active', stageIndex: 6, stageProgress: 0, startedAt: 1000, upgradeUsed: false, blacksmith: 'jeweler', completedRuns: 0 },
       inventory: [{ id: 'weapon', name: 'Miecz+0', quantity: 1, source: 'server-proto', vnum: 100 }]
     });
     const proto = [{ id: 100, name: 'Miecz+0', type: 'ITEM_WEAPON', subtype: 'WEAPON_SWORD', wear: 'WEAR_WEAPON', refine: 101, refineSet: 1 }, { id: 101, name: 'Miecz+1', type: 'ITEM_WEAPON', subtype: 'WEAPON_SWORD', wear: 'WEAR_WEAPON', refine: 0, refineSet: 1 }];
