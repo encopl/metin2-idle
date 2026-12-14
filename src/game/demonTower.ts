@@ -446,10 +446,15 @@ export function attemptDemonTowerUpgrade(
   const state = character.demonTower ?? emptyDemonTowerSave();
   if (state.status !== 'active' || state.stageIndex !== 6 || state.stageProgress !== 0 || !state.blacksmith || state.upgradeUsed ||
       !Number.isFinite(roll) || roll < 1 || roll > 100 || !hasUniqueTowerInventoryIds(character.inventory)) return null;
-  const entry = character.inventory.find(item => item.id === entryId && item.quantity === 1 && item.vnum);
+  const entry = character.inventory.find(item =>
+    item.id === entryId && item.quantity === 1 && item.vnum &&
+    item.source === 'server-proto' && item.expiresAt === undefined
+  );
   if (!entry?.vnum) return null;
   const proto = protoItems.find(item => item.id === entry.vnum);
-  if (!proto || !demonTowerSmithForItem(state.blacksmith, proto)) return null;
+  // Never turn a similarly numbered custom/temporary item into a server-proto
+  // equipment upgrade. Both VNUM and canonical proto name must match.
+  if (!proto || entry.name !== proto.name || !demonTowerSmithForItem(state.blacksmith, proto)) return null;
   const level = entry.refineLevel ?? 0;
   if (!Number.isSafeInteger(level) || level < 0 || level > 8) return null;
   const nextProto = protoItems.find(item => item.id === proto.refine && item.type === proto.type);
