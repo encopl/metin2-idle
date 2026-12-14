@@ -201,7 +201,7 @@ export function attemptDemonTowerUpgrade(
       text: success
         ? `Kowal Wieży: ulepszanie udane — ${nextProto.name} +${level + 1}. Szansa: ${demonTowerUpgradeChance(level)}%. Koszt: ${cost.toLocaleString('pl-PL')} Yang.`
         : `Kowal Wieży: ulepszanie nieudane — przedmiot został utracony. Szansa: ${demonTowerUpgradeChance(level)}%. Koszt: ${cost.toLocaleString('pl-PL')} Yang.`,
-      kind: success ? 'reward' : 'info'
+      kind: success ? 'reward' as const : 'info' as const
     }].slice(-30)
   };
   return {
