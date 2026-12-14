@@ -290,3 +290,34 @@ test('drop Berana-Setaou jest kompletny, zgodny z item_proto i ograniczony pozio
   assert.equal(normal.entries.filter(entry => entry.itemVnum === 30190).length, 2,
     'Dwa niezależne wpisy Krwistego Kamienia muszą pozostać osobnymi rollami');
 });
+
+
+test('wszystkie zaimportowane dropy bossów mają dokładne rekordy item_proto', () => {
+  const dropTables = readJson('../public/data/drop_tables.json');
+  const protoItems = readJson('../public/data/proto_items.json');
+  const bossIds = new Set(bosses.map(boss => Number(boss.id)));
+  const itemById = new Map(protoItems.records.map(item => [item.id, item]));
+  const bossGroups = dropTables.records.filter(row =>
+    bossIds.has(row.mobId) && ['drop', 'kill', 'limit'].includes(row.type));
+  assert.ok(bossGroups.length > 0, 'Brak zaimportowanych grup dropu bossów');
+  let checkedEntries = 0;
+  for (const group of bossGroups) {
+    if (group.type === 'limit') {
+      const levelLimit = dropLimits.records.find(row => row.mobId === group.mobId)?.levelLimit;
+      assert.ok(Number.isSafeInteger(levelLimit) && levelLimit >= 0,
+        `Brak źródłowego progu poziomowego dla grupy limit bossa VNUM ${group.mobId}`);
+    }
+    if (group.type === 'kill') {
+      assert.ok(Number.isSafeInteger(group.killDrop) && group.killDrop > 0,
+        `Nieprawidłowy killDrop bossa VNUM ${group.mobId}`);
+    }
+    for (const entry of group.entries) {
+      const item = itemById.get(entry.itemVnum);
+      assert.ok(item, `Brak item_proto dla dropu bossa VNUM ${group.mobId}, item ${entry.itemVnum}`);
+      assert.equal(item.name, entry.itemName,
+        `Niezgodna nazwa dropu bossa VNUM ${group.mobId}, item ${entry.itemVnum}`);
+      checkedEntries++;
+    }
+  }
+  assert.equal(checkedEntries, 942, 'Zmieniła się liczba wpisów w audytowanym zestawie dropów bossów');
+});
