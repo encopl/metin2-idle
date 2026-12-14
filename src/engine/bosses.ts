@@ -434,7 +434,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
       const specialBoss = battleType === 'SPECIAL';
       const hasBaseAttack = boss.attack_min! > 0 || boss.attack_max! > 0;
       const enchant = boss.enchant;
-      if (hasBaseAttack && !specialBoss && enchant) {
+      if (!specialBoss && enchant) {
         const poisonChance = Math.max(0, Math.min(100, enchant.poison ?? 0));
         if (poisonChance > 0 && (fight.playerPoisonTicksRemaining ?? 0) <= 0 && Math.random() * 100 < poisonChance) {
           const levelGap = boss.level === null ? 0 : n.level - boss.level;
