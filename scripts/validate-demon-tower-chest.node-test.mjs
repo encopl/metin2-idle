@@ -29,7 +29,7 @@ test('wszystkie 46 dostępnych nagród mają zgodny VNUM i nazwę w lokalnym ite
     const item = proto.find(entry => entry.id === row.vnum);
     if (item) assert.equal(item.name, row.name, 'name mismatch for VNUM ' + row.vnum);
   }
-  assert.equal(rows.filter(row => row.vnum === null).length, 2, 'two external VNUMs remain unverified');
+  assert.equal(rows.filter(row => row.vnum === null).length, 1, 'one external VNUM remains unverified');
 });
 
 test('część puli dostępna w lokalnym prototypie jest jawnie niepełna', () => {
