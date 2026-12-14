@@ -1,0 +1,222 @@
+import type { CharacterSave, InventoryEntry } from '../database/db';
+import { addInventoryUnitSafely } from './inventory';
+import { grantExp, addYangReward } from '../engine/idle';
+
+export type DemonTowerBlacksmith = 'jeweler' | 'weaponsmith' | 'armorer';
+export type DemonTowerStatus = 'idle' | 'active' | 'completed';
+
+export interface DemonTowerSave {
+  status: DemonTowerStatus;
+  stageIndex: number;
+  startedAt: number | null;
+  upgradeUsed: boolean;
+  blacksmith: DemonTowerBlacksmith | null;
+  completedRuns: number;
+}
+
+export interface DemonTowerMob {
+  id: number;
+  name: string | null;
+  type: string;
+  level: number | null;
+  hp: number | null;
+  damageMin: number | null;
+  damageMax: number | null;
+  defense: number | null;
+  exp: number | null;
+  goldMin: number | null;
+  goldMax: number | null;
+  refine?: number | null;
+}
+
+export interface DemonTowerItem {
+  id: number;
+  name: string | null;
+  type: string;
+  subtype: string;
+  wear?: string;
+  refine: number | null;
+  refineSet: number | null;
+  shopBuy?: number | null;
+}
+
+export interface DemonTowerStage {
+  floor: number;
+  id: string;
+  title: string;
+  description: string;
+  mobIds: number[];
+  bossId?: string;
+  requiresLevel?: number;
+}
+
+export const DEMON_TOWER_ENTRY_LEVEL = 40;
+export const DEMON_TOWER_FLOOR_SEVEN_LEVEL = 75;
+export const DEMON_TOWER_REAPER_CHEST_NAME = 'Szkatułka Umarłego Rozpruwacza';
+export const DEMON_TOWER_REAPER_CHEST_ID = 'game:demon-tower:reaper-chest';
+export const DEMON_TOWER_UPGRADE_BONUS = 10;
+
+export const DEMON_TOWER_STAGES: readonly DemonTowerStage[] = [
+  { floor: 1, id: 'hardness-metin', title: 'Metin Twardości', description: 'Zniszcz Metin Twardości i otwórz drogę na kolejne piętro.', mobIds: [8015] },
+  { floor: 2, id: 'demon-wave', title: 'Demoni strażnicy', description: 'Pokonaj falę demonów: żołnierzy, łuczników, włóczników i szamanów.', mobIds: [1001, 1002, 1003, 1004] },
+  { floor: 3, id: 'demon-king', title: 'Król Demonów', description: 'Pokonaj Króla Demonów.', mobIds: [1091], bossId: '1091' },
+  { floor: 4, id: 'devil-metin', title: 'Metin Diabła i Metiny Upadku', description: 'Zniszcz Metin Diabła, a następnie znajdź właściwy Metin Upadku spośród siedmiu.', mobIds: [8016, 8017] },
+  { floor: 5, id: 'ancient-seals', title: 'Starożytne pieczęcie', description: 'Zdobądź pięć Kamieni Otwarcia i odblokuj wszystkie pieczęcie.', mobIds: [1062, 1062, 1062, 1062, 1062] },
+  { floor: 6, id: 'elite-demon-king', title: 'Elit. Król Demonów', description: 'Pokonaj Elitarnego Króla Demonów. Po zwycięstwie pojawi się jeden losowy kowal Wieży.', mobIds: [1092], bossId: '1092' },
+  { floor: 7, id: 'death-metins', title: 'Metiny Śmierci i Morderstwa', description: 'Zniszcz cztery Metiny Śmierci, a potem Metin Morderstwa.', mobIds: [8018, 8018, 8018, 8018, 8019], requiresLevel: DEMON_TOWER_FLOOR_SEVEN_LEVEL },
+  { floor: 8, id: 'zin-bong-in-key', title: 'Klucz Zin-Bong-In', description: 'Zdobądź właściwy Klucz Zin-Bong-In od Nieśmiałego Ducha i otwórz przejście.', mobIds: [1040] },
+  { floor: 9, id: 'grim-reaper', title: 'Umarły Rozpruwacz', description: 'Pokonaj finałowego bossa Wieży Demonów i zdobądź jego szkatułkę.', mobIds: [1093], bossId: '1093' }
+] as const;
+
+export const DEMON_TOWER_BLACKSMITHS: readonly { id: DemonTowerBlacksmith; name: string; icon: string; description: string; wears: string[] }[] = [
+  { id: 'jeweler', name: 'Jubiler Wieży Demonów', icon: '💍', description: 'Biżuteria i obuwie.', wears: ['WEAR_WRIST', 'WEAR_FOOTS', 'WEAR_NECK', 'WEAR_EAR'] },
+  { id: 'weaponsmith', name: 'Brońmistrz Wieży Demonów', icon: '⚔️', description: 'Bronie wszystkich klas.', wears: ['WEAR_WEAPON'] },
+  { id: 'armorer', name: 'Płatnerz Wieży Demonów', icon: '🛡️', description: 'Zbroje, tarcze i hełmy.', wears: ['WEAR_BODY', 'WEAR_SHIELD', 'WEAR_HEAD'] }
+] as const;
+
+export function emptyDemonTowerSave(): DemonTowerSave {
+  return { status: 'idle', stageIndex: 0, startedAt: null, upgradeUsed: false, blacksmith: null, completedRuns: 0 };
+}
+
+export function startDemonTower(save: DemonTowerSave | null | undefined, level: number, now = Date.now()): DemonTowerSave | null {
+  const state = save ?? emptyDemonTowerSave();
+  if (!Number.isSafeInteger(level) || level < DEMON_TOWER_ENTRY_LEVEL || state.status === 'active' ||
+      !Number.isSafeInteger(now) || now < 0) return null;
+  return { ...state, status: 'active', stageIndex: 0, startedAt: now, upgradeUsed: false, blacksmith: null };
+}
+
+export function currentDemonTowerStage(save: DemonTowerSave | null | undefined): DemonTowerStage | null {
+  const state = save ?? emptyDemonTowerSave();
+  if (state.status !== 'active' || !Number.isSafeInteger(state.stageIndex) ||
+      state.stageIndex < 0 || state.stageIndex >= DEMON_TOWER_STAGES.length) return null;
+  return DEMON_TOWER_STAGES[state.stageIndex];
+}
+
+export function completeDemonTowerStage(
+  character: CharacterSave,
+  mobs: readonly DemonTowerMob[],
+  now = Date.now(),
+  random = Math.random
+): { character: CharacterSave; completedStage: DemonTowerStage; nextStage: DemonTowerStage | null; completedRun: boolean } | null {
+  const state = character.demonTower ?? emptyDemonTowerSave();
+  const stage = currentDemonTowerStage(state);
+  if (!stage || !Number.isSafeInteger(now) || now < 0 ||
+      (stage.requiresLevel !== undefined && character.level < stage.requiresLevel)) return null;
+  const byId = new Map(mobs.map(mob => [mob.id, mob]));
+  const targets = stage.mobIds.map(id => byId.get(id));
+  if (targets.some(mob => !mob || mob.hp === null || mob.exp === null || mob.goldMin === null || mob.goldMax === null)) return null;
+
+  let nextCharacter: CharacterSave = { ...character, kills: Math.min(Number.MAX_SAFE_INTEGER, character.kills + targets.length) };
+  for (const mob of targets as DemonTowerMob[]) {
+    nextCharacter = grantExp(nextCharacter, mob.exp!, now);
+    nextCharacter.yang = addYangReward(nextCharacter.yang, Math.floor((mob.goldMin! + mob.goldMax!) / 2));
+  }
+  if (stage.bossId) {
+    const bossVictories = { ...(nextCharacter.bossVictories ?? {}) };
+    bossVictories[stage.bossId] = Math.min(Number.MAX_SAFE_INTEGER, (bossVictories[stage.bossId] ?? 0) + 1);
+    nextCharacter.bossVictories = bossVictories;
+  }
+
+  const nextIndex = state.stageIndex + 1;
+  const completedRun = nextIndex >= DEMON_TOWER_STAGES.length;
+  const blacksmith = stage.id === 'elite-demon-king'
+    ? DEMON_TOWER_BLACKSMITHS[Math.min(2, Math.floor(Math.max(0, Math.min(0.999999, random())) * 3))].id
+    : state.blacksmith;
+  if (stage.id === 'grim-reaper') {
+    const chest: InventoryEntry = {
+      id: DEMON_TOWER_REAPER_CHEST_ID + ':' + (state.completedRuns + 1),
+      name: DEMON_TOWER_REAPER_CHEST_NAME,
+      quantity: 1,
+      source: 'game-balance'
+    };
+    nextCharacter.inventory = addInventoryUnitSafely(nextCharacter.inventory, chest);
+  }
+  const nextState: DemonTowerSave = {
+    ...state,
+    status: completedRun ? 'completed' : 'active',
+    stageIndex: completedRun ? DEMON_TOWER_STAGES.length : nextIndex,
+    blacksmith,
+    completedRuns: state.completedRuns + (completedRun ? 1 : 0)
+  };
+  nextCharacter.demonTower = nextState;
+  nextCharacter.lastSimulatedAt = now;
+  const nextStage = currentDemonTowerStage(nextState);
+  return { character: nextCharacter, completedStage: stage, nextStage, completedRun };
+}
+
+export function demonTowerSmithForItem(blacksmith: DemonTowerBlacksmith | null, item: DemonTowerItem): boolean {
+  if (!blacksmith || !Number.isSafeInteger(item.id) || item.id <= 0 || !Number.isSafeInteger(item.refine) || (item.refine ?? 0) <= 0) return false;
+  const smith = DEMON_TOWER_BLACKSMITHS.find(row => row.id === blacksmith);
+  return Boolean(smith && item.wear && smith.wears.includes(item.wear));
+}
+
+export function demonTowerUpgradeChance(refineLevel: number): number {
+  if (!Number.isSafeInteger(refineLevel) || refineLevel < 0 || refineLevel > 8) return 0;
+  const normalChance = 90 - refineLevel * 10;
+  return Math.min(100, normalChance + DEMON_TOWER_UPGRADE_BONUS);
+}
+
+export function demonTowerUpgradeYangCost(refineLevel: number): number {
+  if (!Number.isSafeInteger(refineLevel) || refineLevel < 0 || refineLevel > 8) return 0;
+  return 1_000 * (refineLevel + 1) * (refineLevel + 1);
+}
+
+export function attemptDemonTowerUpgrade(
+  character: CharacterSave,
+  entryId: string,
+  protoItems: readonly DemonTowerItem[],
+  roll: number
+): { character: CharacterSave; success: boolean; message: string } | null {
+  const state = character.demonTower ?? emptyDemonTowerSave();
+  if (state.status !== 'active' || !state.blacksmith || state.upgradeUsed ||
+      !Number.isFinite(roll) || roll < 1 || roll > 100 || !hasUniqueTowerInventoryIds(character.inventory)) return null;
+  const entry = character.inventory.find(item => item.id === entryId && item.quantity === 1 && item.vnum);
+  if (!entry?.vnum) return null;
+  const proto = protoItems.find(item => item.id === entry.vnum);
+  if (!proto || !demonTowerSmithForItem(state.blacksmith, proto)) return null;
+  const level = entry.refineLevel ?? 0;
+  if (!Number.isSafeInteger(level) || level < 0 || level > 8) return null;
+  const nextProto = protoItems.find(item => item.id === proto.refine && item.type === proto.type);
+  if (!nextProto || !nextProto.name) return null;
+  const cost = demonTowerUpgradeYangCost(level);
+  if (character.yang < cost) return null;
+
+  const success = roll <= demonTowerUpgradeChance(level);
+  const remainingInventory = character.inventory.filter(item => item.id !== entry.id);
+  const inventory = success
+    ? addInventoryUnitSafely(remainingInventory, {
+        id: '',
+        name: nextProto.name,
+        quantity: 1,
+        source: 'server-proto',
+        vnum: nextProto.id,
+        refineLevel: level + 1
+      }, { stackable: false })
+    : remainingInventory;
+  const nextCharacter: CharacterSave = {
+    ...character,
+    inventory,
+    yang: character.yang - cost,
+    demonTower: { ...state, upgradeUsed: true },
+    lastSimulatedAt: Date.now(),
+    battleLog: [...character.battleLog, {
+      at: new Date().toISOString(),
+      text: success
+        ? `Kowal Wieży: ulepszanie udane — ${nextProto.name} +${level + 1}. Szansa: ${demonTowerUpgradeChance(level)}%. Koszt: ${cost.toLocaleString('pl-PL')} Yang.`
+        : `Kowal Wieży: ulepszanie nieudane — przedmiot został utracony. Szansa: ${demonTowerUpgradeChance(level)}%. Koszt: ${cost.toLocaleString('pl-PL')} Yang.`,
+      kind: success ? 'reward' : 'info'
+    }].slice(-30)
+  };
+  return {
+    character: nextCharacter,
+    success,
+    message: success
+      ? `Ulepszanie udane: ${nextProto.name} +${level + 1}.`
+      : 'Ulepszanie nieudane. Przedmiot został utracony; Yang zostały pobrane.'
+  };
+}
+
+export function hasUniqueTowerInventoryIds(inventory: readonly InventoryEntry[]): boolean {
+  const ids = inventory.map(item => item.id);
+  return ids.every(id => typeof id === 'string' && id.length > 0) && new Set(ids).size === ids.length;
+}
