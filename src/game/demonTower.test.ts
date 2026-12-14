@@ -3,7 +3,8 @@ import type { CharacterSave } from '../database/db';
 import {
   attemptDemonTowerUpgrade, completeDemonTowerStage, currentDemonTowerStage,
   demonTowerUpgradeChance, demonTowerUpgradeYangCost, emptyDemonTowerSave,
-  startDemonTower, DEMON_TOWER_REAPER_CHEST_NAME, simulateDemonTowerFight
+  startDemonTower, DEMON_TOWER_REAPER_CHEST_NAME, simulateDemonTowerFight,
+  DEMON_TOWER_OPENING_STONE_VNUM, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM, demonTowerItemQuantity
 } from './demonTower';
 
 const mobs = [
@@ -88,6 +89,8 @@ describe('Wieża Demonów', () => {
     expect(c.demonTower).toMatchObject({ status: 'completed', stageIndex: 9, completedRuns: 1 });
     expect(c.bossVictories).toMatchObject({ '1091': 1, '1092': 1, '1093': 1 });
     expect(c.inventory.some(item => item.name === DEMON_TOWER_REAPER_CHEST_NAME)).toBe(true);
+    expect(demonTowerItemQuantity(c, DEMON_TOWER_OPENING_STONE_VNUM)).toBe(0);
+    expect(demonTowerItemQuantity(c, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM)).toBe(0);
     expect(c.achievements?.unlockedIds).toEqual(expect.arrayContaining(['demon-tower-first-clear', 'reaper-slayer']));
   });
 
@@ -107,6 +110,38 @@ describe('Wieża Demonów', () => {
       expect(c.demonTower?.stageIndex).toBe(6);
       expect(c.demonTower?.upgradeUsed).toBe(false);
     }
+  });
+
+
+  it('wydaje pięć źródłowych Kamieni Otwarcia za pięciu łuczników i zużywa je do odblokowania piętra', () => {
+    let c = player({ level: 75 });
+    c.demonTower = startDemonTower(c.demonTower, c.level, 1000)!;
+    for (let i = 0; i < 4; i++) c = clearCurrentStage(c, 2000 + i);
+    expect(currentDemonTowerStage(c.demonTower)?.id).toBe('ancient-seals');
+    for (let i = 0; i < 4; i++) {
+      const result = completeDemonTowerStage(c, mobs, 3000 + i)!;
+      c = result.character;
+      expect(demonTowerItemQuantity(c, DEMON_TOWER_OPENING_STONE_VNUM)).toBe(i + 1);
+      expect(result.stageCompleted).toBe(false);
+    }
+    const fifth = completeDemonTowerStage(c, mobs, 3010)!;
+    expect(fifth?.stageCompleted).toBe(true);
+    expect(demonTowerItemQuantity(fifth!.character, DEMON_TOWER_OPENING_STONE_VNUM)).toBe(0);
+    expect(currentDemonTowerStage(fifth!.character.demonTower)?.id).toBe('elite-demon-king');
+  });
+
+  it('wydaje Klucz Zin-Bong-In za Nieśmiałego Ducha i zużywa go przy wejściu do Rozpruwacza', () => {
+    let c = player({ level: 75 });
+    c.demonTower = { status: 'active', stageIndex: 7, stageProgress: 0, startedAt: 1000, upgradeUsed: false, blacksmith: 'armorer', completedRuns: 0 };
+    const locked = simulateDemonTowerFight(c, mobs, 2000, () => 0.1, 120);
+    expect(locked).toBeNull();
+    const keyStage = completeDemonTowerStage(c, mobs, 3000)!;
+    c = keyStage.character;
+    expect(demonTowerItemQuantity(c, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM)).toBe(1);
+    expect(currentDemonTowerStage(c.demonTower)?.id).toBe('grim-reaper');
+    const unlocked = completeDemonTowerStage(c, mobs, 4000)!;
+    expect(unlocked.completedRun).toBe(true);
+    expect(demonTowerItemQuantity(unlocked.character, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM)).toBe(0);
   });
 
   it('nalicza zwycięstwo nad Królem Demonów dopiero po pokonaniu jego strażników', () => {
