@@ -3,7 +3,7 @@ import type { CharacterSave } from '../database/db';
 import {
   attemptDemonTowerUpgrade, completeDemonTowerStage, currentDemonTowerStage,
   demonTowerUpgradeChance, demonTowerUpgradeYangCost, emptyDemonTowerSave,
-  startDemonTower, DEMON_TOWER_REAPER_CHEST_NAME, DEMON_TOWER_REAPER_CHEST_VNUM, simulateDemonTowerFight,
+  startDemonTower, DEMON_TOWER_REAPER_CHEST_NAME, DEMON_TOWER_REAPER_CHEST_VNUM, DEMON_TOWER_REAPER_CHEST_REWARDS, openDemonTowerReaperChest, simulateDemonTowerFight,
   DEMON_TOWER_OPENING_STONE_VNUM, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM, DEMON_TOWER_ZIN_SA_GUI_MAP_VNUM, demonTowerItemQuantity
 } from './demonTower';
 
@@ -155,6 +155,27 @@ describe('Wieża Demonów', () => {
     expect(reaper.character.inventory.some(item => item.name === DEMON_TOWER_REAPER_CHEST_NAME && item.vnum === DEMON_TOWER_REAPER_CHEST_VNUM && item.source === 'server-proto')).toBe(true);
   });
 
+
+  it('otwiera szkatułkę Rozpruwacza, zużywa ją i wydaje tylko przedmiot z lokalnego item_proto', () => {
+    const chest = { id: 'reaper-chest', name: DEMON_TOWER_REAPER_CHEST_NAME, quantity: 1, source: 'server-proto' as const, vnum: DEMON_TOWER_REAPER_CHEST_VNUM };
+    const protos = DEMON_TOWER_REAPER_CHEST_REWARDS.map(row => ({
+      id: row.vnum, name: 'Nagroda ' + row.vnum, type: 'ITEM_WEAPON', subtype: 'WEAPON_SWORD',
+      refine: null, refineSet: null
+    }));
+    const c = player({ inventory: [chest] });
+    const opened = openDemonTowerReaperChest(c, chest.id, protos, 0);
+    expect(opened?.reward).toMatchObject({ vnum: 11490, source: 'server-proto', quantity: 1 });
+    expect(opened?.character.inventory).toHaveLength(1);
+    expect(opened?.character.inventory[0]).toMatchObject({ vnum: 11490, refineLevel: 0 });
+    expect(openDemonTowerReaperChest(c, chest.id, protos, 1)).toBeNull();
+  });
+
+  it('odrzuca skrzynkę o zmienionej tożsamości i nie otwiera jej bez dostępnych prototypów', () => {
+    const chest = { id: 'reaper-chest', name: DEMON_TOWER_REAPER_CHEST_NAME, quantity: 1, source: 'server-proto' as const, vnum: DEMON_TOWER_REAPER_CHEST_VNUM };
+    const c = player({ inventory: [chest] });
+    expect(openDemonTowerReaperChest(c, chest.id, [], 0.5)).toBeNull();
+    expect(openDemonTowerReaperChest(player({ inventory: [{ ...chest, name: 'Podmieniona skrzynia' }] }), chest.id, [], 0.5)).toBeNull();
+  });
   it('nalicza zwycięstwo nad Królem Demonów dopiero po pokonaniu jego strażników', () => {
     let c = player({ level: 75 });
     c.demonTower = startDemonTower(c.demonTower, c.level, 1000)!;
