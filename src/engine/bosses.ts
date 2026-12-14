@@ -176,13 +176,22 @@ export function applyBossElementResistance(incomingDamage: number, resistancePer
 export const BOSS_RESPAWN_MS = 30 * 60 * 1000;
 // Solo balance: a baseline character can finish a boss in at most about six minutes; stronger equipment shortens the fight and reduces incoming damage.
 export const BOSS_TARGET_HITS = 180;
+// Endgame tuning is intentionally separate from imported mob_proto values.
+// Beran-Setaou is a long-form Yang farm and should reward a complete endgame setup.
+export const BOSS_TARGET_HITS_BY_ID: Readonly<Record<string, number>> = { '2493': 900 };
 export const BOSS_ATTACK_EVERY = 4;
 export const BOSS_SLOW_ATTACK_EVERY = 6;
 export const BOSS_MAX_HIT_HP_RATIO = 0.012;
 
-export function soloBossDamage(playerAttack: number, bossDefense: number, bossHp: number, skillBonus = 0): number {
+export function bossTargetHits(boss: Pick<BossRecord, 'id'>): number {
+  const configured = BOSS_TARGET_HITS_BY_ID[boss.id];
+  return Number.isSafeInteger(configured) && configured > 0 ? configured : BOSS_TARGET_HITS;
+}
+
+export function soloBossDamage(playerAttack: number, bossDefense: number, bossHp: number, skillBonus = 0, targetHits = BOSS_TARGET_HITS): number {
   const attackDamage = Math.max(1, playerAttack - Math.max(0, bossDefense)) + Math.max(0, skillBonus);
-  const soloProgressFloor = Math.max(1, Math.ceil(bossHp / BOSS_TARGET_HITS));
+  const safeTargetHits = Number.isSafeInteger(targetHits) && targetHits > 0 ? targetHits : BOSS_TARGET_HITS;
+  const soloProgressFloor = Math.max(1, Math.ceil(bossHp / safeTargetHits));
   return Math.max(soloProgressFloor, Math.floor(attackDamage));
 }
 
@@ -397,7 +406,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
         : 0;
       const penetrateChance = metin2CombatChance(gear.penetrateChance);
       const penetrates = penetrateChance > 0 && Math.random() * 100 < penetrateChance;
-      let damage = soloBossDamage(skillBase, isMagicalSkill || penetrates ? 0 : boss.defense!, boss.hp!, skillBonus);
+      let damage = soloBossDamage(skillBase, isMagicalSkill || penetrates ? 0 : boss.defense!, boss.hp!, skillBonus, bossTargetHits(boss));
       if (skill?.role !== 'attack') damage = Math.floor(damage * (1 + gear.normalHitDamageBonusPercent / 100));
       if (!isMagicalSkill) damage = applyMobWeaponResistance(damage, mobWeaponResistance(n, boss));
       damage = Math.floor(damage * (1 + bossRaceDamageBonus(n, boss, at) / 100));
