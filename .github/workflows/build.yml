@@ -29,5 +29,7 @@ jobs:
           path: npm-audit.json
           if-no-files-found: error
           retention-days: 30
+      - name: Enforce high and critical dependency audit
+        run: npm audit --audit-level=high
       - name: Build PWA
         run: npm run build
