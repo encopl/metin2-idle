@@ -132,6 +132,21 @@ describe('Wieża Demonów', () => {
   });
 
 
+  it('odrzuca uszkodzony licznik postępu piętra zamiast resetować go do zera', () => {
+    const base = player({
+      demonTower: { status: 'active', stageIndex: 1, stageProgress: 0, startedAt: 1000, upgradeUsed: false, blacksmith: null, completedRuns: 0 }
+    });
+    for (const invalidProgress of [-1, Number.NaN, Number.POSITIVE_INFINITY, 4, Number.MAX_SAFE_INTEGER]) {
+      const corrupted = {
+        ...base,
+        demonTower: { ...base.demonTower!, stageProgress: invalidProgress }
+      };
+      expect(currentDemonTowerStage(corrupted.demonTower)).toBeNull();
+      expect(simulateDemonTowerFight(corrupted, mobs, 2000, () => 0.1, 120)).toBeNull();
+      expect(completeDemonTowerStage(corrupted, mobs, 2000)).toBeNull();
+    }
+  });
+
   it('odrzuca nieprawidłowy czas i nadmierny budżet symulacji walki', () => {
     const c = player({
       demonTower: { status: 'active', stageIndex: 0, stageProgress: 0, startedAt: 1000, upgradeUsed: false, blacksmith: null, completedRuns: 0 }
