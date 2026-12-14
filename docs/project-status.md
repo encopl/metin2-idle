@@ -164,3 +164,6 @@ Ostatni sprawdzony commit: `05cb1692` (14.12.2026). Build and type-check: workfl
 - Walidator źródeł sprawdza teraz również kompletność i zgodność wszystkich zaimportowanych dropów bossów oraz osobno pełny zestaw dropów Berana.
 
 - Lista bossów pokazuje teraz neutralne, przeliczone szanse dropu zamiast surowych `chanceRaw`: dla `drop`, `limit` i ważonych grup `kill` stosowane są odpowiednie wzory, a grupy limit pokazują wymagany poziom.
+
+- Obliczenia neutralnych szans dropu bossów wydzielono do `src/game/bossDropChance.ts` i objęto testami jednostkowymi dla trzech typów grup, triggera ważonego `kill`, progów `limit` i danych nieprawidłowych.
+- Panel szkatułki Umarłego Rozpruwacza pokazuje teraz również sumę wag dostępnych i pominiętych nagród, aby jawnie przedstawić skalę normalizacji zastępczej puli.
