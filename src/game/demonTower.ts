@@ -3,6 +3,7 @@ import { addInventoryUnitSafely } from './inventory';
 import { grantExp, addYangReward } from '../engine/idle';
 import { evaluateAchievements } from './achievements';
 import { copyRefinementMetadata } from './refineRecipes';
+import { hydrateMobCombatTarget, simulate } from '../engine/idle';
 
 export type DemonTowerBlacksmith = 'jeweler' | 'weaponsmith' | 'armorer';
 export type DemonTowerStatus = 'idle' | 'active' | 'completed';
@@ -20,6 +21,13 @@ export interface DemonTowerMob {
   goldMin: number | null;
   goldMax: number | null;
   refine?: number | null;
+  raceFlags?: string | null;
+  regenCycle?: number | null;
+  regenPercent?: number | null;
+  battleType?: string;
+  resistances?: Record<string, number | null>;
+  enchant?: { curse?: number; slow?: number; poison?: number; stun?: number; critical?: number; penetrate?: number } | null;
+  drops?: import('../database/db').MobDropGroup[];
 }
 
 export interface DemonTowerItem {
@@ -89,7 +97,8 @@ export function completeDemonTowerStage(
   character: CharacterSave,
   mobs: readonly DemonTowerMob[],
   now = Date.now(),
-  random = Math.random
+  random = Math.random,
+  combatResolved = false
 ): { character: CharacterSave; completedStage: DemonTowerStage; nextStage: DemonTowerStage | null; completedRun: boolean; stageCompleted: boolean; target: DemonTowerMob } | null {
   const state = character.demonTower ?? emptyDemonTowerSave();
   const stage = currentDemonTowerStage(state);
@@ -100,12 +109,12 @@ export function completeDemonTowerStage(
   const target = byId.get(stage.mobIds[progress]);
   if (!target || target.hp === null || target.exp === null || target.goldMin === null || target.goldMax === null) return null;
 
-  let nextCharacter: CharacterSave = {
-    ...character,
-    kills: Math.min(Number.MAX_SAFE_INTEGER, character.kills + 1)
-  };
-  nextCharacter = grantExp(nextCharacter, target.exp, now);
-  nextCharacter.yang = addYangReward(nextCharacter.yang, Math.floor((target.goldMin + target.goldMax) / 2));
+  let nextCharacter: CharacterSave = { ...character };
+  if (!combatResolved) {
+    nextCharacter.kills = Math.min(Number.MAX_SAFE_INTEGER, nextCharacter.kills + 1);
+    nextCharacter = grantExp(nextCharacter, target.exp, now);
+    nextCharacter.yang = addYangReward(nextCharacter.yang, Math.floor((target.goldMin + target.goldMax) / 2));
+  }
   if (stage.bossId && progress === stage.mobIds.length - 1) {
     const bossVictories = { ...(nextCharacter.bossVictories ?? {}) };
     bossVictories[stage.bossId] = Math.min(Number.MAX_SAFE_INTEGER, (bossVictories[stage.bossId] ?? 0) + 1);
@@ -143,6 +152,94 @@ export function completeDemonTowerStage(
   nextCharacter.lastSimulatedAt = now;
   const nextStage = currentDemonTowerStage(nextState);
   return { character: nextCharacter, completedStage: stage, nextStage, completedRun, stageCompleted, target };
+}
+
+
+/**
+ * Runs the existing Idle combat engine against the current Tower target.
+ * The loop advances one simulated second at a time and stops on the first kill,
+ * so one button press cannot farm the same Tower enemy repeatedly.
+ */
+export function simulateDemonTowerFight(
+  character: CharacterSave,
+  mobs: readonly DemonTowerMob[],
+  now = Date.now(),
+  random = Math.random,
+  maxFightSeconds = 1800
+): ReturnType<typeof completeDemonTowerStage> {
+  const state = character.demonTower ?? emptyDemonTowerSave();
+  const stage = currentDemonTowerStage(state);
+  const progress = Number.isSafeInteger(state.stageProgress) && state.stageProgress >= 0 ? state.stageProgress : 0;
+  if (!stage || progress >= stage.mobIds.length || !Number.isSafeInteger(maxFightSeconds) || maxFightSeconds < 1) return null;
+  if (stage.requiresLevel !== undefined && character.level < stage.requiresLevel) return null;
+  const proto = mobs.find(mob => mob.id === stage.mobIds[progress]);
+  if (!proto || proto.hp === null || proto.damageMin === null || proto.damageMax === null ||
+      proto.defense === null || proto.exp === null || proto.goldMin === null || proto.goldMax === null ||
+      !Number.isSafeInteger(proto.hp) || proto.hp <= 0) return null;
+
+  const target = hydrateMobCombatTarget({
+    id: proto.id,
+    name: proto.name ?? `Przeciwnik ${proto.id}`,
+    mobType: proto.type,
+    level: proto.level,
+    hp: proto.hp,
+    damageMin: proto.damageMin,
+    damageMax: proto.damageMax,
+    defense: proto.defense,
+    exp: proto.exp,
+    goldMin: proto.goldMin,
+    goldMax: proto.goldMax
+  }, proto);
+  const startingKills = character.kills;
+  const startedAt = Math.max(0, now);
+  let fighter: CharacterSave = {
+    ...character,
+    autoCombat: true,
+    targetMob: target,
+    lastSimulatedAt: startedAt,
+    combatState: {
+      ...character.combatState,
+      enemyHp: target.hp,
+      playerClock: 0,
+      enemyClock: 0,
+      skillClock: 0,
+      respawn: 0,
+      enemyRegenClock: 0,
+      skillClocks: { ...(character.combatState.skillClocks ?? {}) }
+    }
+  };
+
+  for (let second = 1; second <= maxFightSeconds; second++) {
+    fighter = simulate(fighter, 1, startedAt + second * 1000);
+    if (fighter.kills > startingKills) {
+      const result = completeDemonTowerStage(fighter, mobs, startedAt + second * 1000, random, true);
+      if (!result) return null;
+      const nextState = result.character.demonTower ?? emptyDemonTowerSave();
+      const next = currentDemonTowerStage(nextState);
+      const nextMob = next && nextState.stageIndex !== 6
+        ? mobs.find(mob => mob.id === next.mobIds[nextState.stageProgress])
+        : undefined;
+      let nextCharacter = result.character;
+      if (nextMob && nextMob.hp !== null && nextMob.damageMin !== null && nextMob.damageMax !== null &&
+          nextMob.defense !== null && nextMob.exp !== null && nextMob.goldMin !== null && nextMob.goldMax !== null) {
+        const nextTarget = hydrateMobCombatTarget({
+          id: nextMob.id, name: nextMob.name ?? `Przeciwnik ${nextMob.id}`, mobType: nextMob.type,
+          level: nextMob.level, hp: nextMob.hp, damageMin: nextMob.damageMin, damageMax: nextMob.damageMax,
+          defense: nextMob.defense, exp: nextMob.exp, goldMin: nextMob.goldMin, goldMax: nextMob.goldMax
+        }, nextMob);
+        nextCharacter = {
+          ...nextCharacter,
+          targetMob: nextTarget,
+          combatState: { ...nextCharacter.combatState, enemyHp: nextTarget.hp, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 0 }
+        };
+      } else {
+        nextCharacter = { ...nextCharacter, targetMob: null };
+      }
+      return { ...result, character: nextCharacter };
+    }
+    if (fighter.demonTower?.status !== 'active') return null;
+  }
+  return null;
 }
 
 export function demonTowerSmithForItem(blacksmith: DemonTowerBlacksmith | null, item: DemonTowerItem): boolean {
