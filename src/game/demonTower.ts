@@ -101,7 +101,7 @@ export const DEMON_TOWER_REAPER_CHEST_REWARDS: readonly { vnum: number | null; n
   { vnum: 11291, name: "Zbroja Z Czarnej Stali+1", weight: 1.44 },
   { vnum: 11491, name: "Ubranie Czarn. Wiatru+1", weight: 1.44 },
   { vnum: 11691, name: "Zbr. Płyt. Czar. Magii+1", weight: 1.44 },
-  { vnum: null, name: "Zbroja Nocnego Cienia+1", weight: 1.44 },
+  { vnum: 21071, name: "Zbroja Nocnego Cienia+1", weight: 1.44 },
   { vnum: 38060, name: "Torba Emocji", weight: 1.44 },
   { vnum: 11891, name: "Czarna Szata+1", weight: 1.44 },
   { vnum: 11484, name: "Ubranie Fuksyjne+4", weight: 0.96 },
