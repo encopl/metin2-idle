@@ -258,3 +258,35 @@ test('wszystkie bossy mają unikalny VNUM istniejący w mob_proto i jawne bonusy
     assert.ok(elements.has(boss.element), `Nieznany żywioł bossa ${boss.id}`);
   }
 });
+
+
+test('drop Berana-Setaou jest kompletny, zgodny z item_proto i ograniczony poziomem 90', () => {
+  const dropTables = readJson('../public/data/drop_tables.json');
+  const dropLimits = readJson('../public/data/drop_level_limits.json');
+  const protoItems = readJson('../public/data/proto_items.json');
+  const beranGroups = dropTables.records.filter(row => row.mobId === 2493);
+  assert.equal(beranGroups.length, 2, 'Beran powinien mieć jedną grupę drop i jedną limit');
+  const normal = beranGroups.find(row => row.type === 'drop');
+  const limited = beranGroups.find(row => row.type === 'limit');
+  assert.ok(normal, 'Brak zwykłej grupy drop Berana');
+  assert.ok(limited, 'Brak grupy limit Berana');
+  assert.equal(normal.entries.length, 23);
+  assert.equal(limited.entries.length, 13);
+  assert.equal(dropLimits.records.find(row => row.mobId === 2493)?.levelLimit, 90,
+    'Grupa limit Berana musi wymagać poziomu 90');
+  const itemById = new Map(protoItems.records.map(item => [item.id, item]));
+  for (const group of beranGroups) {
+    for (const entry of group.entries) {
+      const item = itemById.get(entry.itemVnum);
+      assert.ok(item, `Brak item_proto dla dropu Berana VNUM ${entry.itemVnum}`);
+      assert.equal(item.name, entry.itemName,
+        `Nazwa dropu Berana VNUM ${entry.itemVnum} nie zgadza się z item_proto`);
+      assert.ok(Number.isSafeInteger(entry.quantity) && entry.quantity > 0,
+        `Nieprawidłowa ilość dropu Berana VNUM ${entry.itemVnum}`);
+      assert.ok(Number.isFinite(entry.chanceRaw) && entry.chanceRaw > 0,
+        `Nieprawidłowa szansa dropu Berana VNUM ${entry.itemVnum}`);
+    }
+  }
+  assert.equal(normal.entries.filter(entry => entry.itemVnum === 30190).length, 2,
+    'Dwa niezależne wpisy Krwistego Kamienia muszą pozostać osobnymi rollami');
+});
