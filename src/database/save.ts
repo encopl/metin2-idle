@@ -6,7 +6,7 @@ import { dragonSoulStoneForVnum } from '../game/dragonSoulAlchemy';
 import { emptyBiologistSave, type BiologistSave } from '../game/biologist';
 import { companionForId } from '../game/companions';
 
-const equipmentSlots: EquipmentSlot[] = ['weapon', 'body', 'head', 'shield', 'bracelet', 'boots', 'necklace', 'earrings', 'belt'];
+const equipmentSlots: EquipmentSlot[] = ['weapon', 'body', 'head', 'shield', 'bracelet', 'boots', 'necklace', 'earrings', 'belt', 'costumeBody', 'costumeHair'];
 const classSpecs: Record<CharacterSave['classId'], string[]> = {
   warrior: ['body', 'mental'],
   sura: ['weapon', 'black-magic'],
