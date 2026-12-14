@@ -7,7 +7,8 @@ const [source, protoText] = await Promise.all([
   readFile(new URL('../public/data/proto_items.json', import.meta.url), 'utf8')
 ]);
 const proto = JSON.parse(protoText).records;
-const drops = JSON.parse(await readFile(new URL('../public/data/drop_tables.json', import.meta.url), 'utf8')).records;
+const dropData = JSON.parse(await readFile(new URL('../public/data/drop_tables.json', import.meta.url), 'utf8'));
+const drops = dropData.records;
 const levelLimits = JSON.parse(await readFile(new URL('../public/data/drop_level_limits.json', import.meta.url), 'utf8')).records;
 const levelLimitByMob = new Map(levelLimits.map(row => [row.mobId, row.levelLimit]));
 const start = source.indexOf('export const DEMON_TOWER_REAPER_CHEST_REWARDS');
@@ -36,7 +37,7 @@ test('wszystkie 46 dostępnych nagród mają zgodny VNUM i nazwę w lokalnym ite
 });
 
 
-const reaperChestDrop = drops.records.find(group =>
+const reaperChestDrop = drops.find(group =>
   group.mobId === 1093 && group.type === 'limit' &&
   group.entries.some(entry => entry.itemVnum === 50082 && entry.itemName === 'Szkat. Umarłego Rozpruw.')
 );
