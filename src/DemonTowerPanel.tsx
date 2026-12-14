@@ -1,0 +1,150 @@
+import { useMemo, useState } from 'react';
+import type { CharacterSave } from './database/db';
+import { updateCharacter } from './database/save';
+import {
+  attemptDemonTowerUpgrade, completeDemonTowerStage, currentDemonTowerStage,
+  DEMON_TOWER_BLACKSMITHS, DEMON_TOWER_ENTRY_LEVEL, DEMON_TOWER_FLOOR_SEVEN_LEVEL,
+  DEMON_TOWER_REAPER_CHEST_NAME, demonTowerSmithForItem, demonTowerUpgradeChance,
+  demonTowerUpgradeYangCost, emptyDemonTowerSave, startDemonTower,
+  type DemonTowerItem, type DemonTowerMob
+} from './game/demonTower';
+
+type Props = {
+  character: CharacterSave;
+  protoMobs: DemonTowerMob[];
+  protoItems: DemonTowerItem[];
+  onSaved: (character: CharacterSave) => void;
+  onMessage: (message: string) => void;
+};
+
+const number = (value: number) => Math.floor(value).toLocaleString('pl-PL');
+
+export default function DemonTowerPanel({ character, protoMobs, protoItems, onSaved, onMessage }: Props) {
+  const [selectedItemId, setSelectedItemId] = useState('');
+  const state = character.demonTower ?? emptyDemonTowerSave();
+  const stage = currentDemonTowerStage(state);
+  const smith = DEMON_TOWER_BLACKSMITHS.find(row => row.id === state.blacksmith) ?? null;
+  const candidates = useMemo(() => character.inventory.flatMap(entry => {
+    if (!entry.vnum || entry.quantity !== 1) return [];
+    const proto = protoItems.find(item => item.id === entry.vnum);
+    if (!proto || !demonTowerSmithForItem(state.blacksmith, proto)) return [];
+    const level = entry.refineLevel ?? 0;
+    const next = protoItems.find(item => item.id === proto.refine && item.type === proto.type);
+    if (!next || level < 0 || level > 8) return [];
+    return [{ entry, proto, next, level, chance: demonTowerUpgradeChance(level), cost: demonTowerUpgradeYangCost(level) }];
+  }), [character.inventory, protoItems, state.blacksmith]);
+  const selected = candidates.find(row => row.entry.id === selectedItemId) ?? candidates[0];
+
+  async function mutate(mutator: (current: CharacterSave) => CharacterSave, message: string) {
+    const next = await updateCharacter(mutator);
+    if (next) {
+      onSaved(next);
+      onMessage(message);
+    }
+  }
+
+  async function beginRun() {
+    await mutate(current => {
+      const next = startDemonTower(current.demonTower, current.level, Date.now());
+      return next ? { ...current, demonTower: next, lastSimulatedAt: Date.now() } : current;
+    }, 'Rozpoczęto nowy run Wieży Demonów.');
+  }
+
+  async function clearStage() {
+    let resultMessage = 'Nie udało się rozliczyć piętra. Sprawdź kompletność danych źródłowych i wymagany poziom.';
+    const next = await updateCharacter(current => {
+      const result = completeDemonTowerStage(current, protoMobs, Date.now());
+      if (!result) return current;
+      resultMessage = result.completedRun
+        ? 'Ukończono Wieżę Demonów! Szkatułka Umarłego Rozpruwacza trafiła do ekwipunku.'
+        : result.completedStage.bossId
+          ? `Pokonano: ${result.completedStage.title}. Zapisano zwycięstwo bossowe.`
+          : `Ukończono piętro ${result.completedStage.floor}: ${result.completedStage.title}.`;
+      return {
+        ...result.character,
+        battleLog: [...result.character.battleLog, {
+          at: new Date().toISOString(),
+          text: resultMessage,
+          kind: result.completedRun ? 'reward' as const : 'info' as const
+        }].slice(-30)
+      };
+    });
+    if (next) {
+      onSaved(next);
+      onMessage(resultMessage);
+    }
+  }
+
+  async function upgradeAtSmith() {
+    if (!selected) {
+      onMessage('Brak przedmiotu obsługiwanego przez tego kowala albo brak prawidłowej ścieżki ulepszania.');
+      return;
+    }
+    const roll = Math.floor(Math.random() * 100) + 1;
+    let resultMessage = 'Próba ulepszania została odrzucona. Sprawdź Yang, przedmiot i limit próby.';
+    const next = await updateCharacter(current => {
+      const result = attemptDemonTowerUpgrade(current, selected.entry.id, protoItems, roll);
+      if (!result) return current;
+      resultMessage = result.message;
+      return result.character;
+    });
+    if (next) {
+      onSaved(next);
+      onMessage(resultMessage);
+      setSelectedItemId('');
+    }
+  }
+
+  const reaperVictories = character.bossVictories?.['1093'] ?? 0;
+  const completedRuns = state.completedRuns ?? 0;
+
+  return <section className="panel">
+    <div className="section-kicker">DUNGEON · 9 PIĘTER · SOLO IDLE</div>
+    <div className="panel-heading"><div><h2>Wieża Demonów</h2><p className="muted">Wejście od poziomu {DEMON_TOWER_ENTRY_LEVEL}. Piętra, demony, metiny, trzech bossów i losowy kowal DT.</p></div><span className="status-pill">{completedRuns} ukończonych</span></div>
+    <div className="stat-grid">
+      <div><small>RUNY UKOŃCZONE</small><strong>{completedRuns}</strong></div>
+      <div><small>UMARŁY ROZPRUWACZ</small><strong>{reaperVictories}</strong></div>
+      <div><small>PRÓBA U KOWALA</small><strong>{state.upgradeUsed ? 'WYKORZYSTANA' : state.status === 'active' && smith ? 'DOSTĘPNA' : '—'}</strong></div>
+    </div>
+    {state.status === 'idle' || state.status === 'completed' ? <div className="notice">
+      <strong>{state.status === 'completed' ? 'Wieża zdobyta!' : 'Przygotuj się na dziewięć pięter.'}</strong>
+      <p className="muted tiny">Każdy etap rozlicza walkę na podstawie potwierdzonych danych mob_proto. Progres jest zapisywany i można wrócić do aktywnego runu.</p>
+      <button className="primary-button" disabled={character.level < DEMON_TOWER_ENTRY_LEVEL} onClick={() => void beginRun()}>
+        {state.status === 'completed' ? 'Rozpocznij kolejny run' : 'Wejdź do Wieży Demonów'}
+      </button>
+      {character.level < DEMON_TOWER_ENTRY_LEVEL && <small className="muted">Wymagany poziom 40. Twój poziom: {character.level}.</small>}
+    </div> : null}
+    {state.status === 'active' && stage ? <>
+      <div className="section-kicker spaced">POSTĘP WYPRAWY · PIĘTRO {stage.floor} / 9</div>
+      <div className="mini-track"><i style={{ width: `${Math.min(100, state.stageIndex / 9 * 100)}%` }} /></div>
+      <div className="boss-row">
+        <div><strong>{stage.title}</strong><small>{stage.description}</small>
+          <small className="muted">Cele: {stage.mobIds.map(id => protoMobs.find(mob => mob.id === id)?.name ?? `VNUM ${id}`).join(' · ')}</small>
+          {stage.requiresLevel && <small>Wymagany poziom tego piętra: {stage.requiresLevel}.</small>}
+        </div>
+        <button className="primary-button" disabled={Boolean(stage.requiresLevel && character.level < stage.requiresLevel) || stage.mobIds.some(id => !protoMobs.some(mob => mob.id === id))} onClick={() => void clearStage()}>Rozlicz piętro</button>
+      </div>
+      {stage.requiresLevel && character.level < stage.requiresLevel && <div className="notice">To piętro wymaga poziomu {DEMON_TOWER_FLOOR_SEVEN_LEVEL}. Twój postęp jest zachowany.</div>}
+      {smith && <div className="notice">
+        <div className="section-kicker">KOWAL WIEŻY DEMONÓW</div>
+        <h3>{smith.icon} {smith.name}</h3>
+        <p>{smith.description} Możesz wykonać jedną próbę ulepszenia w całym runie. Kowal nie wymaga ulepszaczy.</p>
+        <p className="muted tiny">Szansa jest zwiększona o 10 punktów procentowych względem autorskiej tabeli Idle. Koszt Yang również jest balansem Idle, ponieważ źródłowy refine_proto nie jest dostępny.</p>
+        {state.upgradeUsed ? <strong>Próba na ten run została już wykorzystana.</strong> : candidates.length ? <>
+          <select value={selected?.entry.id ?? ''} onChange={event => setSelectedItemId(event.target.value)}>
+            {candidates.map(row => <option key={row.entry.id} value={row.entry.id}>{row.entry.name} +{row.level} → {row.next.name} +{row.level + 1}</option>)}
+          </select>
+          {selected && <p className="tiny">Szansa: <b>{selected.chance}%</b> · Koszt: <b>{number(selected.cost)} Yang</b> · Saldo: {number(character.yang)} Yang.</p>}
+          <button className="primary-button" disabled={!selected || character.yang < (selected?.cost ?? 0)} onClick={() => void upgradeAtSmith()}>Wykonaj jedyną próbę ulepszenia</button>
+        </> : <p className="muted tiny">W plecaku nie ma przedmiotu obsługiwanego przez tego kowala z dostępnym kolejnym poziomem ulepszenia.</p>}
+      </div>}
+      <div className="notice"><b>Ważne:</b> po pokonaniu Elit. Króla Demonów pojawia się dokładnie jeden losowy kowal: Jubiler, Brońmistrz albo Płatnerz. Po jego opuszczeniu przechodzisz dalej; niewykorzystana próba nie przechodzi na kolejny run.</div>
+    </> : null}
+    <div className="section-kicker spaced">KAMIENIE MILOWE</div>
+    <div className="boss-list">
+      <div className="boss-row"><div><strong>Król Demonów</strong><small>VNUM 1091 · piętro 3</small></div><span>{character.bossVictories?.['1091'] ?? 0} zwycięstw</span></div>
+      <div className="boss-row"><div><strong>Elit. Król Demonów</strong><small>VNUM 1092 · piętro 6</small></div><span>{character.bossVictories?.['1092'] ?? 0} zwycięstw</span></div>
+      <div className="boss-row"><div><strong>Umarły Rozpruwacz</strong><small>VNUM 1093 · piętro 9 · nagroda: {DEMON_TOWER_REAPER_CHEST_NAME}</small></div><span>{reaperVictories} zwycięstw</span></div>
+    </div>
+  </section>;
+}
