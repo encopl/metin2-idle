@@ -4,7 +4,8 @@ import { updateCharacter } from './database/save';
 import {
   attemptDemonTowerUpgrade, currentDemonTowerStage,
   DEMON_TOWER_BLACKSMITHS, DEMON_TOWER_ENTRY_LEVEL, DEMON_TOWER_POST_BLACKSMITH_LEVEL,
-  DEMON_TOWER_REAPER_CHEST_NAME, demonTowerSmithForItem, demonTowerUpgradeChance,
+  DEMON_TOWER_REAPER_CHEST_NAME, DEMON_TOWER_OPENING_STONE_VNUM, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM,
+  demonTowerItemQuantity, demonTowerSmithForItem, demonTowerUpgradeChance,
   demonTowerUpgradeYangCost, emptyDemonTowerSave, simulateDemonTowerFight, startDemonTower,
   type DemonTowerItem, type DemonTowerMob
 } from './game/demonTower';
@@ -53,7 +54,9 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
   }
 
   async function clearStage() {
-    let resultMessage = 'Walka nie została rozstrzygnięta. Przeciwnik może mieć niekompletne dane albo walka przekroczyła limit symulacji.';
+    let resultMessage = stage?.id === 'grim-reaper' && demonTowerItemQuantity(character, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM) < 1
+      ? 'Przejście jest zamknięte. Najpierw zdobądź Klucz Zin-Bong-In na poprzednim piętrze.'
+      : 'Walka nie została rozstrzygnięta. Przeciwnik może mieć niekompletne dane albo walka przekroczyła limit symulacji.';
     const next = await updateCharacter(current => {
       const result = simulateDemonTowerFight(current, protoMobs, Date.now());
       if (!result) return current;
@@ -126,10 +129,14 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
           <small className="muted">Cel {state.stageProgress + 1} / {stage.mobIds.length}: {targetMob?.name ?? `VNUM ${stage.mobIds[state.stageProgress]}`}</small>
           {targetMob && <small className="muted">PŻ przeciwnika: {number(targetMob.hp ?? 0)} · Atak: {number(targetMob.damageMin ?? 0)}–{number(targetMob.damageMax ?? 0)} · Obrona: {number(targetMob.defense ?? 0)}</small>}
           {stage.requiresLevel && <small>Wymagany poziom tego piętra: {stage.requiresLevel}.</small>}
+          {stage.id === 'ancient-seals' && <small className="muted">Kamienie Otwarcia: {demonTowerItemQuantity(character, DEMON_TOWER_OPENING_STONE_VNUM)} / 5. Każdy Brutalny Demoniczny Łucznik pozostawia jeden kamień; komplet zostanie zużyty przy otwarciu przejścia.</small>}
+          {stage.id === 'zin-bong-in-key' && <small className="muted">Nagroda za zwycięstwo: Klucz Zin-Bong-In (VNUM 30304).</small>}
+          {stage.id === 'grim-reaper' && <small className="muted">Klucz Zin-Bong-In: {demonTowerItemQuantity(character, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM) > 0 ? 'posiadany — przejście otwarte' : 'brak — przejście zamknięte'}.</small>}
         </div>
-        <button className="primary-button" disabled={Boolean(stage.requiresLevel && character.level < stage.requiresLevel) || !targetMob} onClick={() => void clearStage()}>{stage.bossId && targetMob?.id === Number(stage.bossId) ? 'Rozpocznij walkę z bossem' : targetMob?.type === 'STONE' ? 'Rozpocznij niszczenie Metina' : 'Rozpocznij walkę'}</button>
+        <button className="primary-button" disabled={Boolean(stage.requiresLevel && character.level < stage.requiresLevel) || !targetMob || (stage.id === 'grim-reaper' && demonTowerItemQuantity(character, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM) < 1)} onClick={() => void clearStage()}>{stage.bossId && targetMob?.id === Number(stage.bossId) ? 'Rozpocznij walkę z bossem' : targetMob?.type === 'STONE' ? 'Rozpocznij niszczenie Metina' : 'Rozpocznij walkę'}</button>
       </div>
       {stage.requiresLevel && character.level < stage.requiresLevel && <div className="notice">To piętro wymaga poziomu {DEMON_TOWER_POST_BLACKSMITH_LEVEL}. Twój postęp jest zachowany.</div>}
+      {stage.id === 'grim-reaper' && demonTowerItemQuantity(character, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM) < 1 && <div className="notice">Nie możesz jeszcze rozpocząć walki z Umarłym Rozpruwaczem. Wróć po Klucz Zin-Bong-In zdobywany na poprzednim piętrze.</div>}
       {smith && state.stageIndex === 6 && state.stageProgress === 0 && <div className="notice">
         <div className="section-kicker">KOWAL WIEŻY DEMONÓW</div>
         <h3>{smith.icon} {smith.name}</h3>
