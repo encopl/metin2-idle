@@ -46,8 +46,9 @@ export function completeDragonSoulAdditionalApplies(type: DragonSoulType): Drago
 export function rollDragonSoulAdditionalApplies(type: DragonSoulType, grade: number, random: () => number = Math.random): DragonSoulAdditionalApply[] {
   const safeGrade = Math.max(0, Math.min(4, Math.floor(Number.isFinite(grade) ? grade : 0)));
   if (safeGrade === 4) return completeDragonSoulAdditionalApplies(type);
+  const min = DRAGON_SOUL_ADDITIONAL_APPLY_MIN[safeGrade];
   const max = DRAGON_SOUL_ADDITIONAL_APPLY_MAX[safeGrade];
-  if (!max) return [];
+  if (!Number.isSafeInteger(min) || !Number.isSafeInteger(max) || min < 0 || max < min) return [];
   const safeRoll = (): number | null => {
     const raw = random();
     return Number.isFinite(raw) && raw >= 0 && raw < 1 ? raw : null;
