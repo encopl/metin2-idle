@@ -214,27 +214,20 @@ export function simulateDemonTowerFight(
     if (fighter.kills > startingKills) {
       const result = completeDemonTowerStage(fighter, mobs, startedAt + second * 1000, random, true);
       if (!result) return null;
-      const nextState = result.character.demonTower ?? emptyDemonTowerSave();
-      const next = currentDemonTowerStage(nextState);
-      const nextMob = next && nextState.stageIndex !== 6
-        ? mobs.find(mob => mob.id === next.mobIds[nextState.stageProgress])
-        : undefined;
-      let nextCharacter = result.character;
-      if (nextMob && nextMob.hp !== null && nextMob.damageMin !== null && nextMob.damageMax !== null &&
-          nextMob.defense !== null && nextMob.exp !== null && nextMob.goldMin !== null && nextMob.goldMax !== null) {
-        const nextTarget = hydrateMobCombatTarget({
-          id: nextMob.id, name: nextMob.name ?? `Przeciwnik ${nextMob.id}`, mobType: nextMob.type,
-          level: nextMob.level, hp: nextMob.hp, damageMin: nextMob.damageMin, damageMax: nextMob.damageMax,
-          defense: nextMob.defense, exp: nextMob.exp, goldMin: nextMob.goldMin, goldMax: nextMob.goldMax
-        }, nextMob);
-        nextCharacter = {
-          ...nextCharacter,
-          targetMob: nextTarget,
-          combatState: { ...nextCharacter.combatState, enemyHp: nextTarget.hp, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 0 }
-        };
-      } else {
-        nextCharacter = { ...nextCharacter, targetMob: null };
-      }
+      const nextCharacter: CharacterSave = {
+        ...result.character,
+        autoCombat: character.autoCombat,
+        targetMob: null,
+        combatState: {
+          ...result.character.combatState,
+          enemyHp: 34 + result.character.level * 13,
+          playerClock: 0,
+          enemyClock: 0,
+          skillClock: 0,
+          respawn: 0,
+          enemyRegenClock: 0
+        }
+      };
       return { ...result, character: nextCharacter };
     }
     if (fighter.demonTower?.status !== 'active') return null;
