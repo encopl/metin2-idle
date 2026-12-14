@@ -8,7 +8,7 @@ describe('autorski katalog nakładek na broń', () => {
     for (const skin of WEAPON_SKINS) {
       expect(skin.id).toMatch(/^[a-z0-9-]+$/);
       expect(Number.isSafeInteger(skin.unlockLevel)).toBe(true);
-      expect(skin.unlockLevel).toBeGreaterThanOrEqual(1);
+      expect(skin.unlockLevel).toBeGreaterThanOrEqual(0);
       expect(skin.icon.trim().length).toBeGreaterThan(0);
       expect(skin).not.toHaveProperty('vnum');
       expect(skin).not.toHaveProperty('applies');
@@ -19,7 +19,8 @@ describe('autorski katalog nakładek na broń', () => {
     expect(unlockedWeaponSkins(1).map(skin => skin.id)).toEqual(['steel-glow']);
     expect(unlockedWeaponSkins(74).map(skin => skin.id)).toEqual(['steel-glow', 'crimson-dragon']);
     expect(unlockedWeaponSkins(75).map(skin => skin.id)).toContain('azure-tempest');
-    expect(unlockedWeaponSkins(90).map(skin => skin.id)).toHaveLength(6);
+    expect(unlockedWeaponSkins(90).map(skin => skin.id)).toHaveLength(4);
+    expect(unlockedWeaponSkins(1, ['beran-slayer', 'beran-legend']).map(skin => skin.id)).toEqual(expect.arrayContaining(['beran-wrath', 'beran-emperor']));
     expect(isWeaponSkinUnlocked('obsidian-king', 89)).toBe(false);
     expect(isWeaponSkinUnlocked('obsidian-king', 90)).toBe(true);
     expect(isWeaponSkinUnlocked('unknown-skin', 99)).toBe(false);
@@ -31,6 +32,7 @@ describe('autorski katalog nakładek na broń', () => {
     expect(isWeaponSkinUnlocked('azure-tempest', 1, ['weapon-75'])).toBe(true);
     expect(isWeaponSkinUnlocked('obsidian-king', 1, ['five-thousand-blades'])).toBe(true);
     expect(isWeaponSkinUnlocked('beran-wrath', 1, ['beran-slayer'])).toBe(true);
+    expect(isWeaponSkinUnlocked('beran-wrath', 99, [])).toBe(false);
     expect(isWeaponSkinUnlocked('beran-emperor', 1, ['beran-legend'])).toBe(true);
     expect(unlockedWeaponSkins(1, ['weapon-75']).map(skin => skin.id)).toEqual(['steel-glow', 'azure-tempest']);
     expect(isWeaponSkinUnlocked('obsidian-king', 1, ['first-blood'])).toBe(false);
