@@ -26,7 +26,7 @@ import { acceptSideQuest as acceptSideQuestSave, currentSideQuest, emptySideQues
 import { ACHIEVEMENTS, achievementWeaponChoices, claimAchievementReward as claimAchievementRewardSave, claimAllAchievementRewards as claimAllAchievementRewardsSave, emptyAchievementSave } from './game/achievements';
 import { dragonSoulAdditionalAppliesForStone } from './game/dragonSoulApplies';
 import { dragonSoulStoneForVnum, refineDragonSoulGrade, refineDragonSoulStep, refineDragonSoulStrength, canRefineDragonSoulStrength, DRAGON_SOUL_GRADE_REFINE_RULES, DRAGON_SOUL_STEP_REFINE_RULES, DRAGON_SOUL_STRENGTH_MATERIALS } from './game/dragonSoulAlchemy';
-import { isWeaponSkinUnlocked, unlockedWeaponSkins, weaponSkinForId, WEAPON_SKINS } from './game/weaponSkins';
+import { isWeaponSkinUnlocked, weaponSkinForId, WEAPON_SKINS } from './game/weaponSkins';
 
 type Tab = 'postac' | 'wyprawy' | 'ekwipunek' | 'alchemia' | 'bestiariusz' | 'questy' | 'biolog' | 'swiat' | 'ustawienia';
 type ProtoItem = { id:number; name:string|null; type:string; subtype:string; antiFlag?:string; wear?:string; size:number|null; refine:number|null; refineSet:number|null; values:(number|string|null)[]; applies:{type:string;value:number|string|null}[]; limits:{type:string;value:number|string|null}[] };
