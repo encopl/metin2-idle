@@ -18,7 +18,9 @@ Audyt obejmuje aktualne dane `proto_mobs.json`, `bosses.json` oraz formuły nagr
 - Ten sam boss otrzymuje 30-minutowy cooldown po pokonaniu; postać może walczyć tylko z jednym bossem naraz.
 - Wszystkie 626 rekordów bossów mają dokładnie dopasowany VNUM w `proto_mobs.json`; poziom, HP, minimalny/maksymalny atak, obrona i EXP są zgodne z prototypem. Yang bossa jest równy zaokrąglonemu w dół środkowi zakresu `goldMin..goldMax`.
 - Najwyższa nagroda w aktualnym katalogu to Beran-Setaou: 29 250 000 Yang. Jest to środek zakresu 23 400 000–35 100 000 z odpowiadającego mu prototypu. Źródło rekordu bossa: polska Wiki Metin2.
-- Pozostałe wysokie nagrody w katalogu obejmują Silną Lodową Wiedźmę (1 070 000) i Lodową Wiedźmę (535 000). Nie zmieniono wartości źródłowych.
+- Po odfiltrowaniu rekordów bez użytecznej nazwy i celów `COWARD` kolejna najwyższa stała nagroda to Silna Lodowa Wiedźma (1 070 000), następnie Lodowa Wiedźma (535 000). Dalej: Generał Yonghan (185 625), Generał Huashin (148 500) i Władca Duchów Drzew (91 500). Pirat Tanaka (50 000) jest wykluczony z walk solo przez flagę `COWARD`; nie jest źródłem farmy.
+- Beran daje około 27,3 raza więcej Yang niż kolejny boss (Silna Lodowa Wiedźma). Przy 30-minutowym cooldownie liczonym od zwycięstwa matematyczny pułap wynosi 58 500 000 Yang/h tylko przy natychmiastowym zwycięstwie. Dla walki trwającej `T` minut maksymalna częstotliwość to `60 / (30 + T)` zwycięstw/h, a przychód `29 250 000 × 60 / (30 + T)` Yang/h. To przychód brutto ze źródłowego Yang, bez dropów, kosztów i czasu przygotowania.
+- Wszystkie 626 rekordów bossów mają kompletny zakres `goldMin..goldMax`; ich `bosses.json.yang` jest równy `floor((goldMin + goldMax) / 2)`. Walidator builda sprawdza teraz tę zgodność dla każdego bossa, nie tylko Berana.
 
 ## Wyprawy – autorski balans Idle
 
