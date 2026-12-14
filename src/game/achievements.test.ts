@@ -185,7 +185,7 @@ describe('osiągnięcia', () => {
 
   it('odblokowuje trofea Wieży Demonów i Umarłego Rozpruwacza według osobnego progresu', () => {
     const firstRun = evaluateAchievements(player({
-      demonTower: { status: 'completed', stageIndex: 9, stageProgress: 0, startedAt: 1000, upgradeUsed: true, blacksmith: 'jeweler', completedRuns: 1 },
+      demonTower: { status: 'completed', stageIndex: 8, stageProgress: 0, startedAt: 1000, upgradeUsed: true, blacksmith: 'jeweler', completedRuns: 1 },
       bossVictories: { '1093': 1 }
     }));
     expect(firstRun.unlocked.map(row => row.id)).toEqual(expect.arrayContaining(['demon-tower-first-clear', 'reaper-slayer']));
