@@ -158,8 +158,8 @@ describe('Wieża Demonów', () => {
 
   it('otwiera szkatułkę Rozpruwacza, zużywa ją i wydaje tylko przedmiot z lokalnego item_proto', () => {
     const chest = { id: 'reaper-chest', name: DEMON_TOWER_REAPER_CHEST_NAME, quantity: 2, source: 'server-proto' as const, vnum: DEMON_TOWER_REAPER_CHEST_VNUM };
-    const protos = DEMON_TOWER_REAPER_CHEST_REWARDS.map(row => ({
-      id: row.vnum, name: row.name, type: 'ITEM_WEAPON', subtype: 'WEAPON_SWORD',
+    const protos = DEMON_TOWER_REAPER_CHEST_REWARDS.filter(row => row.vnum !== null).map(row => ({
+      id: row.vnum as number, name: row.name, type: 'ITEM_WEAPON', subtype: 'WEAPON_SWORD',
       refine: null, refineSet: null
     }));
     const c = player({ inventory: [chest] });
@@ -174,8 +174,8 @@ describe('Wieża Demonów', () => {
 
   it('zachowuje poziom ulepszenia nagrody zapisany w jej źródłowej nazwie', () => {
     const chest = { id: 'refined-chest', name: DEMON_TOWER_REAPER_CHEST_NAME, quantity: 1, source: 'server-proto' as const, vnum: DEMON_TOWER_REAPER_CHEST_VNUM };
-    const protos = DEMON_TOWER_REAPER_CHEST_REWARDS.map(row => ({
-      id: row.vnum, name: row.vnum === 152 ? 'Miecz Szponu Ducha+2' : row.name,
+    const protos = DEMON_TOWER_REAPER_CHEST_REWARDS.filter(row => row.vnum !== null).map(row => ({
+      id: row.vnum as number, name: row.name,
       type: 'ITEM_WEAPON', subtype: 'WEAPON_SWORD', refine: null, refineSet: null
     }));
     const targetIndex = DEMON_TOWER_REAPER_CHEST_REWARDS.findIndex(row => row.vnum === 152);
@@ -187,8 +187,8 @@ describe('Wieża Demonów', () => {
 
   it('nie wydaje nagrody, gdy VNUM z tabeli wskazuje inny przedmiot niż potwierdzona nazwa', () => {
     const chest = { id: 'mismatch-chest', name: DEMON_TOWER_REAPER_CHEST_NAME, quantity: 1, source: 'server-proto' as const, vnum: DEMON_TOWER_REAPER_CHEST_VNUM };
-    const protos = DEMON_TOWER_REAPER_CHEST_REWARDS.map(row => ({
-      id: row.vnum, name: row.vnum === 11490 ? 'Nieprawidłowy przedmiot' : row.name,
+    const protos = DEMON_TOWER_REAPER_CHEST_REWARDS.filter(row => row.vnum !== null).map(row => ({
+      id: row.vnum as number, name: row.vnum === 11490 ? 'Nieprawidłowy przedmiot' : row.name,
       type: 'ITEM_WEAPON', subtype: 'WEAPON_SWORD', refine: null, refineSet: null
     }));
     const opened = openDemonTowerReaperChest(player({ inventory: [chest] }), chest.id, protos, 0);
