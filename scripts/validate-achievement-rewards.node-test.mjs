@@ -6,6 +6,10 @@ const proto = JSON.parse(readFileSync(new URL('../public/data/proto_items.json',
 const records = Array.isArray(proto) ? proto : proto.records;
 const items = new Map(records.filter(item => Number.isSafeInteger(item.id)).map(item => [item.id, item]));
 const source = readFileSync(new URL('../src/game/achievements.ts', import.meta.url), 'utf8');
+const itemRules = readFileSync(new URL('../src/game/itemRules.ts', import.meta.url), 'utf8');
+const unavailableMatch = itemRules.match(/UNAVAILABLE_ITEM_VNUMS\s*=\s*new Set<number>\(\[([^\]]*)\]\)/);
+assert.ok(unavailableMatch, 'nie można odczytać listy wyłączonych VNUM-ów');
+const unavailableVnums = new Set([...unavailableMatch[1].matchAll(/\d+/g)].map(match => Number(match[0])));
 
 test('wszystkie przedmiotowe nagrody osiągnięć mają poprawny VNUM, nazwę i ilość w item_proto', () => {
   const rewardBlocks = [...source.matchAll(/rewardItems:\s*\[([^\]]*)\]/g)];
@@ -21,7 +25,10 @@ test('wszystkie przedmiotowe nagrody osiągnięć mają poprawny VNUM, nazwę i 
       assert.ok(item, 'Brak item_proto dla nagrody osiągnięcia VNUM ' + vnum);
       assert.equal(item.name, expectedName, 'Nazwa nagrody osiągnięcia nie zgadza się dla VNUM ' + vnum);
       assert.ok(Number.isSafeInteger(quantity) && quantity > 0, 'Nieprawidłowa ilość nagrody VNUM ' + vnum);
-      assert.ok(!['ITEM_WEAPON', 'ITEM_ARMOR'].includes(item.type), 'Wyposażenie VNUM ' + vnum + ' nie powinno być zwykłą nagrodą przedmiotową');
+      assert.equal(item.type, 'ITEM_USE', 'Nagroda VNUM ' + vnum + ' musi być przedmiotem użytkowym');
+      assert.ok(!unavailableVnums.has(vnum), 'Wyłączony VNUM ' + vnum + ' nie może być nagrodą osiągnięcia');
+      assert.notEqual(item.type, 'ITEM_SKILLFORGET', 'Przedmiot cofania umiejętności nie może być nagrodą');
+      assert.ok(!/^(ksi[eę]ga|opaska) zapomnienia$/i.test(item.name.trim()), 'Przedmiot Zapomnienia nie może być nagrodą');
       assert.equal(typeof item.antiFlag, 'string', 'Brak metadanych antiFlag w item_proto dla VNUM ' + vnum);
       checked += 1;
     }
