@@ -171,7 +171,7 @@ describe('Wieża Demonów', () => {
 
   it('otwiera szkatułkę Rozpruwacza, zużywa ją i wydaje tylko przedmiot z lokalnego item_proto', () => {
     const chest = { id: 'reaper-chest', name: DEMON_TOWER_REAPER_CHEST_NAME, quantity: 2, source: 'server-proto' as const, vnum: DEMON_TOWER_REAPER_CHEST_VNUM };
-    const protos = DEMON_TOWER_REAPER_CHEST_REWARDS.filter(row => row.vnum !== null && ![21070, 21063, 80019, 6042, 6052, 21062, 6060, 6043, 6053, 38060, 60004, 6070] .includes(row.vnum)).map(row => ({
+    const protos = DEMON_TOWER_REAPER_CHEST_REWARDS.filter(row => row.vnum !== null && ![21070, 21063, 80019, 21071, 6042, 6052, 21062, 6060, 6043, 6053, 38060, 60004, 6070] .includes(row.vnum)).map(row => ({
       id: row.vnum as number, name: row.name, type: 'ITEM_WEAPON', subtype: 'WEAPON_SWORD',
       refine: null, refineSet: null
     }));
