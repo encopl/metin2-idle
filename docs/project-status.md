@@ -14,6 +14,7 @@ Repozytorium: https://github.com/encopl/metin2-idle
 ## Zaimplementowane obszary
 
 ### Walka i potwory
+- Lista bossów pokazuje jawnie nagrodę za zwycięstwo w Yang i EXP z rekordu źródłowego `mob_proto`, aby można było porównać nagrody przed rozpoczęciem walki.
 - Walka z celami z `mob_proto`, obsługa typów ataku, regeneracji HP, odporności broni, żywiołów i ras.
 - Bonusy rasowe oraz żywioły są przypisywane zwykłym potworom i bossom.
 - Bonus `APPLY_ATTBONUS_MONSTER` łączy się z bonusem konkretnej rasy; bonus obrażeń ma limit 100%.
@@ -133,7 +134,7 @@ Repozytorium: https://github.com/encopl/metin2-idle
 - `2e8740a`, `41c10a6` — usunięcie mutacji wejściowego ekwipunku przy automatycznej konwersji Cor oraz test niezmienności.
 - `e43c4ab`, `ef06c4f` — test zgodności nagród wypraw z item_proto; poprawka walidacji zakresów VNUM Smoczych Kamieni.
 
-Ostatni sprawdzony commit: `c6b3cd18` (14.12.2026). Build and type-check: workflow `49203449845` — success; 48 testów walidatorów Node, 28 plików Vitest i 593 testy — success. Pełny audyt npm: 0 podatności. Workflow publikacyjny `49203449846` zbudował PWA i zachował artefakt `metin2-idle-pwa-build` (ok. 1,3 MB), ale krok Upload Pages artifact został pominięty, a job deploy ma status skipped — GitHub Pages nadal nie jest publicznie wdrożone.
+Ostatni sprawdzony commit: `05cb1692` (14.12.2026). Build and type-check: workflow `49203774783` — success; 49 testów walidatorów Node, 28 plików Vitest i 593 testy — success. Pełny audyt npm: 0 podatności. Workflow publikacyjny `49203449846` zbudował PWA i zachował artefakt `metin2-idle-pwa-build` (ok. 1,3 MB), ale krok Upload Pages artifact został pominięty, a job deploy ma status skipped — GitHub Pages nadal nie jest publicznie wdrożone.
 
 
 ### Szkatułka Umarłego Rozpruwacza — otwieranie
