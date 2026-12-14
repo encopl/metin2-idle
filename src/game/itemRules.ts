@@ -1,4 +1,4 @@
-import type { CharacterSave } from '../database/db';
+import type { CharacterSave, EquipmentSlot } from '../database/db';
 
 // Przedmioty celowo wyłączone z ekonomii i rozgrywki Metin2 Idle.
 export const UNAVAILABLE_ITEM_VNUMS = new Set<number>([70037]);
@@ -52,11 +52,6 @@ export function canClassUseItem(antiFlag: string | null | undefined, classId: Ch
 export function formatBlockedClasses(antiFlag: string | null | undefined): string {
   return blockedClassesByAntiFlag(antiFlag).map(classId => CLASS_NAMES[classId]).join(', ');
 }
-
-const EQUIPMENT_WEAR_FLAGS = new Set([
-  'WEAR_WEAPON', 'WEAR_BODY', 'WEAR_HEAD', 'WEAR_SHIELD', 'WEAR_WRIST',
-  'WEAR_FOOTS', 'WEAR_NECK', 'WEAR_EAR', 'WEAR_BELT'
-]);
 
 export function equipmentSlotForItem(item: { type?: string; subtype?: string; wear?: string }): EquipmentSlot | null {
   if (item.type === 'ITEM_COSTUME') {
