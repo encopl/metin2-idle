@@ -1,6 +1,6 @@
 # Audyt tabel dropu bossów
 
-Data aktualizacji: 2026-12-13
+Data aktualizacji: 2026-12-14
 
 ## Źródła i sposób łączenia
 
@@ -57,3 +57,14 @@ Testy walidacyjne sprawdzają:
 - stackability na podstawie flag proto.
 
 Źródło TMP4 nie jest oficjalnym dumpem Gameforge PL.
+
+
+## Dodatkowe dropy specjalne Idle
+
+Poniższe mechaniki są osobną warstwą autorskiego balansu i nie pochodzą z tabeli `mob_drop_item.txt`:
+
+- **Pamiątka Po Demonie**: 5% szansy na potworach z jawnej listy Wieży Demonów. VNUM 30015, nazwa i typ `ITEM_MATERIAL` są sprawdzane z `item_proto`; przedmiot może się stackować.
+- **Zwoje ulepszania**: 5% szansy na kwalifikujące się zabicie, z pulą zależną od źródła i poziomu postaci/potwora. Sześć wpisów tabeli ma rzeczywiste VNUM-y `item_proto`; warianty Notatki Kowala (70027) i Notatki Mędrca (70028) są osobnymi egzemplarzami ze względu na `ANTI_STACK`. Zwój Błękitnego Smoka jest autorskim przedmiotem Idle bez VNUM-u źródłowego.
+- **Cor Draconis bossa**: obecna wartość `BOSS_COR_DRACONIS_DROP_CHANCE = 1` oznacza gwarantowany drop w modelu Idle. To świadomy parametr balansu, nie potwierdzona oficjalna szansa serwera.
+
+Walidator `scripts/validate-special-drops.node-test.mjs` sprawdza VNUM-y, nazwy, typy i stackability tych przedmiotów oraz obecność wszystkich VNUM-ów Wieży Demonów w `mob_proto`. Jest uruchamiany w kroku build.
