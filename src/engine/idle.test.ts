@@ -1601,6 +1601,16 @@ describe('walki z bossami', () => {
     expect(beran.defense).toBe(739);
   });
 
+  it('zachowuje pełną pulę Yang Beran-Setaou po zwycięstwie', () => {
+    const beran = { ...boss, id: '2493', name: 'Beran-Setaou', level: 97, hp: 5_000_000, attack_min: 150, attack_max: 278, defense: 739, exp: 3_564_000, yang: 29_250_000, raceBonus: 'APPLY_ATTBONUS_MONSTER' as const };
+    const endgameFighter = character({ attack: 10_000_000, defense: 10_000_000, maxHp: 10_000_000, hp: 10_000_000 });
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    const now = 5_000;
+    const result = simulateBossFight(startBossFight(endgameFighter, beran, now), beran, 2, now + 2_000);
+    expect(result.activeBossFight).toBeNull();
+    expect(result.yang).toBe(29_250_000);
+  });
+
   it('łączy bonus broni, wyglądu łowcy i aktywnego kompana przeciw Beran-Setaou', () => {
     const beran = { ...boss, id: '2493', name: 'Beran-Setaou', level: 97, hp: 5_000_000, attack_min: 150, attack_max: 278, defense: 739, exp: 3_564_000, yang: 29_250_000, raceBonus: 'APPLY_ATTBONUS_MONSTER' as const };
     const fighter = character({
