@@ -178,7 +178,7 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
         <div><strong>{reaperLoot.length} / {DEMON_TOWER_REAPER_CHEST_REWARDS.length} nagród dostępnych</strong><small>Lista obejmuje tylko przedmioty z potwierdzonym VNUM i zgodną nazwą w lokalnym item_proto.</small></div>
         <button className="secondary-button" aria-expanded={showReaperLoot} onClick={() => setShowReaperLoot(value => !value)}>{showReaperLoot ? 'Ukryj zawartość' : 'Pokaż zawartość'}</button>
       </div>
-      <small className="muted">Szanse wyświetlane poniżej są normalizowane z wag źródłowych wyłącznie dla 46 dostępnych pozycji. To zastępczy balans Idle, a nie oficjalne procenty Gameforge. Brakujące prototypy nie są losowane.</small>
+      <small className="muted">Szanse wyświetlane poniżej są normalizowane z wag źródłowych wyłącznie dla dostępnych pozycji. To zastępczy balans Idle, a nie oficjalne procenty Gameforge. Brakujące prototypy nie są losowane.</small>
       {showReaperLoot && <div className="boss-list">{reaperLoot.map(row => <div className="boss-row" key={row.vnum}><div><strong>{row.name}</strong><small>VNUM {row.vnum}</small></div><span>{row.chance.toFixed(3).replace('.', ',')}%</span></div>)}</div>}
     </div>
     <div className="section-kicker spaced">OSIĄGNIĘCIA WIEŻY</div>
