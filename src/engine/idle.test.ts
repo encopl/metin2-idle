@@ -2529,6 +2529,7 @@ describe('walki z bossami', () => {
     const result = simulateBossFight(started, { ...boss, hp: 26 }, 2, 3000);
     expect(result.activeBossFight).toBeNull();
     expect(result.kills).toBe(1);
+    expect(result.bossVictories).toEqual({ 'test-boss': 1 });
   });
 });
 
