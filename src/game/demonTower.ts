@@ -355,7 +355,8 @@ export function simulateDemonTowerFight(
   const state = character.demonTower ?? emptyDemonTowerSave();
   const stage = currentDemonTowerStage(state);
   const progress = Number.isSafeInteger(state.stageProgress) && state.stageProgress >= 0 ? state.stageProgress : 0;
-  if (!stage || progress >= stage.mobIds.length || !Number.isSafeInteger(maxFightSeconds) || maxFightSeconds < 1) return null;
+  if (!stage || progress >= stage.mobIds.length || !Number.isSafeInteger(now) || now < 0 ||
+      !Number.isSafeInteger(maxFightSeconds) || maxFightSeconds < 1 || maxFightSeconds > 1800) return null;
   if (stage.requiresLevel !== undefined && character.level < stage.requiresLevel) return null;
   if (stage.id === 'zin-bong-in-key' && demonTowerItemQuantity(character, DEMON_TOWER_ZIN_SA_GUI_MAP_VNUM) < 1) return null;
   if (stage.id === 'grim-reaper' && demonTowerItemQuantity(character, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM) < 1) return null;
