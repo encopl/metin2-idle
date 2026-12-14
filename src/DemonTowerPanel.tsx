@@ -106,6 +106,9 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
     }
   }
 
+  const missingReaperLoot = useMemo(() => DEMON_TOWER_REAPER_CHEST_REWARDS.filter(row =>
+    row.vnum === null || !protoItems.some(item => item.id === row.vnum && item.name === row.name)
+  ), [protoItems]);
   const reaperVictories = character.bossVictories?.['1093'] ?? 0;
   const completedRuns = state.completedRuns ?? 0;
   const reaperLoot = useMemo(() => {
@@ -179,7 +182,14 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
         <button className="secondary-button" aria-expanded={showReaperLoot} onClick={() => setShowReaperLoot(value => !value)}>{showReaperLoot ? 'Ukryj zawartość' : 'Pokaż zawartość'}</button>
       </div>
       <small className="muted">Szanse wyświetlane poniżej są normalizowane z wag źródłowych wyłącznie dla dostępnych pozycji. To zastępczy balans Idle, a nie oficjalne procenty Gameforge. Brakujące prototypy nie są losowane.</small>
-      {showReaperLoot && <div className="boss-list">{reaperLoot.map(row => <div className="boss-row" key={row.vnum}><div><strong>{row.name}</strong><small>VNUM {row.vnum}</small></div><span>{row.chance.toFixed(3).replace('.', ',')}%</span></div>)}</div>}
+      {showReaperLoot && <>
+        <div className="boss-list">{reaperLoot.map(row => <div className="boss-row" key={row.vnum}><div><strong>{row.name}</strong><small>VNUM {row.vnum} · waga źródłowa {row.weight}</small></div><span>{row.chance.toFixed(3).replace('.', ',')}%</span></div>)}</div>
+        {missingReaperLoot.length > 0 && <div className="notice">
+          <strong>Brakujące prototypy: {missingReaperLoot.length}</strong>
+          <small className="muted">Te pozycje występują w źródłowej tabeli szkatułki, ale nie mają jeszcze zgodnego rekordu w lokalnym item_proto. Nie mogą zostać wylosowane.</small>
+          <div className="boss-list">{missingReaperLoot.map((row, index) => <div className="boss-row" key={row.vnum ?? row.name}><div><strong>{row.name}</strong><small>{row.vnum === null ? 'VNUM niepotwierdzony' : 'VNUM ' + row.vnum + ' · brak rekordu lokalnego'}</small></div><span>Waga {row.weight}</span></div>)}</div>
+        </div>}
+      </>}
     </div>
     <div className="section-kicker spaced">OSIĄGNIĘCIA WIEŻY</div>
     <div className="boss-list">
