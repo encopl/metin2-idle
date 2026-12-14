@@ -31,8 +31,13 @@ export const DRAGON_SOUL_ADDITIONAL_APPLIES: Readonly<Record<DragonSoulType, rea
   ]
 };
 
-/** Official ApplyNumSettings are retained for grades 0–3. Idle design guarantees the full type-specific set at legendary grade 4. */
-export const DRAGON_SOUL_ADDITIONAL_APPLY_MAX: readonly number[] = [0, 1, 2, 2, 3];
+/**
+ * Imported ApplyNumSettings: total additional attributes = basis + [add_min, add_max].
+ * Source rows: basis [1, 1, 1, 2, 2], add_min [0, 0, 0, 0, 0], add_max [0, 1, 2, 2, 3].
+ * Legendary grade 4 is intentionally overridden by the Idle rule below (full canonical set).
+ */
+export const DRAGON_SOUL_ADDITIONAL_APPLY_MIN: readonly number[] = [1, 1, 1, 2, 2];
+export const DRAGON_SOUL_ADDITIONAL_APPLY_MAX: readonly number[] = [1, 2, 3, 4, 5];
 
 export function completeDragonSoulAdditionalApplies(type: DragonSoulType): DragonSoulAdditionalApply[] {
   return DRAGON_SOUL_ADDITIONAL_APPLIES[type].map(apply => ({ ...apply }));
@@ -49,7 +54,7 @@ export function rollDragonSoulAdditionalApplies(type: DragonSoulType, grade: num
   };
   const countRoll = safeRoll();
   if (countRoll === null) return [];
-  const count = Math.floor(countRoll * (max + 1));
+  const count = min + Math.floor(countRoll * (max - min + 1));
   const pool = [...DRAGON_SOUL_ADDITIONAL_APPLIES[type]];
   const selected: DragonSoulAdditionalApply[] = [];
   while (selected.length < count && pool.length) {
