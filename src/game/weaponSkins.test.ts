@@ -26,6 +26,14 @@ describe('autorski katalog nakładek na broń', () => {
     expect(unlockedWeaponSkins(Number.NaN)).toEqual([]);
   });
 
+  it('odblokowuje kosmetyki również przez istniejące osiągnięcia', () => {
+    expect(isWeaponSkinUnlocked('crimson-dragon', 1, ['seasoned-adventurer'])).toBe(true);
+    expect(isWeaponSkinUnlocked('azure-tempest', 1, ['weapon-75'])).toBe(true);
+    expect(isWeaponSkinUnlocked('obsidian-king', 1, ['five-thousand-blades'])).toBe(true);
+    expect(unlockedWeaponSkins(1, ['weapon-75']).map(skin => skin.id)).toEqual(['steel-glow', 'azure-tempest']);
+    expect(isWeaponSkinUnlocked('obsidian-king', 1, ['first-blood'])).toBe(false);
+  });
+
   it('bezpiecznie rozpoznaje wyłącznie znane identyfikatory', () => {
     expect(weaponSkinForId('steel-glow')?.name).toBe('Stalowy Blask');
     expect(weaponSkinForId('2493')).toBeUndefined();
