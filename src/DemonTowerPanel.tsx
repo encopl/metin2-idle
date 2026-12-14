@@ -150,5 +150,10 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
       <div className="boss-row"><div><strong>Elit. Król Demonów</strong><small>VNUM 1092 · piętro 6</small></div><span>{character.bossVictories?.['1092'] ?? 0} zwycięstw</span></div>
       <div className="boss-row"><div><strong>Umarły Rozpruwacz</strong><small>VNUM 1093 · piętro 9 · nagroda: {DEMON_TOWER_REAPER_CHEST_NAME}</small></div><span>{reaperVictories} zwycięstw</span></div>
     </div>
+    <div className="section-kicker spaced">OSIĄGNIĘCIA WIEŻY</div>
+    <div className="boss-list">
+      {[1, 10, 25].map(target => <div className="boss-row" key={`tower-${target}`}><div><strong>{target === 1 ? 'Zdobywca Wieży Demonów' : target === 10 ? 'Postrach Wieży Demonów' : 'Władca Dziewięciu Pięter'}</strong><small>Ukończone pełne runy</small></div><span>{Math.min(target, completedRuns)}/{target}</span></div>)}
+      {[1, 10, 25].map(target => <div className="boss-row" key={`reaper-${target}`}><div><strong>{target === 1 ? 'Pogromca Umarłego Rozpruwacza' : target === 10 ? 'Postrach Szczytu Wieży' : 'Koszmar Umarłego Rozpruwacza'}</strong><small>Zwycięstwa nad VNUM 1093</small></div><span>{Math.min(target, reaperVictories)}/{target}</span></div>)}
+    </div>
   </section>;
 }
