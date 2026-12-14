@@ -57,17 +57,18 @@ export const DEMON_TOWER_REAPER_CHEST_NAME = 'Szkatułka Umarłego Rozpruwacza';
 export const DEMON_TOWER_REAPER_CHEST_ID = 'game:demon-tower:reaper-chest';
 export const DEMON_TOWER_OPENING_STONE_VNUM = 50084;
 export const DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM = 30304;
+export const DEMON_TOWER_ZIN_SA_GUI_MAP_VNUM = 30302;
 export const DEMON_TOWER_UPGRADE_BONUS = 10;
 
 export const DEMON_TOWER_STAGES: readonly DemonTowerStage[] = [
   { floor: 0, id: 'hardness-metin', title: 'Metin Twardości', description: 'Zniszcz Metin Twardości na parterze i otwórz drogę do wieży.', mobIds: [8015] },
   { floor: 1, id: 'demon-wave', title: 'Demoni strażnicy', description: 'Pokonaj wszystkie demony na pierwszym piętrze.', mobIds: [1001, 1002, 1003, 1004] },
   { floor: 2, id: 'demon-king', title: 'Król Demonów', description: 'Pokonaj dwa Podłe Demonie Szamany, trzy Latające Czaszki i Króla Demonów.', mobIds: [1034, 1034, 1039, 1039, 1039, 1091], bossId: '1091' },
-  { floor: 3, id: 'devil-metin', title: 'Metin Diabła i Metiny Upadku', description: 'Zniszcz Metin Diabła, a następnie znajdź właściwy Metin Upadku spośród siedmiu.', mobIds: [8016, 8017] },
+  { floor: 3, id: 'devil-metin', title: 'Metin Diabła i Metin Upadku', description: 'Zniszcz Metin Diabła, a następnie Metin Upadku, aby odblokować dalszą drogę.', mobIds: [8016, 8017] },
   { floor: 4, id: 'ancient-seals', title: 'Pięć pieczęci', description: 'Pokonaj pięciu Brutalnych Demonicznych Łuczników. Każdy pozostawia Kamień Otwarcia; zużyj komplet pięciu, aby odblokować przejście.', mobIds: [1062, 1062, 1062, 1062, 1062] },
   { floor: 5, id: 'elite-demon-king', title: 'Elit. Król Demonów', description: 'Pokonaj demonicznych strażników i Elitarnego Króla Demonów. Po zwycięstwie pojawi się jeden losowy kowal.', mobIds: [1031, 1032, 1033, 1034, 1092], bossId: '1092' },
-  { floor: 6, id: 'death-metins', title: 'Metiny Śmierci i Morderstwa', description: 'Zniszcz cztery Metiny Śmierci, pokonaj demony i rozbij Metin Morderstwa, aby zdobyć mapę na kolejne piętro.', mobIds: [8018, 8018, 8018, 8018, 1031, 1032, 1033, 1034, 8019], requiresLevel: DEMON_TOWER_POST_BLACKSMITH_LEVEL },
-  { floor: 7, id: 'zin-bong-in-key', title: 'Klucz Zin-Bong-In', description: 'Pokonaj Nieśmiałego Ducha. Zdobędziesz Klucz Zin-Bong-In, potrzebny do otwarcia przejścia do Umarłego Rozpruwacza.', mobIds: [1040] },
+  { floor: 6, id: 'death-metins', title: 'Metiny Śmierci i Morderstwa', description: 'Zniszcz cztery Metiny Śmierci, pokonaj demony i rozbij Metin Morderstwa. Zdobędziesz Mapę Wieży Zin-Sa-Gui, potrzebną do przejścia dalej.', mobIds: [8018, 8018, 8018, 8018, 1031, 1032, 1033, 1034, 8019], requiresLevel: DEMON_TOWER_POST_BLACKSMITH_LEVEL },
+  { floor: 7, id: 'zin-bong-in-key', title: 'Klucz Zin-Bong-In', description: 'Użyj Mapy Wieży Zin-Sa-Gui, pokonaj Nieśmiałego Ducha i zdobądź Klucz Zin-Bong-In, który otwiera przejście do Umarłego Rozpruwacza.', mobIds: [1040] },
   { floor: 8, id: 'grim-reaper', title: 'Umarły Rozpruwacz', description: 'Pokonaj finałowego bossa na ósmym piętrze Wieży Demonów i zdobądź jego szkatułkę.', mobIds: [1093], bossId: '1093' }
 ] as const;
 
@@ -162,6 +163,7 @@ export function completeDemonTowerStage(
   }
 
   if (target.id === 1062) nextCharacter = grantDemonTowerQuestItem(nextCharacter, DEMON_TOWER_OPENING_STONE_VNUM, 'Kamień Otwarcia', now);
+  if (target.id === 8019) nextCharacter = grantDemonTowerQuestItem(nextCharacter, DEMON_TOWER_ZIN_SA_GUI_MAP_VNUM, 'Mapa Wieży Zin-Sa-Gui', now);
   if (target.id === 1040) nextCharacter = grantDemonTowerQuestItem(nextCharacter, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM, 'Klucz Zin-Bong-In', now);
 
   const nextProgress = progress + 1;
@@ -170,6 +172,11 @@ export function completeDemonTowerStage(
     const opened = consumeDemonTowerItem(nextCharacter, DEMON_TOWER_OPENING_STONE_VNUM, 5);
     if (!opened) return null;
     nextCharacter = opened;
+  }
+  if (stage.id === 'death-metins' && stageCompleted) {
+    const unlocked = consumeDemonTowerItem(nextCharacter, DEMON_TOWER_ZIN_SA_GUI_MAP_VNUM, 1);
+    if (!unlocked) return null;
+    nextCharacter = unlocked;
   }
   if (stage.id === 'grim-reaper' && stageCompleted) {
     const unlocked = consumeDemonTowerItem(nextCharacter, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM, 1);
@@ -225,6 +232,7 @@ export function simulateDemonTowerFight(
   const progress = Number.isSafeInteger(state.stageProgress) && state.stageProgress >= 0 ? state.stageProgress : 0;
   if (!stage || progress >= stage.mobIds.length || !Number.isSafeInteger(maxFightSeconds) || maxFightSeconds < 1) return null;
   if (stage.requiresLevel !== undefined && character.level < stage.requiresLevel) return null;
+  if (stage.id === 'zin-bong-in-key' && demonTowerItemQuantity(character, DEMON_TOWER_ZIN_SA_GUI_MAP_VNUM) < 1) return null;
   if (stage.id === 'grim-reaper' && demonTowerItemQuantity(character, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM) < 1) return null;
   const proto = mobs.find(mob => mob.id === stage.mobIds[progress]);
   if (!proto || proto.hp === null || proto.damageMin === null || proto.damageMax === null ||
