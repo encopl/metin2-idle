@@ -247,7 +247,8 @@ export function completeDemonTowerStage(
   mobs: readonly DemonTowerMob[],
   now = Date.now(),
   random = Math.random,
-  combatResolved = false
+  combatResolved = false,
+  reaperChestDropped = false
 ): { character: CharacterSave; completedStage: DemonTowerStage; nextStage: DemonTowerStage | null; completedRun: boolean; stageCompleted: boolean; target: DemonTowerMob } | null {
   const state = character.demonTower ?? emptyDemonTowerSave();
   const stage = currentDemonTowerStage(state);
@@ -298,7 +299,7 @@ export function completeDemonTowerStage(
   const blacksmith = stageCompleted && stage.id === 'elite-demon-king'
     ? DEMON_TOWER_BLACKSMITHS[Math.floor(safeRandom * 3)].id
     : state.blacksmith;
-  if (stage.id === 'grim-reaper' && stageCompleted) {
+  if (stage.id === 'grim-reaper' && stageCompleted && !reaperChestDropped) {
     const chest: InventoryEntry = {
       id: DEMON_TOWER_REAPER_CHEST_ID + ':' + (state.completedRuns + 1),
       name: DEMON_TOWER_REAPER_CHEST_NAME,
@@ -329,6 +330,17 @@ export function completeDemonTowerStage(
  * The loop advances one simulated second at a time and stops on the first kill,
  * so one button press cannot farm the same Tower enemy repeatedly.
  */
+
+function countReaperChests(inventory: readonly InventoryEntry[]): number {
+  return inventory.reduce((total, item) =>
+    item.vnum === DEMON_TOWER_REAPER_CHEST_VNUM &&
+    item.name === DEMON_TOWER_REAPER_CHEST_NAME &&
+    item.source === 'server-proto' &&
+    Number.isSafeInteger(item.quantity) && item.quantity > 0
+      ? total + item.quantity
+      : total, 0);
+}
+
 export function simulateDemonTowerFight(
   character: CharacterSave,
   mobs: readonly DemonTowerMob[],
@@ -362,6 +374,7 @@ export function simulateDemonTowerFight(
     goldMax: proto.goldMax
   }, { ...proto, regenCycle: proto.regenCycle ?? null, regenPercent: proto.regenPercent ?? null });
   const startingKills = character.kills;
+  const startingReaperChests = countReaperChests(character.inventory);
   const startedAt = Math.max(0, now);
   let fighter: CharacterSave = {
     ...character,
@@ -383,7 +396,8 @@ export function simulateDemonTowerFight(
   for (let second = 1; second <= maxFightSeconds; second++) {
     fighter = simulate(fighter, 1, startedAt + second * 1000);
     if (fighter.kills > startingKills) {
-      const result = completeDemonTowerStage(fighter, mobs, startedAt + second * 1000, random, true);
+      const reaperChestDropped = countReaperChests(fighter.inventory) > startingReaperChests;
+      const result = completeDemonTowerStage(fighter, mobs, startedAt + second * 1000, random, true, reaperChestDropped);
       if (!result) return null;
       const nextCharacter: CharacterSave = {
         ...result.character,
