@@ -51,6 +51,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id:'contractor',title:'Zaufany najemnik',description:'Ukończ 10 kontraktów polowania.',category:'Łowca',rule:{kind:'hunt',value:10},rewardExp:1800,rewardYang:1300,rewardItems:[{vnum:39008,name:'Zwój Egzorcyzmu',quantity:3},{vnum:39004,name:'Marmur Błogosławieństwa',quantity:1}] },
   { id:'beran-slayer',title:'Pogromca Berana',description:'Pokonaj Beran-Setaou przynajmniej raz.',category:'Walka',rule:{kind:'bossVictory',bossId:'2493',value:1},rewardExp:10000,rewardYang:1000000 },
   { id:'beran-legend',title:'Postrach Smoczego Sanktuarium',description:'Pokonaj Beran-Setaou 10 razy.',category:'Walka',rule:{kind:'bossVictory',bossId:'2493',value:10},rewardExp:50000,rewardYang:5000000 },
+  { id:'beran-conqueror',title:'Pogromca Smoczego Sanktuarium',description:'Pokonaj Beran-Setaou 25 razy.',category:'Walka',rule:{kind:'bossVictory',bossId:'2493',value:25},rewardExp:100000,rewardYang:10000000 },
   { id:'secret-keeper',title:'Ten, który zna prawdę',description:'Ukończ sekretny epilog swojej ścieżki.',category:'Odkrywanie',rule:{kind:'sideQuest',ids:['side-secret-reveal','side-secret-protect','side-secret-unite']},rewardExp:3000,rewardYang:2200,rewardItems:[{vnum:25041,name:'Magiczny Kamień',quantity:1},{vnum:39015,name:'Kamień Kowala',quantity:1},{vnum:70009,name:'Szkatułka',quantity:2}],secret:true }
 ];
 
