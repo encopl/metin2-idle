@@ -183,6 +183,22 @@ describe('osiągnięcia', () => {
     expect(unrelated.unlocked.map(row => row.id)).not.toContain('red-dragon-hunter');
   });
 
+  it('odblokowuje osobne trofea Króla Demonów i Elitarnego Króla Demonów', () => {
+    const king = evaluateAchievements(player({ bossVictories: { '1091': 1 } }));
+    expect(king.unlocked.map(row => row.id)).toContain('demon-king-hunter');
+    expect(king.unlocked.map(row => row.id)).not.toContain('demon-king-legend');
+    const kingTen = evaluateAchievements(player({ bossVictories: { '1091': 10 } }));
+    expect(kingTen.unlocked.map(row => row.id)).toEqual(expect.arrayContaining(['demon-king-hunter', 'demon-king-legend']));
+
+    const elite = evaluateAchievements(player({ bossVictories: { '1092': 1 } }));
+    expect(elite.unlocked.map(row => row.id)).toContain('elite-demon-king-hunter');
+    expect(elite.unlocked.map(row => row.id)).not.toContain('elite-demon-king-legend');
+    const eliteTen = evaluateAchievements(player({ bossVictories: { '1092': 10 } }));
+    expect(eliteTen.unlocked.map(row => row.id)).toEqual(expect.arrayContaining(['elite-demon-king-hunter', 'elite-demon-king-legend']));
+    const unrelated = evaluateAchievements(player({ bossVictories: { '1091': 10 } }));
+    expect(unrelated.unlocked.map(row => row.id)).not.toContain('elite-demon-king-hunter');
+  });
+
   it('odblokowuje trofea Wieży Demonów i Umarłego Rozpruwacza według osobnego progresu', () => {
     const firstRun = evaluateAchievements(player({
       demonTower: { status: 'completed', stageIndex: 9, stageProgress: 0, startedAt: 1000, upgradeUsed: true, blacksmith: 'jeweler', completedRuns: 1 },
