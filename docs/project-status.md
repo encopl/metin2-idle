@@ -162,3 +162,5 @@ Ostatni sprawdzony commit: `05cb1692` (14.12.2026). Build and type-check: workfl
 
 - Rozszerzono audyt na wszystkie bossy: 47 z 626 rekordów ma w aktualnym imporcie obsługiwane grupy dropu, łącznie 942 wpisy; wszystkie mają dokładne rekordy i nazwy w `item_proto`. Brak grup dla pozostałych bossów nie jest dowodem braku dropu na serwerze źródłowym. Szczegóły: `docs/boss-drop-coverage-audit.md`.
 - Walidator źródeł sprawdza teraz również kompletność i zgodność wszystkich zaimportowanych dropów bossów oraz osobno pełny zestaw dropów Berana.
+
+- Lista bossów pokazuje teraz neutralne, przeliczone szanse dropu zamiast surowych `chanceRaw`: dla `drop`, `limit` i ważonych grup `kill` stosowane są odpowiednie wzory, a grupy limit pokazują wymagany poziom.
