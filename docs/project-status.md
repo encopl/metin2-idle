@@ -1,6 +1,6 @@
 # Metin2 Idle — status projektu
 
-Stan na: 2026-12-13
+Stan na: 2026-12-14
 
 Repozytorium: https://github.com/encopl/metin2-idle
 
@@ -46,11 +46,12 @@ Repozytorium: https://github.com/encopl/metin2-idle
 - Nagrody wypraw mają test zgodności VNUM/nazw z `item_proto`.
 
 ### Osiągnięcia i nagrody
-- Katalog osiągnięć obejmuje walkę, poziomy, sagę, zadania poboczne, kampanię, kontrakty łowieckie i sekretny epilog.
+- Katalog osiągnięć obejmuje 20 celów: walkę (1/100/500/1000/5000 pokonanych przeciwników), poziomy (10/25/30/40/50/60/75), sagę, zadania poboczne, kampanię, kontrakty łowieckie i sekretny epilog.
+- Kamienie milowe walki 500 i 5000 oraz poziomów 10, 40 i 60 mają nagrody przedmiotowe; testy regresji sprawdzają progi odblokowania i wybrane zestawy nagród.
 - Nagrody obsługują EXP, Yang, przedmioty oraz wybór broni klasowej na poziomach 30 i 75.
 - Odbiór pojedynczy i zbiorczy rozdziela stan wypłaty EXP/Yang od stanu wypłaty przedmiotów, aby starsze zapisy mogły odebrać nowe przedmioty bez podwójnego przyznania waluty.
 - Walidatory builda sprawdzają wszystkie warianty broni osiągnięć względem item_proto (VNUM, nazwa, typ, poziom i ograniczenia klasowe) oraz wszystkie pozycje w blokach nagród przedmiotowych.
-- Kontrola bieżącego katalogu: 14 opcji broni i 29 pozycji nagród przedmiotowych zgodnych z item_proto.
+- Kontrola katalogu: 14 opcji broni zgodnych z item_proto; wszystkie 40 wystąpień nagród przedmiotowych mają zgodny VNUM, nazwę i typ w item_proto.
 
 ### Rozwój postaci i systemy poboczne
 - Klasy i specjalizacje, katalog umiejętności, punkty statusu i progresja ksiąg/kamieni duchowych.
