@@ -1348,6 +1348,7 @@ describe('walki z bossami', () => {
   const boss: BossRecord = {
     id: 'test-boss',
     name: 'Testowy boss',
+    mobType: 'MONSTER',
     level: 10,
     hp: 1,
     attack_min: 0,
@@ -1463,6 +1464,15 @@ describe('walki z bossami', () => {
     }
     for (const name of ['Beran-Setaou', 'Elit. Wódz Orków', 'Pirat Tanaka']) {
       expect(isBossNameUsable(name), name).toBe(true);
+    }
+  });
+
+  it('odrzuca bossów bez zweryfikowanego typu mob_proto', () => {
+    const { mobType: _knownType, ...unclassified } = boss;
+    expect(isBossCombatDataValid(unclassified)).toBe(false);
+    expect(canFightBoss(character(), unclassified, 1000)).toBe(false);
+    for (const mobType of ['NPC', 'WARP', 'GOTO', 'DOOR', 'BUILDING', 'UNKNOWN']) {
+      expect(isBossCombatDataValid({ ...boss, mobType }), mobType).toBe(false);
     }
   });
 
