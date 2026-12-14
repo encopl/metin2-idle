@@ -108,7 +108,7 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
     <div className="stat-grid">
       <div><small>RUNY UKOŃCZONE</small><strong>{completedRuns}</strong></div>
       <div><small>UMARŁY ROZPRUWACZ</small><strong>{reaperVictories}</strong></div>
-      <div><small>PRÓBA U KOWALA</small><strong>{state.upgradeUsed ? 'WYKORZYSTANA' : state.status === 'active' && smith && state.stageIndex === 6 ? 'DOSTĘPNA' : '—'}</strong></div>
+      <div><small>PRÓBA U KOWALA</small><strong>{state.upgradeUsed ? 'WYKORZYSTANA' : state.status === 'active' && smith && state.stageIndex === 6 && state.stageProgress === 0 ? 'DOSTĘPNA' : '—'}</strong></div>
     </div>
     {state.status === 'idle' || state.status === 'completed' ? <div className="notice">
       <strong>{state.status === 'completed' ? 'Wieża zdobyta!' : 'Przygotuj się na parter i osiem pięter.'}</strong>
@@ -129,7 +129,7 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
         <button className="primary-button" disabled={Boolean(stage.requiresLevel && character.level < stage.requiresLevel) || !targetMob} onClick={() => void clearStage()}>{stage.bossId && targetMob?.id === Number(stage.bossId) ? 'Pokonaj bossa' : targetMob?.type === 'STONE' ? 'Zniszcz Metin' : 'Pokonaj demona'}</button>
       </div>
       {stage.requiresLevel && character.level < stage.requiresLevel && <div className="notice">To piętro wymaga poziomu {DEMON_TOWER_POST_BLACKSMITH_LEVEL}. Twój postęp jest zachowany.</div>}
-      {smith && state.stageIndex === 6 && <div className="notice">
+      {smith && state.stageIndex === 6 && state.stageProgress === 0 && <div className="notice">
         <div className="section-kicker">KOWAL WIEŻY DEMONÓW</div>
         <h3>{smith.icon} {smith.name}</h3>
         <p>{smith.description} Możesz wykonać jedną próbę ulepszenia w całym runie. Kowal nie wymaga ulepszaczy.</p>
