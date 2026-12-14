@@ -5,6 +5,10 @@ import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecializatio
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
 import { addInventoryUnitSafely } from '../game/inventory';
 import { isAvailableItemData } from '../game/itemRules';
+import { recordCampaignKill } from '../game/campaign';
+import { recordStoryQuestKill } from '../game/storyQuests';
+import { recordSideQuestKill } from '../game/sideQuests';
+import { evaluateAchievements } from '../game/achievements';
 
 export const BOSS_MAX_ELEMENTAL_RESISTANCE = 75;
 export const BOSS_MAX_RACE_DAMAGE_BONUS = 100;
@@ -252,6 +256,36 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
     n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Pokonano bossa ${boss.name}: +${boss.exp} EXP, +${boss.yang} Yang. Respawn za 30 minut.`, kind: 'reward' as const }].slice(-30);
     if (loot.dropped.length) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🎁 Zdobyto: ${loot.dropped.map(item => `${item.name} ×${item.quantity}`).join(', ')}.`, kind: 'loot' as const }].slice(-30);
     if (scrollLoot.dropped.length) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `📜 Zdobyto: ${scrollLoot.dropped[0].name} ×1.`, kind: 'loot' as const }].slice(-30);
+
+    // Boss victories must advance the same kill-based progression as ordinary combat.
+    const campaignResult = recordCampaignKill(n.campaign, n.level);
+    n.campaign = campaignResult.save;
+    if (campaignResult.completed) {
+      n = grantExp(n, campaignResult.completed.rewardExp, at);
+      n.yang = addYangReward(n.yang, campaignResult.completed.rewardYang);
+      n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `📖 Ukończono rozdział „${campaignResult.completed.title}”: +${campaignResult.completed.rewardExp} EXP i +${campaignResult.completed.rewardYang} Yang.`, kind: 'reward' as const }].slice(-30);
+    }
+    const bossMobId = /^\\d+$/.test(boss.id) ? Number(boss.id) : null;
+    const storyResult = recordStoryQuestKill(n.storyQuests, n.level, bossMobId, loot.dropped, n.inventory);
+    n.storyQuests = storyResult.save;
+    n.inventory = storyResult.inventory;
+    if (storyResult.completed) {
+      n = grantExp(n, storyResult.completed.rewardExp, at);
+      n.yang = addYangReward(n.yang, storyResult.completed.rewardYang);
+      n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `📖 Ukończono zadanie „${storyResult.completed.title}”: +${storyResult.completed.rewardExp} EXP i +${storyResult.completed.rewardYang} Yang.`, kind: 'reward' as const }].slice(-30);
+    }
+    const sideQuestResult = recordSideQuestKill(n.sideQuests, bossMobId);
+    n.sideQuests = sideQuestResult.save;
+    if (sideQuestResult.completed) {
+      n = grantExp(n, sideQuestResult.completed.rewardExp, at);
+      n.yang = addYangReward(n.yang, sideQuestResult.completed.rewardYang);
+      n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `📜 Ukończono zadanie poboczne „${sideQuestResult.completed.title}”: +${sideQuestResult.completed.rewardExp} EXP i +${sideQuestResult.completed.rewardYang} Yang.`, kind: 'reward' as const }].slice(-30);
+    }
+    const achievementResult = evaluateAchievements(n);
+    n.achievements = achievementResult.save;
+    for (const achievement of achievementResult.unlocked) {
+      n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🏆 Odblokowano osiągnięcie „${achievement.title}”. Odbierz nagrodę w dzienniku dokonań.`, kind: 'info' as const }].slice(-30);
+    }
   };
   const seconds = Number.isFinite(elapsedSeconds)
     ? Math.max(0, Math.min(IDLE_BALANCE.offlineCapSeconds, Math.floor(elapsedSeconds)))
