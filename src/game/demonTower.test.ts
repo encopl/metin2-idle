@@ -132,6 +132,30 @@ describe('Wieża Demonów', () => {
   });
 
 
+  it('nie akceptuje podrobionych ani uszkodzonych przedmiotów kluczowych Wieży', () => {
+    const forgedMap = {
+      id: 'fake-map', name: 'Mapa Wieży Zin-Sa-Gui', quantity: 1,
+      source: 'game-balance' as const, vnum: DEMON_TOWER_ZIN_SA_GUI_MAP_VNUM
+    };
+    const forgedKey = {
+      id: 'fake-key', name: 'Klucz Zin-Bong-In', quantity: 1,
+      source: 'wiki' as const, vnum: DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM
+    };
+    const malformedSeal = {
+      id: 'broken-seal', name: 'Kamień Otwarcia', quantity: Number.NaN,
+      source: 'server-proto' as const, vnum: DEMON_TOWER_OPENING_STONE_VNUM
+    };
+    expect(demonTowerItemQuantity(player({ inventory: [forgedMap] }), DEMON_TOWER_ZIN_SA_GUI_MAP_VNUM)).toBe(0);
+    expect(demonTowerItemQuantity(player({ inventory: [forgedKey] }), DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM)).toBe(0);
+    expect(demonTowerItemQuantity(player({ inventory: [malformedSeal] }), DEMON_TOWER_OPENING_STONE_VNUM)).toBe(0);
+    const blocked = player({
+      level: 75,
+      demonTower: { status: 'active', stageIndex: 7, stageProgress: 0, startedAt: 1000, upgradeUsed: false, blacksmith: 'armorer', completedRuns: 0 },
+      inventory: [forgedMap]
+    });
+    expect(simulateDemonTowerFight(blocked, mobs, 2000, () => 0.1, 120)).toBeNull();
+  });
+
   it('wymaga Mapy Zin-Sa-Gui, wydaje Klucz Zin-Bong-In i zużywa go przy wejściu do Rozpruwacza', () => {
     let c = player({ level: 75, attack: 500, defense: 5000 });
     const blocked = player({ level: 75, attack: 500, defense: 5000, demonTower: { status: 'active', stageIndex: 7, stageProgress: 0, startedAt: 1000, upgradeUsed: false, blacksmith: 'armorer', completedRuns: 0 } });
