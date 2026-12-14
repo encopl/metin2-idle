@@ -171,6 +171,19 @@ describe('Wieża Demonów', () => {
     expect(openDemonTowerReaperChest(c, chest.id, protos, 1)).toBeNull();
   });
 
+
+  it('zachowuje poziom ulepszenia nagrody zapisany w jej źródłowej nazwie', () => {
+    const chest = { id: 'refined-chest', name: DEMON_TOWER_REAPER_CHEST_NAME, quantity: 1, source: 'server-proto' as const, vnum: DEMON_TOWER_REAPER_CHEST_VNUM };
+    const protos = DEMON_TOWER_REAPER_CHEST_REWARDS.map(row => ({
+      id: row.vnum, name: row.vnum === 152 ? 'Miecz Szponu Ducha+2' : 'Nagroda ' + row.vnum,
+      type: 'ITEM_WEAPON', subtype: 'WEAPON_SWORD', refine: null, refineSet: null
+    }));
+    const targetIndex = DEMON_TOWER_REAPER_CHEST_REWARDS.findIndex(row => row.vnum === 152);
+    const before = DEMON_TOWER_REAPER_CHEST_REWARDS.slice(0, targetIndex).reduce((sum, row) => sum + row.weight, 0);
+    const total = DEMON_TOWER_REAPER_CHEST_REWARDS.reduce((sum, row) => sum + row.weight, 0);
+    const opened = openDemonTowerReaperChest(player({ inventory: [chest] }), chest.id, protos, (before + 0.001) / total);
+    expect(opened?.reward).toMatchObject({ vnum: 152, name: 'Miecz Szponu Ducha+2', refineLevel: 2 });
+  });
   it('odrzuca skrzynkę o zmienionej tożsamości i nie otwiera jej bez dostępnych prototypów', () => {
     const chest = { id: 'reaper-chest', name: DEMON_TOWER_REAPER_CHEST_NAME, quantity: 1, source: 'server-proto' as const, vnum: DEMON_TOWER_REAPER_CHEST_VNUM };
     const c = player({ inventory: [chest] });
