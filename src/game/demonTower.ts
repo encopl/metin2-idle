@@ -164,7 +164,7 @@ export function attemptDemonTowerUpgrade(
   roll: number
 ): { character: CharacterSave; success: boolean; message: string } | null {
   const state = character.demonTower ?? emptyDemonTowerSave();
-  if (state.status !== 'active' || !state.blacksmith || state.upgradeUsed ||
+  if (state.status !== 'active' || state.stageIndex !== 6 || !state.blacksmith || state.upgradeUsed ||
       !Number.isFinite(roll) || roll < 1 || roll > 100 || !hasUniqueTowerInventoryIds(character.inventory)) return null;
   const entry = character.inventory.find(item => item.id === entryId && item.quantity === 1 && item.vnum);
   if (!entry?.vnum) return null;
