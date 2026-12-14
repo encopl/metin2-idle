@@ -22,6 +22,7 @@ Repozytorium: https://github.com/encopl/metin2-idle
 - Bonusy Onyksu `BLOCK` i `DODGE` są uwzględnione w obronie przed atakami wręcz/dystansowymi; są testy dla mobów i bossów.
 - Naprawiono stosowanie enchantów krytyka/przebicia przez zwykłe potwory niezależnie od typu ataku.
 - Dane bossów i ich drop są łączone po dokładnym VNUM; regeneracja i enchanty pochodzą z prototypu.
+- Flagi AI bossów są przenoszone z `mob_proto`; cele `COWARD` (uciekające) nie mogą być farmione jako stacjonarne walki solo, a starsze aktywne walki z nimi są zamykane bez nagrody. Boss z atakiem 0 nie zadaje sztucznego minimalnego obrażenia.
 
 ### Odzyskiwanie i zapisy
 - Import zapisów: `normalizeCharacter` zachowuje teraz postęp sagi, decyzje fabularne, zadania poboczne, kampanię, aktywne/ukończone kontrakty polowania oraz stany osiągnięć; stare lub niekompletne zapisy otrzymują bezpieczne wartości domyślne. Dodano testy regresji i ograniczenia danych wejściowych.
