@@ -3,7 +3,7 @@ import type { CharacterSave } from './database/db';
 import { updateCharacter } from './database/save';
 import {
   attemptDemonTowerUpgrade, completeDemonTowerStage, currentDemonTowerStage,
-  DEMON_TOWER_BLACKSMITHS, DEMON_TOWER_ENTRY_LEVEL, DEMON_TOWER_FLOOR_SEVEN_LEVEL,
+  DEMON_TOWER_BLACKSMITHS, DEMON_TOWER_ENTRY_LEVEL, DEMON_TOWER_POST_BLACKSMITH_LEVEL,
   DEMON_TOWER_REAPER_CHEST_NAME, demonTowerSmithForItem, demonTowerUpgradeChance,
   demonTowerUpgradeYangCost, emptyDemonTowerSave, startDemonTower,
   type DemonTowerItem, type DemonTowerMob
@@ -128,7 +128,7 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
         </div>
         <button className="primary-button" disabled={Boolean(stage.requiresLevel && character.level < stage.requiresLevel) || !targetMob} onClick={() => void clearStage()}>{stage.bossId ? 'Pokonaj bossa' : targetMob?.type === 'STONE' ? 'Zniszcz Metin' : 'Pokonaj demona'}</button>
       </div>
-      {stage.requiresLevel && character.level < stage.requiresLevel && <div className="notice">To piętro wymaga poziomu {DEMON_TOWER_FLOOR_SEVEN_LEVEL}. Twój postęp jest zachowany.</div>}
+      {stage.requiresLevel && character.level < stage.requiresLevel && <div className="notice">To piętro wymaga poziomu {DEMON_TOWER_POST_BLACKSMITH_LEVEL}. Twój postęp jest zachowany.</div>}
       {smith && state.stageIndex === 6 && <div className="notice">
         <div className="section-kicker">KOWAL WIEŻY DEMONÓW</div>
         <h3>{smith.icon} {smith.name}</h3>
