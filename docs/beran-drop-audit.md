@@ -67,7 +67,7 @@ Grupa limit nie losuje się poniżej 90 poziomu. Od poziomu 90 każdy jej wpis w
 
 ## Uwaga ekonomiczna: Marmur Błogosławieństwa
 
-W lokalnym `item_proto` dla VNUM 70024 (`Marmur Błogosławieństwa`) zapisano `shopSell: 30000000` i `shopBuy: 50000`. To odstająca para pól, która wymaga potwierdzenia semantyki względem źródłowego prototypu, zanim powstanie mechanika sprzedaży u NPC. W tym audycie nie interpretuję tych pól jako faktycznej ceny sprzedaży gracza i nie zmieniam danych źródłowych.
+W lokalnym `item_proto` wykryto cztery rekordy z bardzo dużą różnicą pól `shopSell` i `shopBuy`: Marmur Błogosławieństwa VNUM 39004 i 70024 (`shopSell: 30000000`, `shopBuy: 50000`) oraz Magiczna Ruda Miedzi VNUM 39005 i 70035 (`shopSell: 25000000`, `shopBuy: 50000`). Wymaga to potwierdzenia semantyki obu pól względem źródłowego prototypu, zanim powstanie mechanika sprzedaży u NPC. Nie interpretuję tych pól jako faktycznej ceny sprzedaży gracza i nie zmieniam danych źródłowych.
 
 ## Wnioski i dalsze kroki
 
