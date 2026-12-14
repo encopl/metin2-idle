@@ -187,7 +187,7 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
         {missingReaperLoot.length > 0 && <div className="notice">
           <strong>Brakujące prototypy: {missingReaperLoot.length}</strong>
           <small className="muted">Te pozycje występują w źródłowej tabeli szkatułki, ale nie mają jeszcze zgodnego rekordu w lokalnym item_proto. Nie mogą zostać wylosowane.</small>
-          <div className="boss-list">{missingReaperLoot.map((row, index) => <div className="boss-row" key={row.vnum ?? row.name}><div><strong>{row.name}</strong><small>{row.vnum === null ? 'VNUM niepotwierdzony' : 'VNUM ' + row.vnum + ' · brak rekordu lokalnego'}</small></div><span>Waga {row.weight}</span></div>)}</div>
+          <div className="boss-list">{missingReaperLoot.map(row => <div className="boss-row" key={row.vnum ?? row.name}><div><strong>{row.name}</strong><small>{row.vnum === null ? 'VNUM niepotwierdzony' : 'VNUM ' + row.vnum + ' · brak rekordu lokalnego'}</small></div><span>Waga {row.weight}</span></div>)}</div>
         </div>}
       </>}
     </div>
