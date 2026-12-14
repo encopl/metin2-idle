@@ -125,11 +125,11 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
         <button className="primary-button" disabled={Boolean(stage.requiresLevel && character.level < stage.requiresLevel) || stage.mobIds.some(id => !protoMobs.some(mob => mob.id === id))} onClick={() => void clearStage()}>Rozlicz piętro</button>
       </div>
       {stage.requiresLevel && character.level < stage.requiresLevel && <div className="notice">To piętro wymaga poziomu {DEMON_TOWER_FLOOR_SEVEN_LEVEL}. Twój postęp jest zachowany.</div>}
-      {smith && <div className="notice">
+      {smith && state.stageIndex === 6 && <div className="notice">
         <div className="section-kicker">KOWAL WIEŻY DEMONÓW</div>
         <h3>{smith.icon} {smith.name}</h3>
         <p>{smith.description} Możesz wykonać jedną próbę ulepszenia w całym runie. Kowal nie wymaga ulepszaczy.</p>
-        <p className="muted tiny">Szansa jest zwiększona o 10 punktów procentowych względem autorskiej tabeli Idle. Koszt Yang również jest balansem Idle, ponieważ źródłowy refine_proto nie jest dostępny.</p>
+        <p className="muted tiny">Szansa jest zwiększona o 10 punktów procentowych względem autorskiej tabeli Idle. Koszt Yang również jest balansem Idle, ponieważ źródłowy refine_proto nie jest dostępny. Nieudana próba niszczy przedmiot i pobiera Yang; materiały ulepszające nie są wymagane.</p>
         {state.upgradeUsed ? <strong>Próba na ten run została już wykorzystana.</strong> : candidates.length ? <>
           <select value={selected?.entry.id ?? ''} onChange={event => setSelectedItemId(event.target.value)}>
             {candidates.map(row => <option key={row.entry.id} value={row.entry.id}>{row.entry.name} +{row.level} → {row.next.name} +{row.level + 1}</option>)}
