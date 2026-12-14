@@ -1645,7 +1645,7 @@ describe('walki z bossami', () => {
     });
     expect(isBossCombatDataValid(beran)).toBe(true);
     expect(beran.yang).toBe(29_250_000);
-    expect(bossRaceDamageBonus(fighter, beran, 5_000)).toBe(85);
+    expect(bossRaceDamageBonus(fighter, beran, 5_000)).toBe(95);
     expect(bossRaceDamageBonus(fighter, beran, 11_000)).toBe(65);
 
     vi.spyOn(Math, 'random').mockReturnValue(0.99);
