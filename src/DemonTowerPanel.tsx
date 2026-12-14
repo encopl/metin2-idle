@@ -111,8 +111,6 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
   ), [protoItems]);
   const reaperVictories = character.bossVictories?.['1093'] ?? 0;
   const reaperSourceWeight = DEMON_TOWER_REAPER_CHEST_REWARDS.reduce((sum, row) => sum + row.weight, 0);
-  const reaperAvailableWeight = reaperLoot.reduce((sum, row) => sum + row.weight, 0);
-  const reaperMissingWeight = Math.max(0, reaperSourceWeight - reaperAvailableWeight);
   const completedRuns = state.completedRuns ?? 0;
   const reaperLoot = useMemo(() => {
     const available = DEMON_TOWER_REAPER_CHEST_REWARDS.flatMap(row => {
@@ -123,6 +121,8 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
     const total = available.reduce((sum, row) => sum + row.weight, 0);
     return available.map(row => ({ ...row, chance: total > 0 ? row.weight / total * 100 : 0 }));
   }, [protoItems]);
+  const reaperAvailableWeight = reaperLoot.reduce((sum, row) => sum + row.weight, 0);
+  const reaperMissingWeight = Math.max(0, reaperSourceWeight - reaperAvailableWeight);
 
   return <section className="panel">
     <div className="section-kicker">DUNGEON · PARTER + 8 PIĘTER · SOLO IDLE</div>
