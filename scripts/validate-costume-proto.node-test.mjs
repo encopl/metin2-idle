@@ -5,6 +5,9 @@ import test from 'node:test';
 const proto = JSON.parse(readFileSync(new URL('../public/data/proto_items.json', import.meta.url), 'utf8'));
 const records = Array.isArray(proto) ? proto : proto.records;
 const costumes = records.filter(item => item.type === 'ITEM_COSTUME');
+const rules = readFileSync(new URL('../src/game/itemRules.ts', import.meta.url), 'utf8');
+const database = readFileSync(new URL('../src/database/db.ts', import.meta.url), 'utf8');
+const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
 
 test('katalog kostiumów zachowuje rozdział stroju i fryzury oraz źródłowe APPLY', () => {
   assert.equal(costumes.length, 654, 'zmieniła się liczba ITEM_COSTUME — sprawdź źródło przed aktualizacją testu');
@@ -24,4 +27,19 @@ test('katalog kostiumów zachowuje rozdział stroju i fryzury oraz źródłowe A
 
 test('dump nie deklaruje osobnego podtypu nakładki na broń', () => {
   assert.ok(costumes.every(item => item.subtype === 'COSTUME_BODY' || item.subtype === 'COSTUME_HAIR'));
+});
+
+test('sloty kosmetyczne są obecne w modelu zapisu, regułach i interfejsie', () => {
+  assert.match(database, /'costumeBody'\s*\|\s*'costumeHair'/);
+  assert.match(rules, /COSTUME_BODY'\)\s*return 'costumeBody'/);
+  assert.match(rules, /COSTUME_HAIR'\)\s*return 'costumeHair'/);
+  assert.match(app, /id: 'costumeBody', label: 'Kostium'/);
+  assert.match(app, /id: 'costumeHair', label: 'Fryzura'/);
+  assert.match(app, /const old = current\.equipment\?\.\[slot\]/);
+  assert.match(app, /equipment: \{ \.\.\.\(current\.equipment \?\? \{\}\), \[slot\]:/);
+});
+
+test('kostiumy z ograniczeniem czasu są blokowane, dopóki brak obsługi wygasania', () => {
+  assert.match(rules, /limit\.type === 'REAL_TIME' \|\| limit\.type === 'REAL_TIME_FIRST_USE'/);
+  assert.match(app, /hasUnsupportedTimedEquipmentDuration\(proto\)/);
 });
