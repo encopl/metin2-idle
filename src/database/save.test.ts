@@ -106,6 +106,20 @@ describe('import zapisu – poziomy ulepszenia', () => {
     expect(legacy.equipment?.costumeHair).toBeUndefined();
   });
 
+  it('zachowuje odblokowaną nakładkę na broń i odrzuca nieznane lub zablokowane identyfikatory', () => {
+    const equipped = normalizeCharacter(validSave({ level: 90, weaponSkinId: 'obsidian-king' }));
+    expect(equipped.weaponSkinId).toBe('obsidian-king');
+
+    const locked = normalizeCharacter(validSave({ level: 89, weaponSkinId: 'obsidian-king' }));
+    expect(locked.weaponSkinId).toBeNull();
+
+    const unknown = normalizeCharacter(validSave({ level: 99, weaponSkinId: 'not-a-real-skin' }));
+    expect(unknown.weaponSkinId).toBeNull();
+
+    const legacy = normalizeCharacter(validSave());
+    expect(legacy.weaponSkinId).toBeNull();
+  });
+
   it('zachowuje refineLevel przedmiotów w plecaku i wyposażeniu', () => {
     const character = normalizeCharacter(validSave());
     expect(character.inventory).toEqual([
