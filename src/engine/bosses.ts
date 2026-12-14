@@ -191,7 +191,18 @@ export function soloBossIncomingDamage(bossAttack: number, playerDefense: number
 export function bossCooldownLeft(c: CharacterSave, bossId: string, now = Date.now()) {
   return Math.max(0, (c.bossCooldowns?.[bossId] ?? 0) - now);
 }
+/** Rejects placeholder and map-coordinate labels accidentally imported as boss names. */
+export function isBossNameUsable(name: string | null | undefined): boolean {
+  if (typeof name !== 'string' || !name.trim()) return false;
+  const normalized = name.trim();
+  if (/^no.?name$/i.test(normalized)) return false;
+  if (/^\\?+(?:\\s+\\?+)*$/.test(normalized)) return false;
+  if (/^[.·]\\s*\\d+(?:\\s+\\d+)+$/.test(normalized)) return false;
+  return true;
+}
+
 export function isBossCombatDataValid(boss: BossRecord): boss is BossRecord & { hp: number; attack_min: number; attack_max: number; defense: number; exp: number; yang: number } {
+  if (!isBossNameUsable(boss.name)) return false;
   const values: (number | null)[] = [boss.hp, boss.attack_min, boss.attack_max, boss.defense, boss.exp, boss.yang];
   if (values.some(value => value === null || typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0)) return false;
   return boss.hp! > 0 && boss.attack_max! >= boss.attack_min!;
