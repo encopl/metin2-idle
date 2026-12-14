@@ -4,7 +4,7 @@ import { updateCharacter } from './database/save';
 import {
   attemptDemonTowerUpgrade, currentDemonTowerStage,
   DEMON_TOWER_BLACKSMITHS, DEMON_TOWER_ENTRY_LEVEL, DEMON_TOWER_POST_BLACKSMITH_LEVEL,
-  DEMON_TOWER_REAPER_CHEST_NAME, DEMON_TOWER_OPENING_STONE_VNUM, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM,
+  DEMON_TOWER_REAPER_CHEST_NAME, DEMON_TOWER_REAPER_CHEST_REWARDS, DEMON_TOWER_OPENING_STONE_VNUM, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM,
   DEMON_TOWER_ZIN_SA_GUI_MAP_VNUM,
   demonTowerItemQuantity, demonTowerSmithForItem, demonTowerUpgradeChance,
   demonTowerUpgradeYangCost, emptyDemonTowerSave, simulateDemonTowerFight, startDemonTower,
@@ -23,6 +23,7 @@ const number = (value: number) => Math.floor(value).toLocaleString('pl-PL');
 
 export default function DemonTowerPanel({ character, protoMobs, protoItems, onSaved, onMessage }: Props) {
   const [selectedItemId, setSelectedItemId] = useState('');
+  const [showReaperLoot, setShowReaperLoot] = useState(false);
   const state = character.demonTower ?? emptyDemonTowerSave();
   const stage = currentDemonTowerStage(state);
   const smith = DEMON_TOWER_BLACKSMITHS.find(row => row.id === state.blacksmith) ?? null;
@@ -107,6 +108,15 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
 
   const reaperVictories = character.bossVictories?.['1093'] ?? 0;
   const completedRuns = state.completedRuns ?? 0;
+  const reaperLoot = useMemo(() => {
+    const available = DEMON_TOWER_REAPER_CHEST_REWARDS.flatMap(row => {
+      if (row.vnum === null) return [];
+      const proto = protoItems.find(item => item.id === row.vnum && item.name === row.name);
+      return proto ? [{ name: row.name, vnum: row.vnum, weight: row.weight }] : [];
+    });
+    const total = available.reduce((sum, row) => sum + row.weight, 0);
+    return available.map(row => ({ ...row, chance: total > 0 ? row.weight / total * 100 : 0 }));
+  }, [protoItems]);
 
   return <section className="panel">
     <div className="section-kicker">DUNGEON · PARTER + 8 PIĘTER · SOLO IDLE</div>
@@ -161,6 +171,15 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
       <div className="boss-row"><div><strong>Król Demonów</strong><small>VNUM 1091 · piętro 2</small></div><span>{character.bossVictories?.['1091'] ?? 0} zwycięstw</span></div>
       <div className="boss-row"><div><strong>Elit. Król Demonów</strong><small>VNUM 1092 · piętro 5</small></div><span>{character.bossVictories?.['1092'] ?? 0} zwycięstw</span></div>
       <div className="boss-row"><div><strong>Umarły Rozpruwacz</strong><small>VNUM 1093 · piętro 8 · nagroda: {DEMON_TOWER_REAPER_CHEST_NAME}</small></div><span>{reaperVictories} zwycięstw</span></div>
+    </div>
+    <div className="section-kicker spaced">SZKATUŁKA UMARŁEGO ROZPRUWACZA</div>
+    <div className="notice">
+      <div className="boss-row">
+        <div><strong>{reaperLoot.length} / {DEMON_TOWER_REAPER_CHEST_REWARDS.length} nagród dostępnych</strong><small>Lista obejmuje tylko przedmioty z potwierdzonym VNUM i zgodną nazwą w lokalnym item_proto.</small></div>
+        <button className="secondary-button" aria-expanded={showReaperLoot} onClick={() => setShowReaperLoot(value => !value)}>{showReaperLoot ? 'Ukryj zawartość' : 'Pokaż zawartość'}</button>
+      </div>
+      <small className="muted">Szanse wyświetlane poniżej są normalizowane z wag źródłowych wyłącznie dla 46 dostępnych pozycji. To zastępczy balans Idle, a nie oficjalne procenty Gameforge. Brakujące prototypy nie są losowane.</small>
+      {showReaperLoot && <div className="boss-list">{reaperLoot.map(row => <div className="boss-row" key={row.vnum}><div><strong>{row.name}</strong><small>VNUM {row.vnum}</small></div><span>{row.chance.toFixed(3).replace('.', ',')}%</span></div>)}</div>}
     </div>
     <div className="section-kicker spaced">OSIĄGNIĘCIA WIEŻY</div>
     <div className="boss-list">
