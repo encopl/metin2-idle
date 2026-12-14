@@ -59,6 +59,8 @@ export function equipmentSlotForItem(item: { type?: string; subtype?: string; we
     if (item.subtype === 'COSTUME_HAIR') return 'costumeHair';
     return null;
   }
+  // Consumables such as timed potions carry a WEAR_ flag but are not gear.
+  if (item.type === 'ITEM_USE') return null;
   const wearFlags = (item.wear ?? '').split('|').map(flag => flag.trim());
   const slotByWear: Record<string, EquipmentSlot> = {
     WEAR_WEAPON: 'weapon', WEAR_BODY: 'body', WEAR_HEAD: 'head', WEAR_SHIELD: 'shield',

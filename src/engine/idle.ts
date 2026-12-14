@@ -222,8 +222,14 @@ export function equipmentBonuses(c: CharacterSave) {
       if (apply.type === 'APPLY_PENETRATE_PCT' && Number.isFinite(apply.value)) result.penetrateChance += Math.max(0, apply.value);
       if (apply.type === 'APPLY_CRITICAL_PCT' && Number.isFinite(apply.value)) result.criticalChance += Math.max(0, apply.value);
     }
-    if (item.slot === 'weapon') result.attack += Math.max(0, Math.floor(((item.values?.[3] ?? 0) + (item.values?.[4] ?? 0)) / 2));
-    if (['body', 'head', 'shield', 'boots'].includes(item.slot)) result.defense += Math.max(0, item.values?.[1] ?? 0);
+    // values[5] is the source per-refinement bonus (0 at +0, grows up to +9).
+    // Idle adds it once, on top of the base roll / base defence.
+    const refineBonus = Math.max(0, item.values?.[5] ?? 0);
+    // Pickaxes and rods use values[3..4] for tool data, not damage.
+    if (item.slot === 'weapon' && (item.weaponType === undefined || item.weaponType.startsWith('WEAPON_'))) {
+      result.attack += Math.max(0, Math.floor(((item.values?.[3] ?? 0) + (item.values?.[4] ?? 0)) / 2)) + refineBonus;
+    }
+    if (['body', 'head', 'shield', 'boots'].includes(item.slot)) result.defense += Math.max(0, item.values?.[1] ?? 0) + refineBonus;
   }
   const baseStatus = statusBonuses(c);
   const equippedStatus = statusBonuses({ ...c, status: {
