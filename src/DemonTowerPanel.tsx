@@ -108,7 +108,7 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
     <div className="stat-grid">
       <div><small>RUNY UKOŃCZONE</small><strong>{completedRuns}</strong></div>
       <div><small>UMARŁY ROZPRUWACZ</small><strong>{reaperVictories}</strong></div>
-      <div><small>PRÓBA U KOWALA</small><strong>{state.upgradeUsed ? 'WYKORZYSTANA' : state.status === 'active' && smith ? 'DOSTĘPNA' : '—'}</strong></div>
+      <div><small>PRÓBA U KOWALA</small><strong>{state.upgradeUsed ? 'WYKORZYSTANA' : state.status === 'active' && smith && state.stageIndex === 6 ? 'DOSTĘPNA' : '—'}</strong></div>
     </div>
     {state.status === 'idle' || state.status === 'completed' ? <div className="notice">
       <strong>{state.status === 'completed' ? 'Wieża zdobyta!' : 'Przygotuj się na parter i osiem pięter.'}</strong>
