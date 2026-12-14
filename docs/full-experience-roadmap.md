@@ -114,3 +114,11 @@ Wersję można uznać za pełne, spójne doświadczenie single-player Idle RPG, 
 - [x] Trwały system osiągnięć (15 celów) z automatycznym odblokowaniem, paskami postępu, sekretami oraz jednorazowymi nagrodami EXP/Yang odbieranymi z dziennika. Nagrody są oddzielone od zwykłego EXP z walki, aby nie omijać zasad kar za różnicę poziomów. Zapis osiągnięć migruje do schematu bazy v25; osobny znacznik odebrania przedmiotów pozwala starym zapisom odebrać nowe nagrody bez ponownego wypłacania EXP i Yang. Można odbierać nagrody pojedynczo albo zbiorczo.
 
 - [x] Rozszerzono nagrody osiągnięć o prawdziwe przedmioty z katalogu proto: szkatułki, zwoje błogosławieństwa i egzorcyzmu, magiczne kamienie, kamienie kowala, marmury błogosławieństwa i perły. Osiągnięcia poziomu 30 i 75 dają wybór broni zgodnej z klasą (konkretne VNUM-y z proto); przedmioty trafiają do ekwipunku, a wybory broni wymagają osobnego odbioru.
+
+## Audyt Wieży Demonów (14.12.2026)
+
+- [x] Izolacja walki w Wieży od polowania, wypraw i postępu offline.
+- [x] Premia ulepszenia wyposażenia wpływa na statystyki.
+- [x] Kamienie milowe dla kolejnych 11 bossów.
+- [ ] Wieża możliwa do ukończenia osiągalną postacią (decyzja o balansie).
+- [ ] Test pełnego runu w przeglądarce i na iOS.

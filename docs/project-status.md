@@ -184,3 +184,31 @@ Ostatni sprawdzony commit: `05cb1692` (14.12.2026). Build and type-check: workfl
 - Rozszerzono testy, aby potwierdzić, że zwycięstwa nad jednym z tych bossów nie odblokowują trofeów drugiego.
 - Zabezpieczono wejście do symulacji walki Wieży Demonów: nieprawidłowy/ujemny czas i budżet większy niż 1800 sekund są odrzucane. Dodano testy regresyjne.
 - Poprzedni commit `20acfd5` zawiera walidację pochodzenia przedmiotów kluczowych Wieży: fałszywe VNUM-y z przedmiotów niestandardowych i uszkodzone ilości nie otwierają przejść.
+
+## Audyt Wieży Demonów i walki — 14.12.2026 (gałąź `claude/demon-tower-polish`)
+
+### Naprawione
+- **Walka w Wieży nie wpływa już na resztę gry.** Zachowywane są: cel polowania, stan walki i `lastSimulatedAt`. Symulacja używa rzeczywistego zegara (wcześniej do 30 minut w przód, co zamrażało trening, mogło wygaszać przedmioty i kończyć wyprawę przed czasem).
+- Walka w Wieży jest blokowana podczas wyprawy, polowania na bossa i przy 0 PŻ, z komunikatem.
+- **Kowal Wieży:** poziom przedmiotu jest brany z nazwy w item_proto. Wcześniej wyrzucone „+4” liczyło się jako +0 (100% szansy, 1000 Yang).
+- **Ulepszenia dają statystyki:** silnik dodaje `values[5]` z item_proto do ataku broni i obrony zbroi/hełmu/tarczy/butów (mnożnik 1× to balans Idle). Działa też dla już założonych przedmiotów.
+- Kilofy/wędki nie dają ataku (ok. 14 600 z danych narzędzia), a przedmioty `ITEM_USE` z flagą `WEAR_` nie są wyposażeniem.
+- Brak podwójnego „+N +N” w nazwach, blokada wielokrotnego kliknięcia, układ mobilny panelu, wpis w dzienniku po odblokowaniu osiągnięcia.
+
+### Dodane
+- Po dwa osiągnięcia (1 i 10 zwycięstw) dla 11 bossów: 591, 691, 791, 1191, 1901, 2091, 2191, 2206, 2598, 6091, 6191. Nagrody to balans Idle (1: poziom×100 EXP, poziom×300 Yang; 10: poziom×350 EXP, poziom×1800 Yang), razem 1 677 900 Yang i 359 550 EXP jednorazowo.
+
+### Pliki
+`src/game/demonTower.ts`, `src/DemonTowerPanel.tsx`, `src/engine/idle.ts`, `src/game/itemRules.ts`, `src/game/achievements.ts`, `src/App.tsx`, `src/style.css`, `package.json`.
+
+### Testy
+Dodane: `demonTower.fight.test.ts`, `idle.equipment-values.test.ts`, `achievements.bosses.test.ts`, `scripts/validate-equipment-values.node-test.mjs`. Lokalnie: 54/54 testów Node oraz 615/615 testów TS uruchomionych przez **zastępczy runner** (tsx + atrapy `vitest`/`dexie`). `npm ci`, Vitest, `tsc -b` i `vite build` **nie zostały uruchomione** — wymagane jest potwierdzenie w GitHub Actions.
+
+### Otwarte problemy
+- **Wieży nie da się ukończyć.** Umarły Rozpruwacz ma 522 500 PŻ i regeneruje ok. 7000 PŻ/s. W symulacji maks. sprzętu +9, Biologa i Mini Azraela (bez Smoczej Alchemii, jeden przebieg, poziomy 75/99/120/200) żadna specjalizacja go nie pokonała. Niedostępne są przez to osiągnięcia za runy i Rozpruwacza oraz szkatułka z piętra 8. Wymaga decyzji o balansie; statystyk mob_proto nie zmieniono.
+- Wieża nie zapisuje PŻ przeciwnika między próbami; śmierć postaci w walce nie kończy próby.
+- Ekonomia runu: 34 przeciwników, ok. 23 000 Yang i 285 000 EXP (EXP nie jest przyznawany przy różnicy 16+ poziomów); osiągnięcia Wieży to jednorazowo 4 295 000 Yang.
+- Do sprawdzenia: czy inne ścieżki ulepszania (zwoje, receptury) także powinny czytać poziom z nazwy.
+
+### Kolejne zadanie
+Decyzja o grywalności Wieży, potem audyt umiejętności i kosztów PE.

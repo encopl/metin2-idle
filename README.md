@@ -10,6 +10,8 @@ Projekt jest rozwijanym prototypem PWA przeznaczonym do instalacji na iOS przez 
 
 Dane źródłowe TMP4 2023 są oddzielone od danych importowanych z polskiej Wiki. Nie należy traktować ich jako oficjalnej, aktualnej bazy Gameforge PL. Brakujące dane pozostają jawnie nieuzupełnione.
 
+Znane ograniczenie: Wieży Demonów nie da się obecnie ukończyć (finałowy boss regeneruje PŻ szybciej, niż zadaje się obrażenia). Szczegóły w `docs/project-status.md`.
+
 ## Technologie
 - React + TypeScript + Vite
 - Dexie / IndexedDB dla lokalnych zapisów
