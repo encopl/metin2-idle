@@ -56,9 +56,8 @@ export const DEMON_TOWER_STAGES: readonly DemonTowerStage[] = [
   { floor: 4, id: 'devil-metin', title: 'Metin Diabła i Metiny Upadku', description: 'Zniszcz Metin Diabła, a następnie znajdź właściwy Metin Upadku spośród siedmiu.', mobIds: [8016, 8017] },
   { floor: 5, id: 'ancient-seals', title: 'Starożytne pieczęcie', description: 'Zdobądź pięć Kamieni Otwarcia i odblokuj wszystkie pieczęcie.', mobIds: [1062, 1062, 1062, 1062, 1062] },
   { floor: 6, id: 'elite-demon-king', title: 'Elit. Król Demonów', description: 'Pokonaj Elitarnego Króla Demonów. Po zwycięstwie pojawi się jeden losowy kowal Wieży.', mobIds: [1092], bossId: '1092' },
-  { floor: 7, id: 'death-metins', title: 'Metiny Śmierci i Morderstwa', description: 'Zniszcz cztery Metiny Śmierci, a potem Metin Morderstwa.', mobIds: [8018, 8018, 8018, 8018, 8019], requiresLevel: DEMON_TOWER_FLOOR_SEVEN_LEVEL },
-  { floor: 8, id: 'zin-bong-in-key', title: 'Klucz Zin-Bong-In', description: 'Zdobądź właściwy Klucz Zin-Bong-In od Nieśmiałego Ducha i otwórz przejście.', mobIds: [1040] },
-  { floor: 9, id: 'grim-reaper', title: 'Umarły Rozpruwacz', description: 'Pokonaj finałowego bossa Wieży Demonów i zdobądź jego szkatułkę.', mobIds: [1093], bossId: '1093' }
+  { floor: 7, id: 'death-metins', title: 'Metiny Śmierci, Morderstwa i Klucz Zin-Bong-In', description: 'Zniszcz cztery Metiny Śmierci i Metin Morderstwa, a następnie zdobądź właściwy Klucz Zin-Bong-In od Nieśmiałego Ducha.', mobIds: [8018, 8018, 8018, 8018, 8019, 1040], requiresLevel: DEMON_TOWER_FLOOR_SEVEN_LEVEL },
+  { floor: 8, id: 'grim-reaper', title: 'Umarły Rozpruwacz', description: 'Pokonaj finałowego bossa Wieży Demonów i zdobądź jego szkatułkę.', mobIds: [1093], bossId: '1093' }
 ] as const;
 
 export const DEMON_TOWER_BLACKSMITHS: readonly { id: DemonTowerBlacksmith; name: string; icon: string; description: string; wears: string[] }[] = [
