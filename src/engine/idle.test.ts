@@ -2525,11 +2525,13 @@ describe('walki z bossami', () => {
         weapon: { vnum: 10, name: 'Miecz', slot: 'weapon', applies: [{ type: 'APPLY_ATT_GRADE_BONUS', value: 7 }], values: [0, 0, 0, 0, 0] }
       }
     });
-    const started = startBossFight(geared, { ...boss, hp: 26 }, 1000);
-    const result = simulateBossFight(started, { ...boss, hp: 26 }, 2, 3000);
+    const Beran = { ...boss, id: '2493', name: 'Beran-Setaou', hp: 26 };
+    const started = startBossFight(geared, Beran, 1000);
+    const result = simulateBossFight(started, Beran, 2, 3000);
     expect(result.activeBossFight).toBeNull();
     expect(result.kills).toBe(1);
-    expect(result.bossVictories).toEqual({ 'test-boss': 1 });
+    expect(result.bossVictories).toEqual({ '2493': 1 });
+    expect(result.achievements?.unlockedIds).toContain('beran-slayer');
   });
 });
 
