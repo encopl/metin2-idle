@@ -160,9 +160,10 @@ describe('Wieża Demonów', () => {
 
   it('nie dubluje gwarantowanej szkatułki z dropu Rozpruwacza nagrodą awaryjną Wieży', () => {
     let c = player({ level: 75 });
-    c.demonTower = { ...emptyDemonTowerSave(), status: 'active', stageIndex: DEMON_TOWER_STAGES.length - 1, stageProgress: 0 };
+    c.demonTower = { ...emptyDemonTowerSave(), status: 'active', stageIndex: 8, stageProgress: 0 };
     const existing = { id: 'existing-chest', name: DEMON_TOWER_REAPER_CHEST_NAME, quantity: 1, source: 'server-proto' as const, vnum: DEMON_TOWER_REAPER_CHEST_VNUM };
-    c.inventory = [existing];
+    const key = { id: 'tower-key', name: 'Klucz Zin-Bong-In', quantity: 1, source: 'server-proto' as const, vnum: DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM };
+    c.inventory = [existing, key];
     const completed = completeDemonTowerStage(c, mobs, 5000, () => 0.1, true, true);
     expect(completed).not.toBeNull();
     expect(demonTowerItemQuantity(completed!.character, DEMON_TOWER_REAPER_CHEST_VNUM)).toBe(1);
