@@ -19,7 +19,14 @@ export const WEAPON_SKINS: readonly WeaponSkinDefinition[] = [
   { id: 'obsidian-king', name: 'Obsydianowy Król', description: 'Ciemna, królewska oprawa dla wyposażenia endgame.', icon: '👑', unlockLevel: 90, unlockAchievementId: 'five-thousand-blades' },
   { id: 'beran-wrath', name: 'Gniew Berana', description: 'Kosmetyczna pamiątka pierwszego zwycięstwa nad Beran-Setaou.', icon: '🐉', unlockLevel: 0, unlockAchievementId: 'beran-slayer' },
   { id: 'beran-emperor', name: 'Władca Sanktuarium', description: 'Rzadki wygląd za dziesięć zwycięstw nad Beran-Setaou.', icon: '🐲', unlockLevel: 0, unlockAchievementId: 'beran-legend' },
-  { id: 'beran-eclipse', name: 'Zaćmienie Smoka', description: 'Wyjątkowa nakładka za 25 zwycięstw nad Beran-Setaou.', icon: '🌑', unlockLevel: 0, unlockAchievementId: 'beran-conqueror' }
+  { id: 'beran-eclipse', name: 'Zaćmienie Smoka', description: 'Wyjątkowa nakładka za 25 zwycięstw nad Beran-Setaou.', icon: '🌑', unlockLevel: 0, unlockAchievementId: 'beran-conqueror' },
+  { id: 'orc-warlord', name: 'Topór Władcy Orków', description: 'Surowa, zielona aura zdobyta za dziesięć zwycięstw nad Odrodzonym Wodzem Orków.', icon: '🪓', unlockLevel: 0, unlockAchievementId: 'orc-king-legend' },
+  { id: 'blue-death-frost', name: 'Lodowy Kosiarz', description: 'Chłodna poświata za dziesięć zwycięstw nad Niebieską Śmiercią.', icon: '❄️', unlockLevel: 0, unlockAchievementId: 'blue-death-legend' },
+  { id: 'witchfrost', name: 'Szron Wiedźmy', description: 'Mroźna nakładka za dziesięć zwycięstw nad Silną Lodową Wiedźmą.', icon: '🧊', unlockLevel: 0, unlockAchievementId: 'ice-witch-legend' },
+  { id: 'spider-empress', name: 'Pajęcza Cesarzowa', description: 'Ciemna, pajęcza oprawa za dziesięć zwycięstw nad Baronówną Pająków.', icon: '🕷️', unlockLevel: 0, unlockAchievementId: 'spider-baroness-legend' },
+  { id: 'spider-venom', name: 'Jad Króla', description: 'Zielony blask za dziesięć zwycięstw nad Królem Pająków.', icon: '🦂', unlockLevel: 0, unlockAchievementId: 'spider-king-legend' },
+  { id: 'dragon-ember', name: 'Żar Czerwonego Smoka', description: 'Płonąca nakładka za dziesięć zwycięstw nad Czerwonym Smokiem.', icon: '🐲', unlockLevel: 0, unlockAchievementId: 'red-dragon-legend' },
+  { id: 'ancient-roots', name: 'Korzenie Pradawnych', description: 'Leśna aura za dziesięć zwycięstw nad Olbrzymim Duchem Drzewa.', icon: '🌳', unlockLevel: 0, unlockAchievementId: 'tree-spirit-legend' }
 ] as const;
 
 const WEAPON_SKINS_BY_ID = new Map(WEAPON_SKINS.map(skin => [skin.id, skin]));
