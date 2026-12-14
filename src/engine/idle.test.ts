@@ -1341,10 +1341,10 @@ describe('walki z bossami', () => {
   it('przenosi regenCycle i regenPercent z dokładnego VNUM mob_proto do rekordu bossa', () => {
     const sourceBoss = { ...boss, id: '591' };
     const [enriched] = enrichBossesWithProto([sourceBoss], [{
-      id: 591, battleType: 'MELEE', resistances: {}, enchant: null,
+      id: 591, type: 'MONSTER', battleType: 'MELEE', resistances: {}, enchant: null,
       regenCycle: 29, regenPercent: 32
     }]);
-    expect(enriched).toMatchObject({ regenCycle: 29, regenPercent: 32, battleType: 'MELEE' });
+    expect(enriched).toMatchObject({ mobType: 'MONSTER', regenCycle: 29, regenPercent: 32, battleType: 'MELEE' });
   });
 
   it('wstrzymuje regenerację bossa, gdy działa trucizna', () => {
