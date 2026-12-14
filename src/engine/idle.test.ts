@@ -2183,6 +2183,22 @@ describe('walki z bossami', () => {
     });
   });
 
+  it('zwycięstwo nad bossem aktualizuje kampanię, zadanie fabularne i poboczne dla jego VNUM', () => {
+    const targetBoss = { ...boss, id: '691', name: 'Wódz Orków', level: 50, hp: 1, exp: 10, yang: 5 };
+    const fighter = character({
+      level: 50,
+      storyQuests: { activeQuestId: 'chronicles-29', progress: 49, completedIds: [] },
+      sideQuests: { activeQuestId: 'side-09', progress: 0, completedIds: [] }
+    });
+    const started = startBossFight(fighter, targetBoss, 1000);
+    const result = simulateBossFight(started, targetBoss, 2, 3000);
+    expect(result.activeBossFight).toBeNull();
+    expect(result.storyQuests).toMatchObject({ activeQuestId: null, progress: 0, completedIds: ['chronicles-29'] });
+    expect(result.sideQuests).toMatchObject({ activeQuestId: null, progress: 0, completedIds: ['side-09'] });
+    expect(result.battleLog.some(event => event.text.includes('Ukończono zadanie „Serce za zasłoną”'))).toBe(true);
+    expect(result.battleLog.some(event => event.text.includes('Ukończono zadanie poboczne „Imię wyryte w lodzie”'))).toBe(true);
+  });
+
   it('kończy walkę po zwycięstwie, przyznaje nagrody i uruchamia cooldown', () => {
     const started = startBossFight(character(), boss, 1000);
     expect(started.activeBossFight?.bossId).toBe(boss.id);
