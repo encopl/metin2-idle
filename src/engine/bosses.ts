@@ -23,7 +23,7 @@ export interface BossDropTableRow {
 
 export function enrichBossesWithProto<T extends BossRecord>(
   bosses: T[],
-  mobs: (Omit<Pick<MobCombatTarget, 'id' | 'battleType' | 'resistances' | 'enchant' | 'regenCycle' | 'regenPercent'>, 'regenCycle' | 'regenPercent'> & { type?: string; regenCycle?: number | null; regenPercent?: number | null })[]
+  mobs: (Omit<Pick<MobCombatTarget, 'id' | 'battleType' | 'resistances' | 'enchant' | 'regenCycle' | 'regenPercent'>, 'regenCycle' | 'regenPercent'> & { type?: string; aiFlags?: string | null; regenCycle?: number | null; regenPercent?: number | null })[]
 ): T[] {
   const byId = new Map(mobs.map(mob => [mob.id, mob]));
   return bosses.map(boss => {
@@ -35,8 +35,8 @@ export function enrichBossesWithProto<T extends BossRecord>(
       Object.entries(resistances).every(([key, value]) => current[key] === value);
     const enchant = mob.enchant ?? null;
     const sameEnchant = JSON.stringify(boss.enchant ?? null) === JSON.stringify(enchant);
-    if (boss.mobType === mob.type && boss.battleType === mob.battleType && boss.regenCycle === mob.regenCycle && boss.regenPercent === mob.regenPercent && sameResistances && sameEnchant) return boss;
-    return { ...boss, mobType: mob.type, battleType: mob.battleType, regenCycle: mob.regenCycle, regenPercent: mob.regenPercent, resistances, enchant };
+    if (boss.mobType === mob.type && boss.aiFlags === mob.aiFlags && boss.battleType === mob.battleType && boss.regenCycle === mob.regenCycle && boss.regenPercent === mob.regenPercent && sameResistances && sameEnchant) return boss;
+    return { ...boss, mobType: mob.type, aiFlags: mob.aiFlags, battleType: mob.battleType, regenCycle: mob.regenCycle, regenPercent: mob.regenPercent, resistances, enchant };
   });
 }
 
@@ -187,6 +187,7 @@ export function soloBossDamage(playerAttack: number, bossDefense: number, bossHp
 }
 
 export function soloBossIncomingDamage(bossAttack: number, playerDefense: number, effectiveMaxHp: number, penetrationBonus = 0, criticalMultiplier = 1): number {
+  if (!Number.isFinite(bossAttack) || bossAttack <= 0) return 0;
   const netAttack = Math.max(0, bossAttack - playerDefense);
   const hpBasedCap = Math.max(1, Math.ceil(Math.max(1, effectiveMaxHp) * BOSS_MAX_HIT_HP_RATIO));
   const rawDamage = (Math.max(1, Math.ceil(netAttack * 0.25)) + Math.max(0, penetrationBonus)) * Math.max(1, criticalMultiplier);
@@ -208,6 +209,8 @@ export function isBossNameUsable(name: string | null | undefined): boolean {
 export function isBossCombatDataValid(boss: BossRecord): boss is BossRecord & { hp: number; attack_min: number; attack_max: number; defense: number; exp: number; yang: number } {
   if (!isBossNameUsable(boss.name)) return false;
   if (boss.mobType !== 'MONSTER' && boss.mobType !== 'STONE') return false;
+  // COWARD targets flee instead of remaining in a stationary solo boss encounter.
+  if ((boss.aiFlags ?? '').split(',').some(flag => flag.trim().toUpperCase() === 'COWARD')) return false;
   const values: (number | null)[] = [boss.hp, boss.attack_min, boss.attack_max, boss.defense, boss.exp, boss.yang];
   if (values.some(value => value === null || typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0)) return false;
   return boss.hp! > 0 && boss.attack_max! >= boss.attack_min!;
