@@ -35,7 +35,7 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
   }), [character.inventory, protoItems, state.blacksmith]);
   const selected = candidates.find(row => row.entry.id === selectedItemId) ?? candidates[0];
   const targetMob = stage ? protoMobs.find(mob => mob.id === stage.mobIds[state.stageProgress]) : undefined;
-  const towerProgress = stage ? (state.stageIndex + state.stageProgress / stage.mobIds.length) / 9 * 100 : 100;
+  const towerProgress = stage ? (state.stageIndex + state.stageProgress / stage.mobIds.length) / 8 * 100 : 100;
 
   async function mutate(mutator: (current: CharacterSave) => CharacterSave, message: string) {
     const next = await updateCharacter(mutator);
@@ -103,7 +103,7 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
   const completedRuns = state.completedRuns ?? 0;
 
   return <section className="panel">
-    <div className="section-kicker">DUNGEON · 9 PIĘTER · SOLO IDLE</div>
+    <div className="section-kicker">DUNGEON · 8 PIĘTER · SOLO IDLE</div>
     <div className="panel-heading"><div><h2>Wieża Demonów</h2><p className="muted">Wejście od poziomu {DEMON_TOWER_ENTRY_LEVEL}. Piętra, demony, metiny, trzech bossów i losowy kowal DT.</p></div><span className="status-pill">{completedRuns} ukończonych</span></div>
     <div className="stat-grid">
       <div><small>RUNY UKOŃCZONE</small><strong>{completedRuns}</strong></div>
@@ -119,7 +119,7 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
       {character.level < DEMON_TOWER_ENTRY_LEVEL && <small className="muted">Wymagany poziom 40. Twój poziom: {character.level}.</small>}
     </div> : null}
     {state.status === 'active' && stage ? <>
-      <div className="section-kicker spaced">POSTĘP WYPRAWY · PIĘTRO {stage.floor} / 9</div>
+      <div className="section-kicker spaced">POSTĘP WYPRAWY · PIĘTRO {stage.floor} / 8</div>
       <div className="mini-track"><i style={{ width: `${Math.min(100, towerProgress)}%` }} /></div>
       <div className="boss-row">
         <div><strong>{stage.title}</strong><small>{stage.description}</small>
