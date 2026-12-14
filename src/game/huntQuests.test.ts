@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { abandonHuntContract, acceptHuntContract, buildHuntContracts, emptyHuntQuestSave, recordHuntQuestKill } from './huntQuests';
-const mob = { id: 101, name: 'Dziki Pies', rank: 'PAWN', level: 1, hp: 126, damageMin: 20, damageMax: 24, defense: 4, exp: 15, goldMin: 18, goldMax: 27 };
+const mob = { id: 101, name: 'Dziki Pies', rank: 'PAWN', type: 'MONSTER', level: 1, hp: 126, damageMin: 20, damageMax: 24, defense: 4, exp: 15, goldMin: 18, goldMax: 27 };
 describe('active hunting contracts', () => {
   it('builds level-appropriate contracts with deterministic IDs and balanced rewards', () => {
     const rows = buildHuntContracts(1, [mob]);
