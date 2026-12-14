@@ -118,6 +118,11 @@ describe('import zapisu – poziomy ulepszenia', () => {
 
     const legacy = normalizeCharacter(validSave());
     expect(legacy.weaponSkinId).toBeNull();
+
+    const earned = normalizeCharacter(validSave({ level: 1, weaponSkinId: 'obsidian-king', achievements: { unlockedIds: ['five-thousand-blades'], claimedIds: [], claimedItemIds: [] } }));
+    expect(earned.weaponSkinId).toBe('obsidian-king');
+    const unearned = normalizeCharacter(validSave({ level: 1, weaponSkinId: 'obsidian-king', achievements: { unlockedIds: ['first-blood'], claimedIds: [], claimedItemIds: [] } }));
+    expect(unearned.weaponSkinId).toBeNull();
   });
 
   it('zachowuje refineLevel przedmiotów w plecaku i wyposażeniu', () => {
