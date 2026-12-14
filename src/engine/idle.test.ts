@@ -1485,6 +1485,16 @@ describe('walki z bossami', () => {
     expect(isBossCombatDataValid({ ...boss, mobType: 'STONE' })).toBe(true);
   });
 
+  it('przenosi flagę COWARD z mob_proto i wyklucza uciekającego przeciwnika z walk solo', () => {
+    const [enriched] = enrichBossesWithProto([{ ...boss, id: '5001' }], [{
+      id: 5001, type: 'MONSTER', aiFlags: 'COWARD', battleType: 'MELEE',
+      resistances: {}, enchant: null, regenCycle: 0, regenPercent: 0
+    }]);
+    expect(enriched.aiFlags).toBe('COWARD');
+    expect(isBossCombatDataValid(enriched)).toBe(false);
+    expect(canFightBoss(character(), enriched, 1000)).toBe(false);
+  });
+
   it('przypisuje rasę i żywioł bossa na podstawie zweryfikowanych danych Wiki', () => {
     const [enriched] = enrichBossesFromWiki([boss], [{
       id: 'mw:123',
@@ -2099,6 +2109,7 @@ describe('walki z bossami', () => {
     expect(soloBossIncomingDamage(200, 0, 1000)).toBe(12);
     expect(soloBossIncomingDamage(200, 160, 1000)).toBe(10);
     expect(soloBossIncomingDamage(200, 196, 1000)).toBe(1);
+    expect(soloBossIncomingDamage(0, 0, 1000)).toBe(0);
   });
   it('pozwala pokonać silnego bossa solo z odpowiednim pancerzem, ale karze brak wyposażenia', () => {
     const hardBoss = { ...boss, hp: 18000, attack_min: 200, attack_max: 200, defense: 999 };
