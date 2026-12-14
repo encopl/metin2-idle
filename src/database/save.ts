@@ -227,7 +227,8 @@ function readDemonTower(value: unknown): NonNullable<CharacterSave['demonTower']
   const stageIndex = value.stageIndex as number;
   const stageProgress = safeInteger(value.stageProgress, 0);
   const startedAt = value.startedAt as number | null;
-  if ((status === 'active' && (startedAt === null || stageIndex >= 9)) ||
+  const maxProgressByStage = [0, 3, 5, 1, 4, 4, 8, 0, 0];
+  if ((status === 'active' && (startedAt === null || stageIndex >= 9 || stageProgress > maxProgressByStage[stageIndex])) ||
       (status === 'completed' && (stageIndex !== 9 || stageProgress !== 0)) ||
       (status === 'idle' && (stageIndex !== 0 || stageProgress !== 0))) {
     throw new Error('Plik zawiera niespójny postęp Wieży Demonów.');
