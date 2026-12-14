@@ -3,7 +3,7 @@ import type { CharacterSave } from '../database/db';
 import {
   attemptDemonTowerUpgrade, completeDemonTowerStage, currentDemonTowerStage,
   demonTowerUpgradeChance, demonTowerUpgradeYangCost, emptyDemonTowerSave,
-  startDemonTower, DEMON_TOWER_REAPER_CHEST_NAME
+  startDemonTower, DEMON_TOWER_REAPER_CHEST_NAME, simulateDemonTowerFight
 } from './demonTower';
 
 const mobs = [
@@ -45,6 +45,27 @@ function clearCurrentStage(character: CharacterSave, at: number, random = () => 
 }
 
 describe('Wieża Demonów', () => {
+
+  it('rozstrzyga starcie Wieży przez silnik walki i nalicza dokładnie jedno zabicie', () => {
+    let c = player({ level: 75, attack: 500, defense: 5000 });
+    c.demonTower = startDemonTower(c.demonTower, c.level, 1000)!;
+    const result = simulateDemonTowerFight(c, mobs, 2000, () => 0.2, 120);
+    expect(result).not.toBeNull();
+    expect(result?.character.kills).toBe(c.kills + 1);
+    expect(result?.character.demonTower).toMatchObject({ stageIndex: 1, stageProgress: 0, status: 'active' });
+    expect(result?.character.targetMob?.id).toBe(1001);
+    expect(result?.character.battleLog.some(row => row.text.includes('Pokonano Metin Twardości'))).toBe(true);
+  });
+
+  it('nie przyznaje zabicia ani nagrody, gdy symulacja nie zdąży pokonać przeciwnika', () => {
+    let c = player({ level: 75, attack: 1, defense: 1 });
+    c.demonTower = startDemonTower(c.demonTower, c.level, 1000)!;
+    const result = simulateDemonTowerFight(c, mobs, 2000, () => 0.2, 1);
+    expect(result).toBeNull();
+    expect(c.kills).toBe(0);
+    expect(c.demonTower?.stageIndex).toBe(0);
+  });
+
   it('wymaga 40 poziomu i rozpoczyna nowy run bez resetowania historycznych ukończeń', () => {
     expect(startDemonTower(emptyDemonTowerSave(), 39, 1000)).toBeNull();
     const previous = { ...emptyDemonTowerSave(), completedRuns: 3, status: 'completed' as const, stageIndex: 9 };
