@@ -241,8 +241,8 @@ describe('import zapisu – Wieża Demonów', () => {
   });
 
   it('odrzuca nieprawidłowy lub niespójny stan Wieży Demonów', () => {
-    expect(() => normalizeCharacter(validSave({ demonTower: { status: 'active', stageIndex: 9, startedAt: 1000 } }))).toThrow('niespójny postęp Wieży Demonów');
-    expect(() => normalizeCharacter(validSave({ demonTower: { status: 'completed', stageIndex: 8, startedAt: 1000 } }))).toThrow('niespójny postęp Wieży Demonów');
+    expect(() => normalizeCharacter(validSave({ demonTower: { status: 'active', stageIndex: 8, startedAt: 1000 } }))).toThrow('niespójny postęp Wieży Demonów');
+    expect(() => normalizeCharacter(validSave({ demonTower: { status: 'completed', stageIndex: 7, startedAt: 1000 } }))).toThrow('niespójny postęp Wieży Demonów');
     expect(() => normalizeCharacter(validSave({ demonTower: { status: 'active', stageIndex: 2, startedAt: -1 } }))).toThrow('nieprawidłowy zapis Wieży Demonów');
   });
 });
