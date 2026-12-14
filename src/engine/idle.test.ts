@@ -1634,7 +1634,9 @@ describe('walki z bossami', () => {
     const beran = { ...boss, id: '2493', name: 'Beran-Setaou', level: 97, hp: 5_000_000, attack_min: 150, attack_max: 278, defense: 739, exp: 3_564_000, yang: 29_250_000, raceBonus: 'APPLY_ATTBONUS_MONSTER' as const };
     const fighter = character({
       equipment: {
-        weapon: { vnum: 10, name: 'Nakładka na broń', slot: 'weapon', applies: [{ type: 'APPLY_ATTBONUS_MONSTER', value: 25 }], values: [] }
+        weapon: { vnum: 10, name: 'Broń endgame', slot: 'weapon', applies: [{ type: 'APPLY_ATTBONUS_MONSTER', value: 25 }], values: [] },
+        costumeBody: { vnum: 41001, name: 'Kostium Zająca (brąz.)', slot: 'costumeBody', applies: [{ type: 'APPLY_ATTBONUS_MONSTER', value: 10 }], values: [] },
+        costumeHair: { vnum: 45143, name: 'Maska Tengu+', slot: 'costumeHair', applies: [{ type: 'APPLY_ATTBONUS_MONSTER', value: 30 }], values: [] }
       },
       timedExpeditionBuffs: [
         { id: 'hunters-appearance', name: 'Wygląd Łowcy', expiresAt: 10_000, maxHp: 2_000, monsterDamagePercent: 10 },
@@ -1643,8 +1645,8 @@ describe('walki z bossami', () => {
     });
     expect(isBossCombatDataValid(beran)).toBe(true);
     expect(beran.yang).toBe(29_250_000);
-    expect(bossRaceDamageBonus(fighter, beran, 5_000)).toBe(55);
-    expect(bossRaceDamageBonus(fighter, beran, 11_000)).toBe(25);
+    expect(bossRaceDamageBonus(fighter, beran, 5_000)).toBe(85);
+    expect(bossRaceDamageBonus(fighter, beran, 11_000)).toBe(65);
 
     vi.spyOn(Math, 'random').mockReturnValue(0.99);
     const now = 5_000;
