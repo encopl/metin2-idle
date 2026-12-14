@@ -159,3 +159,6 @@ Ostatni sprawdzony commit: `05cb1692` (14.12.2026). Build and type-check: workfl
 - Grupa `limit` Berana wymaga poziomu 90. Powtarzające się VNUM-y są odrębnymi losowaniami i nie mogą być scalane przed rollowaniem.
 - Dodano walidator regresyjny sprawdzający kompletność obu grup, próg 90 i zgodność VNUM/nazw z `proto_items.json`.
 - Wykryto anomalię do weryfikacji przed wdrożeniem sprzedaży u NPC: Marmur Błogosławieństwa VNUM 70024 ma w źródłowym katalogu `shopSell=30000000` i `shopBuy=50000`. Nie zmieniono danych ani nie założono, że `shopSell` jest ceną wypłacaną graczowi.
+
+- Rozszerzono audyt na wszystkie bossy: 47 z 626 rekordów ma w aktualnym imporcie obsługiwane grupy dropu, łącznie 942 wpisy; wszystkie mają dokładne rekordy i nazwy w `item_proto`. Brak grup dla pozostałych bossów nie jest dowodem braku dropu na serwerze źródłowym. Szczegóły: `docs/boss-drop-coverage-audit.md`.
+- Walidator źródeł sprawdza teraz również kompletność i zgodność wszystkich zaimportowanych dropów bossów oraz osobno pełny zestaw dropów Berana.
