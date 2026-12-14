@@ -60,6 +60,7 @@ Repozytorium: https://github.com/encopl/metin2-idle
 - Osiągnięcia bossowe są powiązane z konkretnymi VNUM-ami z `mob_proto` i katalogu bossów. Dla siedmiu dodatkowych bossów dodano progi 1 i 10 zwycięstw; próg 10 odblokowuje indywidualną kosmetyczną nakładkę. Nazwy, ID i rangi są walidowane w buildzie. EXP/Yang i kosmetyki są autorską progresją Metin2 Idle, a nie oficjalnymi dropami Gameforge.
 
 ### Wieża Demonów
+- Osiągnięcia runów Wieży (1/10/25) i Umarłego Rozpruwacza (1/10/25) są podpięte do właściwych liczników; wspólny resolver postępu jest używany także przez ekran osiągnięć, aby nie pokazywać licznika kontraktów polowania. Test regresji pokrywa oba liczniki.
 - Dodano autorski, zapisywany run Wieży Demonów (parter i osiem pięter). Wejście od poziomu 40; po pokonaniu Elit. Króla i skorzystaniu z kowala do przejścia na piętra powyżej wymagany jest poziom 75 (źródłowa reguła dostępu do dalszej części DT).
 - Etapy: parter z Metinem Twardości; pierwsze piętro z demonami; drugie piętro z Królem Demonów (1091); trzecie z Metinem Diabła i Metinem Upadku; czwarte z pięcioma Kamieniami Otwarcia; piąte z Elit. Królem Demonów (1092) i kowalem; szóste z Metinami Śmierci i Morderstwa; siódme z Mapą Wieży Zin-Sa-Gui i Kluczem Zin-Bong-In; ósme z Umarłym Rozpruwaczem (1093).
 - Każdy przeciwnik jest rozstrzygany przez istniejący silnik walki Idle, a nie przez natychmiastowe przyznanie nagrody: wykorzystuje PŻ, atak, obronę, szybkość, aktywne umiejętności, odporności, regenerację, efekty statusu i dropy z mob_proto. Symulacja zatrzymuje się po pierwszym zabiciu celu, aby nie farmić go wielokrotnie jednym kliknięciem; po walce cel wraca do normalnego treningowego przeciwnika. Postęp piętra, bossowe zwycięstwa i nagroda Rozpruwacza są zapisywane. Wszystkie moby, metiny i bossowie etapów są walidowani względem lokalnego proto_mobs.json. Limit pojedynczej symulacji walki wynosi 30 minut czasu gry.
@@ -132,10 +133,11 @@ Repozytorium: https://github.com/encopl/metin2-idle
 - `2e8740a`, `41c10a6` — usunięcie mutacji wejściowego ekwipunku przy automatycznej konwersji Cor oraz test niezmienności.
 - `e43c4ab`, `ef06c4f` — test zgodności nagród wypraw z item_proto; poprawka walidacji zakresów VNUM Smoczych Kamieni.
 
-Ostatni sprawdzony commit: `ab534943` (14.12.2026). Build and type-check: workflow `49202744360` — success; 48 testów walidatorów Node, 28 plików Vitest i 592 testy — success. Pełny audyt npm: 0 podatności. Workflow publikacyjny `49202744369` wykonał build, ale krok Upload Pages artifact został pominięty, a job deploy ma status skipped — GitHub Pages nadal nie jest publicznie wdrożone.
+Ostatni sprawdzony commit: `c6b3cd18` (14.12.2026). Build and type-check: workflow `49203449845` — success; 48 testów walidatorów Node, 28 plików Vitest i 593 testy — success. Pełny audyt npm: 0 podatności. Workflow publikacyjny `49203449846` zbudował PWA i zachował artefakt `metin2-idle-pwa-build` (ok. 1,3 MB), ale krok Upload Pages artifact został pominięty, a job deploy ma status skipped — GitHub Pages nadal nie jest publicznie wdrożone.
 
 
 ### Szkatułka Umarłego Rozpruwacza — otwieranie
+- Panel Wieży pokazuje pełną pulę 60 nagród, dostępne pozycje oraz osobną listę brakujących 14 prototypów z VNUM/stanem weryfikacji i wagą źródłową. Brakujące pozycje pozostają wyłączone z losowania.
 
 - Skrzynia ma źródłowy VNUM 50082 (ITEM_GIFTBOX); otwarcie zużywa jedną skrzynię i przyznaje jeden przedmiot z istniejącym rekordem lokalnego item_proto.
 - Wagi pochodzą z tabeli zawartości Szkat. Umarłego Rozpruw. opublikowanej przez Metin2Alerts: https://www.metin2alerts.com/pl/wiki/item/50082-szkat-umarlego-rozpruw. Lokalny proto_items.json zawiera obecnie 46 z 60 pozycji z tej tabeli. Dla 13 kolejnych pozycji znaleziono VNUM w zewnętrznych bazach, ale brak ich rekordów w lokalnym prototypie; dla Firello+4 VNUM nadal wymaga potwierdzenia. Żadna z tych pozycji nie jest przyznawana bez lokalnego rekordu z dokładną nazwą. Wagi dostępnych pozycji są normalizowane do pełnej puli, więc procenty w grze są zastępczym balansem Idle, a nie oficjalnymi szansami.
