@@ -192,7 +192,7 @@ describe('osiągnięcia', () => {
     expect(firstRun.unlocked.map(row => row.id)).not.toContain('demon-tower-veteran');
     expect(firstRun.unlocked.map(row => row.id)).not.toContain('reaper-legend');
     const milestones = evaluateAchievements(player({
-      demonTower: { status: 'completed', stageIndex: 9, startedAt: 1000, upgradeUsed: true, blacksmith: 'armorer', completedRuns: 25 },
+      demonTower: { status: 'completed', stageIndex: 9, stageProgress: 0, startedAt: 1000, upgradeUsed: true, blacksmith: 'armorer', completedRuns: 25 },
       bossVictories: { '1093': 25 }
     }));
     expect(milestones.unlocked.map(row => row.id)).toEqual(expect.arrayContaining([
