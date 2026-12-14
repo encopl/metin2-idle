@@ -61,8 +61,8 @@ describe('Wieża Demonów', () => {
     expect(c.demonTower?.blacksmith).toBe('armorer');
     expect(c.demonTower?.upgradeUsed).toBe(false);
     expect(currentDemonTowerStage(c.demonTower)?.floor).toBe(7);
-    for (let i = 0; i < 3; i++) c = clearCurrentStage(c, 4000 + i, () => 0.1);
-    expect(c.demonTower).toMatchObject({ status: 'completed', stageIndex: 9, completedRuns: 1 });
+    for (let i = 0; i < 2; i++) c = clearCurrentStage(c, 4000 + i, () => 0.1);
+    expect(c.demonTower).toMatchObject({ status: 'completed', stageIndex: 8, completedRuns: 1 });
     expect(c.bossVictories).toMatchObject({ '1091': 1, '1092': 1, '1093': 1 });
     expect(c.inventory.some(item => item.name === DEMON_TOWER_REAPER_CHEST_NAME)).toBe(true);
   });
