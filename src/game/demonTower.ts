@@ -50,14 +50,15 @@ export const DEMON_TOWER_REAPER_CHEST_ID = 'game:demon-tower:reaper-chest';
 export const DEMON_TOWER_UPGRADE_BONUS = 10;
 
 export const DEMON_TOWER_STAGES: readonly DemonTowerStage[] = [
-  { floor: 1, id: 'hardness-metin', title: 'Metin Twardości', description: 'Zniszcz Metin Twardości i otwórz drogę na kolejne piętro.', mobIds: [8015] },
-  { floor: 2, id: 'demon-wave', title: 'Demoni strażnicy', description: 'Pokonaj falę demonów: żołnierzy, łuczników, włóczników i szamanów.', mobIds: [1001, 1002, 1003, 1004] },
-  { floor: 3, id: 'demon-king', title: 'Król Demonów', description: 'Pokonaj Króla Demonów.', mobIds: [1091], bossId: '1091' },
-  { floor: 4, id: 'devil-metin', title: 'Metin Diabła i Metiny Upadku', description: 'Zniszcz Metin Diabła, a następnie znajdź właściwy Metin Upadku spośród siedmiu.', mobIds: [8016, 8017] },
-  { floor: 5, id: 'ancient-seals', title: 'Starożytne pieczęcie', description: 'Zdobądź pięć Kamieni Otwarcia i odblokuj wszystkie pieczęcie.', mobIds: [1062, 1062, 1062, 1062, 1062] },
-  { floor: 6, id: 'elite-demon-king', title: 'Elit. Król Demonów', description: 'Pokonaj Elitarnego Króla Demonów. Po zwycięstwie pojawi się jeden losowy kowal Wieży.', mobIds: [1092], bossId: '1092' },
-  { floor: 7, id: 'death-metins', title: 'Metiny Śmierci, Morderstwa i Klucz Zin-Bong-In', description: 'Zniszcz cztery Metiny Śmierci i Metin Morderstwa, a następnie zdobądź właściwy Klucz Zin-Bong-In od Nieśmiałego Ducha.', mobIds: [8018, 8018, 8018, 8018, 8019, 1040], requiresLevel: DEMON_TOWER_FLOOR_SEVEN_LEVEL },
-  { floor: 8, id: 'grim-reaper', title: 'Umarły Rozpruwacz', description: 'Pokonaj finałowego bossa Wieży Demonów i zdobądź jego szkatułkę.', mobIds: [1093], bossId: '1093' }
+  { floor: 0, id: 'hardness-metin', title: 'Metin Twardości', description: 'Zniszcz Metin Twardości na parterze i otwórz drogę do wieży.', mobIds: [8015] },
+  { floor: 1, id: 'demon-wave', title: 'Demoni strażnicy', description: 'Pokonaj wszystkie demony na pierwszym piętrze.', mobIds: [1001, 1002, 1003, 1004] },
+  { floor: 2, id: 'demon-king', title: 'Król Demonów', description: 'Pokonaj dwa Podłe Demonie Szamany, trzy Latające Czaszki i Króla Demonów.', mobIds: [1034, 1034, 1039, 1039, 1039, 1091], bossId: '1091' },
+  { floor: 3, id: 'devil-metin', title: 'Metin Diabła i Metiny Upadku', description: 'Zniszcz Metin Diabła, a następnie znajdź właściwy Metin Upadku spośród siedmiu.', mobIds: [8016, 8017] },
+  { floor: 4, id: 'ancient-seals', title: 'Pięć pieczęci', description: 'Pokonuj Brutalnych Demonich Łuczników, zdobądź pięć Kamieni Otwarcia i odblokuj kolumny.', mobIds: [1062, 1062, 1062, 1062, 1062] },
+  { floor: 5, id: 'elite-demon-king', title: 'Elit. Król Demonów', description: 'Pokonaj demonicznych strażników i Elitarnego Króla Demonów. Po zwycięstwie pojawi się jeden losowy kowal.', mobIds: [1031, 1032, 1033, 1034, 1092], bossId: '1092' },
+  { floor: 6, id: 'death-metins', title: 'Metiny Śmierci i Morderstwa', description: 'Zniszcz cztery Metiny Śmierci, pokonaj demony i rozbij Metin Morderstwa, aby zdobyć mapę na kolejne piętro.', mobIds: [8018, 8018, 8018, 8018, 1031, 1032, 1033, 1034, 8019], requiresLevel: DEMON_TOWER_FLOOR_SEVEN_LEVEL },
+  { floor: 7, id: 'zin-bong-in-key', title: 'Klucz Zin-Bong-In', description: 'Pokonaj Nieśmiałego Ducha i zdobądź właściwy Klucz Zin-Bong-In, który otwiera przejście do Rozpruwacza.', mobIds: [1040] },
+  { floor: 8, id: 'grim-reaper', title: 'Umarły Rozpruwacz', description: 'Pokonaj finałowego bossa na ósmym piętrze Wieży Demonów i zdobądź jego szkatułkę.', mobIds: [1093], bossId: '1093' }
 ] as const;
 
 export const DEMON_TOWER_BLACKSMITHS: readonly { id: DemonTowerBlacksmith; name: string; icon: string; description: string; wears: string[] }[] = [
@@ -105,7 +106,7 @@ export function completeDemonTowerStage(
   };
   nextCharacter = grantExp(nextCharacter, target.exp, now);
   nextCharacter.yang = addYangReward(nextCharacter.yang, Math.floor((target.goldMin + target.goldMax) / 2));
-  if (stage.bossId) {
+  if (stage.bossId && progress === stage.mobIds.length - 1) {
     const bossVictories = { ...(nextCharacter.bossVictories ?? {}) };
     bossVictories[stage.bossId] = Math.min(Number.MAX_SAFE_INTEGER, (bossVictories[stage.bossId] ?? 0) + 1);
     nextCharacter.bossVictories = bossVictories;
