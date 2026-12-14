@@ -335,7 +335,7 @@ describe('bony przebicia, bloku i uniku', () => {
       ] }
     } });
     expect(equipmentBonuses(equipped).attack).toBe(0);
-    expect(equipmentBossBonusSummary(equipped)).toContain('Silny przeciwko Potworom +30%');
+    expect(equipmentBossBonusSummary(equipped)).toContain('Silny przeciwko Potwory +30%');
     const hpHair = character({ equipment: {
       costumeHair: { vnum: 74013, name: 'Afro Wojownika', slot: 'costumeHair', values: [], applies: [
         { type: 'APPLY_MAX_HP_PCT', value: 1 }
