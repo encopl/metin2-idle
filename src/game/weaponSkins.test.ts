@@ -39,6 +39,24 @@ describe('autorski katalog nakładek na broń', () => {
     expect(isWeaponSkinUnlocked('obsidian-king', 1, ['first-blood'])).toBe(false);
   });
 
+  it('odblokowuje siedem nowych kosmetyków za dziesięć zwycięstw z przypisanym bossem', () => {
+    const unlocks = [
+      ['orc-warlord', 'orc-king-legend'],
+      ['blue-death-frost', 'blue-death-legend'],
+      ['witchfrost', 'ice-witch-legend'],
+      ['spider-empress', 'spider-baroness-legend'],
+      ['spider-venom', 'spider-king-legend'],
+      ['dragon-ember', 'red-dragon-legend'],
+      ['ancient-roots', 'tree-spirit-legend']
+    ] as const;
+    for (const [skinId, achievementId] of unlocks) {
+      expect(isWeaponSkinUnlocked(skinId, 1, [achievementId])).toBe(true);
+      expect(isWeaponSkinUnlocked(skinId, 99, [])).toBe(false);
+      expect(weaponSkinForId(skinId)?.unlockAchievementId).toBe(achievementId);
+    }
+    expect(WEAPON_SKINS).toHaveLength(14);
+  });
+
   it('bezpiecznie rozpoznaje wyłącznie znane identyfikatory', () => {
     expect(weaponSkinForId('steel-glow')?.name).toBe('Stalowy Blask');
     expect(weaponSkinForId('2493')).toBeUndefined();
