@@ -211,11 +211,12 @@ function readHuntQuests(value: unknown): NonNullable<CharacterSave['huntQuests']
 }
 
 function readDemonTower(value: unknown): NonNullable<CharacterSave['demonTower']> {
-  const empty = { status: 'idle' as const, stageIndex: 0, startedAt: null, upgradeUsed: false, blacksmith: null, completedRuns: 0 };
+  const empty = { status: 'idle' as const, stageIndex: 0, stageProgress: 0, startedAt: null, upgradeUsed: false, blacksmith: null, completedRuns: 0 };
   if (value === undefined || value === null) return empty;
   if (!isRecord(value) ||
       !['idle', 'active', 'completed'].includes(String(value.status)) ||
       !Number.isSafeInteger(value.stageIndex) || (value.stageIndex as number) < 0 || (value.stageIndex as number) > 9 ||
+      (value.stageProgress !== undefined && (!Number.isSafeInteger(value.stageProgress) || (value.stageProgress as number) < 0 || (value.stageProgress as number) > 4)) ||
       !(value.startedAt === null || (Number.isSafeInteger(value.startedAt) && (value.startedAt as number) >= 0)) ||
       (value.upgradeUsed !== undefined && typeof value.upgradeUsed !== 'boolean') ||
       !(value.blacksmith === null || value.blacksmith === undefined || ['jeweler', 'weaponsmith', 'armorer'].includes(String(value.blacksmith))) ||
@@ -224,15 +225,17 @@ function readDemonTower(value: unknown): NonNullable<CharacterSave['demonTower']
   }
   const status = value.status as 'idle' | 'active' | 'completed';
   const stageIndex = value.stageIndex as number;
+  const stageProgress = safeInteger(value.stageProgress, 0);
   const startedAt = value.startedAt as number | null;
   if ((status === 'active' && (startedAt === null || stageIndex >= 9)) ||
-      (status === 'completed' && stageIndex !== 9) ||
-      (status === 'idle' && stageIndex !== 0)) {
+      (status === 'completed' && (stageIndex !== 9 || stageProgress !== 0)) ||
+      (status === 'idle' && (stageIndex !== 0 || stageProgress !== 0))) {
     throw new Error('Plik zawiera niespójny postęp Wieży Demonów.');
   }
   return {
     status,
     stageIndex,
+    stageProgress,
     startedAt,
     upgradeUsed: value.upgradeUsed === true,
     blacksmith: value.blacksmith === 'jeweler' || value.blacksmith === 'weaponsmith' || value.blacksmith === 'armorer' ? value.blacksmith : null,
