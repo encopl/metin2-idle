@@ -1607,6 +1607,13 @@ describe('walki z bossami', () => {
     expect(beran.yang).toBe(29_250_000);
     expect(bossRaceDamageBonus(fighter, beran, 5_000)).toBe(55);
     expect(bossRaceDamageBonus(fighter, beran, 11_000)).toBe(25);
+
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    const now = 5_000;
+    const unbuffed = character({ attack: 100 });
+    const plainFight = simulateBossFight(startBossFight(unbuffed, beran, now), beran, 2, now + 2_000);
+    const gearedFight = simulateBossFight(startBossFight(fighter, beran, now), beran, 2, now + 2_000);
+    expect(gearedFight.activeBossFight!.bossHp).toBeLessThan(plainFight.activeBossFight!.bossHp);
   });
 
   it('zmniejsza obrażenia żywiołowe bossa dzięki odporności z wyposażenia', () => {
