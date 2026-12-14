@@ -432,8 +432,9 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
       const magicBoss = battleType === 'MAGIC';
       const rangedBoss = battleType === 'RANGE';
       const specialBoss = battleType === 'SPECIAL';
+      const hasBaseAttack = boss.attack_min! > 0 || boss.attack_max! > 0;
       const enchant = boss.enchant;
-      if (!specialBoss && enchant) {
+      if (hasBaseAttack && !specialBoss && enchant) {
         const poisonChance = Math.max(0, Math.min(100, enchant.poison ?? 0));
         if (poisonChance > 0 && (fight.playerPoisonTicksRemaining ?? 0) <= 0 && Math.random() * 100 < poisonChance) {
           const levelGap = boss.level === null ? 0 : n.level - boss.level;
@@ -450,11 +451,11 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
           n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `💫 Boss ${boss.name} ogłusza Cię!`, kind: 'hit' as const }].slice(-30);
         }
       }
-      const blocked = !magicBoss && !rangedBoss && !specialBoss && gear.blockChance > 0 && Math.random() * 100 < Math.min(100, gear.blockChance);
-      const dodged = rangedBoss && gear.dodge > 0 && Math.random() * 100 < Math.min(100, gear.dodge);
+      const blocked = hasBaseAttack && !magicBoss && !rangedBoss && !specialBoss && gear.blockChance > 0 && Math.random() * 100 < Math.min(100, gear.blockChance);
+      const dodged = hasBaseAttack && rangedBoss && gear.dodge > 0 && Math.random() * 100 < Math.min(100, gear.dodge);
       if (blocked || dodged) {
         n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: blocked ? '🛡️ Zablokowano atak bossa!' : '💨 Uniknięto dystansowego ataku bossa!', kind: 'info' as const }].slice(-30);
-      } else if (!specialBoss) {
+      } else if (hasBaseAttack && !specialBoss) {
         const incomingDefense = magicBoss ? n.magicDefense + gear.magicDefense : n.defense + gear.defense;
         let penetrationBonus = 0;
         let criticalMultiplier = 1;
