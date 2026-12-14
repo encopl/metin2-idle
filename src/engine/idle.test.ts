@@ -2752,6 +2752,19 @@ describe('łączenie dropów w ekwipunku', () => {
 });
 
 describe('hunt target advisor', () => {
+  it('odrzuca rekordy niebojowe i zachowuje potwory oraz kamienie metin', () => {
+    const player = character({ level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200 });
+    const base = { level: 30, hp: 100, damageMin: 1, damageMax: 2, defense: 1, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null };
+    const recommendations = rankHuntTargets(player, [
+      { ...base, id: 101, name: 'Potwór', type: 'MONSTER' },
+      { ...base, id: 102, name: 'Kamień Metin', type: 'STONE' },
+      { ...base, id: 103, name: 'NPC', type: 'NPC' },
+      { ...base, id: 104, name: 'Przejście', type: 'GOTO' },
+      { ...base, id: 105, name: 'Drzwi', type: 'DOOR' },
+      { ...base, id: 106, name: 'Budynek', type: 'BUILDING' }
+    ]);
+    expect(recommendations.map(row => row.mob.id).sort()).toEqual([101, 102]);
+  });
   it('ranks sustainable targets ahead of faster but lethal targets and excludes level-penalty mobs', () => {
     const player = character({ level: 30, attack: 80, defense: 25, maxHp: 1200, hp: 1200 });
     const recommendations = rankHuntTargets(player, [
@@ -2776,8 +2789,8 @@ describe('hunt target advisor', () => {
       }
     });
     const recommendations = rankHuntTargets(player, [
-      { id: 20, name: 'Zwykły', level: 30, hp: 1000, damageMin: 0, damageMax: 0, defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null, type: 'NPC' },
-      { id: 21, name: 'Odporny na miecze', level: 30, hp: 1000, damageMin: 0, damageMax: 0, defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null, type: 'NPC', resistances: { sword: 50 } },
+      { id: 20, name: 'Zwykły', level: 30, hp: 1000, damageMin: 0, damageMax: 0, defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null, type: 'MONSTER' },
+      { id: 21, name: 'Odporny na miecze', level: 30, hp: 1000, damageMin: 0, damageMax: 0, defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null, type: 'MONSTER', resistances: { sword: 50 } },
       { id: 22, name: 'Nieumarły', level: 30, hp: 1000, damageMin: 0, damageMax: 0, defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null, raceFlags: 'UNDEAD', type: 'MONSTER' }
     ]);
     const killTime = (id: number) => recommendations.find(row => row.mob.id === id)!.estimatedKillSeconds;
