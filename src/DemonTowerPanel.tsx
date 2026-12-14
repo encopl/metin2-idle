@@ -146,9 +146,9 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
     </> : null}
     <div className="section-kicker spaced">KAMIENIE MILOWE</div>
     <div className="boss-list">
-      <div className="boss-row"><div><strong>Król Demonów</strong><small>VNUM 1091 · piętro 3</small></div><span>{character.bossVictories?.['1091'] ?? 0} zwycięstw</span></div>
-      <div className="boss-row"><div><strong>Elit. Król Demonów</strong><small>VNUM 1092 · piętro 6</small></div><span>{character.bossVictories?.['1092'] ?? 0} zwycięstw</span></div>
-      <div className="boss-row"><div><strong>Umarły Rozpruwacz</strong><small>VNUM 1093 · piętro 9 · nagroda: {DEMON_TOWER_REAPER_CHEST_NAME}</small></div><span>{reaperVictories} zwycięstw</span></div>
+      <div className="boss-row"><div><strong>Król Demonów</strong><small>VNUM 1091 · piętro 2</small></div><span>{character.bossVictories?.['1091'] ?? 0} zwycięstw</span></div>
+      <div className="boss-row"><div><strong>Elit. Król Demonów</strong><small>VNUM 1092 · piętro 5</small></div><span>{character.bossVictories?.['1092'] ?? 0} zwycięstw</span></div>
+      <div className="boss-row"><div><strong>Umarły Rozpruwacz</strong><small>VNUM 1093 · piętro 8 · nagroda: {DEMON_TOWER_REAPER_CHEST_NAME}</small></div><span>{reaperVictories} zwycięstw</span></div>
     </div>
     <div className="section-kicker spaced">OSIĄGNIĘCIA WIEŻY</div>
     <div className="boss-list">
