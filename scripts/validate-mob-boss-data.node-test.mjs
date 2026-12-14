@@ -234,6 +234,18 @@ test('wszyscy bossowie mają kompletne, poprawne statystyki walki i nagród', ()
   }
 });
 
+test('nagroda Yang każdego bossa jest dokładnym środkiem źródłowego zakresu mob_proto', () => {
+  const mobById = new Map(proto.records.map(mob => [String(mob.id), mob]));
+  for (const boss of bosses) {
+    const mob = mobById.get(String(boss.id));
+    assert.ok(mob, `Brak źródłowego mob_proto dla bossa VNUM ${boss.id}`);
+    assert.ok(Number.isSafeInteger(mob.goldMin) && Number.isSafeInteger(mob.goldMax),
+      `Brak kompletnego źródłowego zakresu Yang dla bossa VNUM ${boss.id}`);
+    assert.equal(boss.yang, Math.floor((mob.goldMin + mob.goldMax) / 2),
+      `Nagroda Yang bossa VNUM ${boss.id} odbiega od środka zakresu mob_proto`);
+  }
+});
+
 test('wszystkie bossy mają unikalny VNUM istniejący w mob_proto i jawne bonusy', () => {
   const mobIds = new Set(proto.records.map(mob => String(mob.id)));
   const seen = new Set();
