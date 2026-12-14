@@ -3,7 +3,7 @@ import type { CharacterSave } from '../database/db';
 import {
   attemptDemonTowerUpgrade, completeDemonTowerStage, currentDemonTowerStage,
   demonTowerUpgradeChance, demonTowerUpgradeYangCost, emptyDemonTowerSave,
-  startDemonTower, DEMON_TOWER_REAPER_CHEST_NAME, simulateDemonTowerFight,
+  startDemonTower, DEMON_TOWER_REAPER_CHEST_NAME, DEMON_TOWER_REAPER_CHEST_VNUM, simulateDemonTowerFight,
   DEMON_TOWER_OPENING_STONE_VNUM, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM, DEMON_TOWER_ZIN_SA_GUI_MAP_VNUM, demonTowerItemQuantity
 } from './demonTower';
 
@@ -88,7 +88,7 @@ describe('Wieża Demonów', () => {
     for (let i = 0; i < 3; i++) c = clearCurrentStage(c, 4000 + i, () => 0.1);
     expect(c.demonTower).toMatchObject({ status: 'completed', stageIndex: 9, completedRuns: 1 });
     expect(c.bossVictories).toMatchObject({ '1091': 1, '1092': 1, '1093': 1 });
-    expect(c.inventory.some(item => item.name === DEMON_TOWER_REAPER_CHEST_NAME)).toBe(true);
+    expect(c.inventory.some(item => item.name === DEMON_TOWER_REAPER_CHEST_NAME && item.vnum === DEMON_TOWER_REAPER_CHEST_VNUM && item.source === 'server-proto')).toBe(true);
     expect(demonTowerItemQuantity(c, DEMON_TOWER_OPENING_STONE_VNUM)).toBe(0);
     expect(demonTowerItemQuantity(c, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM)).toBe(0);
     expect(demonTowerItemQuantity(c, DEMON_TOWER_ZIN_SA_GUI_MAP_VNUM)).toBe(0);
@@ -152,7 +152,7 @@ describe('Wieża Demonów', () => {
     const reaper = simulateDemonTowerFight(c, mobs, 4000, () => 0.1, 120)!;
     expect(reaper.completedRun).toBe(true);
     expect(demonTowerItemQuantity(reaper.character, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM)).toBe(0);
-    expect(reaper.character.inventory.some(item => item.name === DEMON_TOWER_REAPER_CHEST_NAME)).toBe(true);
+    expect(reaper.character.inventory.some(item => item.name === DEMON_TOWER_REAPER_CHEST_NAME && item.vnum === DEMON_TOWER_REAPER_CHEST_VNUM && item.source === 'server-proto')).toBe(true);
   });
 
   it('nalicza zwycięstwo nad Królem Demonów dopiero po pokonaniu jego strażników', () => {
