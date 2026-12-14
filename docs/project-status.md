@@ -141,3 +141,10 @@ Ostatni sprawdzony workflow: **49191786389 — success** (Build PWA, type-check 
 - Wagi pochodzą z tabeli zawartości Szkat. Umarłego Rozpruw. opublikowanej przez Metin2Alerts: https://www.metin2alerts.com/pl/wiki/item/50082-szkat-umarlego-rozpruw. Lokalny proto_items.json zawiera obecnie 46 z 60 pozycji z tej tabeli. Dla 13 kolejnych pozycji znaleziono VNUM w zewnętrznych bazach, ale brak ich rekordów w lokalnym prototypie; dla Firello+4 VNUM nadal wymaga potwierdzenia. Żadna z tych pozycji nie jest przyznawana bez lokalnego rekordu z dokładną nazwą. Wagi dostępnych pozycji są normalizowane do pełnej puli, więc procenty w grze są zastępczym balansem Idle, a nie oficjalnymi szansami.
 - To jawne ograniczenie importu katalogu, nie deklaracja, że pozostałe nagrody nie występują w oficjalnej skrzyni. Po uzupełnieniu prototypów pulę można rozszerzyć bez zmiany mechaniki otwierania.
 - Otwieranie jest dostępne bezpośrednio z ekwipunku. Wynik jest losowany z wag źródłowych i zapisywany jako server-proto z VNUM oraz poziomem ulepszenia odczytanym z nazwy przedmiotu.
+
+
+### CI i publikacja PWA
+- Workflow Build and type-check wykonuje walidatory źródeł, TypeScript, 28 plików testowych i build produkcyjny. Ostatni potwierdzony wynik dla commita 63a19f31: 592 testy zaliczone.
+- Workflow publikacji wykonuje dodatkowo npm audit --omit=dev; audyt zależności produkcyjnych przeszedł pomyślnie.
+- npm install zgłasza obecnie 6 podatności w pełnym drzewie zależności (3 moderate, 1 high, 2 critical); nie oznacza to podatności w zależnościach produkcyjnych, ale wymaga osobnego audytu devDependencies i bezpiecznych aktualizacji.
+- GitHub Pages nie jest jeszcze włączone dla repozytorium. Workflow zachowuje gotowy katalog dist jako artefakt metin2-idle-pwa-build na 30 dni. Aby uruchomić automatyczną publikację, w ustawieniach repozytorium trzeba wybrać Settings → Pages → Build and deployment → Source: GitHub Actions, a następnie ponownie uruchomić workflow. Nie deklarować publicznego wdrożenia, dopóki krok Deploy to GitHub Pages faktycznie się nie wykona.
