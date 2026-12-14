@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
-import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, startBossFight } from './bosses';
+import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, isBossNameUsable, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, startBossFight } from './bosses';
 import { rankHuntTargets, characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, hydrateMobCombatTarget, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, combatChanceAfterResistance, rollDropGroups, rollMobDrops, rollYangReward, addYangReward, addSafeIntegerCount, simulate, startExpedition, elapsedSimulationSeconds, expeditionRewards, applyExpeditionBonusReward, openPetChest, applyDragonSoulSteal, applyDragonSoulKillRecovery, grantExp, IDLE_BALANCE } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { emptyBiologistSave } from '../game/biologist';
@@ -1433,6 +1433,17 @@ describe('walki z bossami', () => {
     expect(isBossCombatDataValid({ ...boss, defense: null })).toBe(false);
     expect(isBossCombatDataValid({ ...boss, attack_max: -1 })).toBe(false);
     expect(canFightBoss(character(), { ...boss, yang: -1 })).toBe(false);
+  });
+
+  it('odrzuca rekordy bossów z placeholderami i współrzędnymi zamiast nazwy', () => {
+    for (const name of ['NoNAme', '????', '??? ???', '?????????', '. 72 498', '.233 780', '· 345 361', '']) {
+      expect(isBossNameUsable(name), name).toBe(false);
+      expect(isBossCombatDataValid({ ...boss, name })).toBe(false);
+      expect(canFightBoss(character(), { ...boss, name }, 1000)).toBe(false);
+    }
+    for (const name of ['Beran-Setaou', 'Elit. Wódz Orków', 'Pirat Tanaka']) {
+      expect(isBossNameUsable(name), name).toBe(true);
+    }
   });
 
   it('przypisuje rasę i żywioł bossa na podstawie zweryfikowanych danych Wiki', () => {
