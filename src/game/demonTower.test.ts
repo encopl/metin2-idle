@@ -152,9 +152,21 @@ describe('Wieża Demonów', () => {
     const reaper = simulateDemonTowerFight(c, mobs, 4000, () => 0.1, 120)!;
     expect(reaper.completedRun).toBe(true);
     expect(demonTowerItemQuantity(reaper.character, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM)).toBe(0);
-    expect(reaper.character.inventory.some(item => item.name === DEMON_TOWER_REAPER_CHEST_NAME && item.vnum === DEMON_TOWER_REAPER_CHEST_VNUM && item.source === 'server-proto')).toBe(true);
+    expect(demonTowerItemQuantity(reaper.character, DEMON_TOWER_REAPER_CHEST_VNUM)).toBe(1);
+    expect(reaper.character.inventory.filter(item => item.name === DEMON_TOWER_REAPER_CHEST_NAME && item.vnum === DEMON_TOWER_REAPER_CHEST_VNUM && item.source === 'server-proto').reduce((sum, item) => sum + item.quantity, 0)).toBe(1);
   });
 
+
+
+  it('nie dubluje gwarantowanej szkatułki z dropu Rozpruwacza nagrodą awaryjną Wieży', () => {
+    let c = player({ level: 75 });
+    c.demonTower = { ...emptyDemonTowerSave(), status: 'active', stageIndex: DEMON_TOWER_STAGES.length - 1, stageProgress: 0 };
+    const existing = { id: 'existing-chest', name: DEMON_TOWER_REAPER_CHEST_NAME, quantity: 1, source: 'server-proto' as const, vnum: DEMON_TOWER_REAPER_CHEST_VNUM };
+    c.inventory = [existing];
+    const completed = completeDemonTowerStage(c, mobs, 5000, () => 0.1, true, true);
+    expect(completed).not.toBeNull();
+    expect(demonTowerItemQuantity(completed!.character, DEMON_TOWER_REAPER_CHEST_VNUM)).toBe(1);
+  });
 
   it('otwiera szkatułkę Rozpruwacza, zużywa ją i wydaje tylko przedmiot z lokalnego item_proto', () => {
     const chest = { id: 'reaper-chest', name: DEMON_TOWER_REAPER_CHEST_NAME, quantity: 2, source: 'server-proto' as const, vnum: DEMON_TOWER_REAPER_CHEST_VNUM };
