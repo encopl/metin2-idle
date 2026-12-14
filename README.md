@@ -1,6 +1,11 @@
 # Metin2 Idle MMORPG – PWA prototype 0.8.0
 
 ## Aktualny stan projektu
+
+**Wersja online:** [Uruchom Metin2 Idle](https://encopl.github.io/metin2-idle/)
+
+Aplikacja jest publikowana automatycznie z gałęzi `main` przez GitHub Actions i GitHub Pages. Ostatnie potwierdzone wdrożenie: 14.12.2026, commit `6f6fd535`. Po otwarciu na iPhonie użyj Safari → Udostępnij → Dodaj do ekranu początkowego.
+
 Projekt jest rozwijanym prototypem PWA przeznaczonym do instalacji na iOS przez Safari. Zawiera lokalny zapis postaci, auto walkę, wybór klas i specjalizacji, katalog przedmiotów, bestiariusz oraz zaimportowane tabele dropu. To nadal nie jest ukończona gra ani natywna aplikacja App Store.
 
 Dane źródłowe TMP4 2023 są oddzielone od danych importowanych z polskiej Wiki. Nie należy traktować ich jako oficjalnej, aktualnej bazy Gameforge PL. Brakujące dane pozostają jawnie nieuzupełnione.
