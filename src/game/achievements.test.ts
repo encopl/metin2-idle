@@ -41,6 +41,22 @@ describe('osiągnięcia', () => {
     ]);
   });
 
+  it('rozszerza kamienie milowe poziomów 10, 40 i 60 bez przedwczesnego odblokowania', () => {
+    const early = evaluateAchievements(player({ level: 10 }));
+    expect(early.unlocked.map(row => row.id)).toContain('first-steps');
+    expect(early.unlocked.map(row => row.id)).not.toContain('seasoned-adventurer');
+    const mid = evaluateAchievements(player({ level: 40 }));
+    expect(mid.unlocked.map(row => row.id)).toEqual(expect.arrayContaining(['veteran','weapon-30','seasoned-adventurer']));
+    expect(mid.unlocked.map(row => row.id)).not.toContain('elite-fighter');
+    const late = evaluateAchievements(player({ level: 60 }));
+    expect(late.unlocked.map(row => row.id)).toContain('elite-fighter');
+    expect(ACHIEVEMENTS.find(row => row.id === 'elite-fighter')?.rewardItems).toEqual([
+      { vnum: 39015, name: 'Kamień Kowala', quantity: 1 },
+      { vnum: 25040, name: 'Zwój Błogosławieństwa', quantity: 3 },
+      { vnum: 70009, name: 'Szkatułka', quantity: 2 }
+    ]);
+  });
+
   it('wylicza osiągnięcia z postępu fabularnego, poziomu i kontraktów', () => {
     const result = evaluateAchievements(player({
       level:50,kills:1000,
