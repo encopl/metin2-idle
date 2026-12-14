@@ -96,7 +96,7 @@ Repozytorium: https://github.com/encopl/metin2-idle
    - Ukończono: osobne sloty kostiumu ciała i fryzury z mapowaniem `COSTUME_BODY` / `COSTUME_HAIR`, bez zmieniania istniejących dziewięciu slotów.
    - Ukończono: zachowanie nowych slotów w imporcie/eksporcie i test kompatybilności starych zapisów.
    - Ukończono: obsługa źródłowych APPLY w statystykach i bonusach bossowych; czasowe kostiumy pozostają zablokowane do wdrożenia wygasania.
-   - Ukończono: autorski katalog sześciu nakładek na broń z progami poziomowymi i alternatywnymi odblokowaniami przez osiągnięcia, w tym dwie kosmetyczne nagrody za 1 i 10 zwycięstw nad Beran-Setaou.
+   - Ukończono: autorski katalog siedmiu nakładek na broń z progami poziomowymi i alternatywnymi odblokowaniami przez osiągnięcia, w tym trzy kosmetyczne nagrody za 1, 10 i 25 zwycięstw nad Beran-Setaou; lista bossów pokazuje osobisty licznik pokonań.
    - Ukończono: licznik zwycięstw nad bossami per VNUM, walidacja importu i progres osiągnięć bossowych; porażki i przeciwnicy COWARD nie zwiększają licznika. Następnie podłączyć wybrany identyfikator do warstwy renderowania wyglądu broni; nie dopisywać fikcyjnych VNUM-ów ani bonusów do item_proto.
    - Dodać pełne testy zakładania/zdejmowania oraz wdrożyć semantykę `REAL_TIME` (od zdobycia) i `REAL_TIME_FIRST_USE` (od pierwszego założenia), w tym wygaśnięcie już założonego przedmiotu.
    - Dodać autorski, jawnie zbalansowany slot nakładki na broń; nie kopiować fikcyjnych APPLY do źródłowego item_proto.
