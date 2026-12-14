@@ -7,6 +7,9 @@ const [source, protoText] = await Promise.all([
   readFile(new URL('../public/data/proto_items.json', import.meta.url), 'utf8')
 ]);
 const proto = JSON.parse(protoText).records;
+const drops = JSON.parse(await readFile(new URL('../public/data/drop_tables.json', import.meta.url), 'utf8')).records;
+const levelLimits = JSON.parse(await readFile(new URL('../public/data/drop_level_limits.json', import.meta.url), 'utf8')).records;
+const levelLimitByMob = new Map(levelLimits.map(row => [row.mobId, row.levelLimit]));
 const start = source.indexOf('export const DEMON_TOWER_REAPER_CHEST_REWARDS');
 const end = source.indexOf('] as const;', start);
 assert.ok(start >= 0 && end > start, 'Reaper chest reward table must exist');
