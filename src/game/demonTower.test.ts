@@ -139,11 +139,12 @@ describe('Wieża Demonów', () => {
     const mapStage = completeDemonTowerStage(c, mobs, 2500)!;
     c = mapStage.character;
     expect(mapStage.completedStage.id).toBe('death-metins');
-    expect(demonTowerItemQuantity(c, DEMON_TOWER_ZIN_SA_GUI_MAP_VNUM)).toBe(0);
+    expect(demonTowerItemQuantity(c, DEMON_TOWER_ZIN_SA_GUI_MAP_VNUM)).toBe(1);
     expect(currentDemonTowerStage(c.demonTower)?.id).toBe('zin-bong-in-key');
 
     const keyStage = simulateDemonTowerFight(c, mobs, 3000, () => 0.1, 120)!;
     c = keyStage.character;
+    expect(demonTowerItemQuantity(c, DEMON_TOWER_ZIN_SA_GUI_MAP_VNUM)).toBe(0);
     expect(demonTowerItemQuantity(c, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM)).toBe(1);
     expect(currentDemonTowerStage(c.demonTower)?.id).toBe('grim-reaper');
 
