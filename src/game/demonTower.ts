@@ -44,7 +44,7 @@ export interface DemonTowerStage {
 }
 
 export const DEMON_TOWER_ENTRY_LEVEL = 40;
-export const DEMON_TOWER_FLOOR_SEVEN_LEVEL = 75;
+export const DEMON_TOWER_POST_BLACKSMITH_LEVEL = 75;
 export const DEMON_TOWER_REAPER_CHEST_NAME = 'Szkatułka Umarłego Rozpruwacza';
 export const DEMON_TOWER_REAPER_CHEST_ID = 'game:demon-tower:reaper-chest';
 export const DEMON_TOWER_UPGRADE_BONUS = 10;
@@ -56,7 +56,7 @@ export const DEMON_TOWER_STAGES: readonly DemonTowerStage[] = [
   { floor: 3, id: 'devil-metin', title: 'Metin Diabła i Metiny Upadku', description: 'Zniszcz Metin Diabła, a następnie znajdź właściwy Metin Upadku spośród siedmiu.', mobIds: [8016, 8017] },
   { floor: 4, id: 'ancient-seals', title: 'Pięć pieczęci', description: 'Pokonuj Brutalnych Demonich Łuczników, zdobądź pięć Kamieni Otwarcia i odblokuj kolumny.', mobIds: [1062, 1062, 1062, 1062, 1062] },
   { floor: 5, id: 'elite-demon-king', title: 'Elit. Król Demonów', description: 'Pokonaj demonicznych strażników i Elitarnego Króla Demonów. Po zwycięstwie pojawi się jeden losowy kowal.', mobIds: [1031, 1032, 1033, 1034, 1092], bossId: '1092' },
-  { floor: 6, id: 'death-metins', title: 'Metiny Śmierci i Morderstwa', description: 'Zniszcz cztery Metiny Śmierci, pokonaj demony i rozbij Metin Morderstwa, aby zdobyć mapę na kolejne piętro.', mobIds: [8018, 8018, 8018, 8018, 1031, 1032, 1033, 1034, 8019], requiresLevel: DEMON_TOWER_FLOOR_SEVEN_LEVEL },
+  { floor: 6, id: 'death-metins', title: 'Metiny Śmierci i Morderstwa', description: 'Zniszcz cztery Metiny Śmierci, pokonaj demony i rozbij Metin Morderstwa, aby zdobyć mapę na kolejne piętro.', mobIds: [8018, 8018, 8018, 8018, 1031, 1032, 1033, 1034, 8019], requiresLevel: DEMON_TOWER_POST_BLACKSMITH_LEVEL },
   { floor: 7, id: 'zin-bong-in-key', title: 'Klucz Zin-Bong-In', description: 'Pokonaj Nieśmiałego Ducha i zdobądź właściwy Klucz Zin-Bong-In, który otwiera przejście do Rozpruwacza.', mobIds: [1040] },
   { floor: 8, id: 'grim-reaper', title: 'Umarły Rozpruwacz', description: 'Pokonaj finałowego bossa na ósmym piętrze Wieży Demonów i zdobądź jego szkatułkę.', mobIds: [1093], bossId: '1093' }
 ] as const;
