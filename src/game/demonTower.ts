@@ -56,20 +56,67 @@ export const DEMON_TOWER_REAPER_CHEST_NAME = 'Szkat. Umarłego Rozpruw.';
 export const DEMON_TOWER_REAPER_CHEST_VNUM = 50082;
 export const DEMON_TOWER_REAPER_CHEST_ID = 'game:demon-tower:reaper-chest';
 
-export const DEMON_TOWER_REAPER_CHEST_REWARDS: readonly { vnum: number; name: string; weight: number }[] = [
-  { vnum: 11490, name: "Ubranie Czarn. Wiatru+0", weight: 2.975 }, { vnum: 11690, name: "Zbr. Płyt. Czar. Magii+0", weight: 2.975 }, { vnum: 11890, name: "Czarna Szata+0", weight: 2.975 }, { vnum: 11290, name: "Zbroja Z Czarnej Stali+0", weight: 2.975 },
-  { vnum: 11683, name: "Duchowa Zbroja Płyt.+3", weight: 2.687 }, { vnum: 11883, name: "Szata Baronów+3", weight: 2.687 }, { vnum: 11483, name: "Ubranie Fuksyjne+3", weight: 2.687 }, { vnum: 11283, name: "Zbroja Boga Smoków+3", weight: 2.687 },
-  { vnum: 152, name: "Miecz Szponu Ducha+2", weight: 2.111 }, { vnum: 3132, name: "Partyzana+2", weight: 2.111 }, { vnum: 1102, name: "Smoczy Nóż+2", weight: 2.111 }, { vnum: 5092, name: "Dzwon Burzowego Ptaka+2", weight: 2.111 },
-  { vnum: 142, name: "Miecz Bojowy+2", weight: 2.111 }, { vnum: 7132, name: "Niebiań. Ptasi Wachl.+2", weight: 2.111 }, { vnum: 2142, name: "Olbrz. Łuk Żółt. Smoka+2", weight: 2.111 },
-  { vnum: 11682, name: "Duchowa Zbroja Płyt.+2", weight: 1.823 }, { vnum: 11882, name: "Szata Baronów+2", weight: 1.823 }, { vnum: 11482, name: "Ubranie Fuksyjne+2", weight: 1.823 }, { vnum: 11282, name: "Zbroja Boga Smoków+2", weight: 1.823 },
-  { vnum: 250, name: "Demoniczne Ostrze+0", weight: 1.536 }, { vnum: 1120, name: "Nóż Siamese+0", weight: 1.536 }, { vnum: 2180, name: "Łuk Niebieskiego Smoka+0", weight: 1.536 }, { vnum: 3150, name: "Złodziej Dusz+0", weight: 1.536 },
-  { vnum: 7150, name: "Ekstazyjny Wachlarz+0", weight: 1.536 }, { vnum: 153, name: "Miecz Szponu Ducha+3", weight: 1.536 }, { vnum: 5093, name: "Dzwon Burzowego Ptaka+3", weight: 1.536 }, { vnum: 143, name: "Miecz Bojowy+3", weight: 1.536 },
-  { vnum: 1103, name: "Smoczy Nóż+3", weight: 1.536 }, { vnum: 7133, name: "Niebiań. Ptasi Wachl.+3", weight: 1.536 }, { vnum: 2143, name: "Olbrz. Łuk Żółt. Smoka+3", weight: 1.536 }, { vnum: 170, name: "Miecz Żądło+0", weight: 1.536 },
+export const DEMON_TOWER_REAPER_CHEST_REWARDS: readonly { vnum: number | null; name: string; weight: number }[] = [
+  { vnum: 11490, name: "Ubranie Czarn. Wiatru+0", weight: 2.975 },
+  { vnum: 11690, name: "Zbr. Płyt. Czar. Magii+0", weight: 2.975 },
+  { vnum: 11890, name: "Czarna Szata+0", weight: 2.975 },
+  { vnum: 21070, name: "Zbroja Nocnego Cienia+0", weight: 2.975 },
+  { vnum: 11290, name: "Zbroja Z Czarnej Stali+0", weight: 2.975 },
+  { vnum: 11683, name: "Duchowa Zbroja Płyt.+3", weight: 2.687 },
+  { vnum: 11883, name: "Szata Baronów+3", weight: 2.687 },
+  { vnum: 11483, name: "Ubranie Fuksyjne+3", weight: 2.687 },
+  { vnum: 11283, name: "Zbroja Boga Smoków+3", weight: 2.687 },
+  { vnum: 21063, name: "Zbroja Płytowa Firello+3", weight: 2.687 },
+  { vnum: 80019, name: "Delikatne Sukno", weight: 2.399 },
+  { vnum: 152, name: "Miecz Szponu Ducha+2", weight: 2.111 },
+  { vnum: 3132, name: "Partyzana+2", weight: 2.111 },
+  { vnum: 1102, name: "Smoczy Nóż+2", weight: 2.111 },
+  { vnum: 6042, name: "Szpon Gryfa+2", weight: 2.111 },
+  { vnum: 5092, name: "Dzwon Burzowego Ptaka+2", weight: 2.111 },
+  { vnum: 142, name: "Miecz Bojowy+2", weight: 2.111 },
+  { vnum: 7132, name: "Niebiań. Ptasi Wachl.+2", weight: 2.111 },
+  { vnum: 2142, name: "Olbrz. Łuk Żółt. Smoka+2", weight: 2.111 },
+  { vnum: 6052, name: "Szpon Skarabeusza+2", weight: 2.111 },
+  { vnum: 11682, name: "Duchowa Zbroja Płyt.+2", weight: 1.823 },
+  { vnum: 11882, name: "Szata Baronów+2", weight: 1.823 },
+  { vnum: 11482, name: "Ubranie Fuksyjne+2", weight: 1.823 },
+  { vnum: 11282, name: "Zbroja Boga Smoków+2", weight: 1.823 },
+  { vnum: 21062, name: "Zbroja Płytowa Firello+2", weight: 1.823 },
+  { vnum: 250, name: "Demoniczne Ostrze+0", weight: 1.536 },
+  { vnum: 1120, name: "Nóż Siamese+0", weight: 1.536 },
+  { vnum: 2180, name: "Łuk Niebieskiego Smoka+0", weight: 1.536 },
+  { vnum: 3150, name: "Złodziej Dusz+0", weight: 1.536 },
+  { vnum: 7150, name: "Ekstazyjny Wachlarz+0", weight: 1.536 },
+  { vnum: 6060, name: "Jastrzębi Szpon+0", weight: 1.536 },
+  { vnum: 153, name: "Miecz Szponu Ducha+3", weight: 1.536 },
+  { vnum: 5093, name: "Dzwon Burzowego Ptaka+3", weight: 1.536 },
+  { vnum: 143, name: "Miecz Bojowy+3", weight: 1.536 },
+  { vnum: 1103, name: "Smoczy Nóż+3", weight: 1.536 },
+  { vnum: 7133, name: "Niebiań. Ptasi Wachl.+3", weight: 1.536 },
+  { vnum: 2143, name: "Olbrz. Łuk Żółt. Smoka+3", weight: 1.536 },
+  { vnum: 6043, name: "Szpon Gryfa+3", weight: 1.536 },
+  { vnum: 6053, name: "Szpon Skarabeusza+3", weight: 1.536 },
+  { vnum: 170, name: "Miecz Żądło+0", weight: 1.536 },
   { vnum: 3133, name: "Partyzana+3", weight: 1.536 },
-  { vnum: 11291, name: "Zbroja Z Czarnej Stali+1", weight: 1.44 }, { vnum: 11491, name: "Ubranie Czarn. Wiatru+1", weight: 1.44 }, { vnum: 11691, name: "Zbr. Płyt. Czar. Magii+1", weight: 1.44 }, { vnum: 11891, name: "Czarna Szata+1", weight: 1.44 },
-  { vnum: 11484, name: "Ubranie Fuksyjne+4", weight: 0.96 }, { vnum: 11284, name: "Zbroja Boga Smoków+4", weight: 0.96 }, { vnum: 11684, name: "Duchowa Zbroja Płyt.+4", weight: 0.96 }, { vnum: 11884, name: "Szata Baronów+4", weight: 0.96 },
-  { vnum: 190, name: "Lwi Miecz+0", weight: 0.384 }, { vnum: 1130, name: "Skrzydła Demona Chakr.+0", weight: 0.384 }, { vnum: 2170, name: "Stalowy Łuk Kruka+0", weight: 0.384 },
-  { vnum: 5120, name: "Bambusowy Dzwon+0", weight: 0.384 }, { vnum: 180, name: "Zatruty miecz+0", weight: 0.384 }, { vnum: 3160, name: "Miecz Żalu+0", weight: 0.384 }
+  { vnum: 11291, name: "Zbroja Z Czarnej Stali+1", weight: 1.44 },
+  { vnum: 11491, name: "Ubranie Czarn. Wiatru+1", weight: 1.44 },
+  { vnum: 11691, name: "Zbr. Płyt. Czar. Magii+1", weight: 1.44 },
+  { vnum: null, name: "Zbroja Nocnego Cienia+1", weight: 1.44 },
+  { vnum: 38060, name: "Torba Emocji", weight: 1.44 },
+  { vnum: 11891, name: "Czarna Szata+1", weight: 1.44 },
+  { vnum: 11484, name: "Ubranie Fuksyjne+4", weight: 0.96 },
+  { vnum: 11284, name: "Zbroja Boga Smoków+4", weight: 0.96 },
+  { vnum: null, name: "Zbroja Płytowa Firello+4", weight: 0.96 },
+  { vnum: 11684, name: "Duchowa Zbroja Płyt.+4", weight: 0.96 },
+  { vnum: 11884, name: "Szata Baronów+4", weight: 0.96 },
+  { vnum: 60004, name: "Szkło Detekcji", weight: 0.48 },
+  { vnum: 190, name: "Lwi Miecz+0", weight: 0.384 },
+  { vnum: 1130, name: "Skrzydła Demona Chakr.+0", weight: 0.384 },
+  { vnum: 2170, name: "Stalowy Łuk Kruka+0", weight: 0.384 },
+  { vnum: 5120, name: "Bambusowy Dzwon+0", weight: 0.384 },
+  { vnum: 6070, name: "Kolczasty Szpon+0", weight: 0.384 },
+  { vnum: 180, name: "Zatruty miecz+0", weight: 0.384 },
+  { vnum: 3160, name: "Miecz Żalu+0", weight: 0.384 }
 ] as const;
 
 /**
@@ -92,8 +139,9 @@ export function openDemonTowerReaperChest(
   );
   if (!chest) return null;
   const available = DEMON_TOWER_REAPER_CHEST_REWARDS.flatMap(row => {
+    if (row.vnum === null) return [];
     const proto = protoItems.find(item => item.id === row.vnum && item.name === row.name);
-    return proto?.name ? [row] : [];
+    return proto?.name ? [row as typeof row & { vnum: number }] : [];
   });
   const totalWeight = available.reduce((sum, row) => sum + row.weight, 0);
   if (!available.length || !Number.isFinite(totalWeight) || totalWeight <= 0) return null;
