@@ -45,7 +45,7 @@ function clearCurrentStage(character: CharacterSave, at: number, random = () => 
 describe('Wieża Demonów', () => {
   it('wymaga 40 poziomu i rozpoczyna nowy run bez resetowania historycznych ukończeń', () => {
     expect(startDemonTower(emptyDemonTowerSave(), 39, 1000)).toBeNull();
-    const previous = { ...emptyDemonTowerSave(), completedRuns: 3, status: 'completed' as const, stageIndex: 9 };
+    const previous = { ...emptyDemonTowerSave(), completedRuns: 3, status: 'completed' as const, stageIndex: 8 };
     expect(startDemonTower(previous, 40, 2000)).toMatchObject({ status: 'active', stageIndex: 0, stageProgress: 0, startedAt: 2000, completedRuns: 3, upgradeUsed: false });
     expect(startDemonTower({ ...previous, status: 'active' }, 90, 3000)).toBeNull();
   });
