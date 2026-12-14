@@ -3131,7 +3131,7 @@ describe('hunt target advisor', () => {
   it('includes deterministic monster damage reduction in estimated survival time', () => {
     const mob = {
       id: 24, name: 'Silny potwór', level: 30, hp: 1000, damageMin: 100, damageMax: 100,
-      defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null, type: 'NPC'
+      defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null, type: 'MONSTER'
     };
     const base = rankHuntTargets(character({
       level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200
@@ -3153,7 +3153,7 @@ describe('hunt target advisor', () => {
   it('includes deterministic normal-hit damage bonuses in estimated kill time', () => {
     const mob = {
       id: 23, name: 'Cel treningowy', level: 30, hp: 1000, damageMin: 0, damageMax: 0,
-      defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null, type: 'NPC'
+      defense: 0, exp: 100, goldMin: 1, goldMax: 2, regenCycle: null, regenPercent: null, type: 'MONSTER'
     };
     const base = rankHuntTargets(character({ level: 30, attack: 100, defense: 25, maxHp: 1200, hp: 1200 }), [mob])[0];
     const boosted = rankHuntTargets(character({
