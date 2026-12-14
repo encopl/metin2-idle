@@ -132,6 +132,28 @@ test('Beran-Setaou zachowuje źródłowe parametry endgame, a Pirat Tanaka pozos
     'Pirat Tanaka musi zachować źródłową flagę COWARD');
 });
 
+test('osiągnięcia bossowe i nagrody kosmetyczne wskazują istniejących bossów bez flagi COWARD', () => {
+  const achievementSource = readFileSync(fileURLToPath(new URL('../src/game/achievements.ts', import.meta.url)), 'utf8');
+  const skinSource = readFileSync(fileURLToPath(new URL('../src/game/weaponSkins.ts', import.meta.url)), 'utf8');
+  const achievementIds = new Set([...achievementSource.matchAll(/\bid:\s*'([^']+)'/g)].map(match => match[1]));
+  const bossMilestones = [...achievementSource.matchAll(/rule:\s*\{\s*kind:\s*'bossVictory',\s*bossId:\s*'([0-9]+)',\s*value:\s*([0-9]+)\s*\}/g)];
+  assert.ok(bossMilestones.length >= 17, 'Oczekiwano osiągnięć Berana i kolejnych bossów');
+  for (const [, bossId] of bossMilestones) {
+    const mob = proto.records.find(row => String(row.id) === bossId);
+    assert.ok(mob, `Brak mob_proto dla osiągnięcia bossa VNUM ${bossId}`);
+    assert.ok(['BOSS', 'KING'].includes(mob.rank), `VNUM ${bossId} nie ma rangi BOSS/KING`);
+    assert.ok(mob.type === 'MONSTER' && mob.name && !['????', 'NoNAme'].includes(mob.name),
+      `VNUM ${bossId} nie ma rozpoznanej nazwy potwora`);
+    assert.ok(!(mob.aiFlags ?? '').split(',').map(flag => flag.trim().toUpperCase()).includes('COWARD'),
+      `Osiągnięcie nie może być przypisane uciekającemu VNUM ${bossId}`);
+    assert.ok(bosses.some(row => String(row.id) === bossId), `Brak katalogu walki dla bossa VNUM ${bossId}`);
+  }
+  const cosmeticUnlocks = [...skinSource.matchAll(/unlockAchievementId:\s*'([^']+)'/g)].map(match => match[1]);
+  for (const achievementId of cosmeticUnlocks) {
+    assert.ok(achievementIds.has(achievementId), `Nakładka odwołuje się do nieistniejącego osiągnięcia ${achievementId}`);
+  }
+});
+
 test('autorskie zadania wskazują istniejące potwory o zgodnych nazwach i kompletnych statystykach', () => {
   const mobById = new Map(proto.records.map(mob => [mob.id, mob]));
   const questFiles = [
