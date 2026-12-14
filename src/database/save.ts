@@ -5,6 +5,7 @@ import { emptyAlchemySave, normalizeAlchemySave, type AlchemySave, type DragonSo
 import { dragonSoulStoneForVnum } from '../game/dragonSoulAlchemy';
 import { emptyBiologistSave, type BiologistSave } from '../game/biologist';
 import { companionForId } from '../game/companions';
+import { isWeaponSkinUnlocked } from '../game/weaponSkins';
 
 const equipmentSlots: EquipmentSlot[] = ['weapon', 'body', 'head', 'shield', 'bracelet', 'boots', 'necklace', 'earrings', 'belt', 'costumeBody', 'costumeHair'];
 const classSpecs: Record<CharacterSave['classId'], string[]> = {
@@ -398,6 +399,7 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     sideQuests: readSideQuests(raw.sideQuests),
     achievements: readAchievements(raw.achievements),
     equipment,
+    weaponSkinId: isWeaponSkinUnlocked(raw.weaponSkinId, level) ? raw.weaponSkinId as string : null,
     timedExpeditionBuffs: readTimedExpeditionBuffs(raw.timedExpeditionBuffs, now),
     expedition,
     autoCombat: typeof raw.autoCombat === 'boolean' ? raw.autoCombat : true,
