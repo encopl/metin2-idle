@@ -157,7 +157,7 @@ describe('Wieża Demonów', () => {
 
 
   it('otwiera szkatułkę Rozpruwacza, zużywa ją i wydaje tylko przedmiot z lokalnego item_proto', () => {
-    const chest = { id: 'reaper-chest', name: DEMON_TOWER_REAPER_CHEST_NAME, quantity: 1, source: 'server-proto' as const, vnum: DEMON_TOWER_REAPER_CHEST_VNUM };
+    const chest = { id: 'reaper-chest', name: DEMON_TOWER_REAPER_CHEST_NAME, quantity: 2, source: 'server-proto' as const, vnum: DEMON_TOWER_REAPER_CHEST_VNUM };
     const protos = DEMON_TOWER_REAPER_CHEST_REWARDS.map(row => ({
       id: row.vnum, name: 'Nagroda ' + row.vnum, type: 'ITEM_WEAPON', subtype: 'WEAPON_SWORD',
       refine: null, refineSet: null
@@ -165,8 +165,9 @@ describe('Wieża Demonów', () => {
     const c = player({ inventory: [chest] });
     const opened = openDemonTowerReaperChest(c, chest.id, protos, 0);
     expect(opened?.reward).toMatchObject({ vnum: 11490, source: 'server-proto', quantity: 1 });
-    expect(opened?.character.inventory).toHaveLength(1);
-    expect(opened?.character.inventory[0]).toMatchObject({ vnum: 11490, refineLevel: 0 });
+    expect(opened?.character.inventory).toHaveLength(2);
+    expect(opened?.character.inventory).toContainEqual(expect.objectContaining({ vnum: DEMON_TOWER_REAPER_CHEST_VNUM, quantity: 1 }));
+    expect(opened?.character.inventory).toContainEqual(expect.objectContaining({ vnum: 11490, refineLevel: 0 }));
     expect(openDemonTowerReaperChest(c, chest.id, protos, 1)).toBeNull();
   });
 
