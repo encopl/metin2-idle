@@ -52,10 +52,10 @@ describe('Wieża Demonów', () => {
     expect(startDemonTower({ ...previous, status: 'active' }, 90, 3000)).toBeNull();
   });
 
-  it('prowadzi przez osiem pięter i daje jednego losowego kowala po Elit. Królu Demonów', () => {
+  it('prowadzi przez parter i osiem pięter, z losowym kowalem po Elit. Królu Demonów', () => {
     let c = player({ level: 75 });
     c.demonTower = startDemonTower(c.demonTower, c.level, 1000)!;
-    expect(currentDemonTowerStage(c.demonTower)?.floor).toBe(1);
+    expect(currentDemonTowerStage(c.demonTower)?.floor).toBe(0);
     for (let i = 0; i < 5; i++) c = clearCurrentStage(c, 2000 + i, () => 0.7);
     expect(currentDemonTowerStage(c.demonTower)?.id).toBe('elite-demon-king');
     const elite = clearCurrentStage(c, 3000, () => 0.7);
@@ -102,7 +102,7 @@ describe('Wieża Demonów', () => {
     let c = player({ level: 40 });
     c.demonTower = startDemonTower(c.demonTower, c.level, 1000)!;
     for (let i = 0; i < 6; i++) c = clearCurrentStage(c, 2000 + i, () => 0.2);
-    expect(currentDemonTowerStage(c.demonTower)?.floor).toBe(7);
+    expect(currentDemonTowerStage(c.demonTower)?.floor).toBe(6);
     expect(completeDemonTowerStage(c, mobs, 3000)).toBeNull();
     c.level = 75;
     expect(completeDemonTowerStage(c, mobs, 3001)).not.toBeNull();
