@@ -2,10 +2,10 @@ import { useMemo, useState } from 'react';
 import type { CharacterSave } from './database/db';
 import { updateCharacter } from './database/save';
 import {
-  attemptDemonTowerUpgrade, completeDemonTowerStage, currentDemonTowerStage,
+  attemptDemonTowerUpgrade, currentDemonTowerStage,
   DEMON_TOWER_BLACKSMITHS, DEMON_TOWER_ENTRY_LEVEL, DEMON_TOWER_POST_BLACKSMITH_LEVEL,
   DEMON_TOWER_REAPER_CHEST_NAME, demonTowerSmithForItem, demonTowerUpgradeChance,
-  demonTowerUpgradeYangCost, emptyDemonTowerSave, startDemonTower,
+  demonTowerUpgradeYangCost, emptyDemonTowerSave, simulateDemonTowerFight, startDemonTower,
   type DemonTowerItem, type DemonTowerMob
 } from './game/demonTower';
 
@@ -53,9 +53,9 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
   }
 
   async function clearStage() {
-    let resultMessage = 'Nie udało się rozliczyć piętra. Sprawdź kompletność danych źródłowych i wymagany poziom.';
+    let resultMessage = 'Walka nie została rozstrzygnięta. Przeciwnik może mieć niekompletne dane albo walka przekroczyła limit symulacji.';
     const next = await updateCharacter(current => {
-      const result = completeDemonTowerStage(current, protoMobs, Date.now());
+      const result = simulateDemonTowerFight(current, protoMobs, Date.now());
       if (!result) return current;
       resultMessage = result.completedRun
         ? 'Ukończono Wieżę Demonów! Szkatułka Umarłego Rozpruwacza trafiła do ekwipunku.'
@@ -112,7 +112,7 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
     </div>
     {state.status === 'idle' || state.status === 'completed' ? <div className="notice">
       <strong>{state.status === 'completed' ? 'Wieża zdobyta!' : 'Przygotuj się na parter i osiem pięter.'}</strong>
-      <p className="muted tiny">Każdy etap rozlicza walkę na podstawie potwierdzonych danych mob_proto. Progres jest zapisywany i można wrócić do aktywnego runu.</p>
+      <p className="muted tiny">Każdy przeciwnik korzysta z właściwego silnika walki Idle: statystyk mob_proto, obrażeń, umiejętności, odporności, PŻ i dropów. Postęp jest zapisywany.</p>
       <button className="primary-button" disabled={character.level < DEMON_TOWER_ENTRY_LEVEL} onClick={() => void beginRun()}>
         {state.status === 'completed' ? 'Rozpocznij kolejny run' : 'Wejdź do Wieży Demonów'}
       </button>
@@ -124,9 +124,10 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
       <div className="boss-row">
         <div><strong>{stage.title}</strong><small>{stage.description}</small>
           <small className="muted">Cel {state.stageProgress + 1} / {stage.mobIds.length}: {targetMob?.name ?? `VNUM ${stage.mobIds[state.stageProgress]}`}</small>
+          {targetMob && <small className="muted">PŻ przeciwnika: {number(targetMob.hp ?? 0)} · Atak: {number(targetMob.damageMin ?? 0)}–{number(targetMob.damageMax ?? 0)} · Obrona: {number(targetMob.defense ?? 0)}</small>}
           {stage.requiresLevel && <small>Wymagany poziom tego piętra: {stage.requiresLevel}.</small>}
         </div>
-        <button className="primary-button" disabled={Boolean(stage.requiresLevel && character.level < stage.requiresLevel) || !targetMob} onClick={() => void clearStage()}>{stage.bossId && targetMob?.id === Number(stage.bossId) ? 'Pokonaj bossa' : targetMob?.type === 'STONE' ? 'Zniszcz Metin' : 'Pokonaj demona'}</button>
+        <button className="primary-button" disabled={Boolean(stage.requiresLevel && character.level < stage.requiresLevel) || !targetMob} onClick={() => void clearStage()}>{stage.bossId && targetMob?.id === Number(stage.bossId) ? 'Rozpocznij walkę z bossem' : targetMob?.type === 'STONE' ? 'Rozpocznij niszczenie Metina' : 'Rozpocznij walkę'}</button>
       </div>
       {stage.requiresLevel && character.level < stage.requiresLevel && <div className="notice">To piętro wymaga poziomu {DEMON_TOWER_POST_BLACKSMITH_LEVEL}. Twój postęp jest zachowany.</div>}
       {smith && state.stageIndex === 6 && state.stageProgress === 0 && <div className="notice">
