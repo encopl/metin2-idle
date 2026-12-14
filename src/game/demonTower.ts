@@ -57,19 +57,19 @@ export const DEMON_TOWER_REAPER_CHEST_VNUM = 50082;
 export const DEMON_TOWER_REAPER_CHEST_ID = 'game:demon-tower:reaper-chest';
 
 export const DEMON_TOWER_REAPER_CHEST_REWARDS: readonly { vnum: number; name: string; weight: number }[] = [
-  { vnum: 11490, weight: 2.975 }, { vnum: 11690, weight: 2.975 }, { vnum: 11890, weight: 2.975 }, { vnum: 11290, weight: 2.975 },
-  { vnum: 11683, weight: 2.687 }, { vnum: 11883, weight: 2.687 }, { vnum: 11483, weight: 2.687 }, { vnum: 11283, weight: 2.687 },
-  { vnum: 152, weight: 2.111 }, { vnum: 3132, weight: 2.111 }, { vnum: 1102, weight: 2.111 }, { vnum: 5092, weight: 2.111 },
-  { vnum: 142, weight: 2.111 }, { vnum: 7132, weight: 2.111 }, { vnum: 2142, weight: 2.111 },
-  { vnum: 11682, weight: 1.823 }, { vnum: 11882, weight: 1.823 }, { vnum: 11482, weight: 1.823 }, { vnum: 11282, weight: 1.823 },
-  { vnum: 250, weight: 1.536 }, { vnum: 1120, weight: 1.536 }, { vnum: 2180, weight: 1.536 }, { vnum: 3150, weight: 1.536 },
-  { vnum: 7150, weight: 1.536 }, { vnum: 153, weight: 1.536 }, { vnum: 5093, weight: 1.536 }, { vnum: 143, weight: 1.536 },
-  { vnum: 1103, weight: 1.536 }, { vnum: 7133, weight: 1.536 }, { vnum: 2143, weight: 1.536 }, { vnum: 170, weight: 1.536 },
-  { vnum: 3133, weight: 1.536 },
-  { vnum: 11291, weight: 1.44 }, { vnum: 11491, weight: 1.44 }, { vnum: 11691, weight: 1.44 }, { vnum: 11891, weight: 1.44 },
-  { vnum: 11484, weight: 0.96 }, { vnum: 11284, weight: 0.96 }, { vnum: 11684, weight: 0.96 }, { vnum: 11884, weight: 0.96 },
-  { vnum: 190, weight: 0.384 }, { vnum: 1130, weight: 0.384 }, { vnum: 2170, weight: 0.384 },
-  { vnum: 5120, weight: 0.384 }, { vnum: 180, weight: 0.384 }, { vnum: 3160, weight: 0.384 }
+  { vnum: 11490, name: "Ubranie Czarn. Wiatru+0", weight: 2.975 }, { vnum: 11690, name: "Zbr. Płyt. Czar. Magii+0", weight: 2.975 }, { vnum: 11890, name: "Czarna Szata+0", weight: 2.975 }, { vnum: 11290, name: "Zbroja Z Czarnej Stali+0", weight: 2.975 },
+  { vnum: 11683, name: "Duchowa Zbroja Płyt.+3", weight: 2.687 }, { vnum: 11883, name: "Szata Baronów+3", weight: 2.687 }, { vnum: 11483, name: "Ubranie Fuksyjne+3", weight: 2.687 }, { vnum: 11283, name: "Zbroja Boga Smoków+3", weight: 2.687 },
+  { vnum: 152, name: "Miecz Szponu Ducha+2", weight: 2.111 }, { vnum: 3132, name: "Partyzana+2", weight: 2.111 }, { vnum: 1102, name: "Smoczy Nóż+2", weight: 2.111 }, { vnum: 5092, name: "Dzwon Burzowego Ptaka+2", weight: 2.111 },
+  { vnum: 142, name: "Miecz Bojowy+2", weight: 2.111 }, { vnum: 7132, name: "Niebiań. Ptasi Wachl.+2", weight: 2.111 }, { vnum: 2142, name: "Olbrz. Łuk Żółt. Smoka+2", weight: 2.111 },
+  { vnum: 11682, name: "Duchowa Zbroja Płyt.+2", weight: 1.823 }, { vnum: 11882, name: "Szata Baronów+2", weight: 1.823 }, { vnum: 11482, name: "Ubranie Fuksyjne+2", weight: 1.823 }, { vnum: 11282, name: "Zbroja Boga Smoków+2", weight: 1.823 },
+  { vnum: 250, name: "Demoniczne Ostrze+0", weight: 1.536 }, { vnum: 1120, name: "Nóż Siamese+0", weight: 1.536 }, { vnum: 2180, name: "Łuk Niebieskiego Smoka+0", weight: 1.536 }, { vnum: 3150, name: "Złodziej Dusz+0", weight: 1.536 },
+  { vnum: 7150, name: "Ekstazyjny Wachlarz+0", weight: 1.536 }, { vnum: 153, name: "Miecz Szponu Ducha+3", weight: 1.536 }, { vnum: 5093, name: "Dzwon Burzowego Ptaka+3", weight: 1.536 }, { vnum: 143, name: "Miecz Bojowy+3", weight: 1.536 },
+  { vnum: 1103, name: "Smoczy Nóż+3", weight: 1.536 }, { vnum: 7133, name: "Niebiań. Ptasi Wachl.+3", weight: 1.536 }, { vnum: 2143, name: "Olbrz. Łuk Żółt. Smoka+3", weight: 1.536 }, { vnum: 170, name: "Miecz Żądło+0", weight: 1.536 },
+  { vnum: 3133, name: "Partyzana+3", weight: 1.536 },
+  { vnum: 11291, name: "Zbroja Z Czarnej Stali+1", weight: 1.44 }, { vnum: 11491, name: "Ubranie Czarn. Wiatru+1", weight: 1.44 }, { vnum: 11691, name: "Zbr. Płyt. Czar. Magii+1", weight: 1.44 }, { vnum: 11891, name: "Czarna Szata+1", weight: 1.44 },
+  { vnum: 11484, name: "Ubranie Fuksyjne+4", weight: 0.96 }, { vnum: 11284, name: "Zbroja Boga Smoków+4", weight: 0.96 }, { vnum: 11684, name: "Duchowa Zbroja Płyt.+4", weight: 0.96 }, { vnum: 11884, name: "Szata Baronów+4", weight: 0.96 },
+  { vnum: 190, name: "Lwi Miecz+0", weight: 0.384 }, { vnum: 1130, name: "Skrzydła Demona Chakr.+0", weight: 0.384 }, { vnum: 2170, name: "Stalowy Łuk Kruka+0", weight: 0.384 },
+  { vnum: 5120, name: "Bambusowy Dzwon+0", weight: 0.384 }, { vnum: 180, name: "Zatruty miecz+0", weight: 0.384 }, { vnum: 3160, name: "Miecz Żalu+0", weight: 0.384 }
 ] as const;
 
 /**
