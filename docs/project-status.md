@@ -170,3 +170,10 @@ Ostatni sprawdzony commit: `05cb1692` (14.12.2026). Build and type-check: workfl
 
 
 - Doprecyzowano semantykę pól cenowych `item_proto`: `shopSell`/`gold` to cena sprzedaży NPC graczowi, a `shopBuy`/`shop_buy_price` to podstawa odkupu przedmiotu od gracza (w opisie TMP4 wartość jest dzielona przez 5). Różnice tych pól dla Marmuru Błogosławieństwa i Magicznej Rudy Miedzi nie są same w sobie anomalią; źródłowych wartości nie zmieniono. Szczegóły i źródła: `docs/beran-drop-audit.md`.
+
+### Publikacja GitHub Pages — 14.12.2026
+- Użytkownik włączył źródło GitHub Pages: GitHub Actions.
+- Potwierdzono pełne wdrożenie: workflow `49206215572`, job `deploy` zakończony sukcesem; środowisko zwróciło URL `https://encopl.github.io/metin2-idle/`.
+- Build dla tego wdrożenia: workflow `49206215607`, 52/52 testy Node, 29/29 plików Vitest, 597/597 testów Vitest, audyt npm bez podatności, build produkcyjny zakończony powodzeniem.
+- Artefakt `github-pages`: 1 303 931 bajtów.
+- Link do działającej wersji dodano do `README.md`. Publikacja uruchamia się automatycznie po zmianach na `main`.
