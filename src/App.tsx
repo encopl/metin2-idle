@@ -875,16 +875,20 @@ export default function App() {
     : [];
   const mobCombatReadiness = useMemo(() => {
     const requiredFields = ['hp', 'damageMin', 'damageMax', 'defense', 'exp', 'goldMin', 'goldMax'] as const;
+    const isCombatMob = (mob: ProtoMob) =>
+      (mob.type === 'MONSTER' || mob.type === 'STONE') && mob.rank !== 'BOSS' && mob.rank !== 'KING';
     const isComplete = (mob: ProtoMob) => requiredFields.every(field =>
       Number.isSafeInteger(mob[field]) && (mob[field] as number) >= 0
     );
     return {
-      huntable: protoMobs.filter(mob => mob.rank !== 'BOSS' && mob.rank !== 'KING' && isComplete(mob)).length,
-      incomplete: protoMobs.filter(mob => mob.rank !== 'BOSS' && mob.rank !== 'KING' && !isComplete(mob)).length
+      huntable: protoMobs.filter(mob => isCombatMob(mob) && isComplete(mob)).length,
+      incomplete: protoMobs.filter(mob => isCombatMob(mob) && !isComplete(mob)).length
     };
   }, [protoMobs]);
   const recommendedHunts = useMemo(() => tab === 'bestiariusz' && character
-    ? rankHuntTargets(character, protoMobs.filter(mob => mob.rank !== 'BOSS' && mob.rank !== 'KING')).slice(0, 5)
+    ? rankHuntTargets(character, protoMobs.filter(mob =>
+      (mob.type === 'MONSTER' || mob.type === 'STONE') && mob.rank !== 'BOSS' && mob.rank !== 'KING'
+    )).slice(0, 5)
     : [], [tab, character, protoMobs]);
   const filteredMobs = useMemo(() => {
     const q = catalogQuery.trim().toLocaleLowerCase('pl-PL');
