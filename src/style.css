@@ -126,3 +126,4 @@
 .tower-panel .primary-button:disabled{opacity:.45}
 .tower-target{flex-direction:column;align-items:stretch}
 .tower-target .primary-button{margin-top:4px;min-height:48px}
+.tower-panel .notice>.boss-row{flex-direction:column;align-items:stretch}
