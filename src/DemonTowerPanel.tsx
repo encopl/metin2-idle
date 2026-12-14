@@ -111,7 +111,7 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
       <div><small>PRÓBA U KOWALA</small><strong>{state.upgradeUsed ? 'WYKORZYSTANA' : state.status === 'active' && smith ? 'DOSTĘPNA' : '—'}</strong></div>
     </div>
     {state.status === 'idle' || state.status === 'completed' ? <div className="notice">
-      <strong>{state.status === 'completed' ? 'Wieża zdobyta!' : 'Przygotuj się na dziewięć pięter.'}</strong>
+      <strong>{state.status === 'completed' ? 'Wieża zdobyta!' : 'Przygotuj się na osiem pięter.'}</strong>
       <p className="muted tiny">Każdy etap rozlicza walkę na podstawie potwierdzonych danych mob_proto. Progres jest zapisywany i można wrócić do aktywnego runu.</p>
       <button className="primary-button" disabled={character.level < DEMON_TOWER_ENTRY_LEVEL} onClick={() => void beginRun()}>
         {state.status === 'completed' ? 'Rozpocznij kolejny run' : 'Wejdź do Wieży Demonów'}
