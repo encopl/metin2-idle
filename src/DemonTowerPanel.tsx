@@ -126,7 +126,7 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
           <small className="muted">Cel {state.stageProgress + 1} / {stage.mobIds.length}: {targetMob?.name ?? `VNUM ${stage.mobIds[state.stageProgress]}`}</small>
           {stage.requiresLevel && <small>Wymagany poziom tego piętra: {stage.requiresLevel}.</small>}
         </div>
-        <button className="primary-button" disabled={Boolean(stage.requiresLevel && character.level < stage.requiresLevel) || !targetMob} onClick={() => void clearStage()}>{stage.bossId ? 'Pokonaj bossa' : targetMob?.type === 'STONE' ? 'Zniszcz Metin' : 'Pokonaj demona'}</button>
+        <button className="primary-button" disabled={Boolean(stage.requiresLevel && character.level < stage.requiresLevel) || !targetMob} onClick={() => void clearStage()}>{stage.bossId && targetMob?.id === Number(stage.bossId) ? 'Pokonaj bossa' : targetMob?.type === 'STONE' ? 'Zniszcz Metin' : 'Pokonaj demona'}</button>
       </div>
       {stage.requiresLevel && character.level < stage.requiresLevel && <div className="notice">To piętro wymaga poziomu {DEMON_TOWER_POST_BLACKSMITH_LEVEL}. Twój postęp jest zachowany.</div>}
       {smith && state.stageIndex === 6 && <div className="notice">
