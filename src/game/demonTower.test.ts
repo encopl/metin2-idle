@@ -8,7 +8,9 @@ import {
 
 const mobs = [
   [8015, 'Metin Twardości', 50], [1001, 'Demon Żołnierz', 57], [1002, 'Demon Łucznik', 58],
-  [1003, 'Demon Włócznik', 59], [1004, 'Demon Szaman', 60], [1091, 'Król Demonów', 75],
+  [1003, 'Demon Włócznik', 59], [1004, 'Demon Szaman', 60],
+  [1031, 'Podły Demon Żołnierz', 67], [1032, 'Podły Demon Łucznik', 69], [1033, 'Podły Demon Włócznik', 70],
+  [1034, 'Podły Demon Szaman', 71], [1039, 'Latająca Czaszka', 73], [1091, 'Król Demonów', 75],
   [8016, 'Metin Diabła', 55], [8017, 'Metin Upadku', 60], [1062, 'Brutalny Demon Łucznik', 69],
   [1092, 'Elit. Król Demonów', 75], [8018, 'Metin Śmierci', 65], [8019, 'Metin Morderstwa', 70],
   [1040, 'Nieśm. Duch', 74], [1093, 'Umarły Rozpruwacz', 78]
