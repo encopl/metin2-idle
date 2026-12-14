@@ -210,6 +210,36 @@ function readHuntQuests(value: unknown): NonNullable<CharacterSave['huntQuests']
   return { active, completedIds: readStringIds(value.completedIds) };
 }
 
+function readDemonTower(value: unknown): NonNullable<CharacterSave['demonTower']> {
+  const empty = { status: 'idle' as const, stageIndex: 0, startedAt: null, upgradeUsed: false, blacksmith: null, completedRuns: 0 };
+  if (value === undefined || value === null) return empty;
+  if (!isRecord(value) ||
+      !['idle', 'active', 'completed'].includes(String(value.status)) ||
+      !Number.isSafeInteger(value.stageIndex) || (value.stageIndex as number) < 0 || (value.stageIndex as number) > 9 ||
+      !(value.startedAt === null || (Number.isSafeInteger(value.startedAt) && (value.startedAt as number) >= 0)) ||
+      (value.upgradeUsed !== undefined && typeof value.upgradeUsed !== 'boolean') ||
+      !(value.blacksmith === null || value.blacksmith === undefined || ['jeweler', 'weaponsmith', 'armorer'].includes(String(value.blacksmith))) ||
+      (value.completedRuns !== undefined && (!Number.isSafeInteger(value.completedRuns) || (value.completedRuns as number) < 0))) {
+    throw new Error('Plik zawiera nieprawidłowy zapis Wieży Demonów.');
+  }
+  const status = value.status as 'idle' | 'active' | 'completed';
+  const stageIndex = value.stageIndex as number;
+  const startedAt = value.startedAt as number | null;
+  if ((status === 'active' && (startedAt === null || stageIndex >= 9)) ||
+      (status === 'completed' && stageIndex !== 9) ||
+      (status === 'idle' && stageIndex !== 0)) {
+    throw new Error('Plik zawiera niespójny postęp Wieży Demonów.');
+  }
+  return {
+    status,
+    stageIndex,
+    startedAt,
+    upgradeUsed: value.upgradeUsed === true,
+    blacksmith: value.blacksmith === 'jeweler' || value.blacksmith === 'weaponsmith' || value.blacksmith === 'armorer' ? value.blacksmith : null,
+    completedRuns: Math.min(1_000_000_000, safeInteger(value.completedRuns, 0))
+  };
+}
+
 function readBossVictories(value: unknown): Record<string, number> {
   if (!isRecord(value)) return {};
   return Object.fromEntries(Object.entries(value).filter(([bossId, count]) =>
@@ -405,6 +435,7 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     storyQuests: readStoryQuests(raw.storyQuests),
     sideQuests: readSideQuests(raw.sideQuests),
     achievements: readAchievements(raw.achievements),
+    demonTower: readDemonTower(raw.demonTower),
     equipment,
     weaponSkinId: isWeaponSkinUnlocked(raw.weaponSkinId, level, readAchievements(raw.achievements).unlockedIds) ? raw.weaponSkinId as string : null,
     bossVictories: readBossVictories(raw.bossVictories),
