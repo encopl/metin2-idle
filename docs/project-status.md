@@ -23,6 +23,8 @@ Repozytorium: https://github.com/encopl/metin2-idle
 - Naprawiono stosowanie enchantów krytyka/przebicia przez zwykłe potwory niezależnie od typu ataku.
 - Dane bossów i ich drop są łączone po dokładnym VNUM; regeneracja i enchanty pochodzą z prototypu.
 - Flagi AI bossów są przenoszone z `mob_proto`; cele `COWARD` (uciekające) nie mogą być farmione jako stacjonarne walki solo, a starsze aktywne walki z nimi są zamykane bez nagrody. Boss z atakiem 0 nie zadaje sztucznego minimalnego obrażenia.
+- Pirat Tanaka (VNUM 5001) ma flagę `COWARD` w źródłowym `mob_proto`, więc nie jest dostępny jako normalny boss do farmienia; nie należy traktować jego rekordowych 50 000 Yang jako standardowej puli farmy.
+- Beran-Setaou (VNUM 2493) pozostaje pełnoprawnym bossem endgame: źródłowe 5 000 000 PŻ, 739 obrony i 29 250 000 Yang są zachowane. Test potwierdza, że bonusy z nakładki/wyposażenia na broń, Wyglądu Łowcy i aktywnego kompana sumują się w walce z nim. Szczegółowe strojenie czasu walki i progu wymaganego ekwipunku pozostaje osobnym zadaniem balansu Idle, a nie korektą danych źródłowych.
 
 ### Odzyskiwanie i zapisy
 - Import zapisów: `normalizeCharacter` zachowuje teraz postęp sagi, decyzje fabularne, zadania poboczne, kampanię, aktywne/ukończone kontrakty polowania oraz stany osiągnięć; stare lub niekompletne zapisy otrzymują bezpieczne wartości domyślne. Dodano testy regresji i ograniczenia danych wejściowych.
