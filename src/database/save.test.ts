@@ -87,6 +87,25 @@ describe('import zapisu – poziomy ulepszenia', () => {
     expect(normalizeImportedCharacters([validSave()])).toHaveLength(1);
   });
 
+  it('zachowuje kostium i fryzurę przy imporcie oraz domyślnie obsługuje stare zapisy bez tych slotów', () => {
+    const character = normalizeCharacter(validSave({
+      equipment: {
+        costumeBody: { vnum: 45143, name: 'Maska Tengu+ jako test kostiumu', slot: 'costumeBody', applies: [{ type: 'APPLY_ATTBONUS_MONSTER', value: 30 }], values: [] },
+        costumeHair: { vnum: 74001, name: 'Fryzura', slot: 'costumeHair', applies: [{ type: 'APPLY_MAX_HP', value: 500 }], values: [] }
+      }
+    }));
+    expect(character.equipment?.costumeBody).toMatchObject({
+      vnum: 45143, slot: 'costumeBody', applies: [{ type: 'APPLY_ATTBONUS_MONSTER', value: 30 }]
+    });
+    expect(character.equipment?.costumeHair).toMatchObject({
+      vnum: 74001, slot: 'costumeHair', applies: [{ type: 'APPLY_MAX_HP', value: 500 }]
+    });
+    const legacy = normalizeCharacter(validSave({ equipment: { weapon: { vnum: 20, name: 'Miecz', slot: 'weapon', applies: [], values: [] } } }));
+    expect(legacy.equipment?.weapon?.vnum).toBe(20);
+    expect(legacy.equipment?.costumeBody).toBeUndefined();
+    expect(legacy.equipment?.costumeHair).toBeUndefined();
+  });
+
   it('zachowuje refineLevel przedmiotów w plecaku i wyposażeniu', () => {
     const character = normalizeCharacter(validSave());
     expect(character.inventory).toEqual([
