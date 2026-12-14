@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CharacterSave } from '../database/db';
-import { ACHIEVEMENTS, achievementWeaponChoices, claimAchievementReward, claimAllAchievementRewards, emptyAchievementSave, evaluateAchievements } from './achievements';
+import { ACHIEVEMENTS, achievementWeaponChoices, claimAchievementReward, claimAllAchievementRewards, emptyAchievementSave, evaluateAchievements, achievementProgress } from './achievements';
 
 function player(overrides: Partial<CharacterSave> = {}): CharacterSave {
   return {
@@ -200,6 +200,18 @@ describe('osiągnięcia', () => {
       'reaper-slayer', 'reaper-legend', 'reaper-conqueror'
     ]));
     expect(evaluateAchievements(player({ bossVictories: { '1092': 25 } })).unlocked.map(row => row.id)).not.toContain('reaper-slayer');
+  });
+
+  it('pokazuje prawidłowy postęp kamieni milowych Wieży Demonów w panelu osiągnięć', () => {
+    const tower = ACHIEVEMENTS.find(row => row.id === 'demon-tower-veteran')!;
+    const reaper = ACHIEVEMENTS.find(row => row.id === 'reaper-legend')!;
+    const character = player({
+      demonTower: { status: 'completed', stageIndex: 9, stageProgress: 0, startedAt: 1000, upgradeUsed: true, blacksmith: 'jeweler', completedRuns: 7 },
+      bossVictories: { '1093': 4 },
+      huntQuests: { active: null, completedIds: ['contract-1', 'contract-2'] }
+    });
+    expect(achievementProgress(tower, character)).toBe(7);
+    expect(achievementProgress(reaper, character)).toBe(4);
   });
 
   it('inicjalizuje pusty zapis osiągnięć bez naruszania innych danych', () => {
