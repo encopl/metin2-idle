@@ -83,7 +83,7 @@ Repozytorium: https://github.com/encopl/metin2-idle
 
 - `public/data/proto_mobs.json` i `public/data/proto_items.json` pochodzą z repozytorium upstream `giosoares101/metin2-server`, migawka TMP4 z 2023-08-05, locale PL. To nie jest potwierdzony oficjalny dump Gameforge PL.
 - `public/data/refine_recipes.json` ma status `no_verified_refine_proto` i pustą listę receptur. To celowe: nie wolno dopisywać niezweryfikowanych materiałów, kosztów ani szans.
-- Uproszczone ulepszanie Idle do +9 działa jako fallback: Yang, szansa autorskiego balansu, porażka nie niszczy przedmiotu. Nie jest to wierna emulacja TMP4.
+- Zwykłe ulepszanie wyposażenia i użycie zwojów są obecnie zablokowane do czasu pozyskania i weryfikacji `refine_proto`; kod tabeli fallbacku `src/game/refinement.ts` nie jest aktywną ścieżką UI. Nie należy opisywać go jako działającego systemu. Osobną, autorską mechaniką pozostaje jednorazowa próba u losowego kowala Wieży Demonów: bez materiałów, z kosztem i szansą Idle oraz utratą przedmiotu przy porażce.
 - Niektóre rekordy mobów (np. nazwy `??`, nietypowe relacje EXP/HP/Yang) wymagają weryfikacji przed zmianą balansu.
 
 ## Backlog
