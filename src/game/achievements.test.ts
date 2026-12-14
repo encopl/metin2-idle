@@ -153,6 +153,8 @@ describe('osiągnięcia', () => {
     expect(first.unlocked.map(row => row.id)).not.toContain('beran-legend');
     const tenth = evaluateAchievements(player({ bossVictories: { '2493': 10 } }));
     expect(tenth.unlocked.map(row => row.id)).toEqual(expect.arrayContaining(['beran-slayer', 'beran-legend']));
+    const twentyFifth = evaluateAchievements(player({ bossVictories: { '2493': 25 } }));
+    expect(twentyFifth.unlocked.map(row => row.id)).toContain('beran-conqueror');
     const otherBoss = evaluateAchievements(player({ bossVictories: { '2492': 10 } }));
     expect(otherBoss.unlocked.map(row => row.id)).not.toContain('beran-slayer');
   });
