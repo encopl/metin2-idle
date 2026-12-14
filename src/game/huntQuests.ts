@@ -4,7 +4,7 @@ export interface HuntQuestMob {
   id: number;
   name: string | null;
   rank: string;
-  type?: string;
+  type: string;
   level: number | null;
   hp: number | null;
   damageMin: number | null;
@@ -28,7 +28,7 @@ const REQUIRED_KILLS = 10;
 const validMob = (mob: HuntQuestMob) =>
   Number.isSafeInteger(mob.id) && mob.id > 0 &&
   typeof mob.name === 'string' && mob.name.trim().length > 0 &&
-  (!mob.type || mob.type === 'MONSTER' || mob.type === 'STONE') &&
+  (mob.type === 'MONSTER' || mob.type === 'STONE') &&
   Number.isSafeInteger(mob.level) && (mob.level ?? 0) > 0 &&
   ['hp','damageMin','damageMax','defense','exp','goldMin','goldMax'].every(key =>
     Number.isSafeInteger(mob[key as keyof HuntQuestMob]) && (mob[key as keyof HuntQuestMob] as number) >= 0
