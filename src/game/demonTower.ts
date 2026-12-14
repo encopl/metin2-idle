@@ -55,6 +55,66 @@ export const DEMON_TOWER_POST_BLACKSMITH_LEVEL = 75;
 export const DEMON_TOWER_REAPER_CHEST_NAME = 'Szkat. Umarłego Rozpruw.';
 export const DEMON_TOWER_REAPER_CHEST_VNUM = 50082;
 export const DEMON_TOWER_REAPER_CHEST_ID = 'game:demon-tower:reaper-chest';
+
+export const DEMON_TOWER_REAPER_CHEST_REWARDS: readonly { vnum: number; weight: number }[] = [
+  { vnum: 11490, weight: 2.975 }, { vnum: 11690, weight: 2.975 }, { vnum: 11890, weight: 2.975 }, { vnum: 11290, weight: 2.975 },
+  { vnum: 11683, weight: 2.687 }, { vnum: 11883, weight: 2.687 }, { vnum: 11483, weight: 2.687 }, { vnum: 11283, weight: 2.687 },
+  { vnum: 152, weight: 2.111 }, { vnum: 3132, weight: 2.111 }, { vnum: 1102, weight: 2.111 }, { vnum: 5092, weight: 2.111 },
+  { vnum: 142, weight: 2.111 }, { vnum: 7132, weight: 2.111 }, { vnum: 2142, weight: 2.111 },
+  { vnum: 11682, weight: 1.823 }, { vnum: 11882, weight: 1.823 }, { vnum: 11482, weight: 1.823 }, { vnum: 11282, weight: 1.823 },
+  { vnum: 250, weight: 1.536 }, { vnum: 1120, weight: 1.536 }, { vnum: 2180, weight: 1.536 }, { vnum: 3150, weight: 1.536 },
+  { vnum: 7150, weight: 1.536 }, { vnum: 153, weight: 1.536 }, { vnum: 5093, weight: 1.536 }, { vnum: 143, weight: 1.536 },
+  { vnum: 1103, weight: 1.536 }, { vnum: 7133, weight: 1.536 }, { vnum: 2143, weight: 1.536 }, { vnum: 170, weight: 1.536 },
+  { vnum: 3133, weight: 1.536 },
+  { vnum: 11291, weight: 1.44 }, { vnum: 11491, weight: 1.44 }, { vnum: 11691, weight: 1.44 }, { vnum: 11891, weight: 1.44 },
+  { vnum: 11484, weight: 0.96 }, { vnum: 11284, weight: 0.96 }, { vnum: 11684, weight: 0.96 }, { vnum: 11884, weight: 0.96 },
+  { vnum: 190, weight: 0.384 }, { vnum: 1130, weight: 0.384 }, { vnum: 2170, weight: 0.384 },
+  { vnum: 5120, weight: 0.384 }, { vnum: 180, weight: 0.384 }, { vnum: 3160, weight: 0.384 }
+] as const;
+
+/**
+ * Opens the Reaper chest using source-derived weights. The local item_proto currently
+ * contains 46 of the 60 listed rewards; unavailable VNUMs are excluded and the
+ * remaining source weights are normalized so every opening grants one real item.
+ */
+export function openDemonTowerReaperChest(
+  character: CharacterSave,
+  entryId: string,
+  protoItems: readonly DemonTowerItem[],
+  roll: number
+): { character: CharacterSave; reward: InventoryEntry } | null {
+  if (!Number.isFinite(roll) || roll < 0 || roll >= 1 || !hasUniqueTowerInventoryIds(character.inventory)) return null;
+  const chest = character.inventory.find(item =>
+    item.id === entryId && item.vnum === DEMON_TOWER_REAPER_CHEST_VNUM &&
+    item.name === DEMON_TOWER_REAPER_CHEST_NAME && item.source === 'server-proto' &&
+    item.quantity === 1 && item.expiresAt === undefined &&
+    (item.refineLevel ?? 0) === 0 && !item.dragonSoulAdditionalApplies?.length
+  );
+  if (!chest) return null;
+  const available = DEMON_TOWER_REAPER_CHEST_REWARDS.flatMap(row => {
+    const proto = protoItems.find(item => item.id === row.vnum && item.name);
+    return proto?.name ? [{ ...row, name: proto.name }] : [];
+  });
+  const totalWeight = available.reduce((sum, row) => sum + row.weight, 0);
+  if (!available.length || !Number.isFinite(totalWeight) || totalWeight <= 0) return null;
+  let cursor = roll * totalWeight;
+  const selected = available.find(row => (cursor -= row.weight) < 0) ?? available[available.length - 1];
+  const refineLevel = Number(selected.name.match(/\+(\d+)$/)?.[1] ?? 0);
+  const reward: InventoryEntry = {
+    id: '',
+    name: selected.name,
+    quantity: 1,
+    source: 'server-proto',
+    vnum: selected.vnum,
+    refineLevel
+  };
+  const inventory = character.inventory.filter(item => item.id !== chest.id);
+  return {
+    character: { ...character, inventory: addInventoryUnitSafely(inventory, reward, { stackable: false }), lastSimulatedAt: Date.now() },
+    reward: { ...reward, id: 'generated' }
+  };
+}
+
 export const DEMON_TOWER_OPENING_STONE_VNUM = 50084;
 export const DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM = 30304;
 export const DEMON_TOWER_ZIN_SA_GUI_MAP_VNUM = 30302;
