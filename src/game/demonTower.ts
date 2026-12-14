@@ -193,14 +193,17 @@ export function emptyDemonTowerSave(): DemonTowerSave {
 export function startDemonTower(save: DemonTowerSave | null | undefined, level: number, now = Date.now()): DemonTowerSave | null {
   const state = save ?? emptyDemonTowerSave();
   if (!Number.isSafeInteger(level) || level < DEMON_TOWER_ENTRY_LEVEL || state.status === 'active' ||
-      !Number.isSafeInteger(now) || now < 0) return null;
+      !Number.isSafeInteger(now) || now < 0 ||
+      !Number.isSafeInteger(state.completedRuns) || state.completedRuns < 0) return null;
   return { ...state, status: 'active', stageIndex: 0, stageProgress: 0, startedAt: now, upgradeUsed: false, blacksmith: null };
 }
 
 export function currentDemonTowerStage(save: DemonTowerSave | null | undefined): DemonTowerStage | null {
   const state = save ?? emptyDemonTowerSave();
   if (state.status !== 'active' || !Number.isSafeInteger(state.stageIndex) ||
-      state.stageIndex < 0 || state.stageIndex >= DEMON_TOWER_STAGES.length) return null;
+      state.stageIndex < 0 || state.stageIndex >= DEMON_TOWER_STAGES.length ||
+      !Number.isSafeInteger(state.completedRuns) || state.completedRuns < 0 ||
+      !Number.isSafeInteger(state.startedAt) || state.startedAt < 0) return null;
   const stage = DEMON_TOWER_STAGES[state.stageIndex];
   // Never reinterpret a corrupt progress counter as zero: that could replay
   // an already-cleared floor or award its rewards again after save corruption.
@@ -303,6 +306,8 @@ export function completeDemonTowerStage(
   }
   const nextIndex = state.stageIndex + (stageCompleted ? 1 : 0);
   const completedRun = stageCompleted && nextIndex >= DEMON_TOWER_STAGES.length;
+  // Do not wrap or silently corrupt a lifetime run counter at its numeric limit.
+  if (completedRun && state.completedRuns >= Number.MAX_SAFE_INTEGER) return null;
   const randomValue = random();
   const safeRandom = Number.isFinite(randomValue) ? Math.max(0, Math.min(0.999999, randomValue)) : 0;
   const blacksmith = stageCompleted && stage.id === 'elite-demon-king'
