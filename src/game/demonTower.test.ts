@@ -132,6 +132,15 @@ describe('Wieża Demonów', () => {
   });
 
 
+  it('odrzuca nieprawidłowy czas i nadmierny budżet symulacji walki', () => {
+    const c = player({
+      demonTower: { status: 'active', stageIndex: 0, stageProgress: 0, startedAt: 1000, upgradeUsed: false, blacksmith: null, completedRuns: 0 }
+    });
+    expect(simulateDemonTowerFight(c, mobs, Number.NaN, () => 0.1, 120)).toBeNull();
+    expect(simulateDemonTowerFight(c, mobs, -1, () => 0.1, 120)).toBeNull();
+    expect(simulateDemonTowerFight(c, mobs, 2000, () => 0.1, 1801)).toBeNull();
+  });
+
   it('nie akceptuje podrobionych ani uszkodzonych przedmiotów kluczowych Wieży', () => {
     const forgedMap = {
       id: 'fake-map', name: 'Mapa Wieży Zin-Sa-Gui', quantity: 1,
