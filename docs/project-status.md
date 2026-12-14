@@ -167,3 +167,5 @@ Ostatni sprawdzony commit: `05cb1692` (14.12.2026). Build and type-check: workfl
 
 - Obliczenia neutralnych szans dropu bossów wydzielono do `src/game/bossDropChance.ts` i objęto testami jednostkowymi dla trzech typów grup, triggera ważonego `kill`, progów `limit` i danych nieprawidłowych.
 - Panel szkatułki Umarłego Rozpruwacza pokazuje teraz również sumę wag dostępnych i pominiętych nagród, aby jawnie przedstawić skalę normalizacji zastępczej puli.
+
+- Rozszerzony audyt anomalii wartości prototypów: poza Marmurem Błogosławieństwa (VNUM 39004/70024) analogiczną parę `shopSell/shopBuy` mają Magiczne Rudy Miedzi (39005/70035). Wszystkie cztery rekordy zachowano bez zmian do czasu potwierdzenia semantyki źródłowych pól.
