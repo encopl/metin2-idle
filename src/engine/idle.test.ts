@@ -94,12 +94,23 @@ describe('odświeżanie zapisanych celów polowania', () => {
       drops: [{ type: 'drop', killDrop: null, entries: [] }]
     });
     expect(hydrated).toMatchObject({ name: 'Zaktualizowany potwór', hp: 500, battleType: 'RANGE', raceBonus: 'APPLY_ATTBONUS_UNDEAD', element: 'wind', regenCycle: 5, regenPercent: 8, resistances: { bow: 20 }, enchant: { critical: 40, penetrate: 30 } });
+    expect(hydrated.mobType).toBe('MONSTER');
     expect(hydrated.drops).toHaveLength(1);
     expect(hydrateMobCombatTarget(savedTarget, {
       id: savedTarget.id, name: 'Zaktualizowany potwór', level: 12, hp: 500, damageMin: 30, damageMax: 40,
       defense: 15, exp: 250, goldMin: 10, goldMax: 20, regenCycle: null, regenPercent: null, drops: []
     }).drops).toEqual([]);
     expect(hydrateMobCombatTarget(savedTarget, { id: savedTarget.id + 1, name: 'Inny', level: 1, hp: 1, damageMin: 1, damageMax: 1, defense: 0, exp: 1, goldMin: 0, goldMax: 0, regenCycle: null, regenPercent: null })).toBe(savedTarget);
+  });
+});
+
+describe('walidacja zapisanego celu walki', () => {
+  it('czyści zapisany cel NPC po odświeżeniu typu z mob_proto', () => {
+    const savedTarget = mob({ mobType: 'NPC', name: 'Strażnik' });
+    const result = simulate(character({ targetMob: savedTarget }), 0, 1000);
+    expect(result.targetMob).toBeNull();
+    expect(result.combatState.enemyHp).toBe(34 + result.level * 13);
+    expect(result.battleLog.some(event => event.text.includes('nie jest potworem ani kamieniem Metin'))).toBe(true);
   });
 });
 
