@@ -55,6 +55,8 @@ export const DEMON_TOWER_ENTRY_LEVEL = 40;
 export const DEMON_TOWER_POST_BLACKSMITH_LEVEL = 75;
 export const DEMON_TOWER_REAPER_CHEST_NAME = 'Szkatułka Umarłego Rozpruwacza';
 export const DEMON_TOWER_REAPER_CHEST_ID = 'game:demon-tower:reaper-chest';
+export const DEMON_TOWER_OPENING_STONE_VNUM = 50084;
+export const DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM = 30304;
 export const DEMON_TOWER_UPGRADE_BONUS = 10;
 
 export const DEMON_TOWER_STAGES: readonly DemonTowerStage[] = [
@@ -62,10 +64,10 @@ export const DEMON_TOWER_STAGES: readonly DemonTowerStage[] = [
   { floor: 1, id: 'demon-wave', title: 'Demoni strażnicy', description: 'Pokonaj wszystkie demony na pierwszym piętrze.', mobIds: [1001, 1002, 1003, 1004] },
   { floor: 2, id: 'demon-king', title: 'Król Demonów', description: 'Pokonaj dwa Podłe Demonie Szamany, trzy Latające Czaszki i Króla Demonów.', mobIds: [1034, 1034, 1039, 1039, 1039, 1091], bossId: '1091' },
   { floor: 3, id: 'devil-metin', title: 'Metin Diabła i Metiny Upadku', description: 'Zniszcz Metin Diabła, a następnie znajdź właściwy Metin Upadku spośród siedmiu.', mobIds: [8016, 8017] },
-  { floor: 4, id: 'ancient-seals', title: 'Pięć pieczęci', description: 'Pokonuj Brutalnych Demonich Łuczników, zdobądź pięć Kamieni Otwarcia i odblokuj kolumny.', mobIds: [1062, 1062, 1062, 1062, 1062] },
+  { floor: 4, id: 'ancient-seals', title: 'Pięć pieczęci', description: 'Pokonaj pięciu Brutalnych Demonicznych Łuczników. Każdy pozostawia Kamień Otwarcia; zużyj komplet pięciu, aby odblokować przejście.', mobIds: [1062, 1062, 1062, 1062, 1062] },
   { floor: 5, id: 'elite-demon-king', title: 'Elit. Król Demonów', description: 'Pokonaj demonicznych strażników i Elitarnego Króla Demonów. Po zwycięstwie pojawi się jeden losowy kowal.', mobIds: [1031, 1032, 1033, 1034, 1092], bossId: '1092' },
   { floor: 6, id: 'death-metins', title: 'Metiny Śmierci i Morderstwa', description: 'Zniszcz cztery Metiny Śmierci, pokonaj demony i rozbij Metin Morderstwa, aby zdobyć mapę na kolejne piętro.', mobIds: [8018, 8018, 8018, 8018, 1031, 1032, 1033, 1034, 8019], requiresLevel: DEMON_TOWER_POST_BLACKSMITH_LEVEL },
-  { floor: 7, id: 'zin-bong-in-key', title: 'Klucz Zin-Bong-In', description: 'Pokonaj Nieśmiałego Ducha i zdobądź właściwy Klucz Zin-Bong-In, który otwiera przejście do Rozpruwacza.', mobIds: [1040] },
+  { floor: 7, id: 'zin-bong-in-key', title: 'Klucz Zin-Bong-In', description: 'Pokonaj Nieśmiałego Ducha. Zdobędziesz Klucz Zin-Bong-In, potrzebny do otwarcia przejścia do Umarłego Rozpruwacza.', mobIds: [1040] },
   { floor: 8, id: 'grim-reaper', title: 'Umarły Rozpruwacz', description: 'Pokonaj finałowego bossa na ósmym piętrze Wieży Demonów i zdobądź jego szkatułkę.', mobIds: [1093], bossId: '1093' }
 ] as const;
 
@@ -91,6 +93,44 @@ export function currentDemonTowerStage(save: DemonTowerSave | null | undefined):
   if (state.status !== 'active' || !Number.isSafeInteger(state.stageIndex) ||
       state.stageIndex < 0 || state.stageIndex >= DEMON_TOWER_STAGES.length) return null;
   return DEMON_TOWER_STAGES[state.stageIndex];
+}
+
+
+export function demonTowerItemQuantity(character: Pick<CharacterSave, 'inventory'>, vnum: number): number {
+  return character.inventory.reduce((total, item) =>
+    item.vnum === vnum && Number.isSafeInteger(item.quantity) && item.quantity > 0
+      ? Math.min(Number.MAX_SAFE_INTEGER, total + item.quantity)
+      : total, 0);
+}
+
+function consumeDemonTowerItem(character: CharacterSave, vnum: number, quantity: number): CharacterSave | null {
+  if (!Number.isSafeInteger(quantity) || quantity <= 0 || demonTowerItemQuantity(character, vnum) < quantity) return null;
+  let remaining = quantity;
+  const inventory = character.inventory.flatMap(item => {
+    if (item.vnum !== vnum || remaining <= 0) return [item];
+    const take = Math.min(item.quantity, remaining);
+    remaining -= take;
+    return item.quantity > take ? [{ ...item, quantity: item.quantity - take }] : [];
+  });
+  return remaining === 0 ? { ...character, inventory } : null;
+}
+
+function grantDemonTowerQuestItem(character: CharacterSave, vnum: number, name: string, now: number): CharacterSave {
+  return {
+    ...character,
+    inventory: addInventoryUnitSafely(character.inventory, {
+      id: '',
+      name,
+      quantity: 1,
+      source: 'server-proto',
+      vnum
+    }),
+    battleLog: [...character.battleLog, {
+      at: new Date(now).toISOString(),
+      text: `Zdobyto przedmiot Wieży Demonów: ${name}.`,
+      kind: 'loot' as const
+    }].slice(-30)
+  };
 }
 
 export function completeDemonTowerStage(
@@ -121,8 +161,21 @@ export function completeDemonTowerStage(
     nextCharacter.bossVictories = bossVictories;
   }
 
+  if (target.id === 1062) nextCharacter = grantDemonTowerQuestItem(nextCharacter, DEMON_TOWER_OPENING_STONE_VNUM, 'Kamień Otwarcia', now);
+  if (target.id === 1040) nextCharacter = grantDemonTowerQuestItem(nextCharacter, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM, 'Klucz Zin-Bong-In', now);
+
   const nextProgress = progress + 1;
   const stageCompleted = nextProgress >= stage.mobIds.length;
+  if (stage.id === 'ancient-seals' && stageCompleted) {
+    const opened = consumeDemonTowerItem(nextCharacter, DEMON_TOWER_OPENING_STONE_VNUM, 5);
+    if (!opened) return null;
+    nextCharacter = opened;
+  }
+  if (stage.id === 'grim-reaper' && stageCompleted) {
+    const unlocked = consumeDemonTowerItem(nextCharacter, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM, 1);
+    if (!unlocked) return null;
+    nextCharacter = unlocked;
+  }
   const nextIndex = state.stageIndex + (stageCompleted ? 1 : 0);
   const completedRun = stageCompleted && nextIndex >= DEMON_TOWER_STAGES.length;
   const randomValue = random();
@@ -172,6 +225,7 @@ export function simulateDemonTowerFight(
   const progress = Number.isSafeInteger(state.stageProgress) && state.stageProgress >= 0 ? state.stageProgress : 0;
   if (!stage || progress >= stage.mobIds.length || !Number.isSafeInteger(maxFightSeconds) || maxFightSeconds < 1) return null;
   if (stage.requiresLevel !== undefined && character.level < stage.requiresLevel) return null;
+  if (stage.id === 'grim-reaper' && demonTowerItemQuantity(character, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM) < 1) return null;
   const proto = mobs.find(mob => mob.id === stage.mobIds[progress]);
   if (!proto || proto.hp === null || proto.damageMin === null || proto.damageMax === null ||
       proto.defense === null || proto.exp === null || proto.goldMin === null || proto.goldMax === null ||
