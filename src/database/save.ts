@@ -210,6 +210,13 @@ function readHuntQuests(value: unknown): NonNullable<CharacterSave['huntQuests']
   return { active, completedIds: readStringIds(value.completedIds) };
 }
 
+function readBossVictories(value: unknown): Record<string, number> {
+  if (!isRecord(value)) return {};
+  return Object.fromEntries(Object.entries(value).filter(([bossId, count]) =>
+    /^\\d+$/.test(bossId) && Number.isSafeInteger(count) && (count as number) >= 0
+  ).map(([bossId, count]) => [bossId, count as number]));
+}
+
 function readAchievements(value: unknown): NonNullable<CharacterSave['achievements']> {
   if (!isRecord(value)) return { unlockedIds: [], claimedIds: [], claimedItemIds: [] };
   return {
@@ -400,6 +407,7 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     achievements: readAchievements(raw.achievements),
     equipment,
     weaponSkinId: isWeaponSkinUnlocked(raw.weaponSkinId, level, readAchievements(raw.achievements).unlockedIds) ? raw.weaponSkinId as string : null,
+    bossVictories: readBossVictories(raw.bossVictories),
     timedExpeditionBuffs: readTimedExpeditionBuffs(raw.timedExpeditionBuffs, now),
     expedition,
     autoCombat: typeof raw.autoCombat === 'boolean' ? raw.autoCombat : true,
