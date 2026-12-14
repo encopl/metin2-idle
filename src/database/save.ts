@@ -213,7 +213,7 @@ function readHuntQuests(value: unknown): NonNullable<CharacterSave['huntQuests']
 function readBossVictories(value: unknown): Record<string, number> {
   if (!isRecord(value)) return {};
   return Object.fromEntries(Object.entries(value).filter(([bossId, count]) =>
-    /^\\d+$/.test(bossId) && Number.isSafeInteger(count) && (count as number) >= 0
+    /^[0-9]+$/.test(bossId) && Number.isSafeInteger(count) && (count as number) >= 0
   ).map(([bossId, count]) => [bossId, count as number]));
 }
 
