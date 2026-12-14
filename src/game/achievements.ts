@@ -9,7 +9,8 @@ type AchievementRule =
   | { kind: 'side'; value: number }
   | { kind: 'sideQuest'; ids: string[] }
   | { kind: 'campaign'; value: number }
-  | { kind: 'hunt'; value: number };
+  | { kind: 'hunt'; value: number }
+  | { kind: 'bossVictory'; bossId: string; value: number };
 
 export interface AchievementRewardItem { vnum: number; name: string; quantity: number }
 export interface AchievementWeaponOption { id: string; vnum: number; name: string; requiredLevel: number }
@@ -48,6 +49,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id:'chapter-one',title:'Początek legendy',description:'Ukończ pierwszy rozdział kampanii.',category:'Odkrywanie',rule:{kind:'campaign',value:1},rewardExp:400,rewardYang:300,rewardItems:[{vnum:25040,name:'Zwój Błogosławieństwa',quantity:1}] },
   { id:'full-chronicle',title:'Pełna kronika',description:'Ukończ wszystkie pięć rozdziałów kampanii.',category:'Odkrywanie',rule:{kind:'campaign',value:5},rewardExp:6000,rewardYang:4500,rewardItems:[{vnum:25041,name:'Magiczny Kamień',quantity:2},{vnum:39015,name:'Kamień Kowala',quantity:1}] },
   { id:'contractor',title:'Zaufany najemnik',description:'Ukończ 10 kontraktów polowania.',category:'Łowca',rule:{kind:'hunt',value:10},rewardExp:1800,rewardYang:1300,rewardItems:[{vnum:39008,name:'Zwój Egzorcyzmu',quantity:3},{vnum:39004,name:'Marmur Błogosławieństwa',quantity:1}] },
+  { id:'beran-slayer',title:'Pogromca Berana',description:'Pokonaj Beran-Setaou przynajmniej raz.',category:'Walka',rule:{kind:'bossVictory',bossId:'2493',value:1},rewardExp:10000,rewardYang:1000000 },
+  { id:'beran-legend',title:'Postrach Smoczego Sanktuarium',description:'Pokonaj Beran-Setaou 10 razy.',category:'Walka',rule:{kind:'bossVictory',bossId:'2493',value:10},rewardExp:50000,rewardYang:5000000 },
   { id:'secret-keeper',title:'Ten, który zna prawdę',description:'Ukończ sekretny epilog swojej ścieżki.',category:'Odkrywanie',rule:{kind:'sideQuest',ids:['side-secret-reveal','side-secret-protect','side-secret-unite']},rewardExp:3000,rewardYang:2200,rewardItems:[{vnum:25041,name:'Magiczny Kamień',quantity:1},{vnum:39015,name:'Kamień Kowala',quantity:1},{vnum:70009,name:'Szkatułka',quantity:2}],secret:true }
 ];
 
@@ -60,7 +63,8 @@ function progressFor(rule: AchievementRule, character: CharacterSave): number {
   if (rule.kind === 'side') return character.sideQuests?.completedIds.length ?? 0;
   if (rule.kind === 'sideQuest') return rule.ids.some(id => character.sideQuests?.completedIds.includes(id)) ? 1 : 0;
   if (rule.kind === 'campaign') return character.campaign?.completedChapterIds.length ?? 0;
-  return character.huntQuests?.completedIds.length ?? 0;
+  if (rule.kind === 'hunt') return character.huntQuests?.completedIds.length ?? 0;
+  return character.bossVictories?.[rule.bossId] ?? 0;
 }
 
 export function achievementWeaponChoices(achievementId: string, classId: string): AchievementWeaponOption[] {
