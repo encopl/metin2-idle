@@ -39,11 +39,19 @@ describe('osiągnięcia', () => {
       { vnum: 25040, name: 'Zwój Błogosławieństwa', quantity: 4 },
       { vnum: 39008, name: 'Zwój Egzorcyzmu', quantity: 2 }
     ]);
+    expect(ACHIEVEMENTS.find(row => row.id === 'five-thousand-blades')?.rewardItems).toEqual([
+      { vnum: 39015, name: 'Kamień Kowala', quantity: 2 },
+      { vnum: 25041, name: 'Magiczny Kamień', quantity: 2 },
+      { vnum: 70009, name: 'Szkatułka', quantity: 5 }
+    ]);
   });
 
   it('rozszerza kamienie milowe poziomów 10, 40 i 60 bez przedwczesnego odblokowania', () => {
     const early = evaluateAchievements(player({ level: 10 }));
     expect(early.unlocked.map(row => row.id)).toContain('first-steps');
+    expect(ACHIEVEMENTS.find(row => row.id === 'first-steps')?.rewardItems).toEqual([
+      { vnum: 25040, name: 'Zwój Błogosławieństwa', quantity: 1 }
+    ]);
     expect(early.unlocked.map(row => row.id)).not.toContain('seasoned-adventurer');
     const mid = evaluateAchievements(player({ level: 40 }));
     expect(mid.unlocked.map(row => row.id)).toEqual(expect.arrayContaining(['veteran','weapon-30','seasoned-adventurer']));
