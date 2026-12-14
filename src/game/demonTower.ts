@@ -1,18 +1,11 @@
-import type { CharacterSave, InventoryEntry } from '../database/db';
+import type { CharacterSave, DemonTowerSave, InventoryEntry } from '../database/db';
 import { addInventoryUnitSafely } from './inventory';
 import { grantExp, addYangReward } from '../engine/idle';
+import { evaluateAchievements } from './achievements';
+import { copyRefinementMetadata } from './refineRecipes';
 
 export type DemonTowerBlacksmith = 'jeweler' | 'weaponsmith' | 'armorer';
 export type DemonTowerStatus = 'idle' | 'active' | 'completed';
-
-export interface DemonTowerSave {
-  status: DemonTowerStatus;
-  stageIndex: number;
-  startedAt: number | null;
-  upgradeUsed: boolean;
-  blacksmith: DemonTowerBlacksmith | null;
-  completedRuns: number;
-}
 
 export interface DemonTowerMob {
   id: number;
@@ -119,8 +112,10 @@ export function completeDemonTowerStage(
 
   const nextIndex = state.stageIndex + 1;
   const completedRun = nextIndex >= DEMON_TOWER_STAGES.length;
+  const randomValue = random();
+  const safeRandom = Number.isFinite(randomValue) ? Math.max(0, Math.min(0.999999, randomValue)) : 0;
   const blacksmith = stage.id === 'elite-demon-king'
-    ? DEMON_TOWER_BLACKSMITHS[Math.min(2, Math.floor(Math.max(0, Math.min(0.999999, random())) * 3))].id
+    ? DEMON_TOWER_BLACKSMITHS[Math.floor(safeRandom * 3)].id
     : state.blacksmith;
   if (stage.id === 'grim-reaper') {
     const chest: InventoryEntry = {
@@ -139,6 +134,7 @@ export function completeDemonTowerStage(
     completedRuns: state.completedRuns + (completedRun ? 1 : 0)
   };
   nextCharacter.demonTower = nextState;
+  nextCharacter.achievements = evaluateAchievements(nextCharacter).save;
   nextCharacter.lastSimulatedAt = now;
   const nextStage = currentDemonTowerStage(nextState);
   return { character: nextCharacter, completedStage: stage, nextStage, completedRun };
@@ -190,7 +186,8 @@ export function attemptDemonTowerUpgrade(
         quantity: 1,
         source: 'server-proto',
         vnum: nextProto.id,
-        refineLevel: level + 1
+        refineLevel: level + 1,
+        ...copyRefinementMetadata(entry)
       }, { stackable: false })
     : remainingInventory;
   const nextCharacter: CharacterSave = {
