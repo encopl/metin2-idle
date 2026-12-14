@@ -34,6 +34,8 @@ test('wszystkie 46 dostępnych nagród mają zgodny VNUM i nazwę w lokalnym ite
     if (item) assert.equal(item.name, row.name, 'name mismatch for VNUM ' + row.vnum);
   }
   assert.equal(rows.filter(row => row.vnum === null).length, 1, 'one external VNUM remains unverified');
+  const externallyMapped = rows.filter(row => row.vnum !== null && !proto.some(item => item.id === row.vnum));
+  assert.equal(externallyMapped.length, 13, 'expected 13 external VNUMs without local item_proto rows');
 });
 
 
