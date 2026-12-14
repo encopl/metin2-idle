@@ -132,10 +132,10 @@ test('Beran-Setaou zachowuje źródłowe parametry endgame, a Pirat Tanaka pozos
     'Pirat Tanaka musi zachować źródłową flagę COWARD');
 });
 
-test('Wieża Demonów ma dziewięć pięter i używa wyłącznie potwierdzonych VNUM-ów', () => {
+test('Wieża Demonów ma osiem pięter i używa wyłącznie potwierdzonych VNUM-ów', () => {
   const towerSource = readFileSync(fileURLToPath(new URL('../src/game/demonTower.ts', import.meta.url)), 'utf8');
   const stageRows = [...towerSource.matchAll(/\{ floor: (\d+), id: '([^']+)'[^\n]*mobIds: \[([^\]]+)\]/g)];
-  assert.equal(stageRows.length, 8, 'Wieża Demonów musi mieć dokładnie dziewięć pięter');
+  assert.equal(stageRows.length, 8, 'Wieża Demonów musi mieć dokładnie osiem pięter');
   assert.deepEqual(stageRows.map(row => Number(row[1])), [1,2,3,4,5,6,7,8]);
   const referencedIds = stageRows.flatMap(row => [...row[3].matchAll(/\d+/g)].map(match => Number(match[0])));
   for (const id of referencedIds) assert.ok(proto.records.some(mob => mob.id === id), 'Nieznany mob_proto VNUM ' + id + ' w Wieży Demonów');
