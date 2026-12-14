@@ -5,6 +5,8 @@ import test from 'node:test';
 const proto = JSON.parse(readFileSync(new URL('../public/data/proto_items.json', import.meta.url), 'utf8'));
 const records = Array.isArray(proto) ? proto : proto.records;
 const items = new Map(records.filter(item => Number.isSafeInteger(item.id)).map(item => [item.id, item]));
+const mobsData = JSON.parse(readFileSync(new URL('../public/data/proto_mobs.json', import.meta.url), 'utf8'));
+const mobs = new Map(mobsData.records.filter(mob => Number.isSafeInteger(mob.id)).map(mob => [mob.id, mob]));
 const refineSource = readFileSync(new URL('../src/game/refineScrollDrops.ts', import.meta.url), 'utf8');
 const specialSource = readFileSync(new URL('../src/game/specialMaterialDrops.ts', import.meta.url), 'utf8');
 
@@ -53,4 +55,15 @@ test('Pamiątka Po Demonie ma prawidłowy VNUM, nazwę i stackowalny typ materia
   assert.equal(item.type, 'ITEM_MATERIAL');
   assert.equal(expectedStackable(item), true);
   assert.match(specialSource, /source:\s*'server-proto'[\s\S]*?vnum:\s*DEMON_MEMORIAL_VNUM/);
+});
+
+test('pula potworów Wieży Demonów zawiera wyłącznie VNUM-y obecne w mob_proto', () => {
+  const block = specialSource.match(/DEMON_TOWER_MOB_VNUMS\s*=\s*new Set\(\[([\s\S]*?)\]\)/);
+  assert.ok(block, 'nie można odczytać listy potworów Wieży Demonów');
+  const ids = [...block[1].matchAll(/\d+/g)].map(match => Number(match[0]));
+  assert.equal(ids.length, 17, 'zmiana listy potworów wymaga jawnego przeglądu');
+  assert.equal(new Set(ids).size, ids.length, 'lista VNUM-ów nie może zawierać duplikatów');
+  for (const id of ids) assert.ok(mobs.has(id), 'brak potwora VNUM ' + id + ' w mob_proto');
+  const chance = Number(specialSource.match(/DEMON_MEMORIAL_DROP_CHANCE\s*=\s*([\d.]+)/)?.[1]);
+  assert.ok(Number.isFinite(chance) && chance > 0 && chance <= 1, 'drop chance musi być ułamkiem z zakresu (0, 1]');
 });
