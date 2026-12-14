@@ -32,8 +32,8 @@ Repozytorium: https://github.com/encopl/metin2-idle
 
 ### Smocza Alchemia
 - Sześć typów kamieni, pięć klas, pięć stopni/czystości oraz poziomy siły z dekodowaniem zakresów VNUM `ITEM_DS`.
-- Dodatkowe pule bonusów `AdditionalApplys` dla wszystkich typów kamieni.
-- Bonusy są zachowywane podczas ulepszania klasy, stopnia, siły i dzielenia stosów.
+- Dodatkowe pule bonusów `AdditionalApplys` dla wszystkich typów kamieni; liczba losowanych bonusów uwzględnia teraz `basis + add_min/add_max` z `ApplyNumSettings` (jakość 0–3). Jakość legendarna zachowuje jawnie autorską regułę pełnego zestawu bonusów Idle.
+- Bonusy są zachowywane podczas ulepszania klasy, stopnia, siły i dzielenia stosów. Testy obejmują dolne/górne granice liczby bonusów i brak duplikatów.
 - Odłamki Smoczego Kamienia VNUM 30270 są automatycznie wymieniane na Cor Draconis VNUM 50255 po zebraniu pełnych pakietów po 10 sztuk.
 - Brak limitu dobowego i minimalnego poziomu; liczniki historyczne są zachowane tylko dla zgodności starych zapisów.
 - Konwersja obsługuje stare wygasłe wpisy odłamków i nie usuwa niezwiązanych przedmiotów.
