@@ -1592,6 +1592,23 @@ describe('walki z bossami', () => {
     expect(bossRaceDamageBonus(character(), undeadBoss)).toBe(0);
   });
 
+  it('łączy bonus broni, wyglądu łowcy i aktywnego kompana przeciw Beran-Setaou', () => {
+    const beran = { ...boss, id: '2493', name: 'Beran-Setaou', level: 97, hp: 5_000_000, attack_min: 150, attack_max: 278, defense: 739, exp: 3_564_000, yang: 29_250_000, raceBonus: 'APPLY_ATTBONUS_MONSTER' as const };
+    const fighter = character({
+      equipment: {
+        weapon: { vnum: 10, name: 'Nakładka na broń', slot: 'weapon', applies: [{ type: 'APPLY_ATTBONUS_MONSTER', value: 25 }], values: [] }
+      },
+      timedExpeditionBuffs: [
+        { id: 'hunters-appearance', name: 'Wygląd Łowcy', expiresAt: 10_000, maxHp: 2_000, monsterDamagePercent: 10 },
+        { id: 'mini-azrael', name: 'Mini Azrael', expiresAt: 10_000, maxHp: 500, monsterDamagePercent: 20 }
+      ]
+    });
+    expect(isBossCombatDataValid(beran)).toBe(true);
+    expect(beran.yang).toBe(29_250_000);
+    expect(bossRaceDamageBonus(fighter, beran, 5_000)).toBe(55);
+    expect(bossRaceDamageBonus(fighter, beran, 11_000)).toBe(25);
+  });
+
   it('zmniejsza obrażenia żywiołowe bossa dzięki odporności z wyposażenia', () => {
     const windBoss = { ...boss, element: 'wind' as const };
     const geared = character({ equipment: {
