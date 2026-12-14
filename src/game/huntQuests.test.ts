@@ -13,6 +13,16 @@ describe('active hunting contracts', () => {
     expect(buildHuntContracts(20, [mob])).toEqual([]);
     expect(buildHuntContracts(1, [mob], ['hunt-101-tier-0'])).toEqual([]);
   });
+  it('excludes NPCs and map objects from generated hunt contracts', () => {
+    expect(buildHuntContracts(1, [
+      { ...mob, id: 201, type: 'NPC' },
+      { ...mob, id: 202, type: 'GOTO' },
+      { ...mob, id: 203, type: 'DOOR' },
+      { ...mob, id: 204, type: 'BUILDING' },
+      { ...mob, id: 205, type: 'MONSTER' },
+      { ...mob, id: 206, type: 'STONE' }
+    ]).map(row => row.mobId).sort()).toEqual([205, 206]);
+  });
   it('allows one active contract and refuses duplicate completion', () => {
     const contract = buildHuntContracts(1, [mob])[0];
     const accepted = acceptHuntContract(emptyHuntQuestSave(), contract)!;
