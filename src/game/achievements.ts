@@ -10,7 +10,8 @@ type AchievementRule =
   | { kind: 'sideQuest'; ids: string[] }
   | { kind: 'campaign'; value: number }
   | { kind: 'hunt'; value: number }
-  | { kind: 'bossVictory'; bossId: string; value: number };
+  | { kind: 'bossVictory'; bossId: string; value: number }
+  | { kind: 'towerRuns'; value: number };
 
 export interface AchievementRewardItem { vnum: number; name: string; quantity: number }
 export interface AchievementWeaponOption { id: string; vnum: number; name: string; requiredLevel: number }
@@ -67,6 +68,13 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id:'red-dragon-legend',title:'Władca Smoczego Żaru',description:'Pokonaj Czerwonego Smoka 10 razy.',category:'Walka',rule:{kind:'bossVictory',bossId:'2291',value:10},rewardExp:38000,rewardYang:230000 },
   { id:'tree-spirit-hunter',title:'Ostatni Szept Lasu',description:'Pokonaj Olbrzymiego Ducha Drzewa (VNUM 2306).',category:'Walka',rule:{kind:'bossVictory',bossId:'2306',value:1},rewardExp:10000,rewardYang:32000 },
   { id:'tree-spirit-legend',title:'Strażnik Pradawnych Korzeni',description:'Pokonaj Olbrzymiego Ducha Drzewa 10 razy.',category:'Walka',rule:{kind:'bossVictory',bossId:'2306',value:10},rewardExp:34000,rewardYang:200000 },
+  // Wieża Demonów and Reaper milestones are original Metin2 Idle progression rewards.
+  { id:'demon-tower-first-clear',title:'Zdobywca Wieży Demonów',description:'Ukończ pełny run Wieży Demonów.',category:'Walka',rule:{kind:'towerRuns',value:1},rewardExp:15000,rewardYang:20000 },
+  { id:'demon-tower-veteran',title:'Postrach Wieży Demonów',description:'Ukończ Wieżę Demonów 10 razy.',category:'Walka',rule:{kind:'towerRuns',value:10},rewardExp:75000,rewardYang:150000 },
+  { id:'demon-tower-master',title:'Władca Dziewięciu Pięter',description:'Ukończ Wieżę Demonów 25 razy.',category:'Walka',rule:{kind:'towerRuns',value:25},rewardExp:250000,rewardYang:500000 },
+  { id:'reaper-slayer',title:'Pogromca Umarłego Rozpruwacza',description:'Pokonaj Umarłego Rozpruwacza (VNUM 1093) przynajmniej raz.',category:'Walka',rule:{kind:'bossVictory',bossId:'1093',value:1},rewardExp:40000,rewardYang:100000 },
+  { id:'reaper-legend',title:'Postrach Szczytu Wieży',description:'Pokonaj Umarłego Rozpruwacza 10 razy.',category:'Walka',rule:{kind:'bossVictory',bossId:'1093',value:10},rewardExp:200000,rewardYang:750000 },
+  { id:'reaper-conqueror',title:'Koszmar Umarłego Rozpruwacza',description:'Pokonaj Umarłego Rozpruwacza 25 razy.',category:'Walka',rule:{kind:'bossVictory',bossId:'1093',value:25},rewardExp:500000,rewardYang:2000000 },
   { id:'secret-keeper',title:'Ten, który zna prawdę',description:'Ukończ sekretny epilog swojej ścieżki.',category:'Odkrywanie',rule:{kind:'sideQuest',ids:['side-secret-reveal','side-secret-protect','side-secret-unite']},rewardExp:3000,rewardYang:2200,rewardItems:[{vnum:25041,name:'Magiczny Kamień',quantity:1},{vnum:39015,name:'Kamień Kowala',quantity:1},{vnum:70009,name:'Szkatułka',quantity:2}],secret:true }
 ];
 
@@ -80,6 +88,7 @@ function progressFor(rule: AchievementRule, character: CharacterSave): number {
   if (rule.kind === 'sideQuest') return rule.ids.some(id => character.sideQuests?.completedIds.includes(id)) ? 1 : 0;
   if (rule.kind === 'campaign') return character.campaign?.completedChapterIds.length ?? 0;
   if (rule.kind === 'hunt') return character.huntQuests?.completedIds.length ?? 0;
+  if (rule.kind === 'towerRuns') return character.demonTower?.completedRuns ?? 0;
   return character.bossVictories?.[rule.bossId] ?? 0;
 }
 
