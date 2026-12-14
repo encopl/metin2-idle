@@ -52,6 +52,7 @@ function mob(overrides: Partial<MobCombatTarget> = {}): MobCombatTarget {
   return {
     id: 101,
     name: 'Testowy potwór',
+    mobType: 'MONSTER',
     level: 1,
     hp: 1,
     damageMin: 1,
@@ -107,6 +108,14 @@ describe('odświeżanie zapisanych celów polowania', () => {
 describe('walidacja zapisanego celu walki', () => {
   it('czyści zapisany cel NPC po odświeżeniu typu z mob_proto', () => {
     const savedTarget = mob({ mobType: 'NPC', name: 'Strażnik' });
+    const result = simulate(character({ targetMob: savedTarget }), 0, 1000);
+    expect(result.targetMob).toBeNull();
+    expect(result.combatState.enemyHp).toBe(34 + result.level * 13);
+    expect(result.battleLog.some(event => event.text.includes('nie jest potworem ani kamieniem Metin'))).toBe(true);
+  });
+
+  it('czyści zapisany cel bez typu z legacy save zamiast traktować go jako potwora', () => {
+    const savedTarget = mob({ mobType: undefined });
     const result = simulate(character({ targetMob: savedTarget }), 0, 1000);
     expect(result.targetMob).toBeNull();
     expect(result.combatState.enemyHp).toBe(34 + result.level * 13);
