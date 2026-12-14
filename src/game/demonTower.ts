@@ -68,14 +68,14 @@ export const DEMON_TOWER_BLACKSMITHS: readonly { id: DemonTowerBlacksmith; name:
 ] as const;
 
 export function emptyDemonTowerSave(): DemonTowerSave {
-  return { status: 'idle', stageIndex: 0, startedAt: null, upgradeUsed: false, blacksmith: null, completedRuns: 0 };
+  return { status: 'idle', stageIndex: 0, stageProgress: 0, startedAt: null, upgradeUsed: false, blacksmith: null, completedRuns: 0 };
 }
 
 export function startDemonTower(save: DemonTowerSave | null | undefined, level: number, now = Date.now()): DemonTowerSave | null {
   const state = save ?? emptyDemonTowerSave();
   if (!Number.isSafeInteger(level) || level < DEMON_TOWER_ENTRY_LEVEL || state.status === 'active' ||
       !Number.isSafeInteger(now) || now < 0) return null;
-  return { ...state, status: 'active', stageIndex: 0, startedAt: now, upgradeUsed: false, blacksmith: null };
+  return { ...state, status: 'active', stageIndex: 0, stageProgress: 0, startedAt: now, upgradeUsed: false, blacksmith: null };
 }
 
 export function currentDemonTowerStage(save: DemonTowerSave | null | undefined): DemonTowerStage | null {
@@ -90,34 +90,38 @@ export function completeDemonTowerStage(
   mobs: readonly DemonTowerMob[],
   now = Date.now(),
   random = Math.random
-): { character: CharacterSave; completedStage: DemonTowerStage; nextStage: DemonTowerStage | null; completedRun: boolean } | null {
+): { character: CharacterSave; completedStage: DemonTowerStage; nextStage: DemonTowerStage | null; completedRun: boolean; stageCompleted: boolean; target: DemonTowerMob } | null {
   const state = character.demonTower ?? emptyDemonTowerSave();
   const stage = currentDemonTowerStage(state);
-  if (!stage || !Number.isSafeInteger(now) || now < 0 ||
+  const progress = Number.isSafeInteger(state.stageProgress) && state.stageProgress >= 0 ? state.stageProgress : 0;
+  if (!stage || progress >= stage.mobIds.length || !Number.isSafeInteger(now) || now < 0 ||
       (stage.requiresLevel !== undefined && character.level < stage.requiresLevel)) return null;
   const byId = new Map(mobs.map(mob => [mob.id, mob]));
-  const targets = stage.mobIds.map(id => byId.get(id));
-  if (targets.some(mob => !mob || mob.hp === null || mob.exp === null || mob.goldMin === null || mob.goldMax === null)) return null;
+  const target = byId.get(stage.mobIds[progress]);
+  if (!target || target.hp === null || target.exp === null || target.goldMin === null || target.goldMax === null) return null;
 
-  let nextCharacter: CharacterSave = { ...character, kills: Math.min(Number.MAX_SAFE_INTEGER, character.kills + targets.length) };
-  for (const mob of targets as DemonTowerMob[]) {
-    nextCharacter = grantExp(nextCharacter, mob.exp!, now);
-    nextCharacter.yang = addYangReward(nextCharacter.yang, Math.floor((mob.goldMin! + mob.goldMax!) / 2));
-  }
+  let nextCharacter: CharacterSave = {
+    ...character,
+    kills: Math.min(Number.MAX_SAFE_INTEGER, character.kills + 1)
+  };
+  nextCharacter = grantExp(nextCharacter, target.exp, now);
+  nextCharacter.yang = addYangReward(nextCharacter.yang, Math.floor((target.goldMin + target.goldMax) / 2));
   if (stage.bossId) {
     const bossVictories = { ...(nextCharacter.bossVictories ?? {}) };
     bossVictories[stage.bossId] = Math.min(Number.MAX_SAFE_INTEGER, (bossVictories[stage.bossId] ?? 0) + 1);
     nextCharacter.bossVictories = bossVictories;
   }
 
-  const nextIndex = state.stageIndex + 1;
-  const completedRun = nextIndex >= DEMON_TOWER_STAGES.length;
+  const nextProgress = progress + 1;
+  const stageCompleted = nextProgress >= stage.mobIds.length;
+  const nextIndex = state.stageIndex + (stageCompleted ? 1 : 0);
+  const completedRun = stageCompleted && nextIndex >= DEMON_TOWER_STAGES.length;
   const randomValue = random();
   const safeRandom = Number.isFinite(randomValue) ? Math.max(0, Math.min(0.999999, randomValue)) : 0;
-  const blacksmith = stage.id === 'elite-demon-king'
+  const blacksmith = stageCompleted && stage.id === 'elite-demon-king'
     ? DEMON_TOWER_BLACKSMITHS[Math.floor(safeRandom * 3)].id
     : state.blacksmith;
-  if (stage.id === 'grim-reaper') {
+  if (stage.id === 'grim-reaper' && stageCompleted) {
     const chest: InventoryEntry = {
       id: DEMON_TOWER_REAPER_CHEST_ID + ':' + (state.completedRuns + 1),
       name: DEMON_TOWER_REAPER_CHEST_NAME,
@@ -130,6 +134,7 @@ export function completeDemonTowerStage(
     ...state,
     status: completedRun ? 'completed' : 'active',
     stageIndex: completedRun ? DEMON_TOWER_STAGES.length : nextIndex,
+    stageProgress: stageCompleted ? 0 : nextProgress,
     blacksmith,
     completedRuns: state.completedRuns + (completedRun ? 1 : 0)
   };
@@ -137,7 +142,7 @@ export function completeDemonTowerStage(
   nextCharacter.achievements = evaluateAchievements(nextCharacter).save;
   nextCharacter.lastSimulatedAt = now;
   const nextStage = currentDemonTowerStage(nextState);
-  return { character: nextCharacter, completedStage: stage, nextStage, completedRun };
+  return { character: nextCharacter, completedStage: stage, nextStage, completedRun, stageCompleted, target };
 }
 
 export function demonTowerSmithForItem(blacksmith: DemonTowerBlacksmith | null, item: DemonTowerItem): boolean {
