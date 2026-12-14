@@ -206,11 +206,14 @@ export function isBossNameUsable(name: string | null | undefined): boolean {
   return true;
 }
 
+const bossHasAiFlag = (boss: BossRecord, flag: string): boolean =>
+  (boss.aiFlags ?? '').split(',').some(value => value.trim().toUpperCase() === flag);
+
 export function isBossCombatDataValid(boss: BossRecord): boss is BossRecord & { hp: number; attack_min: number; attack_max: number; defense: number; exp: number; yang: number } {
   if (!isBossNameUsable(boss.name)) return false;
   if (boss.mobType !== 'MONSTER' && boss.mobType !== 'STONE') return false;
   // COWARD targets flee instead of remaining in a stationary solo boss encounter.
-  if ((boss.aiFlags ?? '').split(',').some(flag => flag.trim().toUpperCase() === 'COWARD')) return false;
+  if (bossHasAiFlag(boss, 'COWARD')) return false;
   const values: (number | null)[] = [boss.hp, boss.attack_min, boss.attack_max, boss.defense, boss.exp, boss.yang];
   if (values.some(value => value === null || typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0)) return false;
   return boss.hp! > 0 && boss.attack_max! >= boss.attack_min!;
@@ -229,7 +232,12 @@ function grantBossExp(c: CharacterSave, amount: number, at: number): CharacterSa
 export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined, elapsedSeconds: number, now = Date.now()): CharacterSave {
   if (!c.activeBossFight) return { ...c, lastSimulatedAt: now };
   // Keep the unprocessed interval when boss data is temporarily unavailable or mismatched.
-  if (!boss || boss.id !== c.activeBossFight.bossId || !isBossCombatDataValid(boss)) return c;
+  if (!boss || boss.id !== c.activeBossFight.bossId) return c;
+  // Older saves may contain an encounter started before COWARD targets were excluded.
+  if (bossHasAiFlag(boss, 'COWARD')) {
+    return { ...c, activeBossFight: null, lastSimulatedAt: now, battleLog: [...c.battleLog, { at: new Date(now).toISOString(), text: `Boss ${boss.name} ucieka. Walka solo została zakończona bez nagrody.`, kind: 'info' as const }].slice(-30) };
+  }
+  if (!isBossCombatDataValid(boss)) return c;
   let n: CharacterSave = { ...c, bossCooldowns: { ...(c.bossCooldowns ?? {}) }, activeBossFight: { ...c.activeBossFight }, battleLog: [...c.battleLog] };
   const fight = n.activeBossFight!;
   const resolveBossVictory = (at: number) => {
