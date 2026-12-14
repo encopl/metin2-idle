@@ -52,7 +52,8 @@ export interface DemonTowerStage {
 
 export const DEMON_TOWER_ENTRY_LEVEL = 40;
 export const DEMON_TOWER_POST_BLACKSMITH_LEVEL = 75;
-export const DEMON_TOWER_REAPER_CHEST_NAME = 'Szkatułka Umarłego Rozpruwacza';
+export const DEMON_TOWER_REAPER_CHEST_NAME = 'Szkat. Umarłego Rozpruw.';
+export const DEMON_TOWER_REAPER_CHEST_VNUM = 50082;
 export const DEMON_TOWER_REAPER_CHEST_ID = 'game:demon-tower:reaper-chest';
 export const DEMON_TOWER_OPENING_STONE_VNUM = 50084;
 export const DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM = 30304;
@@ -194,7 +195,8 @@ export function completeDemonTowerStage(
       id: DEMON_TOWER_REAPER_CHEST_ID + ':' + (state.completedRuns + 1),
       name: DEMON_TOWER_REAPER_CHEST_NAME,
       quantity: 1,
-      source: 'game-balance'
+      source: 'server-proto',
+      vnum: DEMON_TOWER_REAPER_CHEST_VNUM
     };
     nextCharacter.inventory = addInventoryUnitSafely(nextCharacter.inventory, chest);
   }
