@@ -399,7 +399,7 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     sideQuests: readSideQuests(raw.sideQuests),
     achievements: readAchievements(raw.achievements),
     equipment,
-    weaponSkinId: isWeaponSkinUnlocked(raw.weaponSkinId, level) ? raw.weaponSkinId as string : null,
+    weaponSkinId: isWeaponSkinUnlocked(raw.weaponSkinId, level, readAchievements(raw.achievements).unlockedIds) ? raw.weaponSkinId as string : null,
     timedExpeditionBuffs: readTimedExpeditionBuffs(raw.timedExpeditionBuffs, now),
     expedition,
     autoCombat: typeof raw.autoCombat === 'boolean' ? raw.autoCombat : true,
