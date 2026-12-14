@@ -24,7 +24,7 @@ Repozytorium: https://github.com/encopl/metin2-idle
 - Dane bossów i ich drop są łączone po dokładnym VNUM; regeneracja i enchanty pochodzą z prototypu.
 - Flagi AI bossów są przenoszone z `mob_proto`; cele `COWARD` (uciekające) nie mogą być farmione jako stacjonarne walki solo, a starsze aktywne walki z nimi są zamykane bez nagrody. Boss z atakiem 0 nie zadaje sztucznego minimalnego obrażenia.
 - Pirat Tanaka (VNUM 5001) ma flagę `COWARD` w źródłowym `mob_proto`, więc nie jest dostępny jako normalny boss do farmienia; nie należy traktować jego rekordowych 50 000 Yang jako standardowej puli farmy.
-- Beran-Setaou (VNUM 2493) pozostaje pełnoprawnym bossem endgame: źródłowe 5 000 000 PŻ, 739 obrony i 29 250 000 Yang są zachowane. Test potwierdza, że bonusy z nakładki/wyposażenia na broń, Wyglądu Łowcy i aktywnego kompana sumują się w walce z nim. Balans Idle ustawia dla niego 900 bazowych trafień zamiast standardowych 180; mocniejszy ekwipunek, nakładka na broń, Wygląd Łowcy i aktywny kompan skracają walkę przez normalne bonusy obrażeń. To jawna reguła balansu Idle, nie zmiana danych źródłowych.
+- Beran-Setaou (VNUM 2493) pozostaje pełnoprawnym bossem endgame: źródłowe 5 000 000 PŻ, 739 obrony i 29 250 000 Yang są zachowane. Test potwierdza, że bonusy z wyposażonej broni, Wyglądu Łowcy i aktywnego kompana sumują się w walce z nim. Nie jest to jeszcze osobny slot nakładki na broń ani slot kostiumu. Balans Idle ustawia dla niego 900 bazowych trafień zamiast standardowych 180; mocniejszy ekwipunek, nakładka na broń, Wygląd Łowcy i aktywny kompan skracają walkę przez normalne bonusy obrażeń. To jawna reguła balansu Idle, nie zmiana danych źródłowych.
 
 ### Odzyskiwanie i zapisy
 - Import zapisów: `normalizeCharacter` zachowuje teraz postęp sagi, decyzje fabularne, zadania poboczne, kampanię, aktywne/ukończone kontrakty polowania oraz stany osiągnięć; stare lub niekompletne zapisy otrzymują bezpieczne wartości domyślne. Dodano testy regresji i ograniczenia danych wejściowych.
@@ -59,6 +59,8 @@ Repozytorium: https://github.com/encopl/metin2-idle
 ### Rozwój postaci i systemy poboczne
 - Klasy i specjalizacje, katalog umiejętności, punkty statusu i progresja ksiąg/kamieni duchowych.
 - Ekwipunek, porównywanie bonusów, ograniczenia klasowe i poziomowe.
+- Chowańce działają jako czasowe aktywne bonusy PŻ i obrażeń przeciw potworom; walidacja zapisu pobiera wartości z kanonicznej definicji kompana.
+- Audyt kosmetyków: obecny model ekwipunku ma 9 zwykłych slotów i nie obsługuje jeszcze osobnych slotów kostiumu, fryzury ani nakładki na broń. W aktualnym `proto_items.json` jest 654 wpisów `ITEM_COSTUME` (podtypy `COSTUME_BODY` i `COSTUME_HAIR`); wszystkie mają `wear: NONE`, a 156 ma niezerowe bonusy `APPLY`. Obecny interfejs nie może więc bezpiecznie traktować ich jak zwykłego pancerza lub hełmu. Dane nie zawierają osobnego podtypu nakładki na broń. Przed wdrożeniem potrzebny jest odrębny model slotów kosmetycznych i jawna obsługa bonusów z item_proto; nie wolno dopisywać bonusów do rekordów, które ich nie mają.
 - Wyprawy, nagrody, chowańce, Biolog i dziennik walki.
 
 ## Ważne ograniczenia źródeł i balansu
@@ -89,7 +91,13 @@ Repozytorium: https://github.com/encopl/metin2-idle
    - Kontynuować audyt wszystkich ścieżek przyznawania przedmiotów, skrzyń, bossów, wypraw i receptur.
    - Weryfikować VNUM-y, nazwy, stackowanie, ograniczenia poziomowe i brak wyłączonych przedmiotów.
 
-5. **Jakość techniczna**
+5. **Kosmetyki i wyposażenie endgame**
+   - Dodać osobne sloty kostiumu ciała i fryzury z mapowaniem `COSTUME_BODY` / `COSTUME_HAIR`, bez zmieniania istniejących dziewięciu slotów.
+   - Zachować oryginalne APPLY z item_proto i uwzględniać je w statystykach oraz walce z bossami; walidować klasę, czas i duplikaty.
+   - Zaprojektować osobny system nakładek na broń jako autorską zawartość Idle dopiero po zdefiniowaniu jawnego katalogu i balansu; obecny dump nie dostarcza takiego slotu.
+   - Dodać migrację i testy importu starych zapisów, zakładania, zdejmowania i wygasania kosmetyków.
+
+6. **Jakość techniczna**
    - Rozszerzać testy migracji i odporności na niekompletne/stare zapisy.
    - Przeprowadzić audyt zależności npm i naprawiać podatności bez wymuszania ryzykownych aktualizacji major.
    - Testy PWA na urządzeniach mobilnych i kontrola czytelności interfejsu.
@@ -106,4 +114,4 @@ Repozytorium: https://github.com/encopl/metin2-idle
 - `2e8740a`, `41c10a6` — usunięcie mutacji wejściowego ekwipunku przy automatycznej konwersji Cor oraz test niezmienności.
 - `e43c4ab`, `ef06c4f` — test zgodności nagród wypraw z item_proto; poprawka walidacji zakresów VNUM Smoczych Kamieni.
 
-Ostatni sprawdzony workflow: **1369 — success** (Build PWA, type-check i testy).
+Ostatni sprawdzony workflow: **49191786389 — success** (Build PWA, type-check i testy); wdrożenie **49191786432 — success**.
