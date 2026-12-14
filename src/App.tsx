@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { classes } from './game/classes';
-import { bossDropChancePercent, formatBossDropChance } from './game/bossDropChance';
+import { formatBossDropChance } from './game/bossDropChance';
 import { canClassUseItem, canEquipItemData, equipmentSlotForItem, hasUnsupportedTimedEquipmentDuration, compareItemBonuses, formatBlockedClasses, isAvailableItemData, isStackableItem } from './game/itemRules';
 import { exportSave, flushCharacterWrites, getCharacter, importSave, saveCharacter, updateCharacter } from './database/save';
 import type { BossRecord, CharacterSave, EquipmentSlot, EquippedItem, MobCombatTarget } from './database/db';
