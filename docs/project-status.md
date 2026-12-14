@@ -24,7 +24,7 @@ Repozytorium: https://github.com/encopl/metin2-idle
 - Dane bossów i ich drop są łączone po dokładnym VNUM; regeneracja i enchanty pochodzą z prototypu.
 - Flagi AI bossów są przenoszone z `mob_proto`; cele `COWARD` (uciekające) nie mogą być farmione jako stacjonarne walki solo, a starsze aktywne walki z nimi są zamykane bez nagrody. Boss z atakiem 0 nie zadaje sztucznego minimalnego obrażenia.
 - Pirat Tanaka (VNUM 5001) ma flagę `COWARD` w źródłowym `mob_proto`, więc nie jest dostępny jako normalny boss do farmienia; nie należy traktować jego rekordowych 50 000 Yang jako standardowej puli farmy.
-- Beran-Setaou (VNUM 2493) pozostaje pełnoprawnym bossem endgame: źródłowe 5 000 000 PŻ, 739 obrony i 29 250 000 Yang są zachowane. Test potwierdza, że bonusy z wyposażonej broni, Wyglądu Łowcy i aktywnego kompana sumują się w walce z nim. Nie jest to jeszcze osobny slot nakładki na broń ani slot kostiumu. Balans Idle ustawia dla niego 900 bazowych trafień zamiast standardowych 180; mocniejszy ekwipunek, nakładka na broń, Wygląd Łowcy i aktywny kompan skracają walkę przez normalne bonusy obrażeń. To jawna reguła balansu Idle, nie zmiana danych źródłowych.
+- Beran-Setaou (VNUM 2493) pozostaje pełnoprawnym bossem endgame: źródłowe 5 000 000 PŻ, 739 obrony i 29 250 000 Yang są zachowane. Test potwierdza, że bonusy z wyposażonej broni, kostiumu/fryzury, Wyglądu Łowcy i aktywnego kompana sumują się w walce z nim. Sloty kostiumu i fryzury są odrębne; osobny slot nakładki na broń pozostaje do wdrożenia. Balans Idle ustawia dla niego 900 bazowych trafień zamiast standardowych 180; mocniejszy ekwipunek, kostium/fryzura z prawdziwymi APPLY, Wygląd Łowcy i aktywny kompan skracają walkę przez normalne bonusy obrażeń. To jawna reguła balansu Idle, nie zmiana danych źródłowych.
 
 ### Odzyskiwanie i zapisy
 - Import zapisów: `normalizeCharacter` zachowuje teraz postęp sagi, decyzje fabularne, zadania poboczne, kampanię, aktywne/ukończone kontrakty polowania oraz stany osiągnięć; stare lub niekompletne zapisy otrzymują bezpieczne wartości domyślne. Dodano testy regresji i ograniczenia danych wejściowych.
@@ -60,7 +60,7 @@ Repozytorium: https://github.com/encopl/metin2-idle
 - Klasy i specjalizacje, katalog umiejętności, punkty statusu i progresja ksiąg/kamieni duchowych.
 - Ekwipunek, porównywanie bonusów, ograniczenia klasowe i poziomowe.
 - Chowańce działają jako czasowe aktywne bonusy PŻ i obrażeń przeciw potworom; walidacja zapisu pobiera wartości z kanonicznej definicji kompana.
-- Sloty kostiumu i fryzury zostały dodane jako odrębne miejsca ekwipunku; źródłowe bonusy APPLY wchodzą do statystyk i podsumowania bonusów bossowych. Nadal brak osobnego slotu nakładki na broń. W aktualnym `proto_items.json` jest 654 wpisów `ITEM_COSTUME` (podtypy `COSTUME_BODY` i `COSTUME_HAIR`); wszystkie mają `wear: NONE`, a 156 ma niezerowe bonusy `APPLY`. Obecny interfejs nie może więc bezpiecznie traktować ich jak zwykłego pancerza lub hełmu. Dane nie zawierają osobnego podtypu nakładki na broń. Wymagana jest dalsza walidacja importu/eksportu zapisów, ograniczeń poziomu i klasy oraz testy zakładania i zdejmowania; nie wolno dopisywać bonusów do rekordów, które ich nie mają.
+- Sloty kostiumu i fryzury działają jako osobne miejsca ekwipunku i są zachowywane w imporcie zapisów; dziewięć klasycznych slotów pozostało bez zmian. Źródłowe APPLY wchodzą do statystyk i podsumowania bonusów bossowych. W aktualnym `proto_items.json` jest 654 wpisów `ITEM_COSTUME` (`COSTUME_BODY` / `COSTUME_HAIR`), wszystkie z `wear: NONE`, a 156 ma niezerowe bonusy `APPLY`. Kostiumy z `REAL_TIME` lub `REAL_TIME_FIRST_USE` są tymczasowo blokowane z jasnym komunikatem, dopóki system wygasania nie będzie obsługiwany; kostiumy stałe i z ograniczeniem poziomu są dostępne. Nie ma źródłowego podtypu nakładki na broń — ten slot wymaga osobnego, jawnie autorskiego katalogu. Nie wolno dopisywać bonusów do rekordów, które ich nie mają.
 - Wyprawy, nagrody, chowańce, Biolog i dziennik walki.
 
 ## Ważne ograniczenia źródeł i balansu
@@ -93,9 +93,11 @@ Repozytorium: https://github.com/encopl/metin2-idle
 
 5. **Kosmetyki i wyposażenie endgame**
    - Ukończono: osobne sloty kostiumu ciała i fryzury z mapowaniem `COSTUME_BODY` / `COSTUME_HAIR`, bez zmieniania istniejących dziewięciu slotów.
-   - Ukończono podstawową obsługę źródłowych APPLY w statystykach i bonusach bossowych; do dalszej weryfikacji pozostają ograniczenia czasu/duplikaty i pełna walidacja importu/eksportu.
+   - Ukończono: zachowanie nowych slotów w imporcie/eksporcie i test kompatybilności starych zapisów.
+   - Ukończono: obsługa źródłowych APPLY w statystykach i bonusach bossowych; czasowe kostiumy pozostają zablokowane do wdrożenia wygasania.
    - Zaprojektować osobny system nakładek na broń jako autorską zawartość Idle dopiero po zdefiniowaniu jawnego katalogu i balansu; obecny dump nie dostarcza takiego slotu.
-   - Dodać migrację i testy importu starych zapisów, zakładania, zdejmowania i wygasania kosmetyków.
+   - Dodać pełne testy zakładania/zdejmowania oraz wdrożyć semantykę `REAL_TIME` (od zdobycia) i `REAL_TIME_FIRST_USE` (od pierwszego założenia), w tym wygaśnięcie już założonego przedmiotu.
+   - Dodać autorski, jawnie zbalansowany slot nakładki na broń; nie kopiować fikcyjnych APPLY do źródłowego item_proto.
 
 6. **Jakość techniczna**
    - Rozszerzać testy migracji i odporności na niekompletne/stare zapisy.
