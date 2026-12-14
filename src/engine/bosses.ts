@@ -265,7 +265,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
       n.yang = addYangReward(n.yang, campaignResult.completed.rewardYang);
       n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `📖 Ukończono rozdział „${campaignResult.completed.title}”: +${campaignResult.completed.rewardExp} EXP i +${campaignResult.completed.rewardYang} Yang.`, kind: 'reward' as const }].slice(-30);
     }
-    const bossMobId = /^\\d+$/.test(boss.id) ? Number(boss.id) : null;
+    const bossMobId = /^\d+$/.test(boss.id) ? Number(boss.id) : null;
     const storyResult = recordStoryQuestKill(n.storyQuests, n.level, bossMobId, loot.dropped, n.inventory);
     n.storyQuests = storyResult.save;
     n.inventory = storyResult.inventory;
