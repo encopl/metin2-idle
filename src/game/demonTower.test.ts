@@ -134,8 +134,9 @@ describe('Wieża Demonów', () => {
 
   it('wymaga Mapy Zin-Sa-Gui, wydaje Klucz Zin-Bong-In i zużywa go przy wejściu do Rozpruwacza', () => {
     let c = player({ level: 75, attack: 500, defense: 5000 });
+    const blocked = player({ level: 75, attack: 500, defense: 5000, demonTower: { status: 'active', stageIndex: 7, stageProgress: 0, startedAt: 1000, upgradeUsed: false, blacksmith: 'armorer', completedRuns: 0 } });
+    expect(simulateDemonTowerFight(blocked, mobs, 2000, () => 0.1, 120)).toBeNull();
     c.demonTower = { status: 'active', stageIndex: 6, stageProgress: 8, startedAt: 1000, upgradeUsed: false, blacksmith: 'armorer', completedRuns: 0 };
-    expect(simulateDemonTowerFight(c, mobs, 2000, () => 0.1, 120)).toBeNull();
     const mapStage = completeDemonTowerStage(c, mobs, 2500)!;
     c = mapStage.character;
     expect(mapStage.completedStage.id).toBe('death-metins');
