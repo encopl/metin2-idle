@@ -49,7 +49,7 @@ Repozytorium: https://github.com/encopl/metin2-idle
 - Nagrody wypraw mają test zgodności VNUM/nazw z `item_proto`.
 
 ### Osiągnięcia i nagrody
-- Katalog osiągnięć obejmuje obecnie 37 celów: walkę (1/100/500/1000/5000 pokonanych przeciwników), poziomy (10/25/30/40/50/60/75), sagę, zadania poboczne, kampanię, kontrakty łowieckie, sekretny epilog oraz indywidualne kamienie milowe zwycięstw bossowych.
+- Katalog osiągnięć obejmuje obecnie 43 cele: walkę (1/100/500/1000/5000 pokonanych przeciwników), poziomy (10/25/30/40/50/60/75), sagę, zadania poboczne, kampanię, kontrakty łowieckie, sekretny epilog oraz indywidualne kamienie milowe zwycięstw bossowych.
 - Kamienie milowe walki 500 i 5000 oraz poziomów 10, 40 i 60 mają nagrody przedmiotowe; testy regresji sprawdzają progi odblokowania i wybrane zestawy nagród.
 - Nagrody obsługują EXP, Yang, przedmioty oraz wybór broni klasowej na poziomach 30 i 75. Nowe osiągnięcia bossowe mają autorskie nagrody EXP/Yang; progi 10 zwycięstw odblokowują kosmetyczne nakładki na broń, bez APPLY i wpływu na walkę.
 - Odbiór pojedynczy i zbiorczy rozdziela stan wypłaty EXP/Yang od stanu wypłaty przedmiotów, aby starsze zapisy mogły odebrać nowe przedmioty bez podwójnego przyznania waluty.
