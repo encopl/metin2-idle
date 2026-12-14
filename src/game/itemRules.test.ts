@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blockedClassesByAntiFlag, canClassUseItem, canEquipItemData, formatBlockedClasses, compareItemBonuses, isAvailableItemData, isUnavailableItemVnum, isStackableItem } from './itemRules';
+import { blockedClassesByAntiFlag, canClassUseItem, canEquipItemData, formatBlockedClasses, compareItemBonuses, isAvailableItemData, isUnavailableItemVnum, isStackableItem, equipmentSlotForItem } from './itemRules';
 
 describe('ograniczenia klas przedmiotów z antiFlag', () => {
   it('mapuje flagi profesji na klasy gry', () => {
@@ -32,6 +32,21 @@ describe('warunki zakładania wyposażenia', () => {
   it('nie pozwala zakładać przedmiotów użytkowych bez flagi slotu', () => {
     expect(canEquipItemData({ wear: '', limits: [] }, 'warrior', 99)).toBe(false);
     expect(canEquipItemData({ wear: 'WEAR_BODY', limits: [] }, 'ninja', 1)).toBe(true);
+  });
+
+  it('mapuje kostiumy i fryzury na osobne sloty bez wymagania WEAR_*', () => {
+    const costume = { type: 'ITEM_COSTUME', subtype: 'COSTUME_BODY', wear: 'NONE', antiFlag: 'NONE', limits: [] };
+    const hair = { type: 'ITEM_COSTUME', subtype: 'COSTUME_HAIR', wear: 'NONE', antiFlag: 'NONE', limits: [] };
+    expect(equipmentSlotForItem(costume)).toBe('costumeBody');
+    expect(equipmentSlotForItem(hair)).toBe('costumeHair');
+    expect(canEquipItemData(costume, 'warrior', 1)).toBe(true);
+    expect(canEquipItemData(hair, 'ninja', 1)).toBe(true);
+    expect(equipmentSlotForItem({ type: 'ITEM_COSTUME', subtype: 'COSTUME_WEAPON', wear: 'NONE' })).toBe(null);
+    expect(canEquipItemData({ ...costume, limits: [{ type: 'LEVEL', value: 50 }] }, 'warrior', 49)).toBe(false);
+  });
+
+  it('traktuje kostiumy jako nieukładalne w stosy wyposażenie', () => {
+    expect(isStackableItem('NONE', 'ITEM_COSTUME', 'NONE')).toBe(false);
   });
 });
 
