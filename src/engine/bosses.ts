@@ -196,8 +196,8 @@ export function isBossNameUsable(name: string | null | undefined): boolean {
   if (typeof name !== 'string' || !name.trim()) return false;
   const normalized = name.trim();
   if (/^no.?name$/i.test(normalized)) return false;
-  if (/^\\?+(?:\\s+\\?+)*$/.test(normalized)) return false;
-  if (/^[.·]\\s*\\d+(?:\\s+\\d+)+$/.test(normalized)) return false;
+  if (/^\?+(?:\s+\?+)*$/.test(normalized)) return false;
+  if (/^[.·]\s*\d+(?:\s+\d+)+$/.test(normalized)) return false;
   return true;
 }
 
