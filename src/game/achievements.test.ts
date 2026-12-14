@@ -147,6 +147,16 @@ describe('osiągnięcia', () => {
     }
   });
 
+  it('odblokowuje trofea Berana wyłącznie na podstawie zwycięstw nad konkretnym bossem', () => {
+    const first = evaluateAchievements(player({ bossVictories: { '2493': 1 } }));
+    expect(first.unlocked.map(row => row.id)).toContain('beran-slayer');
+    expect(first.unlocked.map(row => row.id)).not.toContain('beran-legend');
+    const tenth = evaluateAchievements(player({ bossVictories: { '2493': 10 } }));
+    expect(tenth.unlocked.map(row => row.id)).toEqual(expect.arrayContaining(['beran-slayer', 'beran-legend']));
+    const otherBoss = evaluateAchievements(player({ bossVictories: { '2492': 10 } }));
+    expect(otherBoss.unlocked.map(row => row.id)).not.toContain('beran-slayer');
+  });
+
   it('inicjalizuje pusty zapis osiągnięć bez naruszania innych danych', () => {
     expect(emptyAchievementSave()).toEqual({ unlockedIds: [], claimedIds: [], claimedItemIds: [] });
   });
