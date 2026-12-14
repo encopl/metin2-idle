@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
-import { bossCooldownLeft, canFightBoss, isBossCombatDataValid, isBossNameUsable, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, startBossFight } from './bosses';
+import { bossCooldownLeft, bossTargetHits, canFightBoss, isBossCombatDataValid, isBossNameUsable, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, startBossFight } from './bosses';
 import { rankHuntTargets, characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, hydrateMobCombatTarget, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, combatChanceAfterResistance, rollDropGroups, rollMobDrops, rollYangReward, addYangReward, addSafeIntegerCount, simulate, startExpedition, elapsedSimulationSeconds, expeditionRewards, applyExpeditionBonusReward, openPetChest, applyDragonSoulSteal, applyDragonSoulKillRecovery, grantExp, IDLE_BALANCE } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { emptyBiologistSave } from '../game/biologist';
@@ -1590,6 +1590,15 @@ describe('walki z bossami', () => {
     } });
     expect(bossRaceDamageBonus(genericGear, undeadBoss)).toBe(25);
     expect(bossRaceDamageBonus(character(), undeadBoss)).toBe(0);
+  });
+
+  it('ustawia Beranowi dłuższy endgame time-to-kill bez zmiany jego danych źródłowych', () => {
+    const beran = { ...boss, id: '2493', name: 'Beran-Setaou', hp: 5_000_000, defense: 739 };
+    expect(bossTargetHits(beran)).toBe(900);
+    expect(bossTargetHits(boss)).toBe(180);
+    expect(soloBossDamage(1, 999, beran.hp!, 0, bossTargetHits(beran))).toBe(5_556);
+    expect(beran.hp).toBe(5_000_000);
+    expect(beran.defense).toBe(739);
   });
 
   it('łączy bonus broni, wyglądu łowcy i aktywnego kompana przeciw Beran-Setaou', () => {
