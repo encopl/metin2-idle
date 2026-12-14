@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest';
+import type { CharacterSave } from '../database/db';
+import {
+  attemptDemonTowerUpgrade, completeDemonTowerStage, currentDemonTowerStage,
+  demonTowerUpgradeChance, demonTowerUpgradeYangCost, emptyDemonTowerSave,
+  startDemonTower, DEMON_TOWER_REAPER_CHEST_NAME
+} from './demonTower';
+
+const mobs = [
+  [8015, 'Metin Twardości', 50], [1001, 'Demon Żołnierz', 57], [1002, 'Demon Łucznik', 58],
+  [1003, 'Demon Włócznik', 59], [1004, 'Demon Szaman', 60], [1091, 'Król Demonów', 75],
+  [8016, 'Metin Diabła', 55], [8017, 'Metin Upadku', 60], [1062, 'Brutalny Demon Łucznik', 69],
+  [1092, 'Elit. Król Demonów', 75], [8018, 'Metin Śmierci', 65], [8019, 'Metin Morderstwa', 70],
+  [1040, 'Nieśm. Duch', 74], [1093, 'Umarły Rozpruwacz', 78]
+].map(([id, name, level]) => ({
+  id: Number(id), name: String(name), type: [8015,8016,8017,8018,8019].includes(Number(id)) ? 'STONE' : 'MONSTER',
+  level: Number(level), hp: 1000, damageMin: 10, damageMax: 20, defense: 10, exp: 100, goldMin: 10, goldMax: 20
+}));
+
+function player(overrides: Partial<CharacterSave> = {}): CharacterSave {
+  return {
+    id: 'tower-test', name: 'Tester', classId: 'warrior', specializationId: 'body', level: 75,
+    exp: 0, skillPoints: 0, skillLevel: 0, skillMastery: 'basic', skillBookSuccesses: 0,
+    skillStoneSuccesses: 0, skillNextBookAt: 0, createdAt: '2026-01-01', updatedAt: '2026-01-01',
+    hp: 1000, maxHp: 1000, mp: 100, maxMp: 100, status: { str: 1, dex: 1, int: 1, vit: 1 },
+    statusPoints: 0, attack: 100, defense: 50, magicAttack: 10, magicDefense: 10, yang: 100000,
+    kills: 0, lastSimulatedAt: 0, totalOfflineSeconds: 0, battleLog: [], inventory: [],
+    equipment: {}, expedition: null, autoCombat: true,
+    combatState: { enemyHp: 1, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 },
+    demonTower: emptyDemonTowerSave(), ...overrides
+  } as CharacterSave;
+}
+
+describe('Wieża Demonów', () => {
+  it('wymaga 40 poziomu i rozpoczyna nowy run bez resetowania historycznych ukończeń', () => {
+    expect(startDemonTower(emptyDemonTowerSave(), 39, 1000)).toBeNull();
+    const previous = { ...emptyDemonTowerSave(), completedRuns: 3, status: 'completed' as const, stageIndex: 9 };
+    expect(startDemonTower(previous, 40, 2000)).toMatchObject({ status: 'active', stageIndex: 0, startedAt: 2000, completedRuns: 3, upgradeUsed: false });
+    expect(startDemonTower({ ...previous, status: 'active' }, 90, 3000)).toBeNull();
+  });
+
+  it('prowadzi przez dziewięć pięter i daje jednego losowego kowala po Elit. Królu Demonów', () => {
+    let c = player({ level: 75 });
+    c.demonTower = startDemonTower(c.demonTower, c.level, 1000)!;
+    expect(currentDemonTowerStage(c.demonTower)?.floor).toBe(1);
+    for (let i = 0; i < 5; i++) {
+      const result = completeDemonTowerStage(c, mobs, 2000 + i, () => 0.7);
+      expect(result).not.toBeNull();
+      c = result!.character;
+    }
+    expect(currentDemonTowerStage(c.demonTower)?.id).toBe('elite-demon-king');
+    const elite = completeDemonTowerStage(c, mobs, 3000, () => 0.7)!;
+    c = elite.character;
+    expect(c.demonTower?.blacksmith).toBe('armorer');
+    expect(c.demonTower?.upgradeUsed).toBe(false);
+    expect(currentDemonTowerStage(c.demonTower)?.floor).toBe(7);
+    for (let i = 0; i < 3; i++) c = completeDemonTowerStage(c, mobs, 4000 + i, () => 0.1)!.character;
+    expect(c.demonTower).toMatchObject({ status: 'completed', stageIndex: 9, completedRuns: 1 });
+    expect(c.bossVictories).toMatchObject({ '1091': 1, '1092': 1, '1093': 1 });
+    expect(c.inventory.some(item => item.name === DEMON_TOWER_REAPER_CHEST_NAME)).toBe(true);
+  });
+
+  it('blokuje piętro siódme poniżej poziomu 75, nie kasując postępu', () => {
+    let c = player({ level: 40 });
+    c.demonTower = startDemonTower(c.demonTower, c.level, 1000)!;
+    for (let i = 0; i < 6; i++) c = completeDemonTowerStage(c, mobs, 2000 + i, () => 0.2)!.character;
+    expect(currentDemonTowerStage(c.demonTower)?.floor).toBe(7);
+    expect(completeDemonTowerStage(c, mobs, 3000)).toBeNull();
+    c.level = 75;
+    expect(completeDemonTowerStage(c, mobs, 3001)).not.toBeNull();
+  });
+
+  it('stosuje +10 punktów procentowych szansy i pozwala tylko na jedną próbę na run', () => {
+    expect(demonTowerUpgradeChance(0)).toBe(100);
+    expect(demonTowerUpgradeChance(1)).toBe(90);
+    expect(demonTowerUpgradeChance(8)).toBe(20);
+    expect(demonTowerUpgradeChance(9)).toBe(0);
+    expect(demonTowerUpgradeYangCost(0)).toBe(1000);
+    const c = player({
+      demonTower: { status: 'active', stageIndex: 6, startedAt: 1000, upgradeUsed: false, blacksmith: 'weaponsmith', completedRuns: 0 },
+      inventory: [{ id: 'weapon', name: 'Miecz+0', quantity: 1, source: 'server-proto', vnum: 100, refineLevel: 0 }]
+    });
+    const proto = [
+      { id: 100, name: 'Miecz+0', type: 'ITEM_WEAPON', subtype: 'WEAPON_SWORD', wear: 'WEAR_WEAPON', refine: 101, refineSet: 1 },
+      { id: 101, name: 'Miecz+1', type: 'ITEM_WEAPON', subtype: 'WEAPON_SWORD', wear: 'WEAR_WEAPON', refine: 102, refineSet: 1 },
+      { id: 102, name: 'Miecz+2', type: 'ITEM_WEAPON', subtype: 'WEAPON_SWORD', wear: 'WEAR_WEAPON', refine: 0, refineSet: 1 }
+    ];
+    const result = attemptDemonTowerUpgrade(c, 'weapon', proto, 100);
+    expect(result?.success).toBe(true);
+    expect(result?.character.inventory).toContainEqual(expect.objectContaining({ vnum: 101, refineLevel: 1 }));
+    expect(result?.character.yang).toBe(99000);
+    expect(result?.character.demonTower?.upgradeUsed).toBe(true);
+    expect(attemptDemonTowerUpgrade(result!.character, result!.character.inventory[0]?.id ?? '', proto, 1)).toBeNull();
+  });
+
+  it('nie pozwala kowalowi ulepszać niewłaściwego rodzaju przedmiotu', () => {
+    const c = player({
+      demonTower: { status: 'active', stageIndex: 6, startedAt: 1000, upgradeUsed: false, blacksmith: 'jeweler', completedRuns: 0 },
+      inventory: [{ id: 'weapon', name: 'Miecz+0', quantity: 1, source: 'server-proto', vnum: 100 }]
+    });
+    const proto = [{ id: 100, name: 'Miecz+0', type: 'ITEM_WEAPON', subtype: 'WEAPON_SWORD', wear: 'WEAR_WEAPON', refine: 101, refineSet: 1 }, { id: 101, name: 'Miecz+1', type: 'ITEM_WEAPON', subtype: 'WEAPON_SWORD', wear: 'WEAR_WEAPON', refine: 0, refineSet: 1 }];
+    expect(attemptDemonTowerUpgrade(c, 'weapon', proto, 1)).toBeNull();
+  });
+});
