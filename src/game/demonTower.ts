@@ -56,7 +56,7 @@ export const DEMON_TOWER_REAPER_CHEST_NAME = 'Szkat. Umarłego Rozpruw.';
 export const DEMON_TOWER_REAPER_CHEST_VNUM = 50082;
 export const DEMON_TOWER_REAPER_CHEST_ID = 'game:demon-tower:reaper-chest';
 
-export const DEMON_TOWER_REAPER_CHEST_REWARDS: readonly { vnum: number; weight: number }[] = [
+export const DEMON_TOWER_REAPER_CHEST_REWARDS: readonly { vnum: number; name: string; weight: number }[] = [
   { vnum: 11490, weight: 2.975 }, { vnum: 11690, weight: 2.975 }, { vnum: 11890, weight: 2.975 }, { vnum: 11290, weight: 2.975 },
   { vnum: 11683, weight: 2.687 }, { vnum: 11883, weight: 2.687 }, { vnum: 11483, weight: 2.687 }, { vnum: 11283, weight: 2.687 },
   { vnum: 152, weight: 2.111 }, { vnum: 3132, weight: 2.111 }, { vnum: 1102, weight: 2.111 }, { vnum: 5092, weight: 2.111 },
@@ -74,7 +74,7 @@ export const DEMON_TOWER_REAPER_CHEST_REWARDS: readonly { vnum: number; weight: 
 
 /**
  * Opens the Reaper chest using source-derived weights. The local item_proto currently
- * contains 46 of the 60 listed rewards; unavailable VNUMs are excluded and the
+ * contains 46 of the 60 listed rewards; missing or name-mismatched VNUMs are excluded and the
  * remaining source weights are normalized so every opening grants one real item.
  */
 export function openDemonTowerReaperChest(
@@ -92,8 +92,8 @@ export function openDemonTowerReaperChest(
   );
   if (!chest) return null;
   const available = DEMON_TOWER_REAPER_CHEST_REWARDS.flatMap(row => {
-    const proto = protoItems.find(item => item.id === row.vnum && item.name);
-    return proto?.name ? [{ ...row, name: proto.name }] : [];
+    const proto = protoItems.find(item => item.id === row.vnum && item.name === row.name);
+    return proto?.name ? [row] : [];
   });
   const totalWeight = available.reduce((sum, row) => sum + row.weight, 0);
   if (!available.length || !Number.isFinite(totalWeight) || totalWeight <= 0) return null;
