@@ -34,6 +34,7 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
     return [{ entry, proto, next, level, chance: demonTowerUpgradeChance(level), cost: demonTowerUpgradeYangCost(level) }];
   }), [character.inventory, protoItems, state.blacksmith]);
   const selected = candidates.find(row => row.entry.id === selectedItemId) ?? candidates[0];
+  const targetMob = stage ? protoMobs.find(mob => mob.id === stage.mobIds[state.stageProgress] ) : undefined;
 
   async function mutate(mutator: (current: CharacterSave) => CharacterSave, message: string) {
     const next = await updateCharacter(mutator);
@@ -57,9 +58,11 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
       if (!result) return current;
       resultMessage = result.completedRun
         ? 'Ukończono Wieżę Demonów! Szkatułka Umarłego Rozpruwacza trafiła do ekwipunku.'
-        : result.completedStage.bossId
-          ? `Pokonano: ${result.completedStage.title}. Zapisano zwycięstwo bossowe.`
-          : `Ukończono piętro ${result.completedStage.floor}: ${result.completedStage.title}.`;
+        : result.stageCompleted
+          ? result.completedStage.bossId
+            ? `Pokonano: ${result.completedStage.title}. Zapisano zwycięstwo bossowe.`
+            : `Ukończono piętro ${result.completedStage.floor}: ${result.completedStage.title}.`
+          : `Pokonano: ${result.target.name ?? 'przeciwnik'} · postęp piętra ${current.demonTower?.stageProgress ?? 0 + 1}.`;
       return {
         ...result.character,
         battleLog: [...result.character.battleLog, {
@@ -119,10 +122,10 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
       <div className="mini-track"><i style={{ width: `${Math.min(100, state.stageIndex / 9 * 100)}%` }} /></div>
       <div className="boss-row">
         <div><strong>{stage.title}</strong><small>{stage.description}</small>
-          <small className="muted">Cele: {stage.mobIds.map(id => protoMobs.find(mob => mob.id === id)?.name ?? `VNUM ${id}`).join(' · ')}</small>
+          <small className="muted">Cel ${state.stageProgress + 1} / ${stage.mobIds.length}: {targetMob?.name ?? `VNUM ${stage.mobIds[state.stageProgress]}`}</small>
           {stage.requiresLevel && <small>Wymagany poziom tego piętra: {stage.requiresLevel}.</small>}
         </div>
-        <button className="primary-button" disabled={Boolean(stage.requiresLevel && character.level < stage.requiresLevel) || stage.mobIds.some(id => !protoMobs.some(mob => mob.id === id))} onClick={() => void clearStage()}>Rozlicz piętro</button>
+        <button className="primary-button" disabled={Boolean(stage.requiresLevel && character.level < stage.requiresLevel) || !targetMob} onClick={() => void clearStage()}>{stage.bossId ? 'Pokonaj bossa' : targetMob?.type === 'STONE' ? 'Zniszcz Metin' : 'Pokonaj demona'}</button>
       </div>
       {stage.requiresLevel && character.level < stage.requiresLevel && <div className="notice">To piętro wymaga poziomu {DEMON_TOWER_FLOOR_SEVEN_LEVEL}. Twój postęp jest zachowany.</div>}
       {smith && state.stageIndex === 6 && <div className="notice">
