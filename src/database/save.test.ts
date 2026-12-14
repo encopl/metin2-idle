@@ -125,6 +125,13 @@ describe('import zapisu – poziomy ulepszenia', () => {
     expect(unearned.weaponSkinId).toBeNull();
   });
 
+  it('bezpiecznie normalizuje liczniki zwycięstw bossów w zapisie', () => {
+    const valid = normalizeCharacter(validSave({ bossVictories: { '2493': 10, '591': 2, invalid: 5, '2492': -1, '2491': 1.5 } }));
+    expect(valid.bossVictories).toEqual({ '2493': 10, '591': 2 });
+    const legacy = normalizeCharacter(validSave());
+    expect(legacy.bossVictories).toEqual({});
+  });
+
   it('zachowuje refineLevel przedmiotów w plecaku i wyposażeniu', () => {
     const character = normalizeCharacter(validSave());
     expect(character.inventory).toEqual([
