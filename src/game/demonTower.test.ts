@@ -60,11 +60,27 @@ describe('Wieża Demonów', () => {
     c = elite;
     expect(c.demonTower?.blacksmith).toBe('armorer');
     expect(c.demonTower?.upgradeUsed).toBe(false);
-    expect(currentDemonTowerStage(c.demonTower)?.floor).toBe(7);
+    expect(currentDemonTowerStage(c.demonTower)?.floor).toBe(6);
     for (let i = 0; i < 3; i++) c = clearCurrentStage(c, 4000 + i, () => 0.1);
     expect(c.demonTower).toMatchObject({ status: 'completed', stageIndex: 9, completedRuns: 1 });
     expect(c.bossVictories).toMatchObject({ '1091': 1, '1092': 1, '1093': 1 });
     expect(c.inventory.some(item => item.name === DEMON_TOWER_REAPER_CHEST_NAME)).toBe(true);
+  });
+
+  it('nalicza zwycięstwo nad Królem Demonów dopiero po pokonaniu jego strażników', () => {
+    let c = player({ level: 75 });
+    c.demonTower = startDemonTower(c.demonTower, c.level, 1000)!;
+    c = clearCurrentStage(c, 2000);
+    c = clearCurrentStage(c, 2001);
+    expect(currentDemonTowerStage(c.demonTower)?.id).toBe('demon-king');
+    for (let i = 0; i < 5; i++) {
+      const result = completeDemonTowerStage(c, mobs, 3000 + i)!;
+      c = result.character;
+      expect(c.bossVictories?.['1091'] ?? 0).toBe(0);
+    }
+    const king = completeDemonTowerStage(c, mobs, 3010)!;
+    expect(king.stageCompleted).toBe(true);
+    expect(king.character.bossVictories?.['1091']).toBe(1);
   });
 
   it('rozlicza demony i metiny pojedynczo, zachowując progres piętra', () => {
@@ -80,7 +96,7 @@ describe('Wieża Demonów', () => {
     expect(secondDemon.character.demonTower).toMatchObject({ stageIndex: 1, stageProgress: 2 });
   });
 
-  it('blokuje piętro siódme poniżej poziomu 75, nie kasując postępu', () => {
+  it('blokuje przejście ponad kowala poniżej poziomu 75, nie kasując postępu', () => {
     let c = player({ level: 40 });
     c.demonTower = startDemonTower(c.demonTower, c.level, 1000)!;
     for (let i = 0; i < 6; i++) c = clearCurrentStage(c, 2000 + i, () => 0.2);
