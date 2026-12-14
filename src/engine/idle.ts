@@ -77,6 +77,7 @@ export function hydrateMobCombatTarget(target: MobCombatTarget, source: MobProto
   return {
     ...target,
     name: source.name ?? target.name,
+    mobType: source.type ?? target.mobType,
     level: source.level ?? target.level,
     hp: source.hp ?? target.hp,
     damageMin: source.damageMin ?? target.damageMin,
@@ -715,6 +716,14 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
     ? Math.max(0, Math.min(Math.floor(elapsedSeconds), IDLE_BALANCE.offlineCapSeconds))
     : 0;
   let c: CharacterSave = { ...character, battleLog: [...character.battleLog], inventory: character.inventory.filter(item => isAvailableItemData({ id: item.vnum, name: item.name }) && (item.vnum === DRAGON_SOUL_FRAGMENT_VNUM || item.expiresAt === undefined || item.expiresAt > now || dragonSoulStoneForVnum(item.vnum) !== null)) };
+  if (c.targetMob?.mobType && !['MONSTER', 'STONE'].includes(c.targetMob.mobType.toUpperCase())) {
+    c = {
+      ...c,
+      targetMob: null,
+      combatState: { ...c.combatState, enemyHp: enemyFor(c.level).hp, playerClock: 0, enemyClock: 0, enemyRegenClock: 0 },
+      battleLog: addLog(c.battleLog, `Cel „${c.targetMob.name}” nie jest potworem ani kamieniem Metin. Przywrócono treningowy cel walki.`, 'info', now)
+    };
+  }
   const migratedFragments = autoConvertDragonSoulFragments(c.inventory, c.alchemy, c.level, now);
   if (migratedFragments.corCreated > 0) {
     c.inventory = migratedFragments.inventory;
