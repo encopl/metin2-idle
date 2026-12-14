@@ -152,3 +152,10 @@ Ostatni sprawdzony commit: `05cb1692` (14.12.2026). Build and type-check: workfl
 - Raport npm audit jest publikowany jako artefakt CI na 30 dni, aby łatwo porównywać kolejne aktualizacje. Build blokuje ponadto podatności high/critical w pełnym drzewie zależności.
 - Zastosowano podział bundla na osobne chunki React, Dexie i aplikacji: główny JS 338,66 kB (gzip 97,19 kB), vendor React 143,05 kB, storage 99,69 kB; zniknęło ostrzeżenie o pojedynczym chunku >500 kB.
 - GitHub Pages nie jest jeszcze włączone dla repozytorium. Workflow zachowuje gotowy katalog `dist` jako artefakt `metin2-idle-pwa-build` na 30 dni. Ostatni run `49202744369` potwierdza, że upload artefaktu Pages został pominięty, a job deploy nie wystartował. Aby uruchomić automatyczną publikację, w ustawieniach repozytorium trzeba wybrać Settings → Pages → Build and deployment → Source: GitHub Actions, a następnie ponownie uruchomić workflow. Nie deklarować publicznego wdrożenia, dopóki krok Deploy to GitHub Pages faktycznie się nie wykona.
+
+
+### Audyt dropów Berana-Setaou — 14.12.2026
+- Dodano `docs/beran-drop-audit.md`: audyt dwóch grup dropu Berana (23 wpisy `drop`, 13 wpisów `limit`), zgodności wszystkich 36 VNUM-ów i nazw z lokalnym `item_proto` oraz źródłowych szans.
+- Grupa `limit` Berana wymaga poziomu 90. Powtarzające się VNUM-y są odrębnymi losowaniami i nie mogą być scalane przed rollowaniem.
+- Dodano walidator regresyjny sprawdzający kompletność obu grup, próg 90 i zgodność VNUM/nazw z `proto_items.json`.
+- Wykryto anomalię do weryfikacji przed wdrożeniem sprzedaży u NPC: Marmur Błogosławieństwa VNUM 70024 ma w źródłowym katalogu `shopSell=30000000` i `shopBuy=50000`. Nie zmieniono danych ani nie założono, że `shopSell` jest ceną wypłacaną graczowi.
