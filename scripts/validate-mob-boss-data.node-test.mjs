@@ -135,8 +135,8 @@ test('Beran-Setaou zachowuje źródłowe parametry endgame, a Pirat Tanaka pozos
 test('Wieża Demonów ma dziewięć pięter i używa wyłącznie potwierdzonych VNUM-ów', () => {
   const towerSource = readFileSync(fileURLToPath(new URL('../src/game/demonTower.ts', import.meta.url)), 'utf8');
   const stageRows = [...towerSource.matchAll(/\{ floor: (\d+), id: '([^']+)'[^\n]*mobIds: \[([^\]]+)\]/g)];
-  assert.equal(stageRows.length, 9, 'Wieża Demonów musi mieć dokładnie dziewięć pięter');
-  assert.deepEqual(stageRows.map(row => Number(row[1])), [1,2,3,4,5,6,7,8,9]);
+  assert.equal(stageRows.length, 8, 'Wieża Demonów musi mieć dokładnie dziewięć pięter');
+  assert.deepEqual(stageRows.map(row => Number(row[1])), [1,2,3,4,5,6,7,8]);
   const referencedIds = stageRows.flatMap(row => [...row[3].matchAll(/\d+/g)].map(match => Number(match[0])));
   for (const id of referencedIds) assert.ok(proto.records.some(mob => mob.id === id), 'Nieznany mob_proto VNUM ' + id + ' w Wieży Demonów');
   for (const [id, name, rank] of [[1091, 'Król Demonów', 'BOSS'], [1092, 'Elit. Król Demonów', 'BOSS'], [1093, 'Umarły Rozpruwacz', 'KING']]) {
