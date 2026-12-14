@@ -1144,7 +1144,7 @@ export default function App() {
                   <div className="achievement-grid">
                     {rows.map(row => {
                       const done = unlocked.has(row.id);
-                      const progress = row.rule.kind==='kills' ? character.kills : row.rule.kind==='level' ? character.level : row.rule.kind==='story' ? character.storyQuests?.completedIds.length ?? 0 : row.rule.kind==='side' ? character.sideQuests?.completedIds.length ?? 0 : row.rule.kind==='sideQuest' ? (row.rule.ids.some(id => character.sideQuests?.completedIds.includes(id)) ? 1 : 0) : row.rule.kind==='campaign' ? character.campaign?.completedChapterIds.length ?? 0 : character.huntQuests?.completedIds.length ?? 0;
+                      const progress = row.rule.kind==='kills' ? character.kills : row.rule.kind==='level' ? character.level : row.rule.kind==='story' ? character.storyQuests?.completedIds.length ?? 0 : row.rule.kind==='side' ? character.sideQuests?.completedIds.length ?? 0 : row.rule.kind==='sideQuest' ? (row.rule.ids.some(id => character.sideQuests?.completedIds.includes(id)) ? 1 : 0) : row.rule.kind==='campaign' ? character.campaign?.completedChapterIds.length ?? 0 : row.rule.kind==='bossVictory' ? character.bossVictories?.[row.rule.bossId] ?? 0 : character.huntQuests?.completedIds.length ?? 0;
                       const target = row.rule.kind === 'sideQuest' ? 1 : row.rule.value;
                       return <div className={`achievement-card ${done?'is-unlocked':''}`} key={row.id}>
                         <div className="achievement-icon">{done?'🏆':row.secret?'❔':'◇'}</div>
