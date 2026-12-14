@@ -326,6 +326,20 @@ describe('konwersja szans według mechaniki Metin2', () => {
 });
 
 describe('bony przebicia, bloku i uniku', () => {
+  it('wlicza bonusy kostiumu i fryzury do statystyk oraz bonusów bossowych', () => {
+    const equipped = character({ equipment: {
+      costumeBody: { vnum: 45143, name: 'Kostium endgame', slot: 'costumeBody', values: [], applies: [
+        { type: 'APPLY_ATT_GRADE_BONUS', value: 15 },
+        { type: 'APPLY_ATTBONUS_MONSTER', value: 30 }
+      ] },
+      costumeHair: { vnum: 74001, name: 'Fryzura', slot: 'costumeHair', values: [], applies: [
+        { type: 'APPLY_MAX_HP', value: 500 }
+      ] }
+    } });
+    expect(equipmentBonuses(equipped)).toMatchObject({ attack: 15, maxHp: 500 });
+    expect(equipmentBossBonusSummary(equipped)).toContain('Silny przeciwko Potworom +30%');
+  });
+
   it('odczytuje APPLY_STUN_PCT jako bonus szansy ogłuszenia', () => {
     const equipped = character({
       equipment: { weapon: { vnum: 3, name: 'Ostrze ogłuszające', slot: 'weapon', applies: [{ type: 'APPLY_STUN_PCT', value: 15 }], values: [] } }
