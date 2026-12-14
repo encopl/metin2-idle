@@ -7,14 +7,15 @@ export interface WeaponSkinDefinition {
   id: string;
   name: string;
   description: string;
+  icon: string;
   unlockLevel: number;
 }
 
 export const WEAPON_SKINS: readonly WeaponSkinDefinition[] = [
-  { id: 'steel-glow', name: 'Stalowy Blask', description: 'Klasyczna, wypolerowana stal.', unlockLevel: 1 },
-  { id: 'crimson-dragon', name: 'Karmazynowy Smok', description: 'Czerwone zdobienia inspirowane smoczą łuską.', unlockLevel: 40 },
-  { id: 'azure-tempest', name: 'Błękitna Burza', description: 'Chłodny błękit i motyw błyskawic.', unlockLevel: 75 },
-  { id: 'obsidian-king', name: 'Obsydianowy Król', description: 'Ciemna, królewska oprawa dla wyposażenia endgame.', unlockLevel: 90 }
+  { id: 'steel-glow', name: 'Stalowy Blask', description: 'Klasyczna, wypolerowana stal.', icon: '⚔️', unlockLevel: 1 },
+  { id: 'crimson-dragon', name: 'Karmazynowy Smok', description: 'Czerwone zdobienia inspirowane smoczą łuską.', icon: '🔥', unlockLevel: 40 },
+  { id: 'azure-tempest', name: 'Błękitna Burza', description: 'Chłodny błękit i motyw błyskawic.', icon: '⚡', unlockLevel: 75 },
+  { id: 'obsidian-king', name: 'Obsydianowy Król', description: 'Ciemna, królewska oprawa dla wyposażenia endgame.', icon: '👑', unlockLevel: 90 }
 ] as const;
 
 const WEAPON_SKINS_BY_ID = new Map(WEAPON_SKINS.map(skin => [skin.id, skin]));
