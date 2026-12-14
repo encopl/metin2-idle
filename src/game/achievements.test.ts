@@ -29,6 +29,18 @@ describe('osiągnięcia', () => {
     expect(second.unlocked).toEqual([]);
   });
 
+  it('odblokowuje dodatkowe kamienie milowe walki na 500 i 5000 pokonanych przeciwników', () => {
+    const middle = evaluateAchievements(player({ kills: 500 }));
+    expect(middle.unlocked.map(row => row.id)).toContain('five-hundred-blades');
+    expect(middle.unlocked.map(row => row.id)).not.toContain('five-thousand-blades');
+    const late = evaluateAchievements(player({ kills: 5000 }));
+    expect(late.unlocked.map(row => row.id)).toEqual(expect.arrayContaining(['five-hundred-blades', 'thousand-blades', 'five-thousand-blades']));
+    expect(ACHIEVEMENTS.find(row => row.id === 'five-hundred-blades')?.rewardItems).toEqual([
+      { vnum: 25040, name: 'Zwój Błogosławieństwa', quantity: 4 },
+      { vnum: 39008, name: 'Zwój Egzorcyzmu', quantity: 2 }
+    ]);
+  });
+
   it('wylicza osiągnięcia z postępu fabularnego, poziomu i kontraktów', () => {
     const result = evaluateAchievements(player({
       level:50,kills:1000,
