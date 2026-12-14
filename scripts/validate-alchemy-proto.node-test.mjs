@@ -111,3 +111,35 @@ test('wszystkie VNUM-y używane przez drop Pamiątki Po Demonie istnieją w mob_
     assert.match(mob.name, /demon/i, `VNUM ${vnum} nie wygląda na potwora Wieży Demonów`);
   }
 });
+
+
+test('liczba bonusów AdditionalApplys odpowiada basis + add_min/add_max ze źródłowej tabeli', () => {
+  const table = readFileSync(new URL('../public/data/dragon_soul_table.txt', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('../src/game/dragonSoulApplies.ts', import.meta.url), 'utf8');
+  const block = table.match(/Group ApplyNumSettings\\s*\\{\\s*Group Default\\s*\\{([\\s\\S]*?)\\n\\s*\\}\\s*\\}/);
+  assert.ok(block, 'brak Group ApplyNumSettings / Default');
+  const values = key => {
+    const row = block[1].match(new RegExp('^\\\\s*' + key + '\\\\s+([0-9\\\\s]+)$', 'm'));
+    assert.ok(row, 'brak wiersza ' + key + ' w ApplyNumSettings');
+    return row[1].trim().split(/\\s+/).map(Number);
+  };
+  const basis = values('basis');
+  const addMin = values('add_min');
+  const addMax = values('add_max');
+  const parseCode = key => {
+    const row = source.match(new RegExp('export const DRAGON_SOUL_ADDITIONAL_APPLY_' + key + ': readonly number\\\\[\\\\] = \\\\[([^\\\\]]+)\\\\]'));
+    assert.ok(row, 'brak stałej Apply_' + key);
+    return row[1].split(',').map(value => Number(value.trim()));
+  };
+  const actualMin = parseCode('MIN');
+  const actualMax = parseCode('MAX');
+  assert.equal(basis.length, 5);
+  assert.equal(addMin.length, 5);
+  assert.equal(addMax.length, 5);
+  expectArrays(actualMin, basis.map((value, index) => value + addMin[index]), 'minimum');
+  expectArrays(actualMax, basis.map((value, index) => value + addMax[index]), 'maximum');
+});
+
+function expectArrays(actual, expected, label) {
+  assert.deepEqual(actual, expected, 'AdditionalApply ' + label + ' counts must match dragon_soul_table.txt');
+}
