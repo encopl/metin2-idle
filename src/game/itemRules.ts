@@ -15,7 +15,7 @@ export function isStackableItem(
   // Equipment is intrinsically unique in Metin2; it must never be merged into
   // a quantity stack even when its proto row omits ANTI_STACK.
   const wearFlags = (wear ?? '').split('|').map(flag => flag.trim());
-  if (itemType === 'ITEM_WEAPON' || itemType === 'ITEM_ARMOR' ||
+  if (itemType === 'ITEM_WEAPON' || itemType === 'ITEM_ARMOR' || itemType === 'ITEM_COSTUME' ||
       wearFlags.some(flag => flag.startsWith('WEAR_') && flag !== 'WEAR_NONE')) return false;
   return !(antiFlag ?? '').split('|').some(flag => flag.trim() === 'ANTI_STACK');
 }
@@ -58,13 +58,26 @@ const EQUIPMENT_WEAR_FLAGS = new Set([
   'WEAR_FOOTS', 'WEAR_NECK', 'WEAR_EAR', 'WEAR_BELT'
 ]);
 
+export function equipmentSlotForItem(item: { type?: string; subtype?: string; wear?: string }): EquipmentSlot | null {
+  if (item.type === 'ITEM_COSTUME') {
+    if (item.subtype === 'COSTUME_BODY') return 'costumeBody';
+    if (item.subtype === 'COSTUME_HAIR') return 'costumeHair';
+    return null;
+  }
+  const wearFlags = (item.wear ?? '').split('|').map(flag => flag.trim());
+  const slotByWear: Record<string, EquipmentSlot> = {
+    WEAR_WEAPON: 'weapon', WEAR_BODY: 'body', WEAR_HEAD: 'head', WEAR_SHIELD: 'shield',
+    WEAR_WRIST: 'bracelet', WEAR_FOOTS: 'boots', WEAR_NECK: 'necklace', WEAR_EAR: 'earrings', WEAR_BELT: 'belt'
+  };
+  return wearFlags.map(flag => slotByWear[flag]).find((slot): slot is EquipmentSlot => Boolean(slot)) ?? null;
+}
+
 export function canEquipItemData(
-  item: { wear?: string; antiFlag?: string; limits?: { type: string; value: number | string | null }[] },
+  item: { type?: string; subtype?: string; wear?: string; antiFlag?: string; limits?: { type: string; value: number | string | null }[] },
   classId: CharacterSave['classId'],
   level: number
 ): boolean {
-  const wearFlags = (item.wear ?? '').split('|').map(flag => flag.trim());
-  if (!wearFlags.some(flag => EQUIPMENT_WEAR_FLAGS.has(flag))) return false;
+  if (!equipmentSlotForItem(item)) return false;
   if (!canClassUseItem(item.antiFlag, classId)) return false;
   const requiredLevel = (item.limits ?? [])
     .filter(limit => limit.type === 'LEVEL' && typeof limit.value === 'number')
