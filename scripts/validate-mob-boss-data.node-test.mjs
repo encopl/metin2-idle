@@ -111,6 +111,32 @@ test('mob_proto ma 1334 rekordy i wyłącznie rozpoznane flagi ras/żywiołów',
   }
 });
 
+test('autorskie zadania wskazują istniejące potwory o zgodnych nazwach i kompletnych statystykach', () => {
+  const mobById = new Map(proto.records.map(mob => [mob.id, mob]));
+  const questFiles = [
+    { path: '../src/game/storyQuests.ts', content: readFileSync(fileURLToPath(new URL('../src/game/storyQuests.ts', import.meta.url)), 'utf8') },
+    { path: '../src/game/sideQuests.ts', content: readFileSync(fileURLToPath(new URL('../src/game/sideQuests.ts', import.meta.url)), 'utf8') }
+  ];
+  let checked = 0;
+  for (const file of questFiles) {
+    const targetPattern = /targetMobId:\s*(\d+),\s*targetMobName:\s*'([^']+)'/g;
+    for (const match of file.content.matchAll(targetPattern)) {
+      const id = Number(match[1]);
+      const name = match[2];
+      const mob = mobById.get(id);
+      assert.ok(mob, `${file.path}: brak mob_proto dla celu VNUM ${id}`);
+      assert.equal(mob.type, 'MONSTER', `${file.path}: cel zadania VNUM ${id} nie jest potworem`);
+      assert.equal(mob.name, name, `${file.path}: nazwa celu VNUM ${id} nie zgadza się z mob_proto`);
+      for (const field of ['hp', 'damageMin', 'damageMax', 'defense', 'exp', 'goldMin', 'goldMax']) {
+        assert.ok(Number.isSafeInteger(mob[field]) && mob[field] >= 0,
+          `${file.path}: niekompletne ${field} dla celu VNUM ${id}`);
+      }
+      checked++;
+    }
+  }
+  assert.ok(checked >= 25, `Oczekiwano co najmniej 25 powiązanych celów zadań, znaleziono ${checked}`);
+});
+
 test('statystyki walki mob_proto są liczbami całkowitymi i mają poprawne zakresy', () => {
   const nonNegativeFields = ['hp', 'damageMin', 'damageMax', 'defense', 'exp', 'goldMin', 'goldMax'];
   for (const mob of proto.records) {
