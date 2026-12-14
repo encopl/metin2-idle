@@ -9,6 +9,7 @@ describe('autorski katalog nakładek na broń', () => {
       expect(skin.id).toMatch(/^[a-z0-9-]+$/);
       expect(Number.isSafeInteger(skin.unlockLevel)).toBe(true);
       expect(skin.unlockLevel).toBeGreaterThanOrEqual(1);
+      expect(skin.icon.trim().length).toBeGreaterThan(0);
       expect(skin).not.toHaveProperty('vnum');
       expect(skin).not.toHaveProperty('applies');
     }
