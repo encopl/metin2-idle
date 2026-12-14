@@ -137,6 +137,6 @@ Ostatni sprawdzony workflow: **49191786389 — success** (Build PWA, type-check 
 ### Szkatułka Umarłego Rozpruwacza — otwieranie
 
 - Skrzynia ma źródłowy VNUM 50082 (ITEM_GIFTBOX); otwarcie zużywa jedną skrzynię i przyznaje jeden przedmiot z istniejącym rekordem lokalnego item_proto.
-- Wagi pochodzą z tabeli zawartości Szkat. Umarłego Rozpruw. opublikowanej przez Metin2Alerts. Lokalny proto_items.json zawiera obecnie 46 z 60 pozycji z tej tabeli. Brakujące 14 VNUM-ów jest pomijane, a pozostałe wagi są normalizowane do pełnej puli, aby każde otwarcie dawało prawdziwy przedmiot.
+- Wagi pochodzą z tabeli zawartości Szkat. Umarłego Rozpruw. opublikowanej przez Metin2Alerts: https://www.metin2alerts.com/pl/wiki/item/50082-szkat-umarlego-rozpruw. Lokalny proto_items.json zawiera obecnie 46 z 60 pozycji z tej tabeli. Brakujące 14 VNUM-ów jest pomijane, a pozostałe wagi są normalizowane do pełnej puli, aby każde otwarcie dawało prawdziwy przedmiot.
 - To jawne ograniczenie importu katalogu, nie deklaracja, że pozostałe nagrody nie występują w oficjalnej skrzyni. Po uzupełnieniu prototypów pulę można rozszerzyć bez zmiany mechaniki otwierania.
 - Otwieranie jest dostępne bezpośrednio z ekwipunku. Wynik jest losowany z wag źródłowych i zapisywany jako server-proto z VNUM oraz poziomem ulepszenia odczytanym z nazwy przedmiotu.
