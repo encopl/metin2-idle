@@ -48,7 +48,12 @@ function createWorker({ fetchImpl = async () => new Response('network', { status
       return responsePromise;
     },
     listeners,
-    cache
+    cache,
+    async install() {
+      let installPromise;
+      listeners.get('install')({ waitUntil(promise) { installPromise = promise; } });
+      await installPromise;
+    }
   };
 }
 
@@ -82,6 +87,7 @@ test('brak zasobu JSON offline zwraca 503 zamiast HTML aplikacji', async () => {
 test('zasoby statyczne używają cache-first i nie wykonują zbędnego fetch', async () => {
   let fetchCalls = 0;
   const worker = createWorker({ fetchImpl: async () => { fetchCalls += 1; return new Response('network'); } });
+  await worker.install();
   const response = await worker.dispatchFetch('/icons/icon-192.png');
   assert.match(await response.text(), /precache/);
   assert.equal(fetchCalls, 0);
