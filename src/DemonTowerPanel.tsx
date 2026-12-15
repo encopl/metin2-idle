@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CharacterSave } from './database/db';
 import { updateCharacter } from './database/save';
 import {
@@ -22,6 +22,10 @@ type Props = {
 };
 
 const number = (value: number) => Math.floor(value).toLocaleString('pl-PL');
+const formatTowerCooldown = (milliseconds: number) => {
+  const seconds = Math.max(0, Math.ceil(milliseconds / 1000));
+  return `${Math.floor(seconds / 60)} min ${String(seconds % 60).padStart(2, '0')} s`;
+};
 
 const towerAchievements = ACHIEVEMENTS.filter(row => row.rule.kind === 'towerRuns' ||
   (row.rule.kind === 'bossVictory' && ['1091', '1092', '1093'].includes(row.rule.bossId)));
@@ -29,7 +33,13 @@ const towerAchievements = ACHIEVEMENTS.filter(row => row.rule.kind === 'towerRun
 export default function DemonTowerPanel({ character, protoMobs, protoItems, onSaved, onMessage }: Props) {
   const [selectedItemId, setSelectedItemId] = useState('');
   const [showReaperLoot, setShowReaperLoot] = useState(false);
+  const [clockNow, setClockNow] = useState(Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setClockNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
   const state = character.demonTower ?? emptyDemonTowerSave();
+  const cooldownRemaining = demonTowerCooldownRemaining(state, clockNow);
   const stage = currentDemonTowerStage(state);
   const smith = DEMON_TOWER_BLACKSMITHS.find(row => row.id === state.blacksmith) ?? null;
   const candidates = useMemo(() => character.inventory.flatMap(entry => {
@@ -69,6 +79,11 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
   }
 
   async function beginRun() {
+    const remaining = demonTowerCooldownRemaining(character.demonTower, Date.now());
+    if (remaining > 0) {
+      onMessage(`Kolejny run Wieży Demonów będzie dostępny za ${formatTowerCooldown(remaining)}.`);
+      return;
+    }
     await mutate(current => {
       const next = startDemonTower(current.demonTower, current.level, Date.now());
       return next ? { ...current, demonTower: next, lastSimulatedAt: Date.now() } : current;
@@ -160,9 +175,10 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
     {state.status === 'idle' || state.status === 'completed' ? <div className="notice">
       <strong>{state.status === 'completed' ? 'Wieża zdobyta!' : 'Przygotuj się na parter i osiem pięter.'}</strong>
       <p className="muted tiny">Każdy przeciwnik korzysta z właściwego silnika walki Idle: statystyk mob_proto, obrażeń, umiejętności, odporności, PŻ i dropów. Postęp jest zapisywany.</p>
-      <button className="primary-button" disabled={busy || character.level < DEMON_TOWER_ENTRY_LEVEL} onClick={() => void once(beginRun)}>
-        {state.status === 'completed' ? 'Rozpocznij kolejny run' : 'Wejdź do Wieży Demonów'}
+      <button className="primary-button" disabled={busy || character.level < DEMON_TOWER_ENTRY_LEVEL || cooldownRemaining > 0} onClick={() => void once(beginRun)}>
+        {cooldownRemaining > 0 ? `Dostępna za ${formatTowerCooldown(cooldownRemaining)}` : state.status === 'completed' ? 'Rozpocznij kolejny run' : 'Wejdź do Wieży Demonów'}
       </button>
+      {cooldownRemaining > 0 && <small className="muted">Po ukończeniu pełnego runu obowiązuje 30-minutowa przerwa. Kolejne wejście będzie możliwe za {formatTowerCooldown(cooldownRemaining)}.</small>}
       {character.level < DEMON_TOWER_ENTRY_LEVEL && <small className="muted">Wymagany poziom 40. Twój poziom: {character.level}.</small>}
     </div> : null}
     {state.status === 'active' && stage ? <>
