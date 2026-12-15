@@ -120,8 +120,11 @@ Wersję można uznać za pełne, spójne doświadczenie single-player Idle RPG, 
 - [x] Izolacja walki w Wieży od polowania, wypraw i postępu offline.
 - [x] Premia ulepszenia wyposażenia wpływa na statystyki.
 - [x] Kamienie milowe dla kolejnych 11 bossów.
-- [ ] Wieża możliwa do ukończenia osiągalną postacią (decyzja o balansie).
-- [ ] Test pełnego runu w przeglądarce i na iOS.
+- [x] Zatwierdzony balans Idle: wyłączenie regeneracji wyłącznie w Wieży Demonów.
+- [x] 30-minutowy cooldown po ukończeniu pełnego runu, zapisany w postaci i obsługiwany w UI.
+- [x] Test integralności pełnego 34-etapowego przepływu na kontrolowanych danych testowych.
+- [ ] Potwierdzenie, że Umarłego Rozpruwacza pokonuje osiągalna postać na rzeczywistych danych i wyposażeniu.
+- [ ] Ręczny test pełnego runu w przeglądarce i na iOS, następnie merge PR #3 i weryfikacja Pages.
 
 
 ### Zatwierdzony etap Wieży Demonów — 15.12.2026
