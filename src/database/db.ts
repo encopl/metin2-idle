@@ -37,7 +37,7 @@ export interface CampaignSave { completedChapterIds: string[]; activeChapterId: 
 export interface StoryQuestSave { activeQuestId: string | null; progress: number; completedIds: string[]; pendingDecisionId?: string | null; decisions?: Record<string, string> }
 export interface SideQuestSave { activeQuestId: string | null; progress: number; completedIds: string[] }
 export interface AchievementSave { unlockedIds: string[]; claimedIds: string[]; claimedItemIds: string[] }
-export interface DemonTowerSave { status: 'idle' | 'active' | 'completed'; stageIndex: number; stageProgress: number; startedAt: number | null; upgradeUsed: boolean; blacksmith: 'jeweler' | 'weaponsmith' | 'armorer' | null; completedRuns: number }
+export interface DemonTowerSave { status: 'idle' | 'active' | 'completed'; stageIndex: number; stageProgress: number; startedAt: number | null; upgradeUsed: boolean; blacksmith: 'jeweler' | 'weaponsmith' | 'armorer' | null; completedRuns: number; lastCompletedAt?: number }
 export interface CharacterSave {
   biologist?: import('../game/biologist').BiologistSave;
   huntQuests?: HuntQuestSave;
