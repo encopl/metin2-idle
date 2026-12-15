@@ -42,6 +42,36 @@ describe('używanie zwojów ulepszania', () => {
     if (result.ok) expect(result.inventory.some(item => item.vnum === 99 && item.refineLevel === 0)).toBe(true);
   });
 
+  it('odczytuje +4 z nazwy przedmiotu, gdy starszy zapis nie ma refineLevel', () => {
+    const namedInventory: InventoryEntry[] = [
+      { id: 'target', name: 'Miecz +4', quantity: 1, source: 'server-proto', vnum: 100 },
+      inventory[1],
+      inventory[2]
+    ];
+    const namedProto = [
+      { id: 99, name: 'Miecz +3', type: 'ITEM_WEAPON', refine: 100, refineSet: 10 },
+      { id: 100, name: 'Miecz +4', type: 'ITEM_WEAPON', refine: 101, refineSet: 10 },
+      { id: 101, name: 'Miecz +5', type: 'ITEM_WEAPON', refine: 0, refineSet: 10 }
+    ];
+    const args = {
+      inventory: namedInventory,
+      targetEntryId: 'target',
+      scrollEntryId: 'scroll',
+      protoItems: namedProto,
+      scrollProto: { id: 39022, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [2] },
+      recipe,
+      yang: 2_000
+    };
+
+    const failed = attemptScrollRefinement({ ...args, roll: 46 });
+    expect(failed).toMatchObject({ ok: true, success: false });
+    if (failed.ok) expect(failed.inventory.find(item => item.id !== 'mat' && item.vnum === 99)).toMatchObject({ refineLevel: 3 });
+
+    const success = attemptScrollRefinement({ ...args, roll: 45 });
+    expect(success).toMatchObject({ ok: true, success: true });
+    if (success.ok) expect(success.inventory.find(item => item.vnum === 101)).toMatchObject({ refineLevel: 5 });
+  });
+
   it('akceptuje prawidłowy łańcuch TMP4, w którym każdy poziom ma inny refineSet', () => {
     const tmp4Chain = [
       { id: 99, name: 'Miecz +0', type: 'ITEM_WEAPON', refine: 100, refineSet: 1 },
