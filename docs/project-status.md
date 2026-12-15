@@ -202,16 +202,16 @@ Ostatni sprawdzony commit: `05cb1692` (14.12.2026). Build and type-check: workfl
 `src/game/demonTower.ts`, `src/DemonTowerPanel.tsx`, `src/engine/idle.ts`, `src/game/itemRules.ts`, `src/game/achievements.ts`, `src/App.tsx`, `src/style.css`, `package.json`.
 
 ### Testy
-Dodane: `demonTower.fight.test.ts`, `idle.equipment-values.test.ts`, `achievements.bosses.test.ts`, `scripts/validate-equipment-values.node-test.mjs`. Lokalnie: 54/54 testów Node oraz 615/615 testów TS uruchomionych przez **zastępczy runner** (tsx + atrapy `vitest`/`dexie`). `npm ci`, Vitest, `tsc -b` i `vite build` **nie zostały uruchomione** — wymagane jest potwierdzenie w GitHub Actions.
+Dodane: `demonTower.fight.test.ts`, `idle.equipment-values.test.ts`, `achievements.bosses.test.ts`, `scripts/validate-equipment-values.node-test.mjs`. GitHub Actions dla HEAD `3357d66`: 54/54 testów Node, 623/623 testów Vitest (32 pliki), audyt npm: 0 podatności, `tsc -b` i `vite build` — sukces. Testy są uruchomione przez właściwy Vitest; wynik CI jest potwierdzeniem integracji.
 
 ### Otwarte problemy
-- **Wieży nie da się ukończyć.** Umarły Rozpruwacz ma 522 500 PŻ i regeneruje ok. 7000 PŻ/s. W symulacji maks. sprzętu +9, Biologa i Mini Azraela (bez Smoczej Alchemii, jeden przebieg, poziomy 75/99/120/200) żadna specjalizacja go nie pokonała. Niedostępne są przez to osiągnięcia za runy i Rozpruwacza oraz szkatułka z piętra 8. Wymaga decyzji o balansie; statystyk mob_proto nie zmieniono.
+- **Ręczny test Wieży nadal oczekuje.** Właściciel zatwierdził wyłączenie regeneracji wyłącznie w Wieży jako autorski balans Idle. Dodano test integralności 34 etapów z kontrolowanymi danymi testowymi, ale nie jest to dowód balansu na rzeczywistym wyposażeniu. Pełny run na prawdziwych danych trzeba jeszcze sprawdzić w przeglądarce i na iOS. Statystyk mob_proto nie zmieniono.
 - Wieża nie zapisuje PŻ przeciwnika między próbami; śmierć postaci w walce nie kończy próby.
 - Ekonomia runu: 34 przeciwników, ok. 23 000 Yang i 285 000 EXP (EXP nie jest przyznawany przy różnicy 16+ poziomów); osiągnięcia Wieży to jednorazowo 4 295 000 Yang.
-- Do sprawdzenia: czy inne ścieżki ulepszania (zwoje, receptury) także powinny czytać poziom z nazwy.
+- Zwoje i standardowa ścieżka ulepszania korzystają już z `effectiveRefineLevel(name, storedLevel)`. Zwykłe receptury pozostają zablokowane do czasu weryfikacji `refine_proto`.
 
 ### Kolejne zadanie
-Decyzja o grywalności Wieży, potem audyt umiejętności i kosztów PE.
+Ręczny pełny run Wieży na rzeczywistych danych w przeglądarce i na iOS. Po potwierdzeniu — scalenie PR #3 i weryfikacja wdrożenia Pages. Następnie audyt umiejętności i kosztów PE.
 
 
 ### 15.12.2026 — zatwierdzony balans i cooldown Wieży Demonów
@@ -219,7 +219,7 @@ Decyzja o grywalności Wieży, potem audyt umiejętności i kosztów PE.
 - Po ukończeniu pełnego runu zapisuje się `demonTower.lastCompletedAt`; następne wejście jest blokowane przez 30 minut. Nieukończone runy nie uruchamiają cooldownu. Starsze zapisy bez tego pola pozostają kompatybilne.
 - Panel Wieży pokazuje odliczanie i blokuje przycisk wejścia do czasu końca cooldownu.
 - Dodano testy regresji dla braku regeneracji w Wieży, zachowania regeneracji poza Wieżą i granic 30-minutowego cooldownu.
-- PR #3 pozostaje otwarty do przejścia CI i testów przeglądarkowych/iOS. Nie scalono zmian w ramach tego etapu.
+- PR #3: CI zakończone sukcesem dla HEAD `3357d66`; pozostaje otwarty do ręcznych testów przeglądarkowych/iOS. Nie scalono zmian.
 
 
 ### Audyt poziomu ulepszenia w zwojach i ekwipunku — 15.12.2026
