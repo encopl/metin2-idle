@@ -235,5 +235,5 @@ Ręczny pełny run Wieży na rzeczywistych danych w przeglądarce i na iOS. Po p
 - Nieznany zasób offline zwraca jawne HTTP 503; nie jest zastępowany `index.html`, co zapobiega próbom parsowania HTML jako JSON.
 - Dodano `scripts/service-worker.node-test.mjs` z testami odświeżania app shell, odświeżania i fallbacku JSON, braku błędnego fallbacku HTML, cache-first statycznych zasobów oraz pomijania POST i żądań cross-origin.
 - Testy Service Workera są włączone do kroku Node w `npm run build`.
-- CI dla HEAD `db2df7e` (run 49461425241) jest uruchomiony; końcowy wynik trzeba sprawdzić przed oznaczeniem poprawki jako zweryfikowanej.
+- CI dla HEAD `bbb1967` (run [49461524795](https://github.com/encopl/metin2-idle/actions/runs/49461524795)) zakończył się sukcesem: 59/59 testów Node, 623/623 testów Vitest (32 pliki), `tsc -b`, `vite build` i `npm audit` (0 podatności).
 - Ręczny test instalacji, aktualizacji i pracy offline na Safari/iOS nadal jest wymagany.
