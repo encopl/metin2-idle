@@ -220,7 +220,8 @@ function readDemonTower(value: unknown): NonNullable<CharacterSave['demonTower']
       !(value.startedAt === null || (Number.isSafeInteger(value.startedAt) && (value.startedAt as number) >= 0)) ||
       (value.upgradeUsed !== undefined && typeof value.upgradeUsed !== 'boolean') ||
       !(value.blacksmith === null || value.blacksmith === undefined || ['jeweler', 'weaponsmith', 'armorer'].includes(String(value.blacksmith))) ||
-      (value.completedRuns !== undefined && (!Number.isSafeInteger(value.completedRuns) || (value.completedRuns as number) < 0))) {
+      (value.completedRuns !== undefined && (!Number.isSafeInteger(value.completedRuns) || (value.completedRuns as number) < 0)) ||
+      (value.lastCompletedAt !== undefined && (!Number.isSafeInteger(value.lastCompletedAt) || (value.lastCompletedAt as number) < 0))) {
     throw new Error('Plik zawiera nieprawidłowy zapis Wieży Demonów.');
   }
   const status = value.status as 'idle' | 'active' | 'completed';
@@ -240,7 +241,8 @@ function readDemonTower(value: unknown): NonNullable<CharacterSave['demonTower']
     startedAt,
     upgradeUsed: value.upgradeUsed === true,
     blacksmith: value.blacksmith === 'jeweler' || value.blacksmith === 'weaponsmith' || value.blacksmith === 'armorer' ? value.blacksmith : null,
-    completedRuns: Math.min(1_000_000_000, safeInteger(value.completedRuns, 0))
+    completedRuns: Math.min(1_000_000_000, safeInteger(value.completedRuns, 0)),
+    ...(typeof value.lastCompletedAt === 'number' ? { lastCompletedAt: value.lastCompletedAt } : {})
   };
 }
 
