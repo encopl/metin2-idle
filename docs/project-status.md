@@ -220,3 +220,10 @@ Decyzja o grywalności Wieży, potem audyt umiejętności i kosztów PE.
 - Panel Wieży pokazuje odliczanie i blokuje przycisk wejścia do czasu końca cooldownu.
 - Dodano testy regresji dla braku regeneracji w Wieży, zachowania regeneracji poza Wieżą i granic 30-minutowego cooldownu.
 - PR #3 pozostaje otwarty do przejścia CI i testów przeglądarkowych/iOS. Nie scalono zmian w ramach tego etapu.
+
+
+### Audyt poziomu ulepszenia w zwojach i ekwipunku — 15.12.2026
+- Wykryto przypadek starszych/dropniętych przedmiotów, których kanoniczna nazwa zawiera `+N`, ale zapis nie ma `refineLevel` (lub zachowuje wartość domyślną 0).
+- Ujednolicono odczyt poziomu przez `effectiveRefineLevel(name, storedLevel)` w ulepszaniu ekwipunku, obsłudze zwojów, podglądzie szans oraz przenoszeniu przedmiotu między plecakiem i wyposażeniem.
+- Dodano test zwoju Yongsin dla przedmiotu `+4` bez pola `refineLevel`: poprawnie używa progu 45%, przy porażce obniża do +3, a przy sukcesie tworzy +5.
+- Nie włączono zwykłych receptur. `refine_recipes.json` nadal pozostaje `no_verified_refine_proto`; poprawka przygotowuje prawidłowe rozpoznawanie poziomu, gdy pojawi się zweryfikowane źródło.
