@@ -45,7 +45,7 @@ describe('używanie zwojów ulepszania', () => {
   it('odczytuje +4 z nazwy przedmiotu, gdy starszy zapis nie ma refineLevel', () => {
     const namedInventory: InventoryEntry[] = [
       { id: 'target', name: 'Miecz +4', quantity: 1, source: 'server-proto', vnum: 100 },
-      inventory[1],
+      { ...inventory[1], name: 'Zwój Yongsin', vnum: 39022 },
       inventory[2]
     ];
     const namedProto = [
