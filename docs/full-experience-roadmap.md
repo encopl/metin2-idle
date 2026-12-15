@@ -144,3 +144,9 @@ Wersję można uznać za pełne, spójne doświadczenie single-player Idle RPG, 
 - [x] Dodano testy Service Workera i włączono je do `npm run build`.
 - [x] CI dla HEAD `bbb1967` (run [49461524795](https://github.com/encopl/metin2-idle/actions/runs/49461524795)): 59/59 testów Node, 623/623 testów Vitest (32 pliki), TypeScript, build Vite i audyt npm — sukces, 0 podatności.
 - [ ] Ręczna weryfikacja instalacji, aktualizacji i pracy offline w Safari na iOS nadal wymaga testu urządzeniowego.
+
+### Spójność walki z bossami — 15.12.2026
+- [x] Symulator bossów uwzględnia szybkość ataku z bonusów Biologa tak samo jak zwykła walka.
+- [x] Test regresji potwierdza, że +100% szybkości ataku pozwala wykonać pierwszy cios po 1 sekundzie.
+- [x] CI dla kodu HEAD 160248b zakończony sukcesem: 59/59 testów Node, 623/623 Vitest, TypeScript, Vite build, npm audit 0 podatności.
+- [ ] Ręczne testy przeglądarkowe i iOS pozostają otwarte.
