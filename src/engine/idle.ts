@@ -717,7 +717,12 @@ function resolveMobDefeat(
   return c;
 }
 
-export function simulate(character: CharacterSave, elapsedSeconds: number, now = Date.now()): CharacterSave {
+export function simulate(
+  character: CharacterSave,
+  elapsedSeconds: number,
+  now = Date.now(),
+  options: { disableEnemyRegeneration?: boolean } = {}
+): CharacterSave {
   const seconds = Number.isFinite(elapsedSeconds)
     ? Math.max(0, Math.min(Math.floor(elapsedSeconds), IDLE_BALANCE.offlineCapSeconds))
     : 0;
@@ -792,13 +797,15 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
     if (c.targetMob && state.enemyHp < enemy.hp && (state.poisonSeconds ?? 0) <= 0) {
       const regenCycle = Number.isSafeInteger(c.targetMob.regenCycle) ? Math.max(1, c.targetMob.regenCycle!) : 0;
       const regenPercent = Number.isSafeInteger(c.targetMob.regenPercent) ? Math.max(0, c.targetMob.regenPercent!) : 0;
-      if (regenCycle > 0) {
+      if (!options.disableEnemyRegeneration && regenCycle > 0) {
         state.enemyRegenClock = (state.enemyRegenClock ?? 0) + 1;
         if (state.enemyRegenClock >= regenCycle) {
           state.enemyRegenClock = 0;
           const restoredHp = Math.max(1, Math.floor(enemy.hp * regenPercent / 100));
           state.enemyHp = Math.min(enemy.hp, state.enemyHp + restoredHp);
         }
+      } else {
+        state.enemyRegenClock = 0;
       }
     } else {
       state.enemyRegenClock = 0;
