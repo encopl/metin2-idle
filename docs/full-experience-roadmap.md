@@ -138,3 +138,9 @@ Wersję można uznać za pełne, spójne doświadczenie single-player Idle RPG, 
 - Zwoje i standardowy przepływ ulepszania korzystają z poziomu odczytanego z nazwy przedmiotu jako źródła nadrzędnego, a z `refineLevel` jako fallbacku.
 - Zweryfikowano przypadek starszego zapisu/dropa `Miecz +4` bez `refineLevel`.
 - Nie aktywować receptur bez zweryfikowanego `refine_proto`.
+
+### Stabilność PWA — 15.12.2026
+- [x] Poprawiono strategię cache Service Workera: network-first dla nawigacji, HTML, JSON i manifestu; cache-first dla statycznych zasobów.
+- [x] Dodano testy Service Workera i włączono je do `npm run build`.
+- [x] CI dla HEAD `bbb1967` (run [49461524795](https://github.com/encopl/metin2-idle/actions/runs/49461524795)): 59/59 testów Node, 623/623 testów Vitest (32 pliki), TypeScript, build Vite i audyt npm — sukces, 0 podatności.
+- [ ] Ręczna weryfikacja instalacji, aktualizacji i pracy offline w Safari na iOS nadal wymaga testu urządzeniowego.
