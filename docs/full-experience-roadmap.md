@@ -122,3 +122,10 @@ Wersję można uznać za pełne, spójne doświadczenie single-player Idle RPG, 
 - [x] Kamienie milowe dla kolejnych 11 bossów.
 - [ ] Wieża możliwa do ukończenia osiągalną postacią (decyzja o balansie).
 - [ ] Test pełnego runu w przeglądarce i na iOS.
+
+
+### Zatwierdzony etap Wieży Demonów — 15.12.2026
+- Właściciel zatwierdził autorską regułę Idle: regeneracja przeciwników wyłączona wyłącznie w Wieży Demonów; globalny silnik walki poza Wieżą pozostaje bez zmian.
+- Pełny ukończony run uruchamia 30-minutowy cooldown zapisany w postaci. Cooldown nie resetuje się po odświeżeniu aplikacji i nie jest naliczany za run nieukończony.
+- UI odlicza pozostały czas i blokuje ponowne wejście.
+- Następny krok: pełny run end-to-end w przeglądarce, weryfikacja zapisu/importu i test na iOS przed scaleniem PR #3.
