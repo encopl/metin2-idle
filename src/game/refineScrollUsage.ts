@@ -3,6 +3,7 @@ import type { RefineRecipe } from './refineRecipes';
 import { consumeRefineMaterials } from './refineRecipes';
 import { addInventoryUnitSafely } from './inventory';
 import { resolveRefineScrollRule, resolveScrollAttempt, type RefineScrollKind } from './refineScrolls';
+import { effectiveRefineLevel } from './itemRules';
 
 export type ProtoScrollItem = { id: number; type: string; subtype: string; values: (number | string | null)[] };
 export type ProtoRefineItem = { id: number; name: string | null; type: string; refine: number | null; refineSet: number | null };
@@ -88,7 +89,7 @@ export function attemptScrollRefinement(input: {
     item => item.id === proto.refine && Number.isSafeInteger(item.id) && item.id > 0 && item.type === proto.type
   );
   if (!nextProto) return { ok: false, reason: 'Brak zgodnego docelowego VNUM w item_proto.' };
-  const level = target.refineLevel ?? 0;
+  const level = effectiveRefineLevel(target.name, target.refineLevel);
   if (!Number.isSafeInteger(level) || level < 0) return { ok: false, reason: 'Nieprawidłowy poziom ulepszenia przedmiotu.' };
   // Downgrade is only possible above +0. A reverse VNUM link can also
   // point from an unrelated +9 family into a new +0 item, so it is not
