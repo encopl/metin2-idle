@@ -212,3 +212,11 @@ Dodane: `demonTower.fight.test.ts`, `idle.equipment-values.test.ts`, `achievemen
 
 ### Kolejne zadanie
 Decyzja o grywalności Wieży, potem audyt umiejętności i kosztów PE.
+
+
+### 15.12.2026 — zatwierdzony balans i cooldown Wieży Demonów
+- Właściciel zatwierdził wyłączenie regeneracji przeciwników wyłącznie w symulacji walki Wieży Demonów. Zmiana jest autorskim balansem Idle; poza Wieżą `simulate()` zachowuje dotychczasową regenerację mobów.
+- Po ukończeniu pełnego runu zapisuje się `demonTower.lastCompletedAt`; następne wejście jest blokowane przez 30 minut. Nieukończone runy nie uruchamiają cooldownu. Starsze zapisy bez tego pola pozostają kompatybilne.
+- Panel Wieży pokazuje odliczanie i blokuje przycisk wejścia do czasu końca cooldownu.
+- Dodano testy regresji dla braku regeneracji w Wieży, zachowania regeneracji poza Wieżą i granic 30-minutowego cooldownu.
+- PR #3 pozostaje otwarty do przejścia CI i testów przeglądarkowych/iOS. Nie scalono zmian w ramach tego etapu.
