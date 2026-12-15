@@ -52,6 +52,13 @@ export interface DemonTowerStage {
 }
 
 export const DEMON_TOWER_ENTRY_LEVEL = 40;
+export const DEMON_TOWER_RUN_COOLDOWN_MS = 30 * 60 * 1000;
+
+export function demonTowerCooldownRemaining(save: DemonTowerSave | null | undefined, now = Date.now()): number {
+  const completedAt = save?.lastCompletedAt;
+  if (!Number.isSafeInteger(now) || now < 0 || !Number.isSafeInteger(completedAt) || completedAt! < 0) return 0;
+  return Math.max(0, completedAt! + DEMON_TOWER_RUN_COOLDOWN_MS - now);
+}
 export const DEMON_TOWER_POST_BLACKSMITH_LEVEL = 75;
 export const DEMON_TOWER_REAPER_CHEST_NAME = 'Szkat. Umarłego Rozpruw.';
 export const DEMON_TOWER_REAPER_CHEST_VNUM = 50082;
@@ -195,7 +202,9 @@ export function startDemonTower(save: DemonTowerSave | null | undefined, level: 
   const state = save ?? emptyDemonTowerSave();
   if (!Number.isSafeInteger(level) || level < DEMON_TOWER_ENTRY_LEVEL || state.status === 'active' ||
       !Number.isSafeInteger(now) || now < 0 ||
-      !Number.isSafeInteger(state.completedRuns) || state.completedRuns < 0) return null;
+      !Number.isSafeInteger(state.completedRuns) || state.completedRuns < 0 ||
+      (state.lastCompletedAt !== undefined && (!Number.isSafeInteger(state.lastCompletedAt) || state.lastCompletedAt < 0 ||
+        now < state.lastCompletedAt || now - state.lastCompletedAt < DEMON_TOWER_RUN_COOLDOWN_MS))) return null;
   return { ...state, status: 'active', stageIndex: 0, stageProgress: 0, startedAt: now, upgradeUsed: false, blacksmith: null };
 }
 
@@ -330,7 +339,8 @@ export function completeDemonTowerStage(
     stageIndex: completedRun ? DEMON_TOWER_STAGES.length : nextIndex,
     stageProgress: stageCompleted ? 0 : nextProgress,
     blacksmith,
-    completedRuns: state.completedRuns + (completedRun ? 1 : 0)
+    completedRuns: state.completedRuns + (completedRun ? 1 : 0),
+    ...(completedRun ? { lastCompletedAt: now } : {})
   };
   nextCharacter.demonTower = nextState;
   const achievementResult = evaluateAchievements(nextCharacter);
@@ -432,7 +442,7 @@ export function simulateDemonTowerFight(
   for (let second = 1; second <= maxFightSeconds; second++) {
     // Every tick uses the real wall clock. Advancing into the future would expire
     // timed items early and freeze idle training until the clock caught up.
-    fighter = simulate(fighter, 1, now);
+    fighter = simulate(fighter, 1, now, { disableEnemyRegeneration: true });
     if (fighter.kills > startingKills) {
       const reaperChestDropped = countReaperChests(fighter.inventory) > startingReaperChests;
       const result = completeDemonTowerStage(fighter, mobs, now, random, true, reaperChestDropped);
