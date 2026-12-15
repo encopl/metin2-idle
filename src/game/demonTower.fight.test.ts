@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { CharacterSave } from '../database/db';
 import { effectiveRefineLevel, itemDisplayName } from './itemRules';
-import { attemptDemonTowerUpgrade, demonTowerFightBlocker, simulateDemonTowerFight, startDemonTower, type DemonTowerMob } from './demonTower';
+import { attemptDemonTowerUpgrade, completeDemonTowerStage, DEMON_TOWER_RUN_COOLDOWN_MS, demonTowerCooldownRemaining, demonTowerFightBlocker, simulateDemonTowerFight, startDemonTower, type DemonTowerMob } from './demonTower';
+import { simulate } from '../engine/idle';
 
 const NOW = 1_000_000_000;
 const stone: DemonTowerMob = { id: 8015, name: 'Metin Twardości', type: 'STONE', level: 50, hp: 1000, damageMin: 0, damageMax: 0, defense: 0, exp: 10, goldMin: 10, goldMax: 10 };
@@ -84,5 +85,46 @@ describe('Wieża Demonów – kowal a przedmioty z dropu', () => {
     expect(itemDisplayName('Miecz +7', 7)).toBe('Miecz +7');
     expect(itemDisplayName('Pas', 3)).toBe('Pas +3');
     expect(effectiveRefineLevel('Miecz+4', 0)).toBe(4);
+  });
+});
+
+
+describe('Wieża Demonów – regeneracja i cooldown runu', () => {
+  it('wyłącza regenerację przeciwnika wyłącznie w symulacji walki Wieży', () => {
+    const regeneratingStone: DemonTowerMob = { ...stone, hp: 1000, regenCycle: 1, regenPercent: 100 };
+    const result = simulateDemonTowerFight(hero({ attack: 100, defense: 10_000 }), [regeneratingStone], NOW, () => 0.5, 60);
+    expect(result).not.toBeNull();
+    expect(result?.completedStage.id).toBe('hardness-metin');
+    expect(result?.character.demonTower?.stageIndex).toBe(1);
+  });
+
+  it('zachowuje regenerację mobów w zwykłym Auto Combat poza Wieżą', () => {
+    const target = { id: 8015, name: 'Metin Twardości', mobType: 'STONE', level: 50, hp: 1000, damageMin: 0, damageMax: 0, defense: 0, exp: 10, goldMin: 10, goldMax: 10, regenCycle: 1, regenPercent: 50 };
+    const before = hero({
+      targetMob: target,
+      autoCombat: true,
+      combatState: { enemyHp: 500, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 0 }
+    });
+    const after = simulate(before, 1, NOW);
+    expect(after.combatState.enemyHp).toBe(1000);
+  });
+
+  it('uruchamia 30-minutowy cooldown dopiero po ukończeniu całego runu', () => {
+    const key = { id: 'tower-key', name: 'Klucz Zin-Bong-In', quantity: 1, source: 'server-proto' as const, vnum: 30304 };
+    const activeTower = { ...startDemonTower(undefined, 75, NOW - 60_000)!, stageIndex: 8, stageProgress: 0 };
+    const before = hero({ inventory: [key], demonTower: activeTower });
+    const reaper: DemonTowerMob = { ...stone, id: 1093, name: 'Umarły Rozpruwacz', type: 'MONSTER', hp: 1000 };
+    const completed = completeDemonTowerStage(before, [reaper], NOW);
+    expect(completed?.completedRun).toBe(true);
+    expect(completed?.character.demonTower?.lastCompletedAt).toBe(NOW);
+    expect(demonTowerCooldownRemaining(completed?.character.demonTower, NOW)).toBe(DEMON_TOWER_RUN_COOLDOWN_MS);
+    expect(startDemonTower(completed!.character.demonTower, 75, NOW + DEMON_TOWER_RUN_COOLDOWN_MS - 1)).toBeNull();
+    expect(startDemonTower(completed!.character.demonTower, 75, NOW + DEMON_TOWER_RUN_COOLDOWN_MS)).not.toBeNull();
+  });
+
+  it('nie uruchamia cooldownu za nieukończony run i blokuje cofnięcie zegara', () => {
+    const state = { ...startDemonTower(undefined, 75, NOW)!, lastCompletedAt: NOW };
+    expect(demonTowerCooldownRemaining(state, NOW + 1000)).toBe(DEMON_TOWER_RUN_COOLDOWN_MS - 1000);
+    expect(startDemonTower(state, 75, NOW - 1)).toBeNull();
   });
 });
