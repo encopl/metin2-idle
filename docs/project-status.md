@@ -237,3 +237,10 @@ Ręczny pełny run Wieży na rzeczywistych danych w przeglądarce i na iOS. Po p
 - Testy Service Workera są włączone do kroku Node w `npm run build`.
 - CI dla HEAD `bbb1967` (run [49461524795](https://github.com/encopl/metin2-idle/actions/runs/49461524795)) zakończył się sukcesem: 59/59 testów Node, 623/623 testów Vitest (32 pliki), `tsc -b`, `vite build` i `npm audit` (0 podatności).
 - Ręczny test instalacji, aktualizacji i pracy offline na Safari/iOS nadal jest wymagany.
+
+### Audyt walki z bossami — 15.12.2026
+- Wykryto niespójność: zwykły silnik walki uwzględnia attackSpeedPercent z trwałych bonusów Biologa, ale symulator bossów naliczał postęp ataku zawsze po 1 jednostce na sekundę.
+- Naprawiono naliczanie zegara ataku w walce z bossami, aby używał tego samego mnożnika szybkości ataku co zwykła walka. Zabezpieczono minimalny dodatni przyrost zegara.
+- Dodano test regresji: postać z +100% szybkości ataku z Biologa wykonuje cios w bossie po 1 sekundzie, podczas gdy postać bez bonusu jeszcze nie atakuje.
+- CI dla HEAD 160248b (run https://github.com/encopl/metin2-idle/actions/runs/49462336420) zakończony sukcesem: 59/59 testów Node, 623/623 Vitest (32 pliki), TypeScript, build Vite, npm audit — 0 podatności.
+- To korekta spójności autorskiego symulatora Idle; nie zmienia statystyk bossów ani danych mob_proto.
