@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CharacterSave } from '../database/db';
 import { effectiveRefineLevel, itemDisplayName } from './itemRules';
-import { attemptDemonTowerUpgrade, completeDemonTowerStage, DEMON_TOWER_RUN_COOLDOWN_MS, demonTowerCooldownRemaining, demonTowerFightBlocker, simulateDemonTowerFight, startDemonTower, type DemonTowerMob } from './demonTower';
+import { attemptDemonTowerUpgrade, completeDemonTowerStage, DEMON_TOWER_REAPER_CHEST_NAME, DEMON_TOWER_REAPER_CHEST_VNUM, DEMON_TOWER_RUN_COOLDOWN_MS, DEMON_TOWER_STAGES, demonTowerCooldownRemaining, demonTowerFightBlocker, simulateDemonTowerFight, startDemonTower, type DemonTowerMob } from './demonTower';
 import { simulate } from '../engine/idle';
 
 const NOW = 1_000_000_000;
@@ -120,6 +120,54 @@ describe('Wieża Demonów – regeneracja i cooldown runu', () => {
     expect(demonTowerCooldownRemaining(completed?.character.demonTower, NOW)).toBe(DEMON_TOWER_RUN_COOLDOWN_MS);
     expect(startDemonTower(completed!.character.demonTower, 75, NOW + DEMON_TOWER_RUN_COOLDOWN_MS - 1)).toBeNull();
     expect(startDemonTower(completed!.character.demonTower, 75, NOW + DEMON_TOWER_RUN_COOLDOWN_MS)).not.toBeNull();
+  });
+
+
+  it('przeprowadza pełny 34-etapowy run od Metinu Twardości do Umarłego Rozpruwacza', () => {
+    const mobIds = [...new Set(DEMON_TOWER_STAGES.flatMap(stage => stage.mobIds))];
+    const mobs: DemonTowerMob[] = mobIds.map(id => ({
+      ...stone,
+      id,
+      name: `Testowy przeciwnik ${id}`,
+      type: id >= 8000 ? 'STONE' : 'MONSTER',
+      hp: 10,
+      damageMin: 0,
+      damageMax: 0,
+      defense: 0,
+      exp: 1,
+      goldMin: 1,
+      goldMax: 1,
+      regenCycle: 1,
+      regenPercent: 100
+    }));
+    let character = hero({
+      level: 75,
+      attack: 10_000,
+      defense: 10_000,
+      hp: 5_000,
+      maxHp: 5_000,
+      demonTower: startDemonTower(undefined, 75, NOW)!
+    });
+    const totalEncounters = DEMON_TOWER_STAGES.reduce((sum, stage) => sum + stage.mobIds.length, 0);
+    expect(totalEncounters).toBe(34);
+
+    for (let encounter = 0; encounter < totalEncounters; encounter++) {
+      const result = simulateDemonTowerFight(character, mobs, NOW + encounter * 1000, () => 0, 30);
+      expect(result, `Nie udało się przejść starcia ${encounter + 1}/${totalEncounters}`).not.toBeNull();
+      character = result!.character;
+    }
+
+    expect(character.demonTower).toMatchObject({
+      status: 'completed',
+      stageIndex: DEMON_TOWER_STAGES.length,
+      stageProgress: 0,
+      completedRuns: 1,
+      lastCompletedAt: NOW + (totalEncounters - 1) * 1000
+    });
+    expect(character.bossVictories).toMatchObject({ '1091': 1, '1092': 1, '1093': 1 });
+    expect(character.inventory.filter(item => item.vnum === DEMON_TOWER_REAPER_CHEST_VNUM && item.name === DEMON_TOWER_REAPER_CHEST_NAME))
+      .toHaveLength(1);
+    expect(startDemonTower(character.demonTower, 75, NOW + totalEncounters * 1000)).toBeNull();
   });
 
   it('nie uruchamia cooldownu za nieukończony run i blokuje cofnięcie zegara', () => {
