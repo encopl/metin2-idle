@@ -129,3 +129,9 @@ Wersję można uznać za pełne, spójne doświadczenie single-player Idle RPG, 
 - Pełny ukończony run uruchamia 30-minutowy cooldown zapisany w postaci. Cooldown nie resetuje się po odświeżeniu aplikacji i nie jest naliczany za run nieukończony.
 - UI odlicza pozostały czas i blokuje ponowne wejście.
 - Następny krok: pełny run end-to-end w przeglądarce, weryfikacja zapisu/importu i test na iOS przed scaleniem PR #3.
+
+
+### Audyt ulepszania — 15.12.2026
+- Zwoje i standardowy przepływ ulepszania korzystają z poziomu odczytanego z nazwy przedmiotu jako źródła nadrzędnego, a z `refineLevel` jako fallbacku.
+- Zweryfikowano przypadek starszego zapisu/dropa `Miecz +4` bez `refineLevel`.
+- Nie aktywować receptur bez zweryfikowanego `refine_proto`.
