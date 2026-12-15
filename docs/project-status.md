@@ -227,3 +227,13 @@ Ręczny pełny run Wieży na rzeczywistych danych w przeglądarce i na iOS. Po p
 - Ujednolicono odczyt poziomu przez `effectiveRefineLevel(name, storedLevel)` w ulepszaniu ekwipunku, obsłudze zwojów, podglądzie szans oraz przenoszeniu przedmiotu między plecakiem i wyposażeniem.
 - Dodano test zwoju Yongsin dla przedmiotu `+4` bez pola `refineLevel`: poprawnie używa progu 45%, przy porażce obniża do +3, a przy sukcesie tworzy +5.
 - Nie włączono zwykłych receptur. `refine_recipes.json` nadal pozostaje `no_verified_refine_proto`; poprawka przygotowuje prawidłowe rozpoznawanie poziomu, gdy pojawi się zweryfikowane źródło.
+
+
+### Stabilność aktualizacji PWA i testy Service Workera — 15.12.2026
+- Wykryto ryzyko, że cache-first dla `index.html` i plików JSON utrzymywał starą wersję aplikacji lub stare dane po wdrożeniu.
+- Service Worker używa teraz network-first dla nawigacji, HTML, JSON i manifestu, z fallbackiem do zapisanej odpowiedzi podczas braku sieci. Zasoby statyczne (np. ikony i hashowane assety) zachowują cache-first.
+- Nieznany zasób offline zwraca jawne HTTP 503; nie jest zastępowany `index.html`, co zapobiega próbom parsowania HTML jako JSON.
+- Dodano `scripts/service-worker.node-test.mjs` z testami odświeżania app shell, odświeżania i fallbacku JSON, braku błędnego fallbacku HTML, cache-first statycznych zasobów oraz pomijania POST i żądań cross-origin.
+- Testy Service Workera są włączone do kroku Node w `npm run build`.
+- CI dla HEAD `db2df7e` (run 49461425241) jest uruchomiony; końcowy wynik trzeba sprawdzić przed oznaczeniem poprawki jako zweryfikowanej.
+- Ręczny test instalacji, aktualizacji i pracy offline na Safari/iOS nadal jest wymagany.
