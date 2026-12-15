@@ -328,7 +328,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
       n.mp = Math.min(n.maxMp + characterBonuses(n, at).maxMp, n.mp + 1);
     }
     if (n.hp <= 0) { n.hp = n.maxHp + characterBonuses(n, at).maxHp; fight.playerPoisonTicksRemaining = 0; fight.playerStunSeconds = 0; n.activeBossFight = null; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Nie udało się pokonać bossa ${boss.name}. Walka zakończona porażką.`, kind: 'death' as const }].slice(-30); break; }
-    fight.playerClock++; fight.bossClock++; fight.skillClock = (fight.skillClock ?? 0) + 1;
+    fight.playerClock += Math.max(0.01, (100 + characterBonuses(n, at).attackSpeedPercent) / 100); fight.bossClock++; fight.skillClock = (fight.skillClock ?? 0) + 1;
     fight.effectClock = (fight.effectClock ?? 0) + 1;
     if (fight.stunSeconds && fight.stunSeconds > 0) fight.stunSeconds--;
     if (fight.slowSeconds && fight.slowSeconds > 0) fight.slowSeconds--;
