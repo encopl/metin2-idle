@@ -6,7 +6,7 @@ import {
   DEMON_TOWER_BLACKSMITHS, DEMON_TOWER_ENTRY_LEVEL, DEMON_TOWER_POST_BLACKSMITH_LEVEL,
   DEMON_TOWER_REAPER_CHEST_NAME, DEMON_TOWER_REAPER_CHEST_REWARDS, DEMON_TOWER_OPENING_STONE_VNUM, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM,
   DEMON_TOWER_ZIN_SA_GUI_MAP_VNUM,
-  demonTowerItemQuantity, demonTowerUpgradeChance,
+  demonTowerCooldownRemaining, demonTowerItemQuantity, demonTowerUpgradeChance,
   demonTowerUpgradeYangCost, emptyDemonTowerSave, simulateDemonTowerFight, startDemonTower,
   type DemonTowerItem, type DemonTowerMob
 } from './game/demonTower';
