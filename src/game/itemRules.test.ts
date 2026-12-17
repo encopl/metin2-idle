@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blockedClassesByAntiFlag, canClassUseItem, canEquipItemData, formatBlockedClasses, compareItemBonuses, isAvailableItemData, isUnavailableItemVnum, isStackableItem, equipmentSlotForItem, hasUnsupportedTimedEquipmentDuration } from './itemRules';
+import { blockedClassesByAntiFlag, canClassUseItem, canEquipItemData, formatBlockedClasses, compareItemBonuses, isAvailableItemData, isUnavailableItemVnum, isStackableItem, equipmentSlotForItem, hasTimedEquipmentDuration } from './itemRules';
 
 describe('ograniczenia klas przedmiotów z antiFlag', () => {
   it('mapuje flagi profesji na klasy gry', () => {
@@ -43,9 +43,9 @@ describe('warunki zakładania wyposażenia', () => {
     expect(canEquipItemData(hair, 'ninja', 1)).toBe(true);
     expect(equipmentSlotForItem({ type: 'ITEM_COSTUME', subtype: 'COSTUME_WEAPON', wear: 'NONE' })).toBe(null);
     expect(canEquipItemData({ ...costume, limits: [{ type: 'LEVEL', value: 50 }] }, 'warrior', 49)).toBe(false);
-    expect(hasUnsupportedTimedEquipmentDuration({ type: 'ITEM_COSTUME', limits: [{ type: 'REAL_TIME', value: 86400 }] })).toBe(true);
-    expect(hasUnsupportedTimedEquipmentDuration({ type: 'ITEM_COSTUME', limits: [{ type: 'REAL_TIME_FIRST_USE', value: 2592000 }] })).toBe(true);
-    expect(canEquipItemData({ ...costume, limits: [{ type: 'REAL_TIME_FIRST_USE', value: 2592000 }] }, 'warrior', 99)).toBe(false);
+    expect(hasTimedEquipmentDuration({ type: 'ITEM_COSTUME', limits: [{ type: 'REAL_TIME', value: 86400 }] })).toBe(true);
+    expect(hasTimedEquipmentDuration({ type: 'ITEM_COSTUME', limits: [{ type: 'REAL_TIME_FIRST_USE', value: 2592000 }] })).toBe(true);
+    expect(canEquipItemData({ ...costume, limits: [{ type: 'REAL_TIME_FIRST_USE', value: 2592000 }] }, 'warrior', 99)).toBe(true);
     expect(canEquipItemData({ ...costume, limits: [{ type: 'LIMIT_NONE', value: 0 }] }, 'warrior', 99)).toBe(true);
   });
 

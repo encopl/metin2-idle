@@ -240,6 +240,25 @@ describe('import zapisu – Wieża Demonów', () => {
     expect(character.demonTower).toMatchObject({ status: 'active', stageIndex: 1, stageProgress: 2, blacksmith: 'weaponsmith', completedRuns: 4 });
   });
 
+  it('zachowuje znacznik ukończenia runu i cooldown przy imporcie, pozostawiając zgodność ze starymi zapisami', () => {
+    const completedAt = 1_900_000_000_000;
+    const current = normalizeCharacter(validSave({
+      demonTower: { status: 'completed', stageIndex: 9, stageProgress: 0, startedAt: completedAt - 60_000, upgradeUsed: false, blacksmith: null, completedRuns: 1, lastCompletedAt: completedAt }
+    }));
+    expect(current.demonTower?.lastCompletedAt).toBe(completedAt);
+
+    const legacy = normalizeCharacter(validSave({
+      demonTower: { status: 'completed', stageIndex: 9, stageProgress: 0, startedAt: completedAt - 60_000, upgradeUsed: false, blacksmith: null, completedRuns: 1 }
+    }));
+    expect(legacy.demonTower?.lastCompletedAt).toBeUndefined();
+  });
+
+  it('odrzuca znacznik ukończenia Wieży z nieprawidłowym czasem', () => {
+    expect(() => normalizeCharacter(validSave({
+      demonTower: { status: 'completed', stageIndex: 9, stageProgress: 0, startedAt: 1000, upgradeUsed: false, blacksmith: null, completedRuns: 1, lastCompletedAt: Number.POSITIVE_INFINITY }
+    }))).toThrow('nieprawidłowy zapis Wieży Demonów');
+  });
+
   it('odrzuca nieprawidłowy lub niespójny stan Wieży Demonów', () => {
     expect(() => normalizeCharacter(validSave({ demonTower: { status: 'active', stageIndex: 9, startedAt: 1000 } }))).toThrow('niespójny postęp Wieży Demonów');
     expect(() => normalizeCharacter(validSave({ demonTower: { status: 'completed', stageIndex: 8, startedAt: 1000 } }))).toThrow('niespójny postęp Wieży Demonów');

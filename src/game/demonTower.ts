@@ -1,8 +1,9 @@
 import type { CharacterSave, DemonTowerSave, InventoryEntry } from '../database/db';
 import { addInventoryUnitSafely } from './inventory';
-import { grantExp, addYangReward, hydrateMobCombatTarget, simulate } from '../engine/idle';
+import { grantExp, addYangReward, hydrateMobCombatTarget, simulate, IDLE_BALANCE } from '../engine/idle';
 import { evaluateAchievements } from './achievements';
 import { copyRefinementMetadata } from './refineRecipes';
+import { effectiveRefineLevel } from './itemRules';
 
 export type DemonTowerBlacksmith = 'jeweler' | 'weaponsmith' | 'armorer';
 export type DemonTowerStatus = 'idle' | 'active' | 'completed';
@@ -51,6 +52,13 @@ export interface DemonTowerStage {
 }
 
 export const DEMON_TOWER_ENTRY_LEVEL = 40;
+export const DEMON_TOWER_RUN_COOLDOWN_MS = 30 * 60 * 1000;
+
+export function demonTowerCooldownRemaining(save: DemonTowerSave | null | undefined, now = Date.now()): number {
+  const completedAt = save?.lastCompletedAt;
+  if (!Number.isSafeInteger(now) || now < 0 || !Number.isSafeInteger(completedAt) || completedAt! < 0) return 0;
+  return Math.max(0, completedAt! + DEMON_TOWER_RUN_COOLDOWN_MS - now);
+}
 export const DEMON_TOWER_POST_BLACKSMITH_LEVEL = 75;
 export const DEMON_TOWER_REAPER_CHEST_NAME = 'Szkat. Umarłego Rozpruw.';
 export const DEMON_TOWER_REAPER_CHEST_VNUM = 50082;
@@ -194,7 +202,9 @@ export function startDemonTower(save: DemonTowerSave | null | undefined, level: 
   const state = save ?? emptyDemonTowerSave();
   if (!Number.isSafeInteger(level) || level < DEMON_TOWER_ENTRY_LEVEL || state.status === 'active' ||
       !Number.isSafeInteger(now) || now < 0 ||
-      !Number.isSafeInteger(state.completedRuns) || state.completedRuns < 0) return null;
+      !Number.isSafeInteger(state.completedRuns) || state.completedRuns < 0 ||
+      (state.lastCompletedAt !== undefined && (!Number.isSafeInteger(state.lastCompletedAt) || state.lastCompletedAt < 0 ||
+        now < state.lastCompletedAt || now - state.lastCompletedAt < DEMON_TOWER_RUN_COOLDOWN_MS))) return null;
   return { ...state, status: 'active', stageIndex: 0, stageProgress: 0, startedAt: now, upgradeUsed: false, blacksmith: null };
 }
 
@@ -329,10 +339,19 @@ export function completeDemonTowerStage(
     stageIndex: completedRun ? DEMON_TOWER_STAGES.length : nextIndex,
     stageProgress: stageCompleted ? 0 : nextProgress,
     blacksmith,
-    completedRuns: state.completedRuns + (completedRun ? 1 : 0)
+    completedRuns: state.completedRuns + (completedRun ? 1 : 0),
+    ...(completedRun ? { lastCompletedAt: now } : {})
   };
   nextCharacter.demonTower = nextState;
-  nextCharacter.achievements = evaluateAchievements(nextCharacter).save;
+  const achievementResult = evaluateAchievements(nextCharacter);
+  nextCharacter.achievements = achievementResult.save;
+  if (achievementResult.unlocked.length) {
+    nextCharacter.battleLog = [...nextCharacter.battleLog, ...achievementResult.unlocked.map(achievement => ({
+      at: new Date(now).toISOString(),
+      text: `🏆 Odblokowano osiągnięcie „${achievement.title}”. Odbierz nagrodę w dzienniku dokonań.`,
+      kind: 'info' as const
+    }))].slice(-30);
+  }
   nextCharacter.lastSimulatedAt = now;
   const nextStage = currentDemonTowerStage(nextState);
   return { character: nextCharacter, completedStage: stage, nextStage, completedRun, stageCompleted, target };
@@ -355,6 +374,18 @@ function countReaperChests(inventory: readonly InventoryEntry[]): number {
       : total, 0);
 }
 
+/**
+ * A Tower fight is resolved instantly, so it may only start while the character is
+ * free. Otherwise the combat engine would skip every tick (boss hunt) or finish a
+ * running expedition ahead of its real end time.
+ */
+export function demonTowerFightBlocker(character: CharacterSave): string | null {
+  if (character.expedition) return 'Postać jest na wyprawie. Wróć do Wieży Demonów po jej zakończeniu.';
+  if (character.activeBossFight) return 'Trwa polowanie na bossa. Zakończ je przed walką w Wieży Demonów.';
+  if (!(character.hp > 0)) return 'Postać odzyskuje siły (w razie potrzeby włącz Auto Combat) i spróbuj ponownie.';
+  return null;
+}
+
 export function simulateDemonTowerFight(
   character: CharacterSave,
   mobs: readonly DemonTowerMob[],
@@ -366,7 +397,8 @@ export function simulateDemonTowerFight(
   const stage = currentDemonTowerStage(state);
   const progress = Number.isSafeInteger(state.stageProgress) && state.stageProgress >= 0 ? state.stageProgress : 0;
   if (!stage || progress >= stage.mobIds.length || !Number.isSafeInteger(now) || now < 0 ||
-      !Number.isSafeInteger(maxFightSeconds) || maxFightSeconds < 1 || maxFightSeconds > 1800) return null;
+      !Number.isSafeInteger(maxFightSeconds) || maxFightSeconds < 1 || maxFightSeconds > 1800 ||
+      demonTowerFightBlocker(character)) return null;
   if (stage.requiresLevel !== undefined && character.level < stage.requiresLevel) return null;
   if (stage.id === 'zin-bong-in-key' && demonTowerItemQuantity(character, DEMON_TOWER_ZIN_SA_GUI_MAP_VNUM) < 1) return null;
   if (stage.id === 'grim-reaper' && demonTowerItemQuantity(character, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM) < 1) return null;
@@ -390,43 +422,41 @@ export function simulateDemonTowerFight(
   }, { ...proto, regenCycle: proto.regenCycle ?? null, regenPercent: proto.regenPercent ?? null });
   const startingKills = character.kills;
   const startingReaperChests = countReaperChests(character.inventory);
-  const startedAt = Math.max(0, now);
+  // The fight starts from a clean enemy state: effects of the interrupted hunting
+  // target (poison, stun, clocks) must not leak onto the Tower opponent.
   let fighter: CharacterSave = {
     ...character,
     autoCombat: true,
     targetMob: target,
-    lastSimulatedAt: startedAt,
     combatState: {
-      ...character.combatState,
       enemyHp: target.hp,
       playerClock: 0,
       enemyClock: 0,
       skillClock: 0,
       respawn: 0,
-      enemyRegenClock: 0,
+      mpRegenClock: character.combatState.mpRegenClock ?? 0,
       skillClocks: { ...(character.combatState.skillClocks ?? {}) }
     }
   };
 
   for (let second = 1; second <= maxFightSeconds; second++) {
-    fighter = simulate(fighter, 1, startedAt + second * 1000);
+    // Every tick uses the real wall clock. Advancing into the future would expire
+    // timed items early and freeze idle training until the clock caught up.
+    fighter = simulate(fighter, 1, now, { disableEnemyRegeneration: true });
     if (fighter.kills > startingKills) {
       const reaperChestDropped = countReaperChests(fighter.inventory) > startingReaperChests;
-      const result = completeDemonTowerStage(fighter, mobs, startedAt + second * 1000, random, true, reaperChestDropped);
+      const result = completeDemonTowerStage(fighter, mobs, now, random, true, reaperChestDropped);
       if (!result) return null;
+      // Restore the hunt the player had selected, including its progress and the
+      // offline watermark, so the Tower never consumes pending idle time.
       const nextCharacter: CharacterSave = {
         ...result.character,
         autoCombat: character.autoCombat,
-        targetMob: null,
-        combatState: {
-          ...result.character.combatState,
-          enemyHp: 34 + result.character.level * 13,
-          playerClock: 0,
-          enemyClock: 0,
-          skillClock: 0,
-          respawn: 0,
-          enemyRegenClock: 0
-        }
+        targetMob: character.targetMob ?? null,
+        lastSimulatedAt: character.lastSimulatedAt,
+        combatState: result.character.hp > 0
+          ? { ...character.combatState }
+          : { ...character.combatState, respawn: IDLE_BALANCE.respawnSeconds }
       };
       return { ...result, character: nextCharacter };
     }
@@ -452,6 +482,24 @@ export function demonTowerUpgradeYangCost(refineLevel: number): number {
   return 1_000 * (refineLevel + 1) * (refineLevel + 1);
 }
 
+/** The single eligibility rule shared by the smith action and the panel list. */
+export function demonTowerUpgradeCandidate(
+  entry: InventoryEntry,
+  protoItems: readonly DemonTowerItem[],
+  blacksmith: DemonTowerBlacksmith | null
+): { proto: DemonTowerItem; nextProto: DemonTowerItem & { name: string }; level: number } | null {
+  if (entry.quantity !== 1 || !entry.vnum || entry.source !== 'server-proto' || entry.expiresAt !== undefined) return null;
+  const proto = protoItems.find(item => item.id === entry.vnum);
+  // Never turn a similarly numbered custom/temporary item into a server-proto
+  // equipment upgrade. Both VNUM and canonical proto name must match.
+  if (!proto || entry.name !== proto.name || !demonTowerSmithForItem(blacksmith, proto)) return null;
+  const level = effectiveRefineLevel(proto.name, entry.refineLevel);
+  if (!Number.isSafeInteger(level) || level < 0 || level > 8) return null;
+  const nextProto = protoItems.find(item => item.id === proto.refine && item.type === proto.type);
+  if (!nextProto?.name) return null;
+  return { proto, nextProto: { ...nextProto, name: nextProto.name }, level };
+}
+
 export function attemptDemonTowerUpgrade(
   character: CharacterSave,
   entryId: string,
@@ -461,19 +509,10 @@ export function attemptDemonTowerUpgrade(
   const state = character.demonTower ?? emptyDemonTowerSave();
   if (state.status !== 'active' || state.stageIndex !== 6 || state.stageProgress !== 0 || !state.blacksmith || state.upgradeUsed ||
       !Number.isFinite(roll) || roll < 1 || roll > 100 || !hasUniqueTowerInventoryIds(character.inventory)) return null;
-  const entry = character.inventory.find(item =>
-    item.id === entryId && item.quantity === 1 && item.vnum &&
-    item.source === 'server-proto' && item.expiresAt === undefined
-  );
-  if (!entry?.vnum) return null;
-  const proto = protoItems.find(item => item.id === entry.vnum);
-  // Never turn a similarly numbered custom/temporary item into a server-proto
-  // equipment upgrade. Both VNUM and canonical proto name must match.
-  if (!proto || entry.name !== proto.name || !demonTowerSmithForItem(state.blacksmith, proto)) return null;
-  const level = entry.refineLevel ?? 0;
-  if (!Number.isSafeInteger(level) || level < 0 || level > 8) return null;
-  const nextProto = protoItems.find(item => item.id === proto.refine && item.type === proto.type);
-  if (!nextProto || !nextProto.name) return null;
+  const entry = character.inventory.find(item => item.id === entryId);
+  const candidate = entry ? demonTowerUpgradeCandidate(entry, protoItems, state.blacksmith) : null;
+  if (!entry || !candidate) return null;
+  const { nextProto, level } = candidate;
   const cost = demonTowerUpgradeYangCost(level);
   if (character.yang < cost) return null;
 

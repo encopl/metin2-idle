@@ -1420,6 +1420,26 @@ describe('walki z bossami', () => {
     expect(result.activeBossFight?.bossRegenClock).toBe(0);
   });
 
+  it('uwzględnia szybkość ataku z Biologa podczas walki z bossem', () => {
+    const now = 100_000;
+    const target = { ...boss, hp: 100_000, attack_min: 0, attack_max: 0, defense: 0 };
+    const biologist = {
+      taskId: null, acceptedCount: 0, nextAttemptAt: 0, completedTaskIds: [],
+      permanentBonus: {
+        attack: 0, attackPercent: 0, defense: 0, maxHp: 0, maxMp: 0,
+        moveSpeedPercent: 0, attackSpeedPercent: 100,
+        monsterDamageReductionPercent: 0, playerDamageReductionPercent: 0, playerDamageBonusPercent: 0
+      }
+    };
+    const plain = startBossFight(character({ attack: 100 }), target, now);
+    const faster = startBossFight(character({ attack: 100, biologist }), target, now);
+    const plainResult = simulateBossFight(plain, target, 1, now + 1_000);
+    const fasterResult = simulateBossFight(faster, target, 1, now + 1_000);
+    expect(plainResult.activeBossFight?.bossHp).toBe(100_000);
+    expect(fasterResult.activeBossFight?.bossHp).toBeLessThan(100_000);
+    expect(fasterResult.activeBossFight?.playerClock).toBe(0);
+  });
+
   it('dodaje odporność z aktywnego Smoczego Jadeitu także przeciw bossowi', () => {
     const now = Date.now();
     const jade = character({

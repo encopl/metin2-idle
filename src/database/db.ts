@@ -4,7 +4,7 @@ import { initialStatus, statusPointsForLevel, type CharacterStatus } from '../ga
 export interface BattleEvent { at: string; text: string; kind: 'hit' | 'damage' | 'heal' | 'critical' | 'loot' | 'reward' | 'level' | 'death' | 'info' }
 export interface InventoryEntry { id: string; name: string; quantity: number; source: 'game-balance' | 'wiki' | 'server-proto'; vnum?: number; refineLevel?: number; expiresAt?: number; dragonSoulAdditionalApplies?: { type: string; value: number }[] }
 export type EquipmentSlot = 'weapon' | 'body' | 'head' | 'shield' | 'bracelet' | 'boots' | 'necklace' | 'earrings' | 'belt' | 'costumeBody' | 'costumeHair';
-export interface EquippedItem { vnum: number; name: string; slot: EquipmentSlot; weaponType?: string; refineLevel?: number; applies: { type: string; value: number }[]; values: number[] }
+export interface EquippedItem { expiresAt?: number; vnum: number; name: string; slot: EquipmentSlot; weaponType?: string; refineLevel?: number; applies: { type: string; value: number }[]; values: number[] }
 export type EquipmentSave = Partial<Record<EquipmentSlot, EquippedItem | null>>;
 export type ExpeditionKind = 'training' | 'exploration' | 'hunt';
 export type ExpeditionDifficulty = 'normal' | 'hard' | 'elite';
@@ -37,7 +37,7 @@ export interface CampaignSave { completedChapterIds: string[]; activeChapterId: 
 export interface StoryQuestSave { activeQuestId: string | null; progress: number; completedIds: string[]; pendingDecisionId?: string | null; decisions?: Record<string, string> }
 export interface SideQuestSave { activeQuestId: string | null; progress: number; completedIds: string[] }
 export interface AchievementSave { unlockedIds: string[]; claimedIds: string[]; claimedItemIds: string[] }
-export interface DemonTowerSave { status: 'idle' | 'active' | 'completed'; stageIndex: number; stageProgress: number; startedAt: number | null; upgradeUsed: boolean; blacksmith: 'jeweler' | 'weaponsmith' | 'armorer' | null; completedRuns: number }
+export interface DemonTowerSave { status: 'idle' | 'active' | 'completed'; stageIndex: number; stageProgress: number; startedAt: number | null; upgradeUsed: boolean; blacksmith: 'jeweler' | 'weaponsmith' | 'armorer' | null; completedRuns: number; lastCompletedAt?: number }
 export interface CharacterSave {
   biologist?: import('../game/biologist').BiologistSave;
   huntQuests?: HuntQuestSave;

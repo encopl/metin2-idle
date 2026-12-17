@@ -39,7 +39,8 @@ test('sloty kosmetyczne są obecne w modelu zapisu, regułach i interfejsie', ()
   assert.match(app, /equipment: \{ \.\.\.\(current\.equipment \?\? \{\}\), \[slot\]:/);
 });
 
-test('kostiumy z ograniczeniem czasu są blokowane, dopóki brak obsługi wygasania', () => {
+test('kostiumy z ograniczeniem czasu są obsługiwane wraz z wygasaniem', () => {
   assert.match(rules, /limit\.type === 'REAL_TIME' \|\| limit\.type === 'REAL_TIME_FIRST_USE'/);
-  assert.match(app, /hasUnsupportedTimedEquipmentDuration\(proto\)/);
+  assert.match(app, /expiryForEquip\(proto, owned\.expiresAt/);
+  assert.doesNotMatch(app, /hasUnsupportedTimedEquipmentDuration/);
 });

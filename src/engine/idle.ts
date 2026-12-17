@@ -10,6 +10,7 @@ import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecializatio
 import { statusBonuses, statusPointsForLevel } from '../game/status';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
 import { isAvailableItemData } from '../game/itemRules';
+import { isEquippedItemExpired, removeExpiredEquipment } from '../game/timedCostumes';
 import { rollDemonMemorialDrop } from '../game/specialMaterialDrops';
 import { addInventoryUnitSafely } from '../game/inventory';
 import { rollCompanion, PET_CHEST_TOTAL_DROP_CHANCE } from '../game/companions';
@@ -200,11 +201,11 @@ export function addSafeIntegerCount(currentValue: number, increment = 1): number
 export function addYangReward(currentYang: number, rewardYang: number): number {
   return addSafeIntegerCount(currentYang, rewardYang);
 }
-export function equipmentBonuses(c: CharacterSave) {
+export function equipmentBonuses(c: CharacterSave, at = Date.now()) {
   const result = { attack: 0, defense: 0, maxHp: 0, maxHpPercent: 0, maxMp: 0, maxMpPercent: 0, magicAttack: 0, magicDefense: 0, dodge: 0, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0 };
   const statAdds = { vit: 0, int: 0, str: 0, dex: 0 };
   for (const item of Object.values(c.equipment ?? {})) {
-    if (!item) continue;
+    if (!item || isEquippedItemExpired(item, at)) continue;
     for (const apply of item.applies ?? []) {
       if (apply.type === 'APPLY_MAX_HP') result.maxHp += apply.value;
       if (apply.type === 'APPLY_MAX_HP_PCT' && Number.isFinite(apply.value)) result.maxHpPercent += Math.max(0, apply.value);
@@ -222,8 +223,14 @@ export function equipmentBonuses(c: CharacterSave) {
       if (apply.type === 'APPLY_PENETRATE_PCT' && Number.isFinite(apply.value)) result.penetrateChance += Math.max(0, apply.value);
       if (apply.type === 'APPLY_CRITICAL_PCT' && Number.isFinite(apply.value)) result.criticalChance += Math.max(0, apply.value);
     }
-    if (item.slot === 'weapon') result.attack += Math.max(0, Math.floor(((item.values?.[3] ?? 0) + (item.values?.[4] ?? 0)) / 2));
-    if (['body', 'head', 'shield', 'boots'].includes(item.slot)) result.defense += Math.max(0, item.values?.[1] ?? 0);
+    // values[5] is the source per-refinement bonus (0 at +0, grows up to +9).
+    // Idle adds it once, on top of the base roll / base defence.
+    const refineBonus = Math.max(0, item.values?.[5] ?? 0);
+    // Pickaxes and rods use values[3..4] for tool data, not damage.
+    if (item.slot === 'weapon' && (item.weaponType === undefined || item.weaponType.startsWith('WEAPON_'))) {
+      result.attack += Math.max(0, Math.floor(((item.values?.[3] ?? 0) + (item.values?.[4] ?? 0)) / 2)) + refineBonus;
+    }
+    if (['body', 'head', 'shield', 'boots'].includes(item.slot)) result.defense += Math.max(0, item.values?.[1] ?? 0) + refineBonus;
   }
   const baseStatus = statusBonuses(c);
   const equippedStatus = statusBonuses({ ...c, status: {
@@ -249,7 +256,7 @@ export function clampVitalsToEquipment(c: CharacterSave): Pick<CharacterSave, 'h
   };
 }
 export function characterBonuses(c: CharacterSave, at = Date.now()) {
-  const gear = equipmentBonuses(c);
+  const gear = equipmentBonuses(c, at);
   const spec = specializationBonuses(c);
   const status = statusBonuses(c);
   const alchemy = activeDragonSoulBonuses(c.alchemy, c.inventory);
@@ -711,11 +718,21 @@ function resolveMobDefeat(
   return c;
 }
 
-export function simulate(character: CharacterSave, elapsedSeconds: number, now = Date.now()): CharacterSave {
+export function simulate(
+  character: CharacterSave,
+  elapsedSeconds: number,
+  now = Date.now(),
+  options: { disableEnemyRegeneration?: boolean } = {}
+): CharacterSave {
   const seconds = Number.isFinite(elapsedSeconds)
     ? Math.max(0, Math.min(Math.floor(elapsedSeconds), IDLE_BALANCE.offlineCapSeconds))
     : 0;
   let c: CharacterSave = { ...character, battleLog: [...character.battleLog], inventory: character.inventory.filter(item => isAvailableItemData({ id: item.vnum, name: item.name }) && (item.vnum === DRAGON_SOUL_FRAGMENT_VNUM || item.expiresAt === undefined || item.expiresAt > now || dragonSoulStoneForVnum(item.vnum) !== null)) };
+  const expiredGear = removeExpiredEquipment(c.equipment, now);
+  if (expiredGear.expired.length) {
+    c = { ...c, equipment: expiredGear.equipment };
+    for (const item of expiredGear.expired) c.battleLog = addLog(c.battleLog, `Wygasł czasowy przedmiot: ${item.name}.`, 'info', now);
+  }
   if (c.targetMob && !['MONSTER', 'STONE'].includes(c.targetMob.mobType?.toUpperCase() ?? '')) {
     c = {
       ...c,
@@ -786,13 +803,15 @@ export function simulate(character: CharacterSave, elapsedSeconds: number, now =
     if (c.targetMob && state.enemyHp < enemy.hp && (state.poisonSeconds ?? 0) <= 0) {
       const regenCycle = Number.isSafeInteger(c.targetMob.regenCycle) ? Math.max(1, c.targetMob.regenCycle!) : 0;
       const regenPercent = Number.isSafeInteger(c.targetMob.regenPercent) ? Math.max(0, c.targetMob.regenPercent!) : 0;
-      if (regenCycle > 0) {
+      if (!options.disableEnemyRegeneration && regenCycle > 0) {
         state.enemyRegenClock = (state.enemyRegenClock ?? 0) + 1;
         if (state.enemyRegenClock >= regenCycle) {
           state.enemyRegenClock = 0;
           const restoredHp = Math.max(1, Math.floor(enemy.hp * regenPercent / 100));
           state.enemyHp = Math.min(enemy.hp, state.enemyHp + restoredHp);
         }
+      } else {
+        state.enemyRegenClock = 0;
       }
     } else {
       state.enemyRegenClock = 0;

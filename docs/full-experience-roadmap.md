@@ -114,3 +114,39 @@ Wersję można uznać za pełne, spójne doświadczenie single-player Idle RPG, 
 - [x] Trwały system osiągnięć (15 celów) z automatycznym odblokowaniem, paskami postępu, sekretami oraz jednorazowymi nagrodami EXP/Yang odbieranymi z dziennika. Nagrody są oddzielone od zwykłego EXP z walki, aby nie omijać zasad kar za różnicę poziomów. Zapis osiągnięć migruje do schematu bazy v25; osobny znacznik odebrania przedmiotów pozwala starym zapisom odebrać nowe nagrody bez ponownego wypłacania EXP i Yang. Można odbierać nagrody pojedynczo albo zbiorczo.
 
 - [x] Rozszerzono nagrody osiągnięć o prawdziwe przedmioty z katalogu proto: szkatułki, zwoje błogosławieństwa i egzorcyzmu, magiczne kamienie, kamienie kowala, marmury błogosławieństwa i perły. Osiągnięcia poziomu 30 i 75 dają wybór broni zgodnej z klasą (konkretne VNUM-y z proto); przedmioty trafiają do ekwipunku, a wybory broni wymagają osobnego odbioru.
+
+## Audyt Wieży Demonów (14.12.2026)
+
+- [x] Izolacja walki w Wieży od polowania, wypraw i postępu offline.
+- [x] Premia ulepszenia wyposażenia wpływa na statystyki.
+- [x] Kamienie milowe dla kolejnych 11 bossów.
+- [x] Zatwierdzony balans Idle: wyłączenie regeneracji wyłącznie w Wieży Demonów.
+- [x] 30-minutowy cooldown po ukończeniu pełnego runu, zapisany w postaci i obsługiwany w UI.
+- [x] Test integralności pełnego 34-etapowego przepływu na kontrolowanych danych testowych.
+- [ ] Potwierdzenie, że Umarłego Rozpruwacza pokonuje osiągalna postać na rzeczywistych danych i wyposażeniu.
+- [ ] Ręczny test pełnego runu w przeglądarce i na iOS, następnie merge PR #3 i weryfikacja Pages.
+
+
+### Zatwierdzony etap Wieży Demonów — 15.12.2026
+- Właściciel zatwierdził autorską regułę Idle: regeneracja przeciwników wyłączona wyłącznie w Wieży Demonów; globalny silnik walki poza Wieżą pozostaje bez zmian.
+- Pełny ukończony run uruchamia 30-minutowy cooldown zapisany w postaci. Cooldown nie resetuje się po odświeżeniu aplikacji i nie jest naliczany za run nieukończony.
+- UI odlicza pozostały czas i blokuje ponowne wejście.
+- Następny krok: pełny run end-to-end w przeglądarce, weryfikacja zapisu/importu i test na iOS przed scaleniem PR #3.
+
+
+### Audyt ulepszania — 15.12.2026
+- Zwoje i standardowy przepływ ulepszania korzystają z poziomu odczytanego z nazwy przedmiotu jako źródła nadrzędnego, a z `refineLevel` jako fallbacku.
+- Zweryfikowano przypadek starszego zapisu/dropa `Miecz +4` bez `refineLevel`.
+- Nie aktywować receptur bez zweryfikowanego `refine_proto`.
+
+### Stabilność PWA — 15.12.2026
+- [x] Poprawiono strategię cache Service Workera: network-first dla nawigacji, HTML, JSON i manifestu; cache-first dla statycznych zasobów.
+- [x] Dodano testy Service Workera i włączono je do `npm run build`.
+- [x] CI dla HEAD `bbb1967` (run [49461524795](https://github.com/encopl/metin2-idle/actions/runs/49461524795)): 59/59 testów Node, 623/623 testów Vitest (32 pliki), TypeScript, build Vite i audyt npm — sukces, 0 podatności.
+- [ ] Ręczna weryfikacja instalacji, aktualizacji i pracy offline w Safari na iOS nadal wymaga testu urządzeniowego.
+
+### Spójność walki z bossami — 15.12.2026
+- [x] Symulator bossów uwzględnia szybkość ataku z bonusów Biologa tak samo jak zwykła walka.
+- [x] Test regresji potwierdza, że +100% szybkości ataku pozwala wykonać pierwszy cios po 1 sekundzie.
+- [x] CI dla kodu HEAD 160248b zakończony sukcesem: 59/59 testów Node, 623/623 Vitest, TypeScript, Vite build, npm audit 0 podatności.
+- [ ] Ręczne testy przeglądarkowe i iOS pozostają otwarte.

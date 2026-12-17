@@ -30,6 +30,14 @@ export interface Achievement {
   secret?: boolean;
 }
 
+/** Rewards scale linearly with the source boss level; the values are Idle balance. */
+function bossMilestones(rows: readonly (readonly [string, string, string, number])[]): Achievement[] {
+  return rows.flatMap(([slug, bossId, name, level]): Achievement[] => [
+    { id: `${slug}-hunter`, title: `Łowca: ${name}`, description: `Pokonaj bossa ${name} (VNUM ${bossId}).`, category: 'Łowca', rule: { kind: 'bossVictory', bossId, value: 1 }, rewardExp: level * 100, rewardYang: level * 300 },
+    { id: `${slug}-legend`, title: `Pogromca: ${name}`, description: `Pokonaj bossa ${name} (VNUM ${bossId}) 10 razy.`, category: 'Łowca', rule: { kind: 'bossVictory', bossId, value: 10 }, rewardExp: level * 350, rewardYang: level * 1800 }
+  ]);
+}
+
 export const ACHIEVEMENTS: Achievement[] = [
   { id:'first-blood',title:'Pierwsza krew',description:'Pokonaj pierwszego przeciwnika.',category:'Walka',rule:{kind:'kills',value:1},rewardExp:20,rewardYang:20,rewardItems:[{vnum:70009,name:'Szkatułka',quantity:1}] },
   { id:'hundred-blades',title:'Sto ostrzy',description:'Pokonaj 100 przeciwników.',category:'Walka',rule:{kind:'kills',value:100},rewardExp:500,rewardYang:350,rewardItems:[{vnum:25040,name:'Zwój Błogosławieństwa',quantity:2}] },
@@ -72,6 +80,20 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id:'demon-king-legend',title:'Postrach Demonicznej Wieży',description:'Pokonaj Króla Demonów 10 razy.',category:'Walka',rule:{kind:'bossVictory',bossId:'1091',value:10},rewardExp:60000,rewardYang:250000 },
   { id:'elite-demon-king-hunter',title:'Pogromca Elitarnego Króla',description:'Pokonaj Elitarnego Króla Demonów w Wieży Demonów.',category:'Walka',rule:{kind:'bossVictory',bossId:'1092',value:1},rewardExp:20000,rewardYang:80000 },
   { id:'elite-demon-king-legend',title:'Kat Elitarnego Króla',description:'Pokonaj Elitarnego Króla Demonów 10 razy.',category:'Walka',rule:{kind:'bossVictory',bossId:'1092',value:10},rewardExp:100000,rewardYang:400000 },
+  // First victory and ten victories for the remaining fightable bosses (Idle balance).
+  ...bossMilestones([
+    ['best-captain', '591', 'Bestialski Kapitan', 42],
+    ['orc-chief', '691', 'Wódz Orków', 50],
+    ['esoteric-leader', '791', 'Ezoteryczny Przywódca', 54],
+    ['frost-witch', '1191', 'Lodowa Wiedźma', 74],
+    ['nine-tails', '1901', 'Dziewięć Ogonów', 72],
+    ['spider-queen', '2091', 'Królowa Pająków', 60],
+    ['giant-turtle', '2191', 'Olbrzymi Żółw', 67],
+    ['fire-king', '2206', 'Ognisty Król', 73],
+    ['azrael', '2598', 'Azrael', 91],
+    ['razador', '6091', 'Razador', 108],
+    ['nemere', '6191', 'Nemere', 108]
+  ]),
   // Wieża Demonów and Reaper milestones are original Metin2 Idle progression rewards.
   { id:'demon-tower-first-clear',title:'Zdobywca Wieży Demonów',description:'Ukończ pełny run Wieży Demonów.',category:'Walka',rule:{kind:'towerRuns',value:1},rewardExp:15000,rewardYang:20000 },
   { id:'demon-tower-veteran',title:'Postrach Wieży Demonów',description:'Ukończ Wieżę Demonów 10 razy.',category:'Walka',rule:{kind:'towerRuns',value:10},rewardExp:75000,rewardYang:150000 },

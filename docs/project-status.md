@@ -111,7 +111,7 @@ Repozytorium: https://github.com/encopl/metin2-idle
 5. **Kosmetyki i wyposażenie endgame**
    - Ukończono: osobne sloty kostiumu ciała i fryzury z mapowaniem `COSTUME_BODY` / `COSTUME_HAIR`, bez zmieniania istniejących dziewięciu slotów.
    - Ukończono: zachowanie nowych slotów w imporcie/eksporcie i test kompatybilności starych zapisów.
-   - Ukończono: obsługa źródłowych APPLY w statystykach i bonusach bossowych; czasowe kostiumy pozostają zablokowane do wdrożenia wygasania.
+   - Ukończono: obsługa źródłowych APPLY w statystykach i bonusach bossowych; czasowe kostiumy zostały odblokowane 17.12.2026 (patrz sekcja „Kostiumy czasowe”).
    - Ukończono: autorski katalog czternastu nakładek na broń — cztery poziomowe, trzy za zwycięstwa nad Beranem i siedem za 10 zwycięstw nad innymi bossami; wybór, walidacja odblokowań, zapis i wskaźnik ikoną działają. Lista bossów pokazuje osobisty licznik pokonań i postęp osiągnięć.
    - Ukończono: licznik zwycięstw nad bossami per VNUM, walidacja importu i progres osiągnięć bossowych; porażki i przeciwnicy COWARD nie zwiększają licznika. Dla Berana lista bossów pokazuje też postęp do trzech kosmetycznych kamieni milowych (1/10/25 zwycięstw).
     - Ukończono: wybrany identyfikator nakładki jest zapisywany i odzwierciedlany ikoną w slocie broni oraz listą kosmetyków. Pełna warstwa ilustracji/renderowania wyglądu broni pozostaje backlogiem; nie przedstawiać ikony jako modelu 3D.
@@ -184,3 +184,97 @@ Ostatni sprawdzony commit: `05cb1692` (14.12.2026). Build and type-check: workfl
 - Rozszerzono testy, aby potwierdzić, że zwycięstwa nad jednym z tych bossów nie odblokowują trofeów drugiego.
 - Zabezpieczono wejście do symulacji walki Wieży Demonów: nieprawidłowy/ujemny czas i budżet większy niż 1800 sekund są odrzucane. Dodano testy regresyjne.
 - Poprzedni commit `20acfd5` zawiera walidację pochodzenia przedmiotów kluczowych Wieży: fałszywe VNUM-y z przedmiotów niestandardowych i uszkodzone ilości nie otwierają przejść.
+
+## Audyt Wieży Demonów i walki — 14.12.2026 (gałąź `claude/demon-tower-polish`)
+
+### Naprawione
+- **Walka w Wieży nie wpływa już na resztę gry.** Zachowywane są: cel polowania, stan walki i `lastSimulatedAt`. Symulacja używa rzeczywistego zegara (wcześniej do 30 minut w przód, co zamrażało trening, mogło wygaszać przedmioty i kończyć wyprawę przed czasem).
+- Walka w Wieży jest blokowana podczas wyprawy, polowania na bossa i przy 0 PŻ, z komunikatem.
+- **Kowal Wieży:** poziom przedmiotu jest brany z nazwy w item_proto. Wcześniej wyrzucone „+4” liczyło się jako +0 (100% szansy, 1000 Yang).
+- **Ulepszenia dają statystyki:** silnik dodaje `values[5]` z item_proto do ataku broni i obrony zbroi/hełmu/tarczy/butów (mnożnik 1× to balans Idle). Działa też dla już założonych przedmiotów.
+- Kilofy/wędki nie dają ataku (ok. 14 600 z danych narzędzia), a przedmioty `ITEM_USE` z flagą `WEAR_` nie są wyposażeniem.
+- Brak podwójnego „+N +N” w nazwach, blokada wielokrotnego kliknięcia, układ mobilny panelu, wpis w dzienniku po odblokowaniu osiągnięcia.
+
+### Dodane
+- Po dwa osiągnięcia (1 i 10 zwycięstw) dla 11 bossów: 591, 691, 791, 1191, 1901, 2091, 2191, 2206, 2598, 6091, 6191. Nagrody to balans Idle (1: poziom×100 EXP, poziom×300 Yang; 10: poziom×350 EXP, poziom×1800 Yang), razem 1 677 900 Yang i 359 550 EXP jednorazowo.
+
+### Pliki
+`src/game/demonTower.ts`, `src/DemonTowerPanel.tsx`, `src/engine/idle.ts`, `src/game/itemRules.ts`, `src/game/achievements.ts`, `src/App.tsx`, `src/style.css`, `package.json`.
+
+### Testy
+Dodane: `demonTower.fight.test.ts`, `idle.equipment-values.test.ts`, `achievements.bosses.test.ts`, `scripts/validate-equipment-values.node-test.mjs`. GitHub Actions dla HEAD `3357d66`: 54/54 testów Node, 623/623 testów Vitest (32 pliki), audyt npm: 0 podatności, `tsc -b` i `vite build` — sukces. Testy są uruchomione przez właściwy Vitest; wynik CI jest potwierdzeniem integracji.
+
+### Otwarte problemy
+- **Ręczny test Wieży nadal oczekuje.** Właściciel zatwierdził wyłączenie regeneracji wyłącznie w Wieży jako autorski balans Idle. Dodano test integralności 34 etapów z kontrolowanymi danymi testowymi, ale nie jest to dowód balansu na rzeczywistym wyposażeniu. Pełny run na prawdziwych danych trzeba jeszcze sprawdzić w przeglądarce i na iOS. Statystyk mob_proto nie zmieniono.
+- Wieża nie zapisuje PŻ przeciwnika między próbami; śmierć postaci w walce nie kończy próby.
+- Ekonomia runu: 34 przeciwników, ok. 23 000 Yang i 285 000 EXP (EXP nie jest przyznawany przy różnicy 16+ poziomów); osiągnięcia Wieży to jednorazowo 4 295 000 Yang.
+- Zwoje i standardowa ścieżka ulepszania korzystają już z `effectiveRefineLevel(name, storedLevel)`. Zwykłe receptury pozostają zablokowane do czasu weryfikacji `refine_proto`.
+
+### Kolejne zadanie
+Ręczny pełny run Wieży na rzeczywistych danych w przeglądarce i na iOS. Po potwierdzeniu — scalenie PR #3 i weryfikacja wdrożenia Pages. Następnie audyt umiejętności i kosztów PE.
+
+
+### 15.12.2026 — zatwierdzony balans i cooldown Wieży Demonów
+- Właściciel zatwierdził wyłączenie regeneracji przeciwników wyłącznie w symulacji walki Wieży Demonów. Zmiana jest autorskim balansem Idle; poza Wieżą `simulate()` zachowuje dotychczasową regenerację mobów.
+- Po ukończeniu pełnego runu zapisuje się `demonTower.lastCompletedAt`; następne wejście jest blokowane przez 30 minut. Nieukończone runy nie uruchamiają cooldownu. Starsze zapisy bez tego pola pozostają kompatybilne.
+- Panel Wieży pokazuje odliczanie i blokuje przycisk wejścia do czasu końca cooldownu.
+- Dodano testy regresji dla braku regeneracji w Wieży, zachowania regeneracji poza Wieżą i granic 30-minutowego cooldownu.
+- PR #3: CI zakończone sukcesem dla HEAD `3357d66`; pozostaje otwarty do ręcznych testów przeglądarkowych/iOS. Nie scalono zmian.
+
+
+### Audyt poziomu ulepszenia w zwojach i ekwipunku — 15.12.2026
+- Wykryto przypadek starszych/dropniętych przedmiotów, których kanoniczna nazwa zawiera `+N`, ale zapis nie ma `refineLevel` (lub zachowuje wartość domyślną 0).
+- Ujednolicono odczyt poziomu przez `effectiveRefineLevel(name, storedLevel)` w ulepszaniu ekwipunku, obsłudze zwojów, podglądzie szans oraz przenoszeniu przedmiotu między plecakiem i wyposażeniem.
+- Dodano test zwoju Yongsin dla przedmiotu `+4` bez pola `refineLevel`: poprawnie używa progu 45%, przy porażce obniża do +3, a przy sukcesie tworzy +5.
+- Nie włączono zwykłych receptur. `refine_recipes.json` nadal pozostaje `no_verified_refine_proto`; poprawka przygotowuje prawidłowe rozpoznawanie poziomu, gdy pojawi się zweryfikowane źródło.
+
+
+### Stabilność aktualizacji PWA i testy Service Workera — 15.12.2026
+- Wykryto ryzyko, że cache-first dla `index.html` i plików JSON utrzymywał starą wersję aplikacji lub stare dane po wdrożeniu.
+- Service Worker używa teraz network-first dla nawigacji, HTML, JSON i manifestu, z fallbackiem do zapisanej odpowiedzi podczas braku sieci. Zasoby statyczne (np. ikony i hashowane assety) zachowują cache-first.
+- Nieznany zasób offline zwraca jawne HTTP 503; nie jest zastępowany `index.html`, co zapobiega próbom parsowania HTML jako JSON.
+- Dodano `scripts/service-worker.node-test.mjs` z testami odświeżania app shell, odświeżania i fallbacku JSON, braku błędnego fallbacku HTML, cache-first statycznych zasobów oraz pomijania POST i żądań cross-origin.
+- Testy Service Workera są włączone do kroku Node w `npm run build`.
+- CI dla HEAD `bbb1967` (run [49461524795](https://github.com/encopl/metin2-idle/actions/runs/49461524795)) zakończył się sukcesem: 59/59 testów Node, 623/623 testów Vitest (32 pliki), `tsc -b`, `vite build` i `npm audit` (0 podatności).
+- Ręczny test instalacji, aktualizacji i pracy offline na Safari/iOS nadal jest wymagany.
+
+### Audyt walki z bossami — 15.12.2026
+- Wykryto niespójność: zwykły silnik walki uwzględnia attackSpeedPercent z trwałych bonusów Biologa, ale symulator bossów naliczał postęp ataku zawsze po 1 jednostce na sekundę.
+- Naprawiono naliczanie zegara ataku w walce z bossami, aby używał tego samego mnożnika szybkości ataku co zwykła walka. Zabezpieczono minimalny dodatni przyrost zegara.
+- Dodano test regresji: postać z +100% szybkości ataku z Biologa wykonuje cios w bossie po 1 sekundzie, podczas gdy postać bez bonusu jeszcze nie atakuje.
+- CI dla HEAD 160248b (run https://github.com/encopl/metin2-idle/actions/runs/49462336420) zakończony sukcesem: 59/59 testów Node, 623/623 Vitest (32 pliki), TypeScript, build Vite, npm audit — 0 podatności.
+- To korekta spójności autorskiego symulatora Idle; nie zmienia statystyk bossów ani danych mob_proto.
+
+## Audyt na realnych danych — 17.12.2026 (HEAD `a99df1b`)
+
+- Symulacja pełnego runu Wieży (34 wrogów, dane z `public/data/*.json`, ekwipunek max-gear dobrany heurystycznie, bez rafinacji): na poziomie 120 ukończyły ją wszystkie 8 specjalizacji; na poziomach 60/75/99 ukończyły wszystkie poza Ninja-łucznikiem (zatrzymuje się na piętrze 8 przy Umarłym Rozpruwaczu, VNUM 1093). Ninja-miecznik na poziomie 60 w tej heurystycznej konfiguracji także się zatrzymuje (atak ok. 313).
+- Przyczyna u łucznika: `mob_proto` 1093 ma odporność na łuk 50% (źródło), więc łucznik nie zabija bossa w limicie 1800 s. To nie jest błąd kodu ani brak strzał. Dane źródłowe nie zostały zmienione; ewentualna korekta musiałaby być jawną regułą balansu Idle, więc na razie pozostaje to uwagą projektową.
+- Wyniki pochodzą z symulacji autorskiej (heurystyczny ekwipunek), nie potwierdzają balansu w grze. Wymagany nadal ręczny test pełnego runu na realnym zapisie oraz testy iOS Safari przed scaleniem PR #3.
+- Ekonomia EXP: potrzebny EXP to `80 + 45·poziom`, a EXP moba pochodzi ze źródła bez kary za różnicę poziomów. Mediana EXP moba przekracza próg poziomu już od ok. poziomu 50 (np. 2000 EXP przy 4330 potrzebnych), więc tempo awansu zależy głównie od tego, jak silny cel postać zdoła pokonać. Nie zmieniano wartości; ewentualny balans wymaga osobnej, udokumentowanej decyzji.
+- Koszty PE umiejętności (z Wiki, dane źródłowe; najdroższe: Krąg Mieczy 318, Wola Życia 307, Wolno Działająca Trucizna 309) są stałe, a maks. PE rośnie o 5 na poziom i z INT. Postać poziomu 60 bez dodatkowych statystyk ma ok. 480 PE, więc żadna umiejętność nie jest poza zasięgiem. Dodano test `src/game/skillManaBudget.test.ts`.
+
+## Czarny ekran w Safari — 17.12.2026
+
+- Zgłoszenie: po otwarciu z linku w Safari widoczny tylko czarny ekran. Przyczyny nie dało się odtworzyć bez dostępu do strony i Safari; najbardziej prawdopodobne: otwarty adres repozytorium zamiast GitHub Pages, brak `crypto.randomUUID` (Safari < 15.4 / kontekst niebezpieczny), błąd renderu bez granicy błędów lub stary cache Service Workera.
+- Dodano: `ErrorBoundary` (komunikat zamiast pustej strony, przyciski odświeżenia i czyszczenia cache bez kasowania zapisu), polyfill `crypto.randomUUID`, globalną siatkę bezpieczeństwa w `index.html` (po 6 s pokazuje opis błędu i user agent, gdy aplikacja nie wystartowała) oraz testy `src/polyfills.test.ts`.
+
+## Audyt bossów i dropów — 17.12.2026
+
+- `bosses.json` zawiera cały katalog potworów i NPC (626 rekordów), więc brak wpisu w `drop_tables.json` nie jest błędem dla NPC, Metinów, bram czy dekoracji.
+- Bossy z osiągnięciami bez tabeli dropów w danych źródłowych: Lodowa Wiedźma (1191), Szel (6151), Nemere (6191), a także warianty elitarne/odrodzone. Walka i nagrody z osiągnięć (autorski balans Idle) działają, ale łupów nie wymyślamy; uzupełnienie wymaga zweryfikowanych danych `drop_tables`.
+
+## Zgodność zapisów i PWA — 17.12.2026
+
+- Zapis: migracje Dexie do wersji 25 oraz `normalizeCharacter` (z testami w `src/database/save.test.ts`) obejmują stany Wieży Demonów (w tym zapisy bez `lastCompletedAt`) i odrzucają niespójne dane. Nowych pól zapisu w tym etapie nie dodano.
+- PWA/iOS: dodano metatagi `apple-mobile-web-app-*` i `mobile-web-app-capable` w `index.html` (instalacja na ekranie głównym iPhone'a). Service Worker v5 i `ErrorBoundary` opisano wyżej. Testy w prawdziwym Safari/iOS nadal wymagają ręcznej weryfikacji.
+
+## Kostiumy czasowe — 17.12.2026
+
+- Kostiumy z limitem `REAL_TIME` (444 w `item_proto`) i `REAL_TIME_FIRST_USE` (160) można już zakładać. Czas trwania (1 dzień, 7 dni, 30 dni) pochodzi z `item_proto`; sposób liczenia to autorski balans Idle.
+- Zasady: licznik liczy czas rzeczywisty (także offline i przy zdjętym kostiumie), ustawia się raz przy pierwszym założeniu, jeśli przedmiot nie ma jeszcze `expiresAt`, i jest zachowywany przy zdejmowaniu oraz zamianie. Wygasły kostium znika z plecaka i ze slotu (wpis w dzienniku), nie daje bonusów i nie da się go założyć.
+- Zmiany: `EquippedItem.expiresAt` (walidowane w `normalizeCharacter`, stare zapisy bez pola działają), `src/game/timedCostumes.ts`, `equipmentBonuses(c, at)`, czyszczenie w `simulate`, UI plecaka pokazuje pozostały czas. Testy: `src/game/timedCostumes.test.ts`.
+- Nakładki na broń są już zaimplementowane na poziomie ikony i zapisu; pełna ilustracyjna warstwa wyglądu wymaga assetów graficznych i pozostaje w backlogu (bez fikcyjnych APPLY).
+
+## Interfejs mobilny — 17.12.2026
+
+- Test układu w Chromium (esbuild, 375 px i 320 px, wszystkie 10 zakładek po utworzeniu postaci): zakładka Questy poszerzała stronę do 414 px przez długie nierozdzielne teksty z Wiki w wierszach `.wiki-row`. Poprawiono w `src/style.css` (`minmax(0,1fr)`, `min-width:0`, zawijanie tekstu). Po poprawce żadna zakładka nie przekracza szerokości ekranu. Test nie zastępuje sprawdzenia w Safari na iPhonie.

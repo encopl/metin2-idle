@@ -42,6 +42,36 @@ describe('używanie zwojów ulepszania', () => {
     if (result.ok) expect(result.inventory.some(item => item.vnum === 99 && item.refineLevel === 0)).toBe(true);
   });
 
+  it('odczytuje +4 z nazwy przedmiotu, gdy starszy zapis nie ma refineLevel', () => {
+    const namedInventory: InventoryEntry[] = [
+      { id: 'target', name: 'Miecz +4', quantity: 1, source: 'server-proto', vnum: 100 },
+      { ...inventory[1], name: 'Zwój Yongsin', vnum: 39022 },
+      inventory[2]
+    ];
+    const namedProto = [
+      { id: 99, name: 'Miecz +3', type: 'ITEM_WEAPON', refine: 100, refineSet: 10 },
+      { id: 100, name: 'Miecz +4', type: 'ITEM_WEAPON', refine: 101, refineSet: 10 },
+      { id: 101, name: 'Miecz +5', type: 'ITEM_WEAPON', refine: 0, refineSet: 10 }
+    ];
+    const args = {
+      inventory: namedInventory,
+      targetEntryId: 'target',
+      scrollEntryId: 'scroll',
+      protoItems: namedProto,
+      scrollProto: { id: 39022, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [2] },
+      recipe,
+      yang: 2_000
+    };
+
+    const failed = attemptScrollRefinement({ ...args, roll: 46 });
+    expect(failed).toMatchObject({ ok: true, success: false });
+    if (failed.ok) expect(failed.inventory.find(item => item.id !== 'mat' && item.vnum === 99)).toMatchObject({ refineLevel: 3 });
+
+    const success = attemptScrollRefinement({ ...args, roll: 45 });
+    expect(success).toMatchObject({ ok: true, success: true });
+    if (success.ok) expect(success.inventory.find(item => item.vnum === 101)).toMatchObject({ refineLevel: 5 });
+  });
+
   it('akceptuje prawidłowy łańcuch TMP4, w którym każdy poziom ma inny refineSet', () => {
     const tmp4Chain = [
       { id: 99, name: 'Miecz +0', type: 'ITEM_WEAPON', refine: 100, refineSet: 1 },
@@ -97,8 +127,13 @@ describe('używanie zwojów ulepszania', () => {
   });
 
   it('Memo +4 działa wyłącznie na przedmiocie +4 i zawsze kończy się sukcesem', () => {
-    const memoInventory = inventory.map(item => item.id === 'target' ? { ...item, refineLevel: 4 } : item).map(item => item.id === 'scroll' ? { ...item, name: 'Notatka Kowala', vnum: 70027 } : item);
-    const result = attemptScrollRefinement({ inventory: memoInventory, targetEntryId: 'target', scrollEntryId: 'scroll', protoItems, scrollProto: { id: 70027, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [5, 4] }, recipe, roll: 100, yang: 2000 });
+    const memoInventory = inventory.map(item => item.id === 'target' ? { ...item, name: 'Miecz +4', refineLevel: 4 } : item).map(item => item.id === 'scroll' ? { ...item, name: 'Notatka Kowala', vnum: 70027 } : item);
+    const memoProto = [
+      { id: 99, name: 'Miecz +3', type: 'ITEM_WEAPON', refine: 100, refineSet: 10 },
+      { id: 100, name: 'Miecz +4', type: 'ITEM_WEAPON', refine: 101, refineSet: 10 },
+      { id: 101, name: 'Miecz +5', type: 'ITEM_WEAPON', refine: 0, refineSet: 10 }
+    ];
+    const result = attemptScrollRefinement({ inventory: memoInventory, targetEntryId: 'target', scrollEntryId: 'scroll', protoItems: memoProto, scrollProto: { id: 70027, type: 'ITEM_USE', subtype: 'USE_TUNING', values: [5, 4] }, recipe, roll: 100, yang: 2000 });
     expect(result).toMatchObject({ ok: true, success: true });
   });
   it('blokuje recepturę, która próbuje zużyć cel lub zwój ponownie jako materiał', () => {
@@ -238,11 +273,11 @@ describe('bezpieczne obniżanie poziomu z prototypów TMP4', () => {
     const ambiguous = [
       { id: 209, name: 'Brzegowe Ostrze+9', type: 'ITEM_WEAPON', refine: 470, refineSet: 610 },
       { id: 289, name: 'Święty Miecz+9', type: 'ITEM_WEAPON', refine: 470, refineSet: 610 },
-      { id: 470, name: 'Klinga Smoczego Kła+0', type: 'ITEM_WEAPON', refine: 471, refineSet: 601 },
-      { id: 471, name: 'Klinga Smoczego Kła+1', type: 'ITEM_WEAPON', refine: 0, refineSet: 0 }
+      { id: 470, name: 'Klinga Smoczego Kła+1', type: 'ITEM_WEAPON', refine: 471, refineSet: 601 },
+      { id: 471, name: 'Klinga Smoczego Kła+2', type: 'ITEM_WEAPON', refine: 0, refineSet: 0 }
     ];
     const targetInventory = inventory.map(item => item.id === 'target'
-      ? { ...item, name: 'Klinga Smoczego Kła+0', vnum: 470, refineLevel: 1 }
+      ? { ...item, name: 'Klinga Smoczego Kła+1', vnum: 470, refineLevel: 1 }
       : item);
     const result = attemptScrollRefinement({
       inventory: targetInventory, targetEntryId: 'target', scrollEntryId: 'scroll',

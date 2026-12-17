@@ -59,6 +59,8 @@ export function equipmentSlotForItem(item: { type?: string; subtype?: string; we
     if (item.subtype === 'COSTUME_HAIR') return 'costumeHair';
     return null;
   }
+  // Consumables such as timed potions carry a WEAR_ flag but are not gear.
+  if (item.type === 'ITEM_USE') return null;
   const wearFlags = (item.wear ?? '').split('|').map(flag => flag.trim());
   const slotByWear: Record<string, EquipmentSlot> = {
     WEAR_WEAPON: 'weapon', WEAR_BODY: 'body', WEAR_HEAD: 'head', WEAR_SHIELD: 'shield',
@@ -67,7 +69,7 @@ export function equipmentSlotForItem(item: { type?: string; subtype?: string; we
   return wearFlags.map(flag => slotByWear[flag]).find((slot): slot is EquipmentSlot => Boolean(slot)) ?? null;
 }
 
-export function hasUnsupportedTimedEquipmentDuration(item: { type?: string; limits?: { type: string; value: number | string | null }[] }): boolean {
+export function hasTimedEquipmentDuration(item: { type?: string; limits?: { type: string; value: number | string | null }[] }): boolean {
   return item.type === 'ITEM_COSTUME' && (item.limits ?? []).some(limit =>
     limit.type === 'REAL_TIME' || limit.type === 'REAL_TIME_FIRST_USE'
   );
@@ -78,7 +80,7 @@ export function canEquipItemData(
   classId: CharacterSave['classId'],
   level: number
 ): boolean {
-  if (!equipmentSlotForItem(item) || hasUnsupportedTimedEquipmentDuration(item)) return false;
+  if (!equipmentSlotForItem(item)) return false;
   if (!canClassUseItem(item.antiFlag, classId)) return false;
   const requiredLevel = (item.limits ?? [])
     .filter(limit => limit.type === 'LEVEL' && typeof limit.value === 'number')
@@ -99,4 +101,23 @@ export function compareItemBonuses(
     .filter(row => row.delta !== 0)
     .map(row => row.type.replace('APPLY_', '') + ': ' + (row.delta > 0 ? '+' : '') + row.delta);
   return differences.length ? differences : ['Brak różnic w dodatkowych bonusach.'];
+}
+
+/** Plus level encoded in a canonical item_proto name ("Miecz+4" -> 4). */
+export function nameRefineLevel(name: string | null | undefined): number | null {
+  const match = name?.trim().match(/\+(\d)$/);
+  return match ? Number(match[1]) : null;
+}
+
+/**
+ * Dropped equipment is stored under its proto name ("... +4") without refineLevel,
+ * so the name is authoritative and the saved counter is only a fallback.
+ */
+export function effectiveRefineLevel(name: string | null | undefined, storedLevel?: number): number {
+  return nameRefineLevel(name) ?? storedLevel ?? 0;
+}
+
+/** Appends "+N" only when the name does not already carry a level. */
+export function itemDisplayName(name: string, storedLevel?: number): string {
+  return nameRefineLevel(name) === null ? `${name} +${storedLevel ?? 0}` : name;
 }
