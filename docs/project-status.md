@@ -47,6 +47,7 @@ Repozytorium: https://github.com/encopl/metin2-idle
 - Dropy `drop`, `kill` i `limit` są walidowane względem `item_proto`; boss drop jest łączony po dokładnym VNUM.
 - Pula szkatułki Umarłego Rozpruwacza ma walidację dokładnego VNUM i nazwy nagrody; niezgodny rekord jest pomijany. Brakujące 14 z 60 nagród jest jawnie odnotowane, a ich import wymaga wiarygodnego prototypu.
 - Zwoje ulepszania są rozpoznawane po danych prototypu, nie po nazwie.
+- Źródło dropu zwoju „metin” jest ustalane po nazwie celu zaczynającej się od „Metin ” (`isMetinStoneName`). Wcześniejszy zapis `/^metin\\b/i` nigdy nie pasował, więc kamienie Metin były liczone jak zwykłe potwory.
 - Zwój Błogosławieństwa, Magiczny Kamień i pozostałe obsługiwane zwoje mają osobne reguły porażki.
 - Nagrody wypraw mają test zgodności VNUM/nazw z `item_proto`.
 

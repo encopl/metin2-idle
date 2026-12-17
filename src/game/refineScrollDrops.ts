@@ -16,6 +16,11 @@ export const REFINE_SCROLL_ITEMS: Record<RefineScrollDropKind, { id: string; nam
   'blue-dragon': { id: 'idle-refine-scroll:blue-dragon', name: 'Zwój Błękitnego Smoka', stackable: false }
 };
 
+/** Kamienie Metin w mob_proto mają nazwy zaczynające się od „Metin ” (np. „Metin Walki”). */
+export function isMetinStoneName(name: string | null | undefined): boolean {
+  return typeof name === 'string' && /^metin(?![\p{L}\p{N}_])/iu.test(name.trim());
+}
+
 export type RefineDropContext = {
   source: RefineDropSource;
   characterLevel: number;

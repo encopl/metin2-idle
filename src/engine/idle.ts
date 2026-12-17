@@ -8,7 +8,7 @@ import { recordSideQuestKill } from '../game/sideQuests';
 import { evaluateAchievements } from '../game/achievements';
 import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { statusBonuses, statusPointsForLevel } from '../game/status';
-import { rollRefineScrollDrop } from '../game/refineScrollDrops';
+import { isMetinStoneName, rollRefineScrollDrop } from '../game/refineScrollDrops';
 import { isAvailableItemData } from '../game/itemRules';
 import { isEquippedItemExpired, removeExpiredEquipment } from '../game/timedCostumes';
 import { rollDemonMemorialDrop } from '../game/specialMaterialDrops';
@@ -651,7 +651,7 @@ function resolveMobDefeat(
       const summary = result.dropped.map(item => `${item.name} ×${item.quantity}`).join(', ');
       c.battleLog = addLog(c.battleLog, `🎁 Zdobyto: ${summary}.`, 'loot', at);
     }
-    const isMetin = /^metin\\b/i.test(c.targetMob.name.trim());
+    const isMetin = isMetinStoneName(c.targetMob.name);
     const scrollLoot = rollRefineScrollDrop(c.inventory, {
       source: isMetin ? 'metin' : 'mob',
       characterLevel: c.level,

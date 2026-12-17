@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { eligibleRefineScrollDrops, REFINE_SCROLL_DROP_CHANCE, rollRefineScrollDrop } from './refineScrollDrops';
+import { eligibleRefineScrollDrops, isMetinStoneName, REFINE_SCROLL_DROP_CHANCE, rollRefineScrollDrop } from './refineScrollDrops';
 
 describe('drop zwojów ulepszania', () => {
   it('blokuje specjalne dropy z mobów przed osiągnięciem 50 poziomu postaci', () => {
@@ -112,5 +112,23 @@ describe('integralność stosów dropionych zwojów', () => {
     expect(result.inventory.find(item => item.id === 'modified')?.quantity).toBe(3);
     expect(result.inventory.find(item => item.id === 'refined')?.quantity).toBe(4);
     expect(result.inventory.filter(item => item.vnum === 25040)).toHaveLength(4);
+  });
+});
+
+describe('rozpoznawanie kamieni Metin po nazwie', () => {
+  it('rozpoznaje nazwy kamieni Metin z mob_proto', () => {
+    expect(isMetinStoneName('Metin Walki')).toBe(true);
+    expect(isMetinStoneName('  metin Cierpienia ')).toBe(true);
+    expect(isMetinStoneName('Metin')).toBe(true);
+  });
+
+  it('nie myli zwykłych potworów, kamieni strażniczych i pustych nazw z Metinami', () => {
+    expect(isMetinStoneName('Wielkanocny Metin')).toBe(false);
+    expect(isMetinStoneName('Kamień Shinsoo')).toBe(false);
+    expect(isMetinStoneName('Metinowy Golem')).toBe(false);
+    expect(isMetinStoneName('Metinę')).toBe(false);
+    expect(isMetinStoneName('')).toBe(false);
+    expect(isMetinStoneName(null)).toBe(false);
+    expect(isMetinStoneName(undefined)).toBe(false);
   });
 });
