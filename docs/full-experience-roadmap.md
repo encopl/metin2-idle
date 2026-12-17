@@ -124,14 +124,16 @@ Wersję można uznać za pełne, spójne doświadczenie single-player Idle RPG, 
 - [x] 30-minutowy cooldown po ukończeniu pełnego runu, zapisany w postaci i obsługiwany w UI.
 - [x] Test integralności pełnego 34-etapowego przepływu na kontrolowanych danych testowych.
 - [ ] Potwierdzenie, że Umarłego Rozpruwacza pokonuje osiągalna postać na rzeczywistych danych i wyposażeniu.
-- [ ] Ręczny test pełnego runu w przeglądarce i na iOS, następnie merge PR #3 i weryfikacja Pages.
+- [x] PR #3 scalony do `main` 17.12.2026 (commit `ddf884b`), wdrożenie Pages zakończone sukcesem.
+- [ ] Ręczny test pełnego runu Wieży na rzeczywistym zapisie i na iOS (właściciel nie ma jeszcze postaci o wymaganym poziomie).
 
 
 ### Zatwierdzony etap Wieży Demonów — 15.12.2026
 - Właściciel zatwierdził autorską regułę Idle: regeneracja przeciwników wyłączona wyłącznie w Wieży Demonów; globalny silnik walki poza Wieżą pozostaje bez zmian.
 - Pełny ukończony run uruchamia 30-minutowy cooldown zapisany w postaci. Cooldown nie resetuje się po odświeżeniu aplikacji i nie jest naliczany za run nieukończony.
 - UI odlicza pozostały czas i blokuje ponowne wejście.
-- Następny krok: pełny run end-to-end w przeglądarce, weryfikacja zapisu/importu i test na iOS przed scaleniem PR #3.
+- Stan 17.12.2026: Wieża i cooldown są na `main`. Pozostaje ręczny test pełnego runu na rzeczywistym zapisie i iOS. Balans Ninja-łucznika wobec Umarłego Rozpruwacza celowo nie jest zmieniany (decyzja właściciela).
+- Na `main` są też kostiumy czasowe (REAL_TIME/REAL_TIME_FIRST_USE) z wygasaniem, osiągnięcia bossów, autorska grafika 14 nakładek na broń oraz zabezpieczenia przed czarnym ekranem w Safari.
 
 
 ### Audyt ulepszania — 15.12.2026
