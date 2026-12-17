@@ -274,3 +274,7 @@ Ręczny pełny run Wieży na rzeczywistych danych w przeglądarce i na iOS. Po p
 - Zasady: licznik liczy czas rzeczywisty (także offline i przy zdjętym kostiumie), ustawia się raz przy pierwszym założeniu, jeśli przedmiot nie ma jeszcze `expiresAt`, i jest zachowywany przy zdejmowaniu oraz zamianie. Wygasły kostium znika z plecaka i ze slotu (wpis w dzienniku), nie daje bonusów i nie da się go założyć.
 - Zmiany: `EquippedItem.expiresAt` (walidowane w `normalizeCharacter`, stare zapisy bez pola działają), `src/game/timedCostumes.ts`, `equipmentBonuses(c, at)`, czyszczenie w `simulate`, UI plecaka pokazuje pozostały czas. Testy: `src/game/timedCostumes.test.ts`.
 - Nakładki na broń są już zaimplementowane na poziomie ikony i zapisu; pełna ilustracyjna warstwa wyglądu wymaga assetów graficznych i pozostaje w backlogu (bez fikcyjnych APPLY).
+
+## Interfejs mobilny — 17.12.2026
+
+- Test układu w Chromium (esbuild, 375 px i 320 px, wszystkie 10 zakładek po utworzeniu postaci): zakładka Questy poszerzała stronę do 414 px przez długie nierozdzielne teksty z Wiki w wierszach `.wiki-row`. Poprawiono w `src/style.css` (`minmax(0,1fr)`, `min-width:0`, zawijanie tekstu). Po poprawce żadna zakładka nie przekracza szerokości ekranu. Test nie zastępuje sprawdzenia w Safari na iPhonie.

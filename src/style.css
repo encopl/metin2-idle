@@ -127,3 +127,7 @@
 .tower-target{flex-direction:column;align-items:stretch}
 .tower-target .primary-button{margin-top:4px;min-height:48px}
 .tower-panel .notice>.boss-row{flex-direction:column;align-items:stretch}
+/* Mobile: długie, nierozdzielne teksty z Wiki (Questy, NPC) nie mogą poszerzać strony */
+.boss-row{min-width:0;max-width:100%}.boss-row>div{min-width:0}.wiki-row strong,.wiki-row small,.wiki-row p,.wiki-row a{overflow-wrap:anywhere;word-break:break-word;max-width:100%}
+.boss-list{grid-template-columns:minmax(0,1fr)}.boss-list>*{min-width:0}.panel{min-width:0;max-width:100%}
+.wiki-row>div{grid-template-columns:minmax(0,1fr)}.wiki-row>div>*{min-width:0;white-space:normal}.wiki-row>div>p,.wiki-row>div>small{white-space:pre-line}
