@@ -257,3 +257,8 @@ Ręczny pełny run Wieży na rzeczywistych danych w przeglądarce i na iOS. Po p
 
 - Zgłoszenie: po otwarciu z linku w Safari widoczny tylko czarny ekran. Przyczyny nie dało się odtworzyć bez dostępu do strony i Safari; najbardziej prawdopodobne: otwarty adres repozytorium zamiast GitHub Pages, brak `crypto.randomUUID` (Safari < 15.4 / kontekst niebezpieczny), błąd renderu bez granicy błędów lub stary cache Service Workera.
 - Dodano: `ErrorBoundary` (komunikat zamiast pustej strony, przyciski odświeżenia i czyszczenia cache bez kasowania zapisu), polyfill `crypto.randomUUID`, globalną siatkę bezpieczeństwa w `index.html` (po 6 s pokazuje opis błędu i user agent, gdy aplikacja nie wystartowała) oraz testy `src/polyfills.test.ts`.
+
+## Audyt bossów i dropów — 17.12.2026
+
+- `bosses.json` zawiera cały katalog potworów i NPC (626 rekordów), więc brak wpisu w `drop_tables.json` nie jest błędem dla NPC, Metinów, bram czy dekoracji.
+- Bossy z osiągnięciami bez tabeli dropów w danych źródłowych: Lodowa Wiedźma (1191), Szel (6151), Nemere (6191), a także warianty elitarne/odrodzone. Walka i nagrody z osiągnięć (autorski balans Idle) działają, ale łupów nie wymyślamy; uzupełnienie wymaga zweryfikowanych danych `drop_tables`.
