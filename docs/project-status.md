@@ -252,3 +252,8 @@ Ręczny pełny run Wieży na rzeczywistych danych w przeglądarce i na iOS. Po p
 - Wyniki pochodzą z symulacji autorskiej (heurystyczny ekwipunek), nie potwierdzają balansu w grze. Wymagany nadal ręczny test pełnego runu na realnym zapisie oraz testy iOS Safari przed scaleniem PR #3.
 - Ekonomia EXP: potrzebny EXP to `80 + 45·poziom`, a EXP moba pochodzi ze źródła bez kary za różnicę poziomów. Mediana EXP moba przekracza próg poziomu już od ok. poziomu 50 (np. 2000 EXP przy 4330 potrzebnych), więc tempo awansu zależy głównie od tego, jak silny cel postać zdoła pokonać. Nie zmieniano wartości; ewentualny balans wymaga osobnej, udokumentowanej decyzji.
 - Koszty PE umiejętności (z Wiki, dane źródłowe; najdroższe: Krąg Mieczy 318, Wola Życia 307, Wolno Działająca Trucizna 309) są stałe, a maks. PE rośnie o 5 na poziom i z INT. Postać poziomu 60 bez dodatkowych statystyk ma ok. 480 PE, więc żadna umiejętność nie jest poza zasięgiem. Dodano test `src/game/skillManaBudget.test.ts`.
+
+## Czarny ekran w Safari — 17.12.2026
+
+- Zgłoszenie: po otwarciu z linku w Safari widoczny tylko czarny ekran. Przyczyny nie dało się odtworzyć bez dostępu do strony i Safari; najbardziej prawdopodobne: otwarty adres repozytorium zamiast GitHub Pages, brak `crypto.randomUUID` (Safari < 15.4 / kontekst niebezpieczny), błąd renderu bez granicy błędów lub stary cache Service Workera.
+- Dodano: `ErrorBoundary` (komunikat zamiast pustej strony, przyciski odświeżenia i czyszczenia cache bez kasowania zapisu), polyfill `crypto.randomUUID`, globalną siatkę bezpieczeństwa w `index.html` (po 6 s pokazuje opis błędu i user agent, gdy aplikacja nie wystartowała) oraz testy `src/polyfills.test.ts`.
