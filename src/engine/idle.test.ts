@@ -159,6 +159,32 @@ describe('regeneracja potworów z mob_proto', () => {
   });
 });
 
+describe('źródło zwojów ulepszania przy zabiciu kamienia Metin', () => {
+  const kill = (name: string) => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const target = mob({ name, mobType: 'STONE', level: 50, hp: 1, damageMin: 0, damageMax: 0, defense: 0, drops: [] });
+    const fighter = character({
+      level: 1, attack: 1000, targetMob: target,
+      combatState: { enemyHp: 1, playerClock: 1, enemyClock: 0, skillClock: 0, respawn: 0 }
+    });
+    return simulate(fighter, 2, 2000);
+  };
+
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it('traktuje „Metin …” jako źródło metin (Zwój Błogosławieństwa od poziomu źródła 50)', () => {
+    const result = kill('Metin Twardości');
+    expect(result.kills).toBe(1);
+    expect(result.inventory.some(item => item.vnum === 25040)).toBe(true);
+  });
+
+  it('zwykły potwór poziomu 50 nie daje zwojów postaci poniżej 50 poziomu', () => {
+    const result = kill('Zwykły Ork');
+    expect(result.kills).toBe(1);
+    expect(result.inventory.some(item => item.vnum === 25040)).toBe(false);
+  });
+});
+
 describe('czas symulacji', () => {
   it('wylicza czas od ostatniego zapisu, obsługuje cofnięty zegar i limit offline', () => {
     expect(elapsedSimulationSeconds(1000, 6500)).toBe(5);
