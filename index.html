@@ -11,6 +11,24 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript><p style="color:#eee9df;font-family:system-ui,sans-serif;padding:24px">Metin2 Idle wymaga włączonej obsługi JavaScript.</p></noscript>
+    <script>
+      // Siatka bezpieczeństwa: gdy aplikacja nie wystartuje (np. stary Safari nie rozumie pakietu, błąd ładowania pliku),
+      // zamiast czarnego ekranu pokazujemy komunikat z opisem błędu. Zapis postaci nie jest dotykany.
+      (function () {
+        var errors = [];
+        function note(m) { try { errors.push(String(m).slice(0, 300)); } catch (e) {} }
+        window.addEventListener('error', function (e) { note((e && e.message) || 'Błąd ładowania zasobu'); });
+        window.addEventListener('unhandledrejection', function (e) { note('Odrzucona obietnica: ' + (e && e.reason)); });
+        setTimeout(function () {
+          var root = document.getElementById('root');
+          if (window.__m2idleBooted && root && root.childNodes.length) return;
+          if (!root) return;
+          root.innerHTML = '<div style="max-width:520px;margin:0 auto;padding:40px 18px;color:#eee9df;font-family:system-ui,sans-serif"><h1 style="font-size:22px">Aplikacja nie uruchomiła się</h1><p style="color:#aaa7a4;line-height:1.6">Odśwież stronę. Jeśli problem wraca, zaktualizuj iOS/Safari lub otwórz adres strony gry (GitHub Pages), a nie repozytorium z kodem. Zapis postaci nie został usunięty.</p><pre style="white-space:pre-wrap;background:#111218;padding:12px;border-radius:8px;font-size:12px"></pre></div>';
+          root.getElementsByTagName('pre')[0].textContent = (errors.join('\n') || 'Brak szczegółów błędu') + '\n' + navigator.userAgent;
+        }, 6000);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
