@@ -273,8 +273,14 @@ Ręczny pełny run Wieży na rzeczywistych danych w przeglądarce i na iOS. Po p
 - Kostiumy z limitem `REAL_TIME` (444 w `item_proto`) i `REAL_TIME_FIRST_USE` (160) można już zakładać. Czas trwania (1 dzień, 7 dni, 30 dni) pochodzi z `item_proto`; sposób liczenia to autorski balans Idle.
 - Zasady: licznik liczy czas rzeczywisty (także offline i przy zdjętym kostiumie), ustawia się raz przy pierwszym założeniu, jeśli przedmiot nie ma jeszcze `expiresAt`, i jest zachowywany przy zdejmowaniu oraz zamianie. Wygasły kostium znika z plecaka i ze slotu (wpis w dzienniku), nie daje bonusów i nie da się go założyć.
 - Zmiany: `EquippedItem.expiresAt` (walidowane w `normalizeCharacter`, stare zapisy bez pola działają), `src/game/timedCostumes.ts`, `equipmentBonuses(c, at)`, czyszczenie w `simulate`, UI plecaka pokazuje pozostały czas. Testy: `src/game/timedCostumes.test.ts`.
-- Nakładki na broń są już zaimplementowane na poziomie ikony i zapisu; pełna ilustracyjna warstwa wyglądu wymaga assetów graficznych i pozostaje w backlogu (bez fikcyjnych APPLY).
+- Nakładki na broń są już zaimplementowane na poziomie ikony i zapisu; grafika została dodana 17.12.2026 (bez fikcyjnych APPLY).
 
 ## Interfejs mobilny — 17.12.2026
 
 - Test układu w Chromium (esbuild, 375 px i 320 px, wszystkie 10 zakładek po utworzeniu postaci): zakładka Questy poszerzała stronę do 414 px przez długie nierozdzielne teksty z Wiki w wierszach `.wiki-row`. Poprawiono w `src/style.css` (`minmax(0,1fr)`, `min-width:0`, zawijanie tekstu). Po poprawce żadna zakładka nie przekracza szerokości ekranu. Test nie zastępuje sprawdzenia w Safari na iPhonie.
+
+## Grafika nakładek na broń — 17.12.2026
+
+- Dodano autorską grafikę wektorową (SVG generowany z palety i motywu) dla wszystkich 14 nakładek z `src/game/weaponSkins.ts`: `src/game/weaponSkinArt.ts` (dane) i `src/WeaponSkinArt.tsx` (komponent). Nie używa żadnych zasobów z Metin2 ani z innych gier; to ogólny miecz z poświatą i motywem (płomień, błyskawica, korona, łuska, zaćmienie, topór, szron, sieć, jad, żar, liście).
+- Grafika pojawia się w slocie „Nakładka na broń” i na liście nakładek. Nakładki nadal zmieniają wyłącznie wygląd (bez APPLY). Testy: `src/game/weaponSkinArt.test.ts`.
+- Własne rysunki per broń (np. osobny model dla każdego typu broni) pozostają opcją na przyszłość.
