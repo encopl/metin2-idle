@@ -10,7 +10,7 @@ Projekt jest rozwijanym prototypem PWA przeznaczonym do instalacji na iOS przez 
 
 Dane źródłowe TMP4 2023 są oddzielone od danych importowanych z polskiej Wiki. Nie należy traktować ich jako oficjalnej, aktualnej bazy Gameforge PL. Brakujące dane pozostają jawnie nieuzupełnione.
 
-Znane ograniczenie: Wieży Demonów nie da się obecnie ukończyć (finałowy boss regeneruje PŻ szybciej, niż zadaje się obrażenia). Szczegóły w `docs/project-status.md`.
+Wieżę Demonów da się ukończyć (regeneracja wrogów jest wyłączona tylko w Wieży; po ukończeniu obowiązuje 30-minutowy cooldown). Znane ograniczenie: Ninja-łucznik ma trudności z Umarłym Rozpruwaczem na poziomach 60–99 z powodu 50% odporności na łuki z danych źródłowych `mob_proto`. Szczegóły w `docs/project-status.md`.
 
 ## Technologie
 - React + TypeScript + Vite

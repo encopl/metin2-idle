@@ -244,3 +244,10 @@ Ręczny pełny run Wieży na rzeczywistych danych w przeglądarce i na iOS. Po p
 - Dodano test regresji: postać z +100% szybkości ataku z Biologa wykonuje cios w bossie po 1 sekundzie, podczas gdy postać bez bonusu jeszcze nie atakuje.
 - CI dla HEAD 160248b (run https://github.com/encopl/metin2-idle/actions/runs/49462336420) zakończony sukcesem: 59/59 testów Node, 623/623 Vitest (32 pliki), TypeScript, build Vite, npm audit — 0 podatności.
 - To korekta spójności autorskiego symulatora Idle; nie zmienia statystyk bossów ani danych mob_proto.
+
+## Audyt na realnych danych — 17.12.2026 (HEAD `a99df1b`)
+
+- Symulacja pełnego runu Wieży (34 wrogów, dane z `public/data/*.json`, ekwipunek max-gear dobrany heurystycznie, bez rafinacji): na poziomie 120 ukończyły ją wszystkie 8 specjalizacji; na poziomach 60/75/99 ukończyły wszystkie poza Ninja-łucznikiem (zatrzymuje się na piętrze 8 przy Umarłym Rozpruwaczu, VNUM 1093). Ninja-miecznik na poziomie 60 w tej heurystycznej konfiguracji także się zatrzymuje (atak ok. 313).
+- Przyczyna u łucznika: `mob_proto` 1093 ma odporność na łuk 50% (źródło), więc łucznik nie zabija bossa w limicie 1800 s. To nie jest błąd kodu ani brak strzał. Dane źródłowe nie zostały zmienione; ewentualna korekta musiałaby być jawną regułą balansu Idle, więc na razie pozostaje to uwagą projektową.
+- Wyniki pochodzą z symulacji autorskiej (heurystyczny ekwipunek), nie potwierdzają balansu w grze. Wymagany nadal ręczny test pełnego runu na realnym zapisie oraz testy iOS Safari przed scaleniem PR #3.
+- Ekonomia EXP: potrzebny EXP to `80 + 45·poziom`, a EXP moba pochodzi ze źródła bez kary za różnicę poziomów. Mediana EXP moba przekracza próg poziomu już od ok. poziomu 50 (np. 2000 EXP przy 4330 potrzebnych), więc tempo awansu zależy głównie od tego, jak silny cel postać zdoła pokonać. Nie zmieniano wartości; ewentualny balans wymaga osobnej, udokumentowanej decyzji.
