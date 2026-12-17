@@ -131,3 +131,4 @@
 .boss-row{min-width:0;max-width:100%}.boss-row>div{min-width:0}.wiki-row strong,.wiki-row small,.wiki-row p,.wiki-row a{overflow-wrap:anywhere;word-break:break-word;max-width:100%}
 .boss-list{grid-template-columns:minmax(0,1fr)}.boss-list>*{min-width:0}.panel{min-width:0;max-width:100%}
 .wiki-row>div{grid-template-columns:minmax(0,1fr)}.wiki-row>div>*{min-width:0;white-space:normal}.wiki-row>div>p,.wiki-row>div>small{white-space:pre-line}
+.weapon-skin-art{display:block;border-radius:12px;flex:none}.skin-row{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:12px;align-items:center}.skin-row .weapon-skin-art{grid-row:span 3}.skin-row>small,.skin-row>strong{grid-column:2}
