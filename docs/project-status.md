@@ -262,3 +262,8 @@ Ręczny pełny run Wieży na rzeczywistych danych w przeglądarce i na iOS. Po p
 
 - `bosses.json` zawiera cały katalog potworów i NPC (626 rekordów), więc brak wpisu w `drop_tables.json` nie jest błędem dla NPC, Metinów, bram czy dekoracji.
 - Bossy z osiągnięciami bez tabeli dropów w danych źródłowych: Lodowa Wiedźma (1191), Szel (6151), Nemere (6191), a także warianty elitarne/odrodzone. Walka i nagrody z osiągnięć (autorski balans Idle) działają, ale łupów nie wymyślamy; uzupełnienie wymaga zweryfikowanych danych `drop_tables`.
+
+## Zgodność zapisów i PWA — 17.12.2026
+
+- Zapis: migracje Dexie do wersji 25 oraz `normalizeCharacter` (z testami w `src/database/save.test.ts`) obejmują stany Wieży Demonów (w tym zapisy bez `lastCompletedAt`) i odrzucają niespójne dane. Nowych pól zapisu w tym etapie nie dodano.
+- PWA/iOS: dodano metatagi `apple-mobile-web-app-*` i `mobile-web-app-capable` w `index.html` (instalacja na ekranie głównym iPhone'a). Service Worker v5 i `ErrorBoundary` opisano wyżej. Testy w prawdziwym Safari/iOS nadal wymagają ręcznej weryfikacji.
