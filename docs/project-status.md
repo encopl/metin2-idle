@@ -111,7 +111,7 @@ Repozytorium: https://github.com/encopl/metin2-idle
 5. **Kosmetyki i wyposażenie endgame**
    - Ukończono: osobne sloty kostiumu ciała i fryzury z mapowaniem `COSTUME_BODY` / `COSTUME_HAIR`, bez zmieniania istniejących dziewięciu slotów.
    - Ukończono: zachowanie nowych slotów w imporcie/eksporcie i test kompatybilności starych zapisów.
-   - Ukończono: obsługa źródłowych APPLY w statystykach i bonusach bossowych; czasowe kostiumy pozostają zablokowane do wdrożenia wygasania.
+   - Ukończono: obsługa źródłowych APPLY w statystykach i bonusach bossowych; czasowe kostiumy zostały odblokowane 17.12.2026 (patrz sekcja „Kostiumy czasowe”).
    - Ukończono: autorski katalog czternastu nakładek na broń — cztery poziomowe, trzy za zwycięstwa nad Beranem i siedem za 10 zwycięstw nad innymi bossami; wybór, walidacja odblokowań, zapis i wskaźnik ikoną działają. Lista bossów pokazuje osobisty licznik pokonań i postęp osiągnięć.
    - Ukończono: licznik zwycięstw nad bossami per VNUM, walidacja importu i progres osiągnięć bossowych; porażki i przeciwnicy COWARD nie zwiększają licznika. Dla Berana lista bossów pokazuje też postęp do trzech kosmetycznych kamieni milowych (1/10/25 zwycięstw).
     - Ukończono: wybrany identyfikator nakładki jest zapisywany i odzwierciedlany ikoną w slocie broni oraz listą kosmetyków. Pełna warstwa ilustracji/renderowania wyglądu broni pozostaje backlogiem; nie przedstawiać ikony jako modelu 3D.
@@ -267,3 +267,10 @@ Ręczny pełny run Wieży na rzeczywistych danych w przeglądarce i na iOS. Po p
 
 - Zapis: migracje Dexie do wersji 25 oraz `normalizeCharacter` (z testami w `src/database/save.test.ts`) obejmują stany Wieży Demonów (w tym zapisy bez `lastCompletedAt`) i odrzucają niespójne dane. Nowych pól zapisu w tym etapie nie dodano.
 - PWA/iOS: dodano metatagi `apple-mobile-web-app-*` i `mobile-web-app-capable` w `index.html` (instalacja na ekranie głównym iPhone'a). Service Worker v5 i `ErrorBoundary` opisano wyżej. Testy w prawdziwym Safari/iOS nadal wymagają ręcznej weryfikacji.
+
+## Kostiumy czasowe — 17.12.2026
+
+- Kostiumy z limitem `REAL_TIME` (444 w `item_proto`) i `REAL_TIME_FIRST_USE` (160) można już zakładać. Czas trwania (1 dzień, 7 dni, 30 dni) pochodzi z `item_proto`; sposób liczenia to autorski balans Idle.
+- Zasady: licznik liczy czas rzeczywisty (także offline i przy zdjętym kostiumie), ustawia się raz przy pierwszym założeniu, jeśli przedmiot nie ma jeszcze `expiresAt`, i jest zachowywany przy zdejmowaniu oraz zamianie. Wygasły kostium znika z plecaka i ze slotu (wpis w dzienniku), nie daje bonusów i nie da się go założyć.
+- Zmiany: `EquippedItem.expiresAt` (walidowane w `normalizeCharacter`, stare zapisy bez pola działają), `src/game/timedCostumes.ts`, `equipmentBonuses(c, at)`, czyszczenie w `simulate`, UI plecaka pokazuje pozostały czas. Testy: `src/game/timedCostumes.test.ts`.
+- Nakładki na broń są już zaimplementowane na poziomie ikony i zapisu; pełna ilustracyjna warstwa wyglądu wymaga assetów graficznych i pozostaje w backlogu (bez fikcyjnych APPLY).

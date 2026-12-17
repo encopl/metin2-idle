@@ -69,7 +69,7 @@ export function equipmentSlotForItem(item: { type?: string; subtype?: string; we
   return wearFlags.map(flag => slotByWear[flag]).find((slot): slot is EquipmentSlot => Boolean(slot)) ?? null;
 }
 
-export function hasUnsupportedTimedEquipmentDuration(item: { type?: string; limits?: { type: string; value: number | string | null }[] }): boolean {
+export function hasTimedEquipmentDuration(item: { type?: string; limits?: { type: string; value: number | string | null }[] }): boolean {
   return item.type === 'ITEM_COSTUME' && (item.limits ?? []).some(limit =>
     limit.type === 'REAL_TIME' || limit.type === 'REAL_TIME_FIRST_USE'
   );
@@ -80,7 +80,7 @@ export function canEquipItemData(
   classId: CharacterSave['classId'],
   level: number
 ): boolean {
-  if (!equipmentSlotForItem(item) || hasUnsupportedTimedEquipmentDuration(item)) return false;
+  if (!equipmentSlotForItem(item)) return false;
   if (!canClassUseItem(item.antiFlag, classId)) return false;
   const requiredLevel = (item.limits ?? [])
     .filter(limit => limit.type === 'LEVEL' && typeof limit.value === 'number')

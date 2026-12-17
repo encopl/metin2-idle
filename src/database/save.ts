@@ -71,6 +71,7 @@ function readEquipment(value: unknown): CharacterSave['equipment'] {
     if (raw === undefined || raw === null) continue;
     if (!isRecord(raw) || !Number.isSafeInteger(raw.vnum) || (raw.vnum as number) <= 0 ||
       !requiredText(raw.name) || raw.slot !== slot || !Array.isArray(raw.applies) || !Array.isArray(raw.values) ||
+      (raw.expiresAt !== undefined && (typeof raw.expiresAt !== 'number' || !Number.isSafeInteger(raw.expiresAt) || raw.expiresAt <= 0)) ||
       (raw.refineLevel !== undefined && (typeof raw.refineLevel !== 'number' || !Number.isInteger(raw.refineLevel) || raw.refineLevel < 0 || raw.refineLevel > 9))) {
       throw new Error('Plik zawiera nieprawidłowy założony przedmiot.');
     }
@@ -82,7 +83,7 @@ function readEquipment(value: unknown): CharacterSave['equipment'] {
       return { type: apply.type, value: apply.value };
     });
     if (!raw.values.every(v => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= Number.MAX_SAFE_INTEGER)) throw new Error('Plik zawiera nieprawidłowe wartości przedmiotu.');
-    const item: EquippedItem = { vnum: raw.vnum as number, name: raw.name, slot, ...(requiredText(raw.weaponType) ? { weaponType: raw.weaponType } : {}), refineLevel: typeof raw.refineLevel === 'number' ? raw.refineLevel : 0, applies, values: raw.values as number[] };
+    const item: EquippedItem = { ...(typeof raw.expiresAt === 'number' ? { expiresAt: raw.expiresAt } : {}), vnum: raw.vnum as number, name: raw.name, slot, ...(requiredText(raw.weaponType) ? { weaponType: raw.weaponType } : {}), refineLevel: typeof raw.refineLevel === 'number' ? raw.refineLevel : 0, applies, values: raw.values as number[] };
     result[slot] = item;
   }
   return result;
