@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node --test scripts/import-refine-proto.node-test.mjs scripts/validate-refine-proto.node-test.mjs scripts/validate-drop-tables.node-test.mjs scripts/validate-mob-boss-data.node-test.mjs scripts/validate-alchemy-proto.node-test.mjs scripts/validate-biologist-proto.node-test.mjs scripts/validate-achievement-weapons.node-test.mjs scripts/validate-achievement-rewards.node-test.mjs scripts/validate-special-drops.node-test.mjs scripts/validate-costume-proto.node-test.mjs scripts/validate-demon-tower-chest.node-test.mjs && tsc -b && vitest run && vite build",
+    "build": "node --test scripts/import-refine-proto.node-test.mjs scripts/validate-refine-proto.node-test.mjs scripts/validate-drop-tables.node-test.mjs scripts/validate-mob-boss-data.node-test.mjs scripts/validate-alchemy-proto.node-test.mjs scripts/validate-biologist-proto.node-test.mjs scripts/validate-achievement-weapons.node-test.mjs scripts/validate-achievement-rewards.node-test.mjs scripts/validate-special-drops.node-test.mjs scripts/validate-costume-proto.node-test.mjs scripts/validate-demon-tower-chest.node-test.mjs scripts/service-worker.node-test.mjs && tsc -b && vitest run && vite build",
     "preview": "vite preview",
     "test": "vitest run"
   },
