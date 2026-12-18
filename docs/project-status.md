@@ -298,3 +298,7 @@ Pełny raport: `docs/combat-specialization-audit-2026-12.md`. Narzędzie symulac
 
 Raport: `docs/yang-economy-audit-2026-12.md`, narzędzie: `scripts/yang-audit.ts`. Dochód z polowania postaci referencyjnej: ok. 20 tys. Yang/h (poz. 10), 70–260 tys./h (poz. 30–75). Jedyne odpływy to Smocza Alchemia i Kowal Wieży; ulepszanie +0–+9 jest wyłączone (brak `refine_proto`), sklepu nie ma. Błędów technicznych nie znaleziono. Decyzje Y1–Y4 (mikstury PE jako odpływ, sprzedaż łupów, ulepszanie, Yang przy przewadze 20 poziomów) czekają na właściciela.
 
+## Wdrożone decyzje właściciela — 18.12.2026
+
+D3 (śmierć kończy walkę w Wieży), D4 (minimalne obrażenia na bossa po odjęciu regeneracji), D5 (powolna regeneracja PŻ: 1% co 10 s), Y1 (Niebieskie Mikstury i automatyczne użycie), Y2 (sklep NPC, sprzedaż zawsze tańsza niż kupno, podsumowanie łupów z wyborem sprzedaży), Y3 (ulepszanie +0–+9 według tabeli Idle), Y4 (brak Yang przy przewadze poziomów). D1 i D2 bez zmian. Szczegóły: sekcja 8 w `docs/combat-specialization-audit-2026-12.md` i sekcja 6 w `docs/yang-economy-audit-2026-12.md`. Testy: `src/game/ownerDecisions.test.ts`.
+

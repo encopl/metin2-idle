@@ -1,3 +1,4 @@
+import { findRefineRecipe, type RefineRecipe } from './refineRecipes';
 /**
  * Jawny balans ulepszania Idle. To nie jest tabela refine_proto z serwera Metin2:
  * bez pełnych receptur źródłowych nie pobieramy fikcyjnych materiałów.
@@ -55,4 +56,21 @@ export function hasRefinePath<T extends RefinableProtoLink>(item: T | null | und
     item.refine !== item.id &&
     Number.isSafeInteger(item.refineSet) && (item.refineSet as number) > 0
   );
+}
+
+/**
+ * Decyzja właściciela 18.12.2026: dopóki nie ma zweryfikowanego refine_proto, ulepszanie +0–+9 działa
+ * według jawnej tabeli Idle (REFINE_STEPS): tylko Yang, bez materiałów, a nieudana zwykła próba
+ * nie niszczy przedmiotu. Zaimportowana receptura źródłowa ma zawsze pierwszeństwo.
+ * Zwoje ulepszania korzystają z szansy z tej tabeli i zachowują własne zasady porażki.
+ */
+export type ResolvedRefineRecipe = RefineRecipe & { idleFallback?: true };
+
+export function resolveRefineRecipe(recipes: RefineRecipe[], refineSet: number | null | undefined, level: number): ResolvedRefineRecipe | null {
+  const imported = findRefineRecipe(recipes, refineSet);
+  if (imported) return imported;
+  if (!Number.isSafeInteger(refineSet) || (refineSet as number) <= 0) return null;
+  const step = refineStep(level);
+  if (!step) return null;
+  return { refineSet: refineSet as number, successChance: step.successChance, yangCost: step.yangCost, materials: [], failurePolicy: 'destroy', idleFallback: true };
 }

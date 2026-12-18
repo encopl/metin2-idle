@@ -388,13 +388,17 @@ export function demonTowerFightBlocker(character: CharacterSave): string | null 
   return null;
 }
 
+export type DemonTowerVictory = NonNullable<ReturnType<typeof completeDemonTowerStage>> & { defeated?: false };
+export type DemonTowerDefeat = { defeated: true; character: CharacterSave; target: DemonTowerMob };
+export type DemonTowerFightResult = DemonTowerVictory | DemonTowerDefeat | null;
+
 export function simulateDemonTowerFight(
   character: CharacterSave,
   mobs: readonly DemonTowerMob[],
   now = Date.now(),
   random = Math.random,
   maxFightSeconds = 1800
-): ReturnType<typeof completeDemonTowerStage> {
+): DemonTowerFightResult {
   const state = character.demonTower ?? emptyDemonTowerSave();
   const stage = currentDemonTowerStage(state);
   const progress = Number.isSafeInteger(state.stageProgress) && state.stageProgress >= 0 ? state.stageProgress : 0;
@@ -444,9 +448,25 @@ export function simulateDemonTowerFight(
   for (let second = 1; second <= maxFightSeconds; second++) {
     // Every tick uses the real wall clock. Advancing into the future would expire
     // timed items early and freeze idle training until the clock caught up.
-    // keepEnemyHpOnPlayerDeath: zatwierdzony balans Wieży (przeciwnik nie odnawia się po śmierci gracza).
-    // Zmiana wymaga decyzji właściciela — patrz docs/combat-specialization-audit-2026-12.md.
-    fighter = simulate(fighter, 1, now, { disableEnemyRegeneration: true, overlevelGap: DEMON_TOWER_OVERLEVEL_GAP, keepEnemyHpOnPlayerDeath: true });
+    // Regeneracja PŻ gracza i przeciwnika jest w Wieży wyłączona (zatwierdzony balans Wieży).
+    fighter = simulate(fighter, 1, now, { disableEnemyRegeneration: true, overlevelGap: DEMON_TOWER_OVERLEVEL_GAP, disablePlayerRegeneration: true });
+    // Decyzja właściciela 18.12.2026: śmierć postaci kończy walkę w Wieży porażką. Postęp piętra się nie zmienia,
+    // postać odradza się jak po zwykłej śmierci, a zużyte PE i mikstury przepadają.
+    if (fighter.hp <= 0 || (fighter.combatState.respawn ?? 0) > 0) {
+      return {
+        defeated: true,
+        target: proto,
+        character: {
+          ...fighter,
+          hp: 0,
+          autoCombat: character.autoCombat,
+          targetMob: character.targetMob ?? null,
+          lastSimulatedAt: character.lastSimulatedAt,
+          demonTower: character.demonTower,
+          combatState: { ...character.combatState, respawn: IDLE_BALANCE.respawnSeconds, playerPoisonTicksRemaining: 0, playerStunSeconds: 0 }
+        }
+      };
+    }
     if (fighter.kills > startingKills) {
       const reaperChestDropped = countReaperChests(fighter.inventory) > startingReaperChests;
       const result = completeDemonTowerStage(fighter, mobs, now, random, true, reaperChestDropped);

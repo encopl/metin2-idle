@@ -1,5 +1,6 @@
 import type { BossFightSave, BossRecord, CharacterSave, MobCombatTarget, MobDropEntry, MobDropGroup } from '../database/db';
-import { addSafeIntegerCount, addYangReward, applyDragonSoulKillRecovery, applyDragonSoulSteal, applyMobWeaponResistance, characterBonuses, combatChanceAfterResistance, equipmentApplyResistance, grantExp, IDLE_BALANCE, isMobNameUsable, metin2CombatChance, mobWeaponResistance, nextSimulationWatermark, POISON_LEVEL_ADJUST, rollDropGroups, selectCombatSkill } from './idle';
+import { addSafeIntegerCount, addYangReward, applyDragonSoulKillRecovery, applyDragonSoulSteal, applyMobWeaponResistance, characterBonuses, combatChanceAfterResistance, equipmentApplyResistance, grantExp, IDLE_BALANCE, isMobNameUsable, metin2CombatChance, mobWeaponResistance, nextSimulationWatermark, POISON_LEVEL_ADJUST, rollDropGroups, selectCombatSkillWithPotion } from './idle';
+import { recordLoot } from '../game/lootSession';
 import { activeDragonSoulBonuses, BOSS_COR_DRACONIS_NAME, BOSS_COR_DRACONIS_DROP_CHANCE } from '../game/alchemy';
 import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
@@ -188,6 +189,20 @@ export function bossTargetHits(boss: Pick<BossRecord, 'id'>): number {
   return Number.isSafeInteger(configured) && configured > 0 ? configured : BOSS_TARGET_HITS;
 }
 
+/**
+ * Regeneracja bossa przypadająca na jeden zwykły cios gracza (co `playerAttackEvery` s).
+ * Decyzja właściciela 18.12.2026: minimalne obrażenia solo pokrywają też regenerację,
+ * aby gwarancja „ok. 180 ciosów” obowiązywała również wobec bossów, którzy szybko się leczą.
+ */
+export function bossRegenPerHit(boss: Pick<BossRecord, 'hp' | 'regenCycle' | 'regenPercent'>): number {
+  const hp = Number.isSafeInteger(boss.hp) ? Math.max(0, boss.hp!) : 0;
+  const cycle = Number.isSafeInteger(boss.regenCycle) ? boss.regenCycle! : 0;
+  const percent = Number.isSafeInteger(boss.regenPercent) ? Math.max(0, boss.regenPercent!) : 0;
+  if (hp <= 0 || cycle <= 0) return 0;
+  const perCycle = Math.max(1, Math.floor(hp * percent / 100));
+  return Math.ceil(perCycle / Math.max(1, cycle) * IDLE_BALANCE.playerAttackEvery);
+}
+
 export function soloBossDamage(playerAttack: number, bossDefense: number, bossHp: number, skillBonus = 0, targetHits = BOSS_TARGET_HITS): number {
   const attackDamage = Math.max(1, playerAttack - Math.max(0, bossDefense)) + Math.max(0, skillBonus);
   const safeTargetHits = Number.isSafeInteger(targetHits) && targetHits > 0 ? targetHits : BOSS_TARGET_HITS;
@@ -294,6 +309,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
     n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Pokonano bossa ${boss.name}: +${boss.exp} EXP, +${boss.yang} Yang. Respawn za 30 minut.`, kind: 'reward' as const }].slice(-30);
     if (loot.dropped.length) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🎁 Zdobyto: ${loot.dropped.map(item => `${item.name} ×${item.quantity}`).join(', ')}.`, kind: 'loot' as const }].slice(-30);
     if (scrollLoot.dropped.length) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `📜 Zdobyto: ${scrollLoot.dropped[0].name} ×1.`, kind: 'loot' as const }].slice(-30);
+    n.lootSession = recordLoot(n.lootSession, [...loot.dropped, ...scrollLoot.dropped], at);
 
     // Boss victories must advance the same kill-based progression as ordinary combat.
     const campaignResult = recordCampaignKill(n.campaign, n.level);
@@ -395,7 +411,9 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
     const gear = characterBonuses(n, at);
     if (fight.playerClock >= IDLE_BALANCE.playerAttackEvery && (fight.playerStunSeconds ?? 0) <= 0) {
       fight.playerClock = Math.max(0, fight.playerClock - IDLE_BALANCE.playerAttackEvery);
-      const skill = selectCombatSkill(n, activeSkills, fight.skillClocks!, n.maxHp + gear.maxHp);
+      const selection = selectCombatSkillWithPotion(n, activeSkills, fight.skillClocks!, n.maxHp + gear.maxHp, n.maxMp + gear.maxMp, at);
+      n = selection.character;
+      const skill = selection.skill;
       const skillProgress = skill ? skillProgressFor(n, skill) : null;
       if (skill && skillProgress) {
         fight.skillClocks![skill.id] = 0;
@@ -442,6 +460,10 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
       const critical = Math.random() < criticalChance;
       if (critical) { damage = Math.floor(damage * 2); n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `💥 CIOS KRYTYCZNY: ${damage} obrażeń bossowi.`, kind: 'critical' as const }].slice(-30); }
       else n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `⚔️ Zadajesz bossowi ${damage} obrażeń.`, kind: 'damage' as const }].slice(-30);
+      // D4: minimalne obrażenia solo liczone po odjęciu regeneracji — cios nigdy nie jest słabszy niż
+      // PŻ/180 + regeneracja przypadająca na cios. Silniejsze ciosy nie dostają premii, a bossy bez regeneracji bez zmian.
+      const regenPerHit = bossRegenPerHit(boss);
+      if (regenPerHit > 0) damage = Math.max(damage, Math.ceil(boss.hp! / bossTargetHits(boss)) + regenPerHit);
       n = applyDragonSoulSteal(n, Math.min(damage, Math.max(0, fight.bossHp)), at);
       fight.bossHp -= damage;
     }

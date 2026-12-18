@@ -156,7 +156,7 @@ Wersję można uznać za pełne, spójne doświadczenie single-player Idle RPG, 
 ### Audyt walki 8 specjalizacji — 18.12.2026
 - [x] Audyt umiejętności, kosztów PE, cooldownów, efektów statusu, śmierci gracza, bossów i spójności online/offline dla wszystkich 8 specjalizacji (`docs/combat-specialization-audit-2026-12.md`).
 - [x] Naprawiono 12 błędów technicznych i logicznych z testami regresyjnymi; przycisk wycofania się z walki z bossem.
-- [ ] Decyzje właściciela D1–D5 (regeneracja PE i PŻ, limit walki z bossem, śmierć w Wieży, regeneracja bossów).
+- [x] Decyzje właściciela D1–D5 i Y1–Y4 wdrożone 18.12.2026 (D1, D2 bez zmian).
 - [x] Audyt ekonomii Yang i odpływów waluty (`docs/yang-economy-audit-2026-12.md`); decyzje Y1–Y4 czekają na właściciela.
 - [ ] Następny etap: audyt systemów długoterminowych (Biolog, Smocza Alchemia, Chowańce, Wyprawy).
 

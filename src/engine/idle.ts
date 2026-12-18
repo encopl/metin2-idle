@@ -15,12 +15,14 @@ import { rollDemonMemorialDrop } from '../game/specialMaterialDrops';
 import { addInventoryUnitSafely } from '../game/inventory';
 import { expNeededForLevel } from '../game/expCurve';
 import { isMobNameUsable } from '../game/mobNames';
+import { drinkMpPotion } from '../game/potions';
+import { recordLoot } from '../game/lootSession';
 export { isMobNameUsable };
 import { rollCompanion, PET_CHEST_TOTAL_DROP_CHANCE } from '../game/companions';
 import { activeDragonSoulBonuses, autoConvertDragonSoulFragments, DRAGON_SOUL_FRAGMENT_DROP_CHANCE, DRAGON_SOUL_FRAGMENT_VNUM, RAW_COR_DRACONIS_VNUM, type AlchemySave } from '../game/alchemy';
 
 // To są jawnie oznaczone parametry autorskiego balansu Idle, a nie statystyki z Wiki Metin2.
-export const IDLE_BALANCE = { offlineCapSeconds: 8 * 60 * 60, playerAttackEvery: 2, enemyAttackEvery: 3, respawnSeconds: 5, skillEvery: 12, mpRegenEvery: 5, mpPerLevel: 5 } as const;
+export const IDLE_BALANCE = { offlineCapSeconds: 8 * 60 * 60, playerAttackEvery: 2, enemyAttackEvery: 3, respawnSeconds: 5, skillEvery: 12, mpRegenEvery: 5, mpPerLevel: 5, hpRegenEvery: 10, hpRegenPercent: 1 } as const;
 
 export function elapsedSimulationSeconds(lastSimulatedAt: number, now = Date.now()): number {
   if (!Number.isFinite(lastSimulatedAt) || !Number.isFinite(now)) return 0;
@@ -656,6 +658,30 @@ export function selectCombatSkill(c: CharacterSave, skills: readonly CombatSkill
   return skills.find(skill => skill.role === 'attack' && ready(skill) && c.mp - skill.manaCostWiki >= reserve) ?? null;
 }
 
+/**
+ * Ile PE brakuje do umiejętności, którą postać użyłaby, gdyby miała PE (0 = nic nie czeka).
+ * Używane przez automatyczne mikstury PE.
+ */
+export function mpShortfallForReadySkill(c: CharacterSave, skills: readonly CombatSkill[], clocks: Readonly<Record<string, number>>, effectiveMaxHp: number): number {
+  const unlocked = (skill: CombatSkill) => skill.role !== 'passive' && skill.cooldownSeconds !== null && skillProgressFor(c, skill).basicPoints > 0;
+  const ready = (skill: CombatSkill) => unlocked(skill) && (clocks[skill.id] ?? 0) >= skill.cooldownSeconds!;
+  const heal = skills.find(skill => skill.role === 'heal' && unlocked(skill)) ?? null;
+  if (heal && c.hp < effectiveMaxHp * 0.8 && ready(heal)) return Math.max(0, heal.manaCostWiki - c.mp);
+  const reserve = heal ? heal.manaCostWiki : 0;
+  const attack = skills.find(skill => skill.role === 'attack' && ready(skill));
+  return attack ? Math.max(0, attack.manaCostWiki + reserve - c.mp) : 0;
+}
+
+/** Wybór umiejętności z automatycznym użyciem mikstury PE, gdy gotowej umiejętności brakuje PE. */
+export function selectCombatSkillWithPotion(c: CharacterSave, skills: readonly CombatSkill[], clocks: Readonly<Record<string, number>>, effectiveMaxHp: number, effectiveMaxMp: number, at: number): { character: CharacterSave; skill: CombatSkill | null } {
+  const skill = selectCombatSkill(c, skills, clocks, effectiveMaxHp);
+  if (skill) return { character: c, skill };
+  const drunk = drinkMpPotion(c, mpShortfallForReadySkill(c, skills, clocks, effectiveMaxHp), effectiveMaxMp);
+  if (!drunk) return { character: c, skill: null };
+  const character = { ...drunk.character, battleLog: addLog(drunk.character.battleLog, `🧪 ${drunk.potion.name}: +${drunk.restored} PE.`, 'heal', at) };
+  return { character, skill: selectCombatSkill(character, skills, clocks, effectiveMaxHp) };
+}
+
 /** Earliest finite expiry among equipped items (Infinity when nothing is timed). */
 function nextEquipmentExpiry(c: CharacterSave): number {
   return Object.values(c.equipment ?? {}).reduce((earliest, item) =>
@@ -675,12 +701,13 @@ function resolveMobDefeat(
   let c = { ...character };
   c.kills = addSafeIntegerCount(c.kills, 1);
   c = applyDragonSoulKillRecovery(c, at);
-  const yangReward = rollYangReward(enemy.yangMin, enemy.yangMax);
-  c.yang = addYangReward(c.yang, yangReward);
   const levelGap = c.targetMob?.level == null ? null : c.level - c.targetMob.level;
   const overleveled = levelGap !== null && levelGap >= overlevelGap;
+  // Decyzja właściciela 18.12.2026: przy przewadze poziomów nie ma też Yang (spójnie z EXP i dropem).
+  const yangReward = overleveled ? 0 : rollYangReward(enemy.yangMin, enemy.yangMax);
+  c.yang = addYangReward(c.yang, yangReward);
   if (overleveled) {
-    c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}. Różnica poziomów wynosi ${levelGap}; zgodnie z zasadą ${overlevelGap} poziomów nie przyznano EXP ani dropu.`, 'info', at);
+    c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}. Różnica poziomów wynosi ${levelGap}; zgodnie z zasadą ${overlevelGap} poziomów nie przyznano EXP, Yang ani dropu.`, 'info', at);
   } else {
     c = grantExp(c, enemy.exp, at);
     c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}: +${enemy.exp} EXP, +${yangReward} Yang.`, 'reward', at);
@@ -705,6 +732,7 @@ function resolveMobDefeat(
     if (scrollLoot.dropped.length) {
       c.battleLog = addLog(c.battleLog, `📜 Zdobyto: ${scrollLoot.dropped[0].name} ×1.`, 'loot', at);
     }
+    c.lootSession = recordLoot(c.lootSession, [...result.dropped, ...scrollLoot.dropped], at);
   }
   const campaignResult = recordCampaignKill(c.campaign, c.level);
   c.campaign = campaignResult.save;
@@ -766,7 +794,7 @@ export function simulate(
   character: CharacterSave,
   elapsedSeconds: number,
   now = Date.now(),
-  options: { disableEnemyRegeneration?: boolean; overlevelGap?: number; keepEnemyHpOnPlayerDeath?: boolean } = {}
+  options: { disableEnemyRegeneration?: boolean; overlevelGap?: number; disablePlayerRegeneration?: boolean } = {}
 ): CharacterSave {
   const seconds = Number.isFinite(elapsedSeconds)
     ? Math.max(0, Math.min(Math.floor(elapsedSeconds), IDLE_BALANCE.offlineCapSeconds))
@@ -815,7 +843,7 @@ export function simulate(
   // so dying cannot be used as a free full heal while the enemy keeps its lost HP.
   const defeatPlayer = (text: string, at: number) => {
     c.hp = 0; state.playerPoisonTicksRemaining = 0; state.playerStunSeconds = 0; state.respawn = IDLE_BALANCE.respawnSeconds;
-    if (!options.keepEnemyHpOnPlayerDeath) resetEnemyEncounter();
+    resetEnemyEncounter();
     c.battleLog = addLog(c.battleLog, text, 'death', at);
   };
   for (let s = 0; s < seconds; s++) {
@@ -835,6 +863,16 @@ export function simulate(
       if (state.mpRegenClock >= IDLE_BALANCE.mpRegenEvery) {
         state.mpRegenClock = 0;
         c.mp = Math.min(c.maxMp + characterBonuses(c, t).maxMp, c.mp + 1);
+      }
+      // Decyzja właściciela 18.12.2026: powolna regeneracja PŻ (1% maks. PŻ co 10 s) w zwykłym polowaniu,
+      // na wyprawie i przy wyłączonej walce. Nie działa w trakcie odrodzenia, w walce z bossem ani w Wieży Demonów.
+      if (!options.disablePlayerRegeneration && c.hp > 0 && (state.respawn ?? 0) <= 0) {
+        state.hpRegenClock = (state.hpRegenClock ?? 0) + 1;
+        if (state.hpRegenClock >= IDLE_BALANCE.hpRegenEvery) {
+          state.hpRegenClock = 0;
+          const maxHp = c.maxHp + characterBonuses(c, t).maxHp;
+          if (c.hp < maxHp) c.hp = Math.min(maxHp, c.hp + Math.max(1, Math.floor(maxHp * IDLE_BALANCE.hpRegenPercent / 100)));
+        }
       }
     }
     if (c.expedition && t >= c.expedition.endsAt) {
@@ -912,7 +950,9 @@ export function simulate(
     for (const candidate of activeSkills) if (candidate.role !== 'passive' && candidate.cooldownSeconds !== null && skillProgressFor(c, candidate).basicPoints > 0) state.skillClocks![candidate.id] = (state.skillClocks![candidate.id] ?? 0) + 1;
     if (!enemyDefeated && state.playerClock >= IDLE_BALANCE.playerAttackEvery && (state.playerStunSeconds ?? 0) <= 0) {
       state.playerClock = Math.max(0, state.playerClock - IDLE_BALANCE.playerAttackEvery);
-      const skill = selectCombatSkill(c, activeSkills, state.skillClocks!, c.maxHp + gear.maxHp);
+      const selection = selectCombatSkillWithPotion(c, activeSkills, state.skillClocks!, c.maxHp + gear.maxHp, c.maxMp + gear.maxMp, t);
+      c = selection.character;
+      const skill = selection.skill;
       const skillProgress = skill ? skillProgressFor(c, skill) : null;
       if (skill && skillProgress) {
         state.skillClocks![skill.id] = 0;
