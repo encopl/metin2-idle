@@ -294,3 +294,7 @@ Pełny raport: `docs/combat-specialization-audit-2026-12.md`. Narzędzie symulac
 - Testy: `src/engine/combat.audit.test.ts` (32 testy, każda z 8 specjalizacji: online = offline, cooldowny, koszty PE).
 - Decyzje dla właściciela (D1–D5): regeneracja PE (rekomendacja: 1 + poziom/10 co 5 s), limit czasu walki z bossem, śmierć gracza w Wieży, bossowie z regeneracją szybszą niż minimalne obrażenia solo, regeneracja PŻ poza walką.
 
+## Audyt ekonomii Yang — 18.12.2026
+
+Raport: `docs/yang-economy-audit-2026-12.md`, narzędzie: `scripts/yang-audit.ts`. Dochód z polowania postaci referencyjnej: ok. 20 tys. Yang/h (poz. 10), 70–260 tys./h (poz. 30–75). Jedyne odpływy to Smocza Alchemia i Kowal Wieży; ulepszanie +0–+9 jest wyłączone (brak `refine_proto`), sklepu nie ma. Błędów technicznych nie znaleziono. Decyzje Y1–Y4 (mikstury PE jako odpływ, sprzedaż łupów, ulepszanie, Yang przy przewadze 20 poziomów) czekają na właściciela.
+
