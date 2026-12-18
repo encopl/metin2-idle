@@ -82,19 +82,28 @@ export function ItemIcon({ name, proto, quantity, refineLevel = 0, details = [],
     };
     window.addEventListener(OPEN_EVENT, onOther);
     document.addEventListener('pointerdown', onDown);
-    const onScroll = () => setOpen(false);
-    window.addEventListener('scroll', onScroll, { passive: true, capture: true });
-    return () => { window.removeEventListener(OPEN_EVENT, onOther); document.removeEventListener('pointerdown', onDown); window.removeEventListener('scroll', onScroll, { capture: true }); };
+    return () => { window.removeEventListener(OPEN_EVENT, onOther); document.removeEventListener('pointerdown', onDown); };
   }, [id]);
 
-  useLayoutEffect(() => {
-    if (!visible || !tileRef.current) return;
+  // Przewijanie (także to wywołane samym dotknięciem na iOS) przesuwa okienko zamiast je zamykać;
+  // zamyka je dopiero, gdy ikona zniknie z ekranu.
+  const place = () => {
+    if (!tileRef.current) return;
     const rect = tileRef.current.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top > window.innerHeight) { setOpen(false); setHover(false); return; }
     const width = Math.min(280, window.innerWidth - 16);
     const left = Math.max(8, Math.min(window.innerWidth - width - 8, rect.left + rect.width / 2 - width / 2));
     const popHeight = popRef.current?.offsetHeight ?? 140;
     const above = rect.bottom + popHeight + 8 > window.innerHeight && rect.top - popHeight - 8 > 0;
     setPos({ left, top: above ? rect.top - popHeight - 6 : rect.bottom + 6, above });
+  };
+  useLayoutEffect(() => {
+    if (!visible) return;
+    place();
+    const onMove = () => place();
+    window.addEventListener('scroll', onMove, { passive: true, capture: true });
+    window.addEventListener('resize', onMove);
+    return () => { window.removeEventListener('scroll', onMove, { capture: true }); window.removeEventListener('resize', onMove); };
   }, [visible]);
 
   const facts = itemTooltipFacts(proto);
