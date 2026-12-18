@@ -211,6 +211,18 @@ export function soloBossDamage(playerAttack: number, bossDefense: number, bossHp
   return Math.max(soloProgressFloor, Math.floor(attackDamage));
 }
 
+/**
+ * Decyzja właściciela (19.12.2026): w walce z bossem leczenie działa ze skutecznością BOSS_HEAL_RATIO, żeby Szaman Healer
+ * nie był niezniszczalny. Skalibrowane `scripts/boss-gear-audit.ts` tak, by Healer z +7 wygrywał podobnie jak inne
+ * specjalizacje (na styk), a z +0 — wyraźnie rzadziej. Leczenie w polowaniu bez zmian.
+ */
+export const BOSS_HEAL_RATIO = 0.05;
+
+export function bossFightHeal(magicAttack: number, basicPoints: number): number {
+  const full = Math.max(20, Math.max(0, magicAttack) * 3 + Math.max(0, basicPoints) * 5);
+  return Math.max(1, Math.floor(full * BOSS_HEAL_RATIO));
+}
+
 /** B1: minimalny cios bossa jako ułamek jego mocy ataku — wysoka obrona zmniejsza, ale nie zeruje obrażeń. */
 export const BOSS_MIN_HIT_RATIO = 0.15;
 
@@ -462,7 +474,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
       const magicAttack = n.magicAttack + gear.magicAttack;
       if (skill?.role === 'heal') {
         const beforeHeal = n.hp;
-        n.hp = Math.min(n.maxHp + gear.maxHp, n.hp + Math.max(20, magicAttack * 3 + (skillProgress?.basicPoints ?? 0) * 5));
+        n.hp = Math.min(n.maxHp + gear.maxHp, n.hp + bossFightHeal(magicAttack, skillProgress?.basicPoints ?? 0));
         const healed = n.hp - beforeHeal;
         if (healed > 0) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `✚ Leczenie: odzyskano ${healed} PŻ.`, kind: 'heal' as const }].slice(-30);
       }

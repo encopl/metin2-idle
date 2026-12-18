@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, EquippedItem } from '../database/db';
 import { normalizeCharacter } from '../database/save';
 import { autoDrinkHpPotion, expDoubleChance, rollMonsterExp } from '../engine/idle';
-import { bossPowerAttack, bossPoisonTick, enrichBossesWithProto, isBossCombatDataValid, simulateBossFight, soloBossIncomingDamage, startBossFight } from '../engine/bosses';
+import { BOSS_HEAL_RATIO, bossFightHeal, bossPowerAttack, bossPoisonTick, enrichBossesWithProto, isBossCombatDataValid, simulateBossFight, soloBossIncomingDamage, startBossFight } from '../engine/bosses';
 import { BOSS_POWER, bossPowerMultiplier, DEFAULT_BOSS_POWER } from './bossPower';
 import { DEFAULT_HP_POTION_THRESHOLD, drinkHpPotion, HP_POTIONS, hpPotionThreshold, mpPotionCount } from './potions';
 import { shopBuyPrice, SHOP_ITEM_VNUMS, type ShopProto } from './shop';
@@ -127,5 +127,11 @@ describe('B1 — moc ataku bossów skalibrowana na wyposażenie +7', () => {
     expect(soloBossIncomingDamage(power, 10_000)).toBe(Math.ceil(power * 0.15));
     expect(soloBossIncomingDamage(power, 150, 150)).toBe(power);
     expect(bossPoisonTick(power, 50)).toBe(Math.floor(power / 5));
+  });
+
+  it('leczenie w walce z bossem działa z 5% skuteczności (Szaman Healer nie jest niezniszczalny)', () => {
+    expect(BOSS_HEAL_RATIO).toBe(0.05);
+    expect(bossFightHeal(1000, 17)).toBe(Math.floor((1000 * 3 + 17 * 5) * 0.05));
+    expect(bossFightHeal(0, 0)).toBe(1);
   });
 });
