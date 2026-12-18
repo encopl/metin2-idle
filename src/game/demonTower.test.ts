@@ -3,7 +3,7 @@ import type { CharacterSave } from '../database/db';
 import {
   attemptDemonTowerUpgrade, completeDemonTowerStage, currentDemonTowerStage,
   demonTowerUpgradeChance, demonTowerUpgradeYangCost, emptyDemonTowerSave,
-  startDemonTower, DEMON_TOWER_REAPER_CHEST_NAME, DEMON_TOWER_REAPER_CHEST_VNUM, DEMON_TOWER_REAPER_CHEST_REWARDS, openDemonTowerReaperChest, simulateDemonTowerFight,
+  startDemonTower, DEMON_TOWER_REAPER_CHEST_NAME, DEMON_TOWER_REAPER_CHEST_VNUM, DEMON_TOWER_REAPER_CHEST_REWARDS, openDemonTowerReaperChest, simulateDemonTowerFight, type DemonTowerVictory,
   DEMON_TOWER_OPENING_STONE_VNUM, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM, DEMON_TOWER_ZIN_SA_GUI_MAP_VNUM, demonTowerItemQuantity
 } from './demonTower';
 
@@ -239,7 +239,7 @@ describe('Wieża Demonów', () => {
         quantity: 1, chanceRaw: 100, extraRaw: [], stackable: true
       }] }]
     } : mob);
-    const reaper = simulateDemonTowerFight(c, reaperDropMobs, 4000, () => 0.1, 120)!;
+    const reaper = simulateDemonTowerFight(c, reaperDropMobs, 4000, () => 0.1, 120) as DemonTowerVictory;
     expect(reaper.completedRun).toBe(true);
     expect(demonTowerItemQuantity(reaper.character, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM)).toBe(0);
     expect(demonTowerItemQuantity(reaper.character, DEMON_TOWER_REAPER_CHEST_VNUM)).toBe(1);

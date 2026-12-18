@@ -59,3 +59,14 @@ Nie ma sklepu NPC, zakupu mikstur, napraw, opłat za księgi umiejętności ani 
 
 - Po decyzji D1/Y1 ponownie uruchomić `scripts/combat-audit.ts` i `scripts/yang-audit.ts`, a także przeliczyć krzywą EXP.
 - Każdy nowy system z kosztem Yang dodawać razem z testem odmowy przy braku salda i wpisem w tabeli odpływów powyżej.
+
+
+## 6. Decyzje właściciela z 18.12.2026 — wdrożenie
+
+- **Y1 — mikstury PE: wdrożone.** Sklep NPC w zakładce Ekwipunek sprzedaje Niebieskie Mikstury (M/Ś/D: +100/250/400 PE z `item_proto.values[1]`, ceny 120/360/700 Yang z `shopBuy`). Gdy gotowej umiejętności brakuje PE, postać sama wypija najmniejszą wystarczającą miksturę — w polowaniu, offline, w Wieży i z bossem. Przełącznik „Automatyczne mikstury PE” (domyślnie włączony; bez mikstur w plecaku nic się nie dzieje). Kod: `src/game/potions.ts`, `selectCombatSkillWithPotion`.
+- **Y2 — sprzedaż: wdrożona.** Cena sprzedaży = `shopSell`, ale nie więcej niż połowa `shopBuy`, więc kupno jest zawsze droższe (test sprawdza wszystkie 3 600+ przedmiotów z ceną kupna; np. Czerwona Mikstura (M) 30 → sprzedaż 15 zamiast 32). Nie są skupowane: przedmioty fabularne (`ITEM_QUEST`, `ITEM_UNIQUE`), czasowe, z bonusami alchemii i założone Smocze Kamienie. Kod: `src/game/shop.ts`.
+  - **Podsumowanie łupów sesji walki:** drop z polowania, Wieży i bossów trafia do `lootSession` w zapisie. Okno „Zdobyte łupy” otwiera się po powrocie z trybu offline, po zakończeniu walki z bossem i po wyłączeniu auto walki; jest też pasek „Łupy z sesji walki” z przyciskiem. W oknie zaznacza się, co sprzedać; reszta zostaje w plecaku. Przycisk „Sprzedaj” jest też przy każdym przedmiocie w plecaku. Kod: `src/game/lootSession.ts`, `src/LootSummaryPanel.tsx`.
+- **Y3 — ulepszanie +0–+9: włączone** według jawnej tabeli Idle (`REFINE_STEPS`: 90% → 20%, 1 000 → 200 000 Yang, bez materiałów). Nieudana zwykła próba nie niszczy przedmiotu. Zwoje ulepszania używają szansy z tej tabeli i własnych zasad porażki. Gdy pojawi się zweryfikowany `refine_proto`, receptura źródłowa automatycznie ma pierwszeństwo (`resolveRefineRecipe`).
+- **Y4 — Yang przy przewadze poziomów: zablokowany** razem z EXP i dropem (zwykłe moby: 20 poziomów, Wieża: 16).
+
+Zapis: nowe pola `autoMpPotions`, `lootSession`, `combatState.hpRegenClock` są opcjonalne i walidowane w `normalizeCharacter`; stare zapisy działają bez migracji.

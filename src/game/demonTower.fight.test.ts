@@ -94,7 +94,8 @@ describe('Wieża Demonów – regeneracja i cooldown runu', () => {
     const regeneratingStone: DemonTowerMob = { ...stone, hp: 1000, regenCycle: 1, regenPercent: 100 };
     const result = simulateDemonTowerFight(hero({ attack: 100, defense: 10_000 }), [regeneratingStone], NOW, () => 0.5, 60);
     expect(result).not.toBeNull();
-    expect(result?.completedStage.id).toBe('hardness-metin');
+    expect(result?.defeated).toBeFalsy();
+    expect(result && !result.defeated ? result.completedStage.id : null).toBe('hardness-metin');
     expect(result?.character.demonTower?.stageIndex).toBe(1);
   });
 

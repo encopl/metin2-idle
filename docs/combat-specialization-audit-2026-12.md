@@ -149,3 +149,16 @@ Rekomendacja: **wariant C** — wyrównuje specjalizacje (warianty A i B premiuj
 - Raport `scripts/combat-audit.ts` uruchamiać przed i po każdej decyzji balansowej (D1–D5) i dopisywać wyniki do tego dokumentu.
 - Do rozważenia technicznie: wyciągnięcie wspólnego „rozstrzygnięcia ciosu” z `simulate` i `simulateBossFight` (dziś zsynchronizowane przez `selectCombatSkill` i testy, ale wzory obrażeń są nadal zduplikowane).
 - Skalowanie kosztu PE z poziomem umiejętności (dziś stały koszt z Wiki) i mistrzostwa M/G/P wymagają danych źródłowych przed implementacją.
+
+
+## 8. Decyzje właściciela z 18.12.2026 — wdrożenie
+
+| Decyzja | Wynik | Wdrożenie |
+|---|---|---|
+| D1 regeneracja PE | bez zmian | — (zamiast tego mikstury PE, Y1) |
+| D2 limit walki z bossem | bez zmian | — (pozostaje przycisk „Wycofaj się”) |
+| D3 śmierć w Wieży | **kończy walkę** | `simulateDemonTowerFight` zwraca porażkę (`defeated: true`): postęp piętra bez zmian, odrodzenie 5 s, zużyte PE i mikstury przepadają. |
+| D4 bossowie z regeneracją | **tak** | Cios w bossa nie jest słabszy niż `PŻ/180 + regeneracja na cios` (`bossRegenPerHit`). Silniejsze ciosy nie dostają premii; bossy bez regeneracji bez zmian. |
+| D5 regeneracja PŻ | **powolna** | +1% maks. PŻ co 10 s (min. 1) w zwykłym polowaniu, na wyprawie i przy wyłączonej walce; nie podczas odrodzenia, walki z bossem ani w Wieży. |
+
+Wyniki po wdrożeniu (postać referencyjna, ten sam boss co w tabeli 5): postacie fizyczne pokonują bossa swojego poziomu w 3,5–6 min (poziomy 10–75), magiczne w 1–2 min; na poziomie 90 część specjalizacji nadal przegrywa przez limit obrażeń bossa (wymaga ekwipunku). Śmierci na najlepszym celu: body poz. 50 15 → 10 /h, poz. 75 7 → 4 /h.

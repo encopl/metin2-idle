@@ -2,7 +2,7 @@
 // Każdy test odpowiada błędowi opisanemu w docs/combat-specialization-audit-2026-12.md.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
-import { retreatFromBossFight, simulateBossFight, startBossFight } from './bosses';
+import { bossRegenPerHit, retreatFromBossFight, simulateBossFight, startBossFight } from './bosses';
 import { elapsedSimulationSeconds, isMobNameUsable, nextSimulationWatermark, rankHuntTargets, selectCombatSkill, simulate } from './idle';
 import { skillsForSpecialization } from '../game/classSkills';
 import { emptyBiologistSave } from '../game/biologist';
@@ -108,19 +108,28 @@ describe('walka z bossem', () => {
   });
 });
 
-describe('walka z bossem bez rozstrzygnięcia', () => {
-  it('regeneracja bossa szybsza od obrażeń daje pat; wycofanie się odblokowuje postać bez nagrody i cooldownu', () => {
-    const regenBoss: BossRecord = { ...boss, hp: 18_000, regenCycle: 1, regenPercent: 5, attack_min: 0, attack_max: 0 };
-    let c = startBossFight(character({ targetMob: mob(), combatState: { enemyHp: 1_000_000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } }), regenBoss, 0);
+describe('walka z bossem z szybką regeneracją', () => {
+  const regenBoss: BossRecord = { ...boss, hp: 18_000, regenCycle: 1, regenPercent: 5, attack_min: 0, attack_max: 0 };
+
+  it('minimalne obrażenia solo pokrywają regenerację, więc boss pada w ok. 180 ciosach zamiast patu (D4)', () => {
+    expect(bossRegenPerHit(regenBoss)).toBe(1800);
+    let c = startBossFight(character(), regenBoss, 0);
     c = simulateBossFight(c, regenBoss, 8 * 3600, 8 * 3600 * 1000);
-    expect(c.activeBossFight?.bossId).toBe(regenBoss.id);
-    const retreated = retreatFromBossFight(c, regenBoss.name, 8 * 3600 * 1000);
+    expect(c.activeBossFight).toBeNull();
+    expect(c.bossVictories?.[regenBoss.id]).toBe(1);
+    // 180 ciosów co 2 s plus zapas na regenerację między ciosami.
+    expect(c.lastSimulatedAt).toBeLessThanOrEqual(400_000);
+  });
+
+  it('wycofanie się kończy walkę bez nagrody i cooldownu', () => {
+    const c = startBossFight(character({ targetMob: mob(), combatState: { enemyHp: 1_000_000, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } }), regenBoss, 0);
+    const retreated = retreatFromBossFight(c, regenBoss.name, 10_000);
     expect(retreated.activeBossFight).toBeNull();
     expect(retreated.bossCooldowns?.[regenBoss.id]).toBeUndefined();
     expect(retreated.bossVictories?.[regenBoss.id]).toBeUndefined();
     expect(retreated.yang).toBe(c.yang);
     expect(retreatFromBossFight(retreated, regenBoss.name, 1)).toBe(retreated);
-    expect(simulate(retreated, 60, 8 * 3600 * 1000 + 60_000).combatState.enemyHp).toBeLessThan(1_000_000);
+    expect(simulate(retreated, 60, 70_000).combatState.enemyHp).toBeLessThan(1_000_000);
   });
 });
 
@@ -249,10 +258,6 @@ describe('śmierć gracza', () => {
     expect(after.combatState.respawn).toBeGreaterThan(0);
     expect(after.combatState.enemyHp).toBe(5000);
     expect(after.combatState.poisonSeconds).toBe(0);
-    // Wieża Demonów zachowuje dotychczasowe, zatwierdzone zachowanie.
-    const tower = simulate(c, 1, 1000, { keepEnemyHpOnPlayerDeath: true });
-    expect(tower.hp).toBe(0);
-    expect(tower.combatState.enemyHp).toBeLessThan(5000);
   });
 
   it('postać z 0 PŻ poza odrodzeniem (np. po zwycięstwie nad bossem odbiciem) nie walczy dalej', () => {

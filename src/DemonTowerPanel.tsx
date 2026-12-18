@@ -104,6 +104,10 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
     const next = await updateCharacter(current => {
       const result = simulateDemonTowerFight(current, protoMobs, Date.now());
       if (!result) return current;
+      if (result.defeated) {
+        resultMessage = `Postać poległa w walce z: ${result.target.name ?? 'przeciwnik'}. Walka w Wieży zakończona porażką; postęp piętra bez zmian. Odrodzenie za kilka sekund.`;
+        return { ...result.character, battleLog: [...result.character.battleLog, { at: new Date().toISOString(), text: resultMessage, kind: 'death' as const }].slice(-30) };
+      }
       resultMessage = result.completedRun
         ? 'Ukończono Wieżę Demonów! Szkatułka Umarłego Rozpruwacza trafiła do ekwipunku.'
         : result.stageCompleted

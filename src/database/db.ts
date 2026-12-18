@@ -18,7 +18,8 @@ export interface BossRecord { id: string; name: string; mobType?: string; aiFlag
 export interface MobDropEntry { itemVnum: number; itemName: string | null; quantity: number; chanceRaw: number; extraRaw: number[]; stackable?: boolean; }
 export interface MobDropGroup { type: 'drop' | 'kill' | 'limit'; killDrop: number | null; levelLimit?: number; entries: MobDropEntry[]; }
 export interface MobCombatTarget { id: number; name: string; mobType?: string; level: number | null; hp: number; damageMin: number; damageMax: number; defense: number; exp: number; goldMin: number; goldMax: number; regenCycle?: number | null; regenPercent?: number | null; battleType?: string; raceBonus?: BossRaceBonus | null; element?: BossElement | null; resistances?: Record<string, number | null>; enchant?: Partial<Record<'curse' | 'slow' | 'poison' | 'stun' | 'critical' | 'penetrate', number>> | null; drops?: MobDropGroup[]; }
-export interface CombatState { enemyHp: number; playerClock: number; enemyClock: number; skillClock: number; respawn: number; mpRegenClock?: number; enemyRegenClock?: number; skillClocks?: Record<string, number>; poisonSeconds?: number; burnSeconds?: number; stunSeconds?: number; slowSeconds?: number; effectClock?: number; playerPoisonTicksRemaining?: number; playerPoisonClock?: number; playerStunSeconds?: number }
+export interface LootSessionSave { since: number; items: { vnum: number; name: string; quantity: number }[] }
+export interface CombatState { enemyHp: number; playerClock: number; enemyClock: number; skillClock: number; respawn: number; mpRegenClock?: number; hpRegenClock?: number; enemyRegenClock?: number; skillClocks?: Record<string, number>; poisonSeconds?: number; burnSeconds?: number; stunSeconds?: number; slowSeconds?: number; effectClock?: number; playerPoisonTicksRemaining?: number; playerPoisonClock?: number; playerStunSeconds?: number }
 export interface HuntQuestContractSave {
   id: string;
   mobId: number;
@@ -51,7 +52,7 @@ export interface CharacterSave {
   level: number; exp: number; skillPoints: number; skillLevel: number; skillMastery: 'basic' | 'master' | 'grand-master' | 'perfect'; skillBookSuccesses: number; skillStoneSuccesses: number; skillNextBookAt: number; skillProgress?: Record<string, SkillProgressSave>; createdAt: string; updatedAt: string;
   hp: number; maxHp: number; mp: number; maxMp: number; status: CharacterStatus; statusPoints: number; attack: number; defense: number; magicAttack: number; magicDefense: number; yang: number; kills: number;
   lastSimulatedAt: number; totalOfflineSeconds: number; battleLog: BattleEvent[];
-  inventory: InventoryEntry[]; equipment?: EquipmentSave; weaponSkinId?: string | null; bossVictories?: Record<string, number>; expedition: ExpeditionSave | null; autoCombat: boolean; combatState: CombatState;
+  inventory: InventoryEntry[]; equipment?: EquipmentSave; weaponSkinId?: string | null; bossVictories?: Record<string, number>; expedition: ExpeditionSave | null; autoCombat: boolean; combatState: CombatState; autoMpPotions?: boolean; lootSession?: LootSessionSave | null;
   bossCooldowns?: Record<string, number>; activeBossFight?: BossFightSave | null; targetMob?: MobCombatTarget | null; timedExpeditionBuffs?: TimedExpeditionBuff[];
 }
 class GameDatabase extends Dexie {

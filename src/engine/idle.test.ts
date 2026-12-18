@@ -1226,13 +1226,13 @@ describe('silnik walki i nagród', () => {
     expect(rollYangReward(0, Number.MAX_SAFE_INTEGER, () => 0.5)).toBe(0);
   });
 
-  it('nie przyznaje EXP ani dropu przy różnicy co najmniej 20 poziomów, ale przyznaje Yang', () => {
+  it('nie przyznaje EXP, Yang ani dropu przy różnicy co najmniej 20 poziomów (decyzja 18.12.2026)', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const c = character({ level: 21, targetMob: mob({ level: 1 }) });
     const result = simulate(c, 2, 2000);
     expect(result.kills).toBe(1);
     expect(result.exp).toBe(0);
-    expect(result.yang).toBe(4);
+    expect(result.yang).toBe(0);
     expect(result.inventory).toHaveLength(0);
   });
 

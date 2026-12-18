@@ -306,6 +306,17 @@ function skillMasteryFor(basicPoints: number, bookSuccesses: number, stoneSucces
   return 'basic';
 }
 
+/** Podsumowanie łupów sesji: tylko poprawne VNUM-y i ilości, najwyżej 200 pozycji. */
+function readLootSession(value: unknown): CharacterSave['lootSession'] {
+  if (!isRecord(value) || !Number.isSafeInteger(value.since) || (value.since as number) < 0 || !Array.isArray(value.items)) return null;
+  const items = value.items.filter((item): item is Record<string, unknown> => isRecord(item) &&
+    Number.isSafeInteger(item.vnum) && (item.vnum as number) > 0 && typeof item.name === 'string' &&
+    Number.isSafeInteger(item.quantity) && (item.quantity as number) > 0)
+    .slice(0, 200)
+    .map(item => ({ vnum: item.vnum as number, name: (item.name as string).slice(0, 120), quantity: item.quantity as number }));
+  return items.length ? { since: value.since as number, items } : null;
+}
+
 export function normalizeCharacter(raw: unknown): CharacterSave {
   if (!isRecord(raw) || !requiredText(raw.id) || !requiredText(raw.name) ||
     !['warrior', 'sura', 'shaman', 'ninja'].includes(String(raw.classId)) ||
@@ -332,6 +343,7 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     skillClock: safeFinite(combat.skillClock, 0),
     respawn: safeInteger(combat.respawn, 0),
     mpRegenClock: safeFinite(combat.mpRegenClock, 0),
+    hpRegenClock: safeFinite(combat.hpRegenClock, 0),
     skillClocks: isRecord(combat.skillClocks) ? Object.fromEntries(Object.entries(combat.skillClocks).filter(([,v]) => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0).map(([k,v]) => [k, v as number])) : {},
     poisonSeconds: safeFinite(combat.poisonSeconds, 0), burnSeconds: safeFinite(combat.burnSeconds, 0), stunSeconds: safeFinite(combat.stunSeconds, 0), slowSeconds: safeFinite(combat.slowSeconds, 0), effectClock: safeFinite(combat.effectClock, 0), playerPoisonTicksRemaining: Math.max(0, Math.min(10, Math.floor(finite(combat.playerPoisonTicksRemaining, 0)))), playerPoisonClock: safeFinite(combat.playerPoisonClock, 0), playerStunSeconds: safeFinite(combat.playerStunSeconds, 0)
   };
@@ -449,6 +461,8 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     timedExpeditionBuffs: readTimedExpeditionBuffs(raw.timedExpeditionBuffs, now),
     expedition,
     autoCombat: typeof raw.autoCombat === 'boolean' ? raw.autoCombat : true,
+    autoMpPotions: typeof raw.autoMpPotions === 'boolean' ? raw.autoMpPotions : true,
+    lootSession: readLootSession(raw.lootSession),
     combatState,
     bossCooldowns: isRecord(raw.bossCooldowns) ? Object.fromEntries(Object.entries(raw.bossCooldowns).filter(([, timestamp]) => typeof timestamp === 'number' && Number.isSafeInteger(timestamp) && timestamp >= 0)) as Record<string, number> : {},
     activeBossFight,
