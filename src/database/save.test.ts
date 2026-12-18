@@ -198,7 +198,7 @@ describe('import zapisu – pełna alchemia i Biolog', () => {
       permanentBonus: {
         attack: 50, attackPercent: 10, defense: 60, maxHp: 0, maxMp: 0,
         moveSpeedPercent: 21, attackSpeedPercent: 6, monsterDamageReductionPercent: 10,
-        playerDamageReductionPercent: 0, playerDamageBonusPercent: 0
+        playerDamageReductionPercent: 0, playerDamageBonusPercent: 0, monsterDamageBonusPercent: 0
       }
     };
     const character = normalizeCharacter(validSave({ biologist }));

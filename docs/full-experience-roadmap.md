@@ -158,6 +158,7 @@ Wersję można uznać za pełne, spójne doświadczenie single-player Idle RPG, 
 - [x] Naprawiono 12 błędów technicznych i logicznych z testami regresyjnymi; przycisk wycofania się z walki z bossem.
 - [x] Decyzje właściciela D1–D5 i Y1–Y4 wdrożone 18.12.2026 (D1, D2 bez zmian).
 - [x] Audyt ekonomii Yang i odpływów waluty (`docs/yang-economy-audit-2026-12.md`); decyzje Y1–Y4 czekają na właściciela.
-- [x] Audyt systemów długoterminowych (`docs/long-term-systems-audit-2026-12.md`); decyzje L1–L5 czekają na właściciela.
+- [x] Audyt systemów długoterminowych (`docs/long-term-systems-audit-2026-12.md`); decyzje L1–L5 wdrożone.
+- [ ] System osadzania Kamieni Duszy w ekwipunku (kamienie już wypadają z Metinów).
 - [ ] Następny etap: audyt misji, NPC i prowadzenia gracza przez progresję.
 

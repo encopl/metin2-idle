@@ -15,11 +15,10 @@ export const DRAGON_SOUL_ADDITIONAL_APPLIES: Readonly<Record<DragonSoulType, rea
     { type: 'MAX_HP', value: 3000 }, { type: 'HP_REGEN', value: 10 }, { type: 'STEAL_HP', value: 10 },
     { type: 'KILL_HP_RECOVER', value: 5 }, { type: 'MAX_HP_PCT', value: 20 }
   ],
+  // Decyzja L3 (18.12.2026): bonusy PvP Szafiru (atak/odporność wobec klas postaci) zastąpiono bonusami PvE.
   sapphire: [
-    { type: 'ATT_BONUS_TO_WARRIOR', value: 15 }, { type: 'ATT_BONUS_TO_ASSASSIN', value: 15 },
-    { type: 'ATT_BONUS_TO_SURA', value: 15 }, { type: 'ATT_BONUS_TO_SHAMAN', value: 15 },
-    { type: 'RESIST_WARRIOR', value: 15 }, { type: 'RESIST_ASSASSIN', value: 15 },
-    { type: 'RESIST_SURA', value: 15 }, { type: 'RESIST_SHAMAN', value: 15 }
+    { type: 'ATTBONUS_MONSTER', value: 10 }, { type: 'RESIST_MONSTER', value: 10 },
+    { type: 'CRITICAL_PCT', value: 10 }, { type: 'PENETRATE_PCT', value: 10 }
   ],
   garnet: [
     { type: 'MAX_SP', value: 1500 }, { type: 'SP_REGEN', value: 10 }, { type: 'STEAL_SP', value: 10 },
@@ -67,6 +66,29 @@ export function rollDragonSoulAdditionalApplies(type: DragonSoulType, grade: num
   return selected;
 }
 
+/** Stare bonusy PvP Szafiru → odpowiedniki PvE (ta sama wartość 15 → nowe 10; kolejność zachowuje pary). */
+const LEGACY_SAPPHIRE_PVE: Readonly<Record<string, string>> = {
+  ATT_BONUS_TO_WARRIOR: 'ATTBONUS_MONSTER', ATT_BONUS_TO_ASSASSIN: 'CRITICAL_PCT',
+  ATT_BONUS_TO_SURA: 'ATTBONUS_MONSTER', ATT_BONUS_TO_SHAMAN: 'PENETRATE_PCT',
+  RESIST_WARRIOR: 'RESIST_MONSTER', RESIST_ASSASSIN: 'RESIST_MONSTER',
+  RESIST_SURA: 'CRITICAL_PCT', RESIST_SHAMAN: 'PENETRATE_PCT'
+};
+
+/** Zamienia zapisane bonusy PvP Szafiru na PvE bez duplikatów (duplikat dostaje kolejny wolny bonus z puli). */
+export function migrateLegacySapphireApplies(applies: readonly DragonSoulAdditionalApply[]): DragonSoulAdditionalApply[] {
+  if (!applies.some(apply => apply.type in LEGACY_SAPPHIRE_PVE)) return applies.map(apply => ({ ...apply }));
+  const pool = DRAGON_SOUL_ADDITIONAL_APPLIES.sapphire;
+  const result: DragonSoulAdditionalApply[] = [];
+  for (const apply of applies) {
+    const mapped = LEGACY_SAPPHIRE_PVE[apply.type];
+    if (!mapped) { result.push({ ...apply }); continue; }
+    const used = new Set(result.map(item => item.type));
+    const target = !used.has(mapped) ? pool.find(item => item.type === mapped) : pool.find(item => !used.has(item.type));
+    if (target) result.push({ ...target });
+  }
+  return result;
+}
+
 /** Grade-4 stones always carry the full canonical set, including legacy stones created before this rule. */
 export function dragonSoulAdditionalAppliesForStone(
   type: DragonSoulType,
@@ -74,5 +96,5 @@ export function dragonSoulAdditionalAppliesForStone(
   existing: readonly DragonSoulAdditionalApply[] = []
 ): DragonSoulAdditionalApply[] {
   if (grade >= 4) return completeDragonSoulAdditionalApplies(type);
-  return existing.map(apply => ({ ...apply }));
+  return type === 'sapphire' ? migrateLegacySapphireApplies(existing) : existing.map(apply => ({ ...apply }));
 }

@@ -3,7 +3,8 @@ import { specializationBonuses } from '../game/specializationRules';
 import { dragonSoulStoneForVnum } from '../game/dragonSoulAlchemy';
 import { recordHuntQuestKill } from '../game/huntQuests';
 import { recordCampaignKill } from '../game/campaign';
-import { recordStoryQuestKill } from '../game/storyQuests';
+import { recordStoryQuestKill, STORY_QUESTS } from '../game/storyQuests';
+import { rollBiologistQuestDrops, rollSoulStoneDrop } from '../game/questItemDrops';
 import { recordSideQuestKill } from '../game/sideQuests';
 import { evaluateAchievements } from '../game/achievements';
 import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
@@ -18,7 +19,7 @@ import { isMobNameUsable } from '../game/mobNames';
 import { drinkMpPotion } from '../game/potions';
 import { recordLoot } from '../game/lootSession';
 export { isMobNameUsable };
-import { rollCompanion, PET_CHEST_TOTAL_DROP_CHANCE } from '../game/companions';
+import { effectiveCompanionId, isTimedBuffEffective, rollCompanion, PET_CHEST_TOTAL_DROP_CHANCE } from '../game/companions';
 import { activeDragonSoulBonuses, autoConvertDragonSoulFragments, DRAGON_SOUL_FRAGMENT_DROP_CHANCE, DRAGON_SOUL_FRAGMENT_VNUM, RAW_COR_DRACONIS_VNUM, type AlchemySave } from '../game/alchemy';
 
 // To są jawnie oznaczone parametry autorskiego balansu Idle, a nie statystyki z Wiki Metin2.
@@ -134,12 +135,22 @@ const MOB_ELEMENT_RESIST_APPLY: Partial<Record<NonNullable<MobCombatTarget['elem
   dark: 'APPLY_RESIST_DARK'
 };
 
+/**
+ * Wspólne premie „obrażenia przeciw potworom” spoza ekwipunku: aktywne bonusy czasowe (jeden chowaniec — L4),
+ * Biolog 8 (L5) i Smoczy Szafir ATTBONUS_MONSTER (L3).
+ */
+export function pveMonsterDamageBonus(c: CharacterSave, at = Date.now()): number {
+  const timed = (c.timedExpeditionBuffs ?? []).filter(buff => Number.isFinite(buff.monsterDamagePercent) && isTimedBuffEffective(c, buff, at)).reduce((sum, buff) => sum + Math.max(0, buff.monsterDamagePercent), 0);
+  const biologist = Math.max(0, c.biologist?.permanentBonus.monsterDamageBonusPercent ?? 0);
+  const alchemy = Math.max(0, activeDragonSoulBonuses(c.alchemy, c.inventory).additionalApplies.ATTBONUS_MONSTER ?? 0);
+  return timed + (Number.isFinite(biologist) ? biologist : 0) + (Number.isFinite(alchemy) ? alchemy : 0);
+}
+
 export function mobRaceDamageBonus(c: CharacterSave, target: Pick<MobCombatTarget, 'raceBonus'>, at = Date.now()): number {
   const total = target.raceBonus ? Object.values(c.equipment ?? {}).reduce((sum, item) =>
     sum + (item?.applies ?? []).reduce((value, apply) =>
       value + ((apply.type === target.raceBonus || apply.type === 'APPLY_ATTBONUS_MONSTER') && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0) : 0;
-  const timedBonus = (c.timedExpeditionBuffs ?? []).filter(buff => Number.isFinite(buff.expiresAt) && buff.expiresAt > at && Number.isFinite(buff.monsterDamagePercent)).reduce((sum, buff) => sum + Math.max(0, buff.monsterDamagePercent), 0);
-  return Math.max(0, Math.min(MOB_MAX_RACE_DAMAGE_BONUS, total + timedBonus));
+  return Math.max(0, Math.min(MOB_MAX_RACE_DAMAGE_BONUS, total + pveMonsterDamageBonus(c, at)));
 }
 
 export function mobElementResistance(c: CharacterSave, target: Pick<MobCombatTarget, 'element'>): number {
@@ -300,7 +311,7 @@ export function characterBonuses(c: CharacterSave, at = Date.now()) {
     sum.maxHp += Math.floor(c.maxHp * (skill.passiveBonus?.maxHp ?? 0) * ratio);
     return sum;
   }, { attack: 0, defense: 0, magicDefense: 0, maxHp: 0 });
-  const timedHp = (c.timedExpeditionBuffs ?? []).filter(buff => Number.isFinite(buff.expiresAt) && buff.expiresAt > at && Number.isFinite(buff.maxHp)).reduce((sum, buff) => sum + Math.max(0, buff.maxHp), 0);
+  const timedHp = (c.timedExpeditionBuffs ?? []).filter(buff => Number.isFinite(buff.maxHp) && isTimedBuffEffective(c, buff, at)).reduce((sum, buff) => sum + Math.max(0, buff.maxHp), 0);
   const biologist = c.biologist?.permanentBonus ?? { attack: 0, attackPercent: 0, defense: 0, maxHp: 0, maxMp: 0, moveSpeedPercent: 0, attackSpeedPercent: 0, monsterDamageReductionPercent: 0, playerDamageReductionPercent: 0, playerDamageBonusPercent: 0 };
   const additional = alchemy.additionalApplies;
   const equippedApply = (type: string) => Object.values(c.equipment ?? {}).reduce((sum, item) =>
@@ -315,7 +326,7 @@ export function characterBonuses(c: CharacterSave, at = Date.now()) {
   const maxMpFlat = Math.max(0, additional.MAX_SP ?? 0);
   const maxMpPercent = Math.max(0, additional.MAX_SP_PCT ?? 0) + gear.maxMpPercent;
   const maxMp = maxMpBase + maxMpFlat + Math.floor((c.maxMp + maxMpBase + maxMpFlat) * maxMpPercent / 100);
-  return { attack, defense, maxHp, maxMp, magicAttack: gear.magicAttack + status.magicAttack + (alchemyStatus.magicAttack - status.magicAttack) + (additional.MAGIC_ATT_GRADE ?? 0), magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense + (alchemyStatus.magicDefense - status.magicDefense) + (additional.MAGIC_DEF_GRADE ?? 0), skillDamageBonusPercent: Math.max(0, (additional.SKILL_DAMAGE_BONUS ?? 0) + equippedApply('SKILL_DAMAGE_BONUS')), normalHitDamageBonusPercent: Math.max(0, (additional.NORMAL_HIT_DAMAGE_BONUS ?? 0) + equippedApply('NORMAL_HIT_DAMAGE_BONUS')), normalHitDefendBonusPercent: Math.max(0, (additional.NORMAL_HIT_DEFEND_BONUS ?? 0) + equippedApply('NORMAL_HIT_DEFEND_BONUS')), resistCriticalChance: Math.max(0, additional.RESIST_CRITICAL ?? 0), resistPenetrateChance: Math.max(0, additional.RESIST_PENETRATE ?? 0), reflectMeleePercent: Math.max(0, additional.REFLECT_MELEE ?? 0), dodge: gear.dodge + status.dodge + alchemy.dodge, blockChance: gear.blockChance + alchemy.blockChance, stunChance: gear.stunChance, penetrateChance: gear.penetrateChance, criticalChance: gear.criticalChance, moveSpeedPercent: biologist.moveSpeedPercent ?? 0, attackSpeedPercent: biologist.attackSpeedPercent ?? 0, monsterDamageReductionPercent: Math.max(0, Math.min(90, biologist.monsterDamageReductionPercent ?? 0)), playerDamageReductionPercent: biologist.playerDamageReductionPercent ?? 0, playerDamageBonusPercent: biologist.playerDamageBonusPercent ?? 0 };
+  return { attack, defense, maxHp, maxMp, magicAttack: gear.magicAttack + status.magicAttack + (alchemyStatus.magicAttack - status.magicAttack) + (additional.MAGIC_ATT_GRADE ?? 0), magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense + (alchemyStatus.magicDefense - status.magicDefense) + (additional.MAGIC_DEF_GRADE ?? 0), skillDamageBonusPercent: Math.max(0, (additional.SKILL_DAMAGE_BONUS ?? 0) + equippedApply('SKILL_DAMAGE_BONUS')), normalHitDamageBonusPercent: Math.max(0, (additional.NORMAL_HIT_DAMAGE_BONUS ?? 0) + equippedApply('NORMAL_HIT_DAMAGE_BONUS')), normalHitDefendBonusPercent: Math.max(0, (additional.NORMAL_HIT_DEFEND_BONUS ?? 0) + equippedApply('NORMAL_HIT_DEFEND_BONUS')), resistCriticalChance: Math.max(0, additional.RESIST_CRITICAL ?? 0), resistPenetrateChance: Math.max(0, additional.RESIST_PENETRATE ?? 0), reflectMeleePercent: Math.max(0, additional.REFLECT_MELEE ?? 0), dodge: gear.dodge + status.dodge + alchemy.dodge, blockChance: gear.blockChance + alchemy.blockChance, stunChance: gear.stunChance, penetrateChance: gear.penetrateChance + Math.max(0, additional.PENETRATE_PCT ?? 0), criticalChance: gear.criticalChance + Math.max(0, additional.CRITICAL_PCT ?? 0), moveSpeedPercent: biologist.moveSpeedPercent ?? 0, attackSpeedPercent: biologist.attackSpeedPercent ?? 0, monsterDamageReductionPercent: Math.max(0, Math.min(90, (biologist.monsterDamageReductionPercent ?? 0) + Math.max(0, additional.RESIST_MONSTER ?? 0))), playerDamageReductionPercent: biologist.playerDamageReductionPercent ?? 0, playerDamageBonusPercent: biologist.playerDamageBonusPercent ?? 0 };
 }
 
 export interface HuntRecommendation {
@@ -745,6 +756,30 @@ function resolveMobDefeat(
     }
     c.lootSession = recordLoot(c.lootSession, [...result.dropped, ...scrollLoot.dropped], at);
   }
+  if (c.targetMob) {
+    // Decyzja L1 (18.12.2026): przedmioty misji wypadają bez ograniczeń poziomu, gdy misja jest aktywna.
+    const extraLoot: InventoryEntry[] = [];
+    const activeStory = c.storyQuests?.activeQuestId ? STORY_QUESTS.find(quest => quest.id === c.storyQuests!.activeQuestId) : undefined;
+    if (overleveled && activeStory?.objectiveType === 'collect' && activeStory.itemVnum !== undefined && activeStory.targetMobId === c.targetMob.id) {
+      const questGroups = (c.targetMob.drops ?? [])
+        .map(group => ({ ...group, entries: group.entries.filter(entry => entry.itemVnum === activeStory.itemVnum) }))
+        .filter(group => group.entries.length > 0);
+      const storyLoot = rollDropGroups(c.inventory, questGroups, c.level);
+      c.inventory = storyLoot.inventory;
+      questDrops = storyLoot.dropped;
+      extraLoot.push(...storyLoot.dropped);
+    }
+    const special = [...rollBiologistQuestDrops(c.biologist, c.targetMob), ...(overleveled ? [] : [rollSoulStoneDrop(c.targetMob)].filter(drop => drop !== null))];
+    for (const drop of special) {
+      const entry: InventoryEntry = { id: '', name: drop.name, quantity: drop.quantity, source: 'server-proto', vnum: drop.vnum };
+      c.inventory = addInventoryUnitSafely(c.inventory, entry);
+      extraLoot.push({ ...entry, id: crypto.randomUUID() });
+    }
+    if (extraLoot.length) {
+      c.battleLog = addLog(c.battleLog, `🎁 Zdobyto: ${extraLoot.map(item => `${item.name} ×${item.quantity}`).join(', ')}.`, 'loot', at);
+      c.lootSession = recordLoot(c.lootSession, extraLoot, at);
+    }
+  }
   const campaignResult = recordCampaignKill(c.campaign, c.level);
   c.campaign = campaignResult.save;
   if (campaignResult.completed) {
@@ -893,10 +928,15 @@ export function simulate(
       const rewardYang = rewards.yang;
       c = grantExp(c, rewardExp, t);
       c.yang = addYangReward(c.yang, rewardYang);
-      const bonus = applyExpeditionBonusReward(c, expedition, t);
-      c = bonus.character;
+      // Decyzja L2 (18.12.2026): jedno losowanie bonusu (20%) za każde rozpoczęte pełne 30 minut wyprawy.
+      const bonusRewards: string[] = [];
+      for (let attempt = 0; attempt < expeditionBonusRolls(expedition.durationSeconds); attempt++) {
+        const bonus = applyExpeditionBonusReward(c, expedition, t);
+        c = bonus.character;
+        if (bonus.reward) bonusRewards.push(bonus.reward);
+      }
       c.expedition = null;
-      c.battleLog = addLog(c.battleLog, `Zakończono wyprawę „${expedition.name}”: +${rewardExp} EXP, +${rewardYang} Yang${bonus.reward ? ` oraz bonus: ${bonus.reward}` : ''}.`, 'reward', t);
+      c.battleLog = addLog(c.battleLog, `Zakończono wyprawę „${expedition.name}”: +${rewardExp} EXP, +${rewardYang} Yang${bonusRewards.length ? ` oraz bonus: ${bonusRewards.join(', ')}` : ''}.`, 'reward', t);
     }
     if (c.expedition) continue;
     if (c.activeBossFight) continue; // boss hunt replaces normal training combat
@@ -1181,6 +1221,12 @@ export function expeditionRewards(level: number, durationSeconds: number, diffic
 }
 
 export const EXPEDITION_BONUS_DROP_CHANCE = 0.20;
+export const EXPEDITION_BONUS_ROLL_SECONDS = 30 * 60;
+/** Liczba losowań bonusu wyprawy: jedno za każde pełne 30 minut (co najmniej jedno, najwyżej 48). */
+export function expeditionBonusRolls(durationSeconds: number): number {
+  const seconds = Number.isSafeInteger(durationSeconds) && durationSeconds > 0 ? durationSeconds : 0;
+  return Math.max(1, Math.min(48, Math.floor(seconds / EXPEDITION_BONUS_ROLL_SECONDS)));
+}
 const EXPEDITION_BONUS_ITEMS: Record<keyof typeof EXPEDITION_KINDS, { vnum?: number; name: string; source?: 'server-proto' | 'game-balance' }[]> = {
   training: [
     { vnum: 71094, name: 'Rada Pustelnika' },
@@ -1281,7 +1327,9 @@ export function openPetChest(c: CharacterSave, chestEntryId: string, at: number,
     id: companion.id, name: `${companion.name} (${companion.durationDays} dni)`, expiresAt,
     maxHp: companion.maxHp, monsterDamagePercent: companion.monsterDamagePercent
   }];
-  return { character: { ...c, inventory, timedExpeditionBuffs }, reward: `${companion.name} (${companion.durationDays} dni)` };
+  // L4: nowy chowaniec zostaje aktywny tylko wtedy, gdy żaden inny nie działa; inaczej czeka na wybór gracza.
+  const activeCompanionId = effectiveCompanionId(c, at) ?? companion.id;
+  return { character: { ...c, inventory, timedExpeditionBuffs, activeCompanionId }, reward: `${companion.name} (${companion.durationDays} dni)` };
 }
 
 export function startExpedition(c: CharacterSave, name: string, durationSeconds: number, now = Date.now(), kind: keyof typeof EXPEDITION_KINDS = 'training', difficulty: keyof typeof EXPEDITION_DIFFICULTIES = 'normal'): CharacterSave {

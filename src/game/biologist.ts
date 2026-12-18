@@ -2,7 +2,7 @@ import type { InventoryEntry } from '../database/db';
 import { addInventoryItem, addInventoryUnitSafely } from './inventory';
 import { isStackableItem } from './itemRules';
 
-export interface BiologistBonus { attack?: number; attackPercent?: number; defense?: number; maxHp?: number; maxMp?: number; moveSpeedPercent?: number; attackSpeedPercent?: number; monsterDamageReductionPercent?: number; playerDamageReductionPercent?: number; playerDamageBonusPercent?: number }
+export interface BiologistBonus { attack?: number; attackPercent?: number; defense?: number; maxHp?: number; maxMp?: number; moveSpeedPercent?: number; attackSpeedPercent?: number; monsterDamageReductionPercent?: number; playerDamageReductionPercent?: number; playerDamageBonusPercent?: number; monsterDamageBonusPercent?: number }
 export interface BiologistProtoItem { id: number; type?: string | null; antiFlag?: string | null; wear?: string | null }
 export interface BiologistTask {
   id: string; title: string; levelRequired: number; itemVnum: number; itemName: string;
@@ -11,11 +11,11 @@ export interface BiologistTask {
   completionItemVnum?: number; completionItemName?: string; requiresTaskId?: string;
   source: 'wiki' | 'idle-balance'; sourceUrl?: string;
 }
-export interface BiologistSave { taskId: string | null; acceptedCount: number; nextAttemptAt: number; completedTaskIds: string[]; awaitingCompletionItem?: boolean; permanentBonus: Required<BiologistBonus> }
+export interface BiologistSave { taskId: string | null; acceptedCount: number; nextAttemptAt: number; completedTaskIds: string[]; awaitingCompletionItem?: boolean; permanentBonus: Required<Omit<BiologistBonus, 'monsterDamageBonusPercent'>> & { monsterDamageBonusPercent?: number } }
 export interface BiologistTurnInResult { ok: boolean; reason?: 'invalid-task' | 'level' | 'cooldown' | 'missing-item' | 'missing-completion-item'; inventory: InventoryEntry[]; progress: BiologistSave; accepted: boolean; completed: boolean; chance: number }
 
-const BONUS_KEYS = ['attack', 'attackPercent', 'defense', 'maxHp', 'maxMp', 'moveSpeedPercent', 'attackSpeedPercent', 'monsterDamageReductionPercent', 'playerDamageReductionPercent', 'playerDamageBonusPercent'] as const;
-export const emptyBiologistSave = (): BiologistSave => ({ taskId: null, acceptedCount: 0, nextAttemptAt: 0, completedTaskIds: [], permanentBonus: { attack: 0, attackPercent: 0, defense: 0, maxHp: 0, maxMp: 0, moveSpeedPercent: 0, attackSpeedPercent: 0, monsterDamageReductionPercent: 0, playerDamageReductionPercent: 0, playerDamageBonusPercent: 0 } });
+const BONUS_KEYS = ['attack', 'attackPercent', 'defense', 'maxHp', 'maxMp', 'moveSpeedPercent', 'attackSpeedPercent', 'monsterDamageReductionPercent', 'playerDamageReductionPercent', 'playerDamageBonusPercent', 'monsterDamageBonusPercent'] as const;
+export const emptyBiologistSave = (): BiologistSave => ({ taskId: null, acceptedCount: 0, nextAttemptAt: 0, completedTaskIds: [], permanentBonus: { attack: 0, attackPercent: 0, defense: 0, maxHp: 0, maxMp: 0, moveSpeedPercent: 0, attackSpeedPercent: 0, monsterDamageReductionPercent: 0, playerDamageReductionPercent: 0, playerDamageBonusPercent: 0, monsterDamageBonusPercent: 0 } });
 
 function validTask(task: BiologistTask): boolean {
   if (!task || typeof task !== 'object' || !task.reward || typeof task.reward !== 'object') return false;
@@ -68,7 +68,7 @@ function validProgress(progress: BiologistSave): boolean {
     progress.completedTaskIds.every(id => typeof id === 'string' && id.length > 0) &&
     new Set(progress.completedTaskIds).size === progress.completedTaskIds.length &&
     typeof progress.permanentBonus === 'object' && progress.permanentBonus !== null &&
-    BONUS_KEYS.every(key => Number.isSafeInteger(progress.permanentBonus[key]) && progress.permanentBonus[key] >= 0) &&
+    BONUS_KEYS.every(key => Number.isSafeInteger(progress.permanentBonus[key] ?? 0) && (progress.permanentBonus[key] ?? 0) >= 0) &&
     (progress.awaitingCompletionItem === undefined || typeof progress.awaitingCompletionItem === 'boolean') &&
     (progress.taskId !== null || progress.acceptedCount === 0) &&
     (progress.awaitingCompletionItem !== true || progress.taskId !== null));
@@ -114,7 +114,7 @@ function consumeOne(inventory: InventoryEntry[], vnum: number): InventoryEntry[]
 
 function applyPermanentReward(progress: BiologistSave, task: BiologistTask): BiologistSave {
   const next = cloneProgress(progress);
-  for (const key of BONUS_KEYS) next.permanentBonus[key] += task.reward[key] ?? 0;
+  for (const key of BONUS_KEYS) next.permanentBonus[key] = (next.permanentBonus[key] ?? 0) + (task.reward[key] ?? 0);
   return next;
 }
 
@@ -135,7 +135,7 @@ export function turnInBiologistItem(input: { level: number; inventory: Inventory
   });
   if (!validTask(task) || !safeInventory || !safeProgress || !Number.isSafeInteger(now) || now < 0 ||
       !Number.isSafeInteger(now + task.cooldownMs) ||
-      !BONUS_KEYS.every(key => Number.isSafeInteger(progress.permanentBonus[key] + (task.reward[key] ?? 0)))) return fail('invalid-task');
+      !BONUS_KEYS.every(key => Number.isSafeInteger((progress.permanentBonus[key] ?? 0) + (task.reward[key] ?? 0)))) return fail('invalid-task');
   if (!Number.isSafeInteger(input.level) || input.level < task.levelRequired) return fail('level');
   if (progress.nextAttemptAt > now) return fail('cooldown');
   if (progress.completedTaskIds.includes(task.id) ||

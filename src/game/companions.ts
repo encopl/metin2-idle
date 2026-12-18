@@ -1,3 +1,4 @@
+import type { CharacterSave } from '../database/db';
 export interface CompanionDefinition {
   id: string;
   name: string;
@@ -32,4 +33,24 @@ export function rollCompanion(randomValue: number): CompanionDefinition | null {
 
 export function companionForId(id: string): CompanionDefinition | undefined {
   return COMPANIONS.find(companion => companion.id === id);
+}
+
+type TimedBuff = NonNullable<CharacterSave['timedExpeditionBuffs']>[number];
+
+/**
+ * Decyzja L4 (18.12.2026): działa tylko jeden chowaniec naraz. Pozostałe zdobyte chowańce zachowują swój czas,
+ * ale nie dają bonusów. Aktywny: wybrany przez gracza (`activeCompanionId`), a jeśli go brak lub wygasł —
+ * najsilniejszy (największy bonus przeciw potworom). Błogosławieństwo Łowcy nie jest chowańcem i działa zawsze.
+ */
+export function effectiveCompanionId(c: Pick<CharacterSave, 'timedExpeditionBuffs' | 'activeCompanionId'>, at: number): string | null {
+  const owned = (c.timedExpeditionBuffs ?? []).filter(buff => companionForId(buff.id) && Number.isFinite(buff.expiresAt) && buff.expiresAt > at);
+  if (!owned.length) return null;
+  if (c.activeCompanionId && owned.some(buff => buff.id === c.activeCompanionId)) return c.activeCompanionId;
+  return [...owned].sort((a, b) => (companionForId(b.id)!.monsterDamagePercent - companionForId(a.id)!.monsterDamagePercent) || a.id.localeCompare(b.id))[0].id;
+}
+
+/** Czy dany czasowy bonus jest teraz aktywny (niewygasły i — dla chowańców — wybrany). */
+export function isTimedBuffEffective(c: Pick<CharacterSave, 'timedExpeditionBuffs' | 'activeCompanionId'>, buff: TimedBuff, at: number): boolean {
+  if (!Number.isFinite(buff.expiresAt) || buff.expiresAt <= at) return false;
+  return !companionForId(buff.id) || effectiveCompanionId(c, at) === buff.id;
 }

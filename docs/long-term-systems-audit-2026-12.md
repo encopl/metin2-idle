@@ -54,3 +54,18 @@ Zadania i nagrody pochodzą z polskiej Wiki (8 zadań, poziomy 30–90). Logika 
 **L4. Sumowanie chowańców:** zostawić czy pozwolić na jednego aktywnego chowańca naraz?
 
 **L5. Nagrody Biologa 7 i 8 (PvP):** zamienić na odpowiedniki PvE, np. redukcja obrażeń od potworów i bonus obrażeń przeciw potworom o tej samej wartości.
+
+## 6. Decyzje właściciela z 18.12.2026 — wdrożenie
+
+| Decyzja | Wdrożenie |
+|---|---|
+| **L1** | Przedmiot aktywnego zadania Biologa wypada z potworów wskazanych przez Wiki: 2% na zabicie, Notatka Przywódcy 20% z bossa (2% wymagałoby ok. 4 000 walk z bossami). **Bez ograniczeń poziomu** — także przy przewadze 20+ poziomów i poniżej wymaganego poziomu zadania. Przedmiot końcowy zadania (Kamień Duszy Jinunggyi … Kamień Liderów) wypada z **każdego** kamienia Metin (5%), gdy zadanie jest aktywne. Czerw. Konar Duchodrzewa: potwory Czerwonego Lasu (2311–2315, reguła Idle — Wiki nie podaje źródła). Panel Biologa pokazuje źródła. |
+| **L1 — misje fabularne** | Przedmiot aktywnej misji „zbierz” wypada z celu misji także przy przewadze poziomów (szansa z tabeli dropu). |
+| **L1 — Kamienie Duszy +0–+4** | Każdy kamień Metin daje Kamień Duszy do osadzania (17 rodzajów z item_proto, 5%). Metiny poniżej poziomu 45: +0–+2; od poziomu 45 **tylko +3 (75%) i +4 (25%)**. Uwaga: gra nie ma jeszcze systemu osadzania w ekwipunku — kamienie można sprzedać lub ulepszać zwojami. |
+| **L2** | Jedno losowanie bonusu (20%) za każde pełne 30 minut wyprawy (4 h = 8 losowań). |
+| **L3** | Szafir: bonusy PvP zastąpione PvE — obrażenia przeciw potworom 10%, odporność na potwory 10%, szansa na krytyk 10 pkt, szansa na przeszycie 10 pkt. Stare kamienie są przeliczane przy odczycie (bez duplikatów), zapis się nie zmienia. |
+| **L4** | Działa jeden chowaniec: wybrany przez gracza („Ustaw jako aktywnego”), domyślnie najsilniejszy. Pozostałe zachowują swój czas. Nowy chowaniec ze skrzyni nie zastępuje działającego. Błogosławieństwo Łowcy nie jest chowańcem i działa zawsze. |
+| **L5** | Biolog 7: odporność na potwory 10% (zamiast odporności na graczy). Biolog 8: obrażenia przeciw potworom 8% (zamiast ataku przeciw graczom). |
+
+Testy: `src/game/longTermDecisions.test.ts`. Nowe pola zapisu (`activeCompanionId`, `permanentBonus.monsterDamageBonusPercent`) są opcjonalne; stare zapisy działają bez migracji.
+

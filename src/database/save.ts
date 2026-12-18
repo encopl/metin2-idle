@@ -267,7 +267,7 @@ function readBiologist(value: unknown): BiologistSave {
   if (value === undefined || value === null) return emptyBiologistSave();
   if (!isRecord(value)) throw new Error('Plik zawiera nieprawidłowy postęp Biologa.');
   const rawBonus = isRecord(value.permanentBonus) ? value.permanentBonus : {};
-  const bonusKeys = ['attack', 'attackPercent', 'defense', 'maxHp', 'maxMp', 'moveSpeedPercent', 'attackSpeedPercent', 'monsterDamageReductionPercent', 'playerDamageReductionPercent', 'playerDamageBonusPercent'] as const;
+  const bonusKeys = ['attack', 'attackPercent', 'defense', 'maxHp', 'maxMp', 'moveSpeedPercent', 'attackSpeedPercent', 'monsterDamageReductionPercent', 'playerDamageReductionPercent', 'playerDamageBonusPercent', 'monsterDamageBonusPercent'] as const;
   const permanentBonus = Object.fromEntries(bonusKeys.map(key => [key, safeInteger(rawBonus[key], 0)])) as BiologistSave['permanentBonus'];
   const completedTaskIds = Array.isArray(value.completedTaskIds)
     ? [...new Set(value.completedTaskIds.filter((id): id is string => requiredText(id)))]
@@ -462,6 +462,7 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     expedition,
     autoCombat: typeof raw.autoCombat === 'boolean' ? raw.autoCombat : true,
     autoMpPotions: typeof raw.autoMpPotions === 'boolean' ? raw.autoMpPotions : true,
+    activeCompanionId: typeof raw.activeCompanionId === 'string' && raw.activeCompanionId.trim() ? raw.activeCompanionId : null,
     lootSession: readLootSession(raw.lootSession),
     combatState,
     bossCooldowns: isRecord(raw.bossCooldowns) ? Object.fromEntries(Object.entries(raw.bossCooldowns).filter(([, timestamp]) => typeof timestamp === 'number' && Number.isSafeInteger(timestamp) && timestamp >= 0)) as Record<string, number> : {},

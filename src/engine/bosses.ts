@@ -1,6 +1,7 @@
 import type { BossFightSave, BossRecord, CharacterSave, MobCombatTarget, MobDropEntry, MobDropGroup } from '../database/db';
-import { addSafeIntegerCount, addYangReward, applyDragonSoulKillRecovery, applyDragonSoulSteal, applyMobWeaponResistance, characterBonuses, combatChanceAfterResistance, equipmentApplyResistance, grantExp, IDLE_BALANCE, isMobNameUsable, metin2CombatChance, mobWeaponResistance, nextSimulationWatermark, POISON_LEVEL_ADJUST, regenBonusPercent, rollDropGroups, selectCombatSkillWithPotion } from './idle';
+import { addSafeIntegerCount, addYangReward, applyDragonSoulKillRecovery, applyDragonSoulSteal, applyMobWeaponResistance, characterBonuses, combatChanceAfterResistance, equipmentApplyResistance, grantExp, IDLE_BALANCE, isMobNameUsable, metin2CombatChance, mobWeaponResistance, nextSimulationWatermark, POISON_LEVEL_ADJUST, pveMonsterDamageBonus, regenBonusPercent, rollDropGroups, selectCombatSkillWithPotion } from './idle';
 import { recordLoot } from '../game/lootSession';
+import { rollBiologistQuestDrops } from '../game/questItemDrops';
 import { activeDragonSoulBonuses, BOSS_COR_DRACONIS_NAME, BOSS_COR_DRACONIS_DROP_CHANCE } from '../game/alchemy';
 import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
@@ -153,8 +154,7 @@ export function bossRaceDamageBonus(c: CharacterSave, boss: BossRecord, at = Dat
   const total = boss.raceBonus ? Object.values(c.equipment ?? {}).reduce((sum, item) =>
     sum + (item?.applies ?? []).reduce((value, apply) =>
       value + ((apply.type === boss.raceBonus || apply.type === 'APPLY_ATTBONUS_MONSTER') && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0) : 0;
-  const timedBonus = (c.timedExpeditionBuffs ?? []).filter(buff => Number.isFinite(buff.expiresAt) && buff.expiresAt > at && Number.isFinite(buff.monsterDamagePercent)).reduce((sum, buff) => sum + Math.max(0, buff.monsterDamagePercent), 0);
-  return Math.max(0, Math.min(BOSS_MAX_RACE_DAMAGE_BONUS, total + timedBonus));
+  return Math.max(0, Math.min(BOSS_MAX_RACE_DAMAGE_BONUS, total + pveMonsterDamageBonus(c, at)));
 }
 
 export function bossElementResistance(c: CharacterSave, boss: BossRecord): number {
@@ -309,6 +309,13 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
     n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Pokonano bossa ${boss.name}: +${boss.exp} EXP, +${boss.yang} Yang. Respawn za 30 minut.`, kind: 'reward' as const }].slice(-30);
     if (loot.dropped.length) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🎁 Zdobyto: ${loot.dropped.map(item => `${item.name} ×${item.quantity}`).join(', ')}.`, kind: 'loot' as const }].slice(-30);
     if (scrollLoot.dropped.length) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `📜 Zdobyto: ${scrollLoot.dropped[0].name} ×1.`, kind: 'loot' as const }].slice(-30);
+    // Decyzja L1: przedmiot zadania Biologa (np. Notatka Przywódcy) może wypaść także z bossa.
+    for (const drop of rollBiologistQuestDrops(n.biologist, { id: Number(boss.id), mobType: boss.mobType })) {
+      const entry = { id: '', name: drop.name, quantity: drop.quantity, source: 'server-proto' as const, vnum: drop.vnum };
+      n.inventory = addInventoryUnitSafely(n.inventory, entry);
+      loot.dropped.push({ ...entry, id: crypto.randomUUID() });
+      n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🧪 Przedmiot Biologa: ${drop.name} ×1.`, kind: 'loot' as const }].slice(-30);
+    }
     n.lootSession = recordLoot(n.lootSession, [...loot.dropped, ...scrollLoot.dropped], at);
 
     // Boss victories must advance the same kill-based progression as ordinary combat.
