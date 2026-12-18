@@ -22,13 +22,18 @@ export const BIOLOGIST_ITEM_SOURCES: Readonly<Record<number, readonly number[]>>
   30006: [601, 636, 656],
   30047: [706, 756],
   30015: [1001],
-  30050: [1137],
+  // Decyzja D3 (18.12.2026): poza Golemem z Wiki także Góra Sohan (Lodowy Golem, Zaczarowany Lód, Wredny Zaczarowany Lód, Lodowy Wieloryb Zab.).
+  30050: [1137, 1107, 1101, 1171, 1102],
   30165: [2301, 2303, 2304, 2305, 2313, 2315],
   30166: [1401, 1402, 1403, 1601, 1602, 1603],
   30167: [2311, 2312, 2313, 2314, 2315],
+  // Decyzja D4 (18.12.2026): poza bossami z Wiki także potwory Krainy Gigantów (zwykła szansa 2%).
+  30168: [1901, 1092, 791, 1091, 2091, 2206, 2191, 792, 1093, 3590, 3090, 3290, 3291, 3490, 3690, 3190, 2495, 3912, 3890, 3913, 3491, 2598, 1401, 1402, 1403, 1601, 1602, 1603]
+};
+/** Źródła-bossowie Notatki Przywódcy (z Wiki): szansa 20%. Potwory Krainy Gigantów mają zwykłe 2%. */
+export const BIOLOGIST_BOSS_SOURCES: Readonly<Record<number, readonly number[]>> = {
   30168: [1901, 1092, 791, 1091, 2091, 2206, 2191, 792, 1093, 3590, 3090, 3290, 3291, 3490, 3690, 3190, 2495, 3912, 3890, 3913, 3491, 2598]
 };
-const BOSS_ONLY_ITEMS: readonly number[] = [30168];
 
 /** Kamienie Duszy do osadzania z item_proto: VNUM = 28000 + 100 × stopień + przesunięcie rodzaju. */
 export const SOUL_STONE_KINDS = [
@@ -70,7 +75,7 @@ export function rollBiologistQuestDrops(
   const drops: QuestDrop[] = [];
   const awaitingCompletion = save?.taskId === task.id && save.awaitingCompletionItem === true;
   if (!awaitingCompletion && (BIOLOGIST_ITEM_SOURCES[task.itemVnum] ?? []).includes(mob.id)) {
-    const chance = BOSS_ONLY_ITEMS.includes(task.itemVnum) ? BIOLOGIST_BOSS_ITEM_DROP_CHANCE : BIOLOGIST_ITEM_DROP_CHANCE;
+    const chance = (BIOLOGIST_BOSS_SOURCES[task.itemVnum] ?? []).includes(mob.id) ? BIOLOGIST_BOSS_ITEM_DROP_CHANCE : BIOLOGIST_ITEM_DROP_CHANCE;
     const value = roll(random);
     if (value !== null && value < chance) drops.push({ vnum: task.itemVnum, name: task.itemName, quantity: 1 });
   }

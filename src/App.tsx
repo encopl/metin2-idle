@@ -31,6 +31,8 @@ import { findNpcQuestGiver, npcDestinationFor } from './game/npcInteractions';
 import { APP_VERSION } from './game/branding';
 import { isBossRankMob, unlocksBetween, type GuidanceMob, type GuidanceTab } from './game/playerGuidance';
 import { PlayerGuidancePanel } from './PlayerGuidancePanel';
+import { socketApplies, socketSoulStone, type SocketTarget } from './game/soulStones';
+import { SoulStonePanel } from './SoulStonePanel';
 import { acceptStoryQuest as acceptStoryQuestSave, chooseStoryDecision, currentStoryQuest, emptyStoryQuestSave, endingForDecision, STORY_DECISIONS, STORY_QUESTS } from './game/storyQuests';
 import { acceptSideQuest as acceptSideQuestSave, currentSideQuest, emptySideQuestSave, SIDE_QUESTS } from './game/sideQuests';
 import { ACHIEVEMENTS, achievementProgress, achievementWeaponChoices, claimAchievementReward as claimAchievementRewardSave, claimAllAchievementRewards as claimAllAchievementRewardsSave, emptyAchievementSave } from './game/achievements';
@@ -43,7 +45,7 @@ import DemonTowerPanel from './DemonTowerPanel';
 import { effectiveRefineLevel, itemDisplayName } from './game/itemRules';
 
 type Tab = 'postac' | 'wyprawy' | 'wieza' | 'ekwipunek' | 'alchemia' | 'bestiariusz' | 'questy' | 'biolog' | 'swiat' | 'ustawienia';
-type ProtoItem = { id:number; name:string|null; type:string; subtype:string; shopBuy?:number|null; shopSell?:number|null; antiFlag?:string; wear?:string; size:number|null; refine:number|null; refineSet:number|null; values:(number|string|null)[]; applies:{type:string;value:number|string|null}[]; limits:{type:string;value:number|string|null}[] };
+type ProtoItem = { id:number; name:string|null; type:string; subtype:string; sockets?:number|null; shopBuy?:number|null; shopSell?:number|null; antiFlag?:string; wear?:string; size:number|null; refine:number|null; refineSet:number|null; values:(number|string|null)[]; applies:{type:string;value:number|string|null}[]; limits:{type:string;value:number|string|null}[] };
 type ProtoDropEntry = { itemVnum:number; itemName:string|null; quantity:number; chanceRaw:number; extraRaw:number[]; stackable?:boolean };
 type ProtoDropGroup = { type:'drop'|'kill'|'limit'; killDrop:number|null; levelLimit?:number; entries:ProtoDropEntry[] };
 type ProtoMob = { id:number; name:string|null; rank:string; type:string; aiFlags?:string|null; battleType:string; level:number|null; hp:number|null; damageMin:number|null; damageMax:number|null; defense:number|null; exp:number|null; goldMin:number|null; goldMax:number|null; regenCycle:number|null; regenPercent:number|null; dropItem:number|null; resistances:Record<string,number|null>; enchant?:{curse:number;slow:number;poison:number;stun:number;critical:number;penetrate:number}; raceFlags?:string|null; drops?:ProtoDropGroup[] };
@@ -281,6 +283,7 @@ export default function App() {
     try { await importSave(file); const next = await updateCharacter(current => ({ ...current, lastSimulatedAt: Date.now() })); if (next) setCharacter(next); setMessage('Zapis został zaimportowany.'); }
     catch (e) { setMessage(e instanceof Error ? e.message : 'Błąd importu zapisu.'); }
   }
+  const soulStoneProtoById = useMemo(() => new Map(protoItems.map(proto => [proto.id, proto])), [protoItems]);
   const guidanceMobs = useMemo(() => new Map<number, GuidanceMob>(protoMobs.map(mob => [mob.id, mob])), [protoMobs]);
   const lastLevelRef = useRef<number | null>(null);
   useEffect(() => {
@@ -369,10 +372,28 @@ export default function App() {
       let inventory = current.inventory.map(item => item.id === owned.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
       const old = current.equipment?.[slot];
       if (old) {
-        if (!isEquippedItemExpired(old, equipNow)) inventory = addInventoryItem(inventory, { id: crypto.randomUUID(), name: old.name, quantity: 1, source: 'server-proto', vnum: old.vnum, refineLevel: effectiveRefineLevel(old.name, old.refineLevel), ...(old.expiresAt !== undefined ? { expiresAt: old.expiresAt } : {}) }, { stackable: false });
+        if (!isEquippedItemExpired(old, equipNow)) inventory = addInventoryItem(inventory, { id: crypto.randomUUID(), name: old.name, quantity: 1, source: 'server-proto', vnum: old.vnum, refineLevel: effectiveRefineLevel(old.name, old.refineLevel), ...(old.sockets?.length ? { sockets: old.sockets } : {}), ...(old.expiresAt !== undefined ? { expiresAt: old.expiresAt } : {}) }, { stackable: false });
       }
-      const nextBase = { ...current, inventory, equipment: { ...(current.equipment ?? {}), [slot]: { ...equipped, refineLevel: effectiveRefineLevel(owned.name, owned.refineLevel), ...(timedExpiry !== undefined ? { expiresAt: timedExpiry } : {}) } }, lastSimulatedAt: Date.now() };
+      const socketed = owned.sockets?.length ? { sockets: owned.sockets, applies: [...equipped.applies, ...socketApplies(owned.sockets)] } : {};
+      const nextBase = { ...current, inventory, equipment: { ...(current.equipment ?? {}), [slot]: { ...equipped, ...socketed, refineLevel: effectiveRefineLevel(owned.name, owned.refineLevel), ...(timedExpiry !== undefined ? { expiresAt: timedExpiry } : {}) } }, lastSimulatedAt: Date.now() };
       message = 'Założono: ' + equipped.name + '.';
+      return { ...nextBase, ...clampVitalsToEquipment(nextBase) };
+    });
+    if (next) setCharacter(next);
+    setMessage(message);
+  }
+  async function socketStone(stoneEntryId: string, target: SocketTarget) {
+    if (!character) return;
+    const protoById = new Map(protoItems.map(proto => [proto.id, proto]));
+    let message = 'Nie udało się osadzić kamienia.';
+    const next = await updateCharacter(current => {
+      const result = socketSoulStone({ inventory: current.inventory, equipment: current.equipment, stoneEntryId, target, protoById });
+      if (!result.ok) {
+        message = result.reason === 'full' ? 'Wszystkie gniazda tego przedmiotu są zajęte.' : result.reason === 'wrong-kind' ? 'Ten kamień pasuje do innego rodzaju przedmiotu.' : result.reason === 'no-sockets' ? 'Ten przedmiot nie ma gniazd.' : 'Nie znaleziono kamienia lub przedmiotu.';
+        return current;
+      }
+      message = `Osadzono ${result.stone.name} w: ${result.targetName}. Kamienia nie można wyjąć.`;
+      const nextBase = { ...current, inventory: result.inventory, equipment: result.equipment, lastSimulatedAt: Date.now() };
       return { ...nextBase, ...clampVitalsToEquipment(nextBase) };
     });
     if (next) setCharacter(next);
@@ -384,7 +405,7 @@ export default function App() {
     const next = await updateCharacter(current => {
       const item = current.equipment?.[slot];
       if (!item) return current;
-      const inventory = isEquippedItemExpired(item, Date.now()) ? current.inventory : addInventoryItem(current.inventory, { id: crypto.randomUUID(), name: item.name, quantity: 1, source: 'server-proto', vnum: item.vnum, refineLevel: effectiveRefineLevel(item.name, item.refineLevel), ...(item.expiresAt !== undefined ? { expiresAt: item.expiresAt } : {}) }, { stackable: false });
+      const inventory = isEquippedItemExpired(item, Date.now()) ? current.inventory : addInventoryItem(current.inventory, { id: crypto.randomUUID(), name: item.name, quantity: 1, source: 'server-proto', vnum: item.vnum, refineLevel: effectiveRefineLevel(item.name, item.refineLevel), ...(item.sockets?.length ? { sockets: item.sockets } : {}), ...(item.expiresAt !== undefined ? { expiresAt: item.expiresAt } : {}) }, { stackable: false });
       const nextBase = { ...current, inventory, equipment: { ...(current.equipment ?? {}), [slot]: null }, lastSimulatedAt: Date.now() };
       message = 'Zdjęto: ' + item.name + '.';
       return { ...nextBase, ...clampVitalsToEquipment(nextBase) };
@@ -1123,6 +1144,7 @@ export default function App() {
         <div className="section-kicker spaced">SKLEP NPC · MIKSTURY PE</div>
         <div className="boss-list">{MP_POTIONS.map(potion => { const proto = protoItemById.get(potion.vnum); const price = shopBuyPrice(proto); const owned = mpPotionCount(character.inventory, potion.vnum); return <div className="boss-row" key={potion.vnum}><div><strong>🧪 {potion.name}</strong><small>+{potion.mp} PE · cena {fmt(price)} Yang · w plecaku: {fmt(owned)}</small></div><div className="skill-actions">{[1, 10, 100].map(quantity => <button key={quantity} className="secondary-button" disabled={price <= 0 || character.yang < price * quantity} onClick={() => void buyFromShop(potion.vnum, quantity)}>×{quantity}</button>)}</div></div>; })}</div>
         <div className="boss-row"><div><strong>Automatyczne mikstury PE: {character.autoMpPotions === false ? 'WYŁ.' : 'WŁ.'}</strong><small>Gdy gotowej umiejętności brakuje PE, postać wypija najmniejszą wystarczającą miksturę (także offline i z bossem). Ceny z item_proto; sprzedaż zawsze tańsza niż kupno.</small></div><button className="secondary-button" onClick={() => void toggleAutoMpPotions()}>{character.autoMpPotions === false ? 'Włącz' : 'Wyłącz'}</button></div>
+        <SoulStonePanel character={character} protoById={soulStoneProtoById} onSocket={(stoneId, target) => void socketStone(stoneId, target)} />
         <div className="section-kicker spaced">ZAŁOŻONE WYPOSAŻENIE</div><div className="boss-list">{equipmentSlots.map(slot => { const item = character.equipment?.[slot.id]; const available = character.inventory.filter(entry => entry.quantity > 0 && entry.vnum && protoItems.some(proto => proto.id === entry.vnum && slotForItem(proto) === slot.id && canEquipItemData(proto, character.classId, character.level))); return <div className="boss-row" key={slot.id}><div className="equipment-slot-title"><span className="item-art slot-art" aria-hidden="true">{slot.id === 'weapon' && character.weaponSkinId ? (weaponSkinForId(character.weaponSkinId)?.icon ?? itemGlyph(undefined, undefined, slot.id)) : itemGlyph(undefined, undefined, slot.id)}</span><strong>{slot.label}</strong><small>{item?.name ?? 'Puste miejsce'}</small>{item && <><small>VNUM {item.vnum} · +{effectiveRefineLevel(item.name, item.refineLevel)} · {item.applies.map(apply => applyLabel(apply.type) + ': +' + apply.value).join(' · ') || 'Statystyki bazowe'}</small>{hasRefinePath(protoItems.find(proto => proto.id === item.vnum)) && <small className="muted">Ulepszanie odbywa się w plecaku. Zdejmij przedmiot, aby go ulepszyć.</small>}</>}</div><div>{item && <button className="secondary-button" onClick={() => void unequipItem(slot.id)}>Zdejmij</button>}{!item && available.length > 0 && <button className="secondary-button" onClick={() => void equipItem(available[0].id)}>Załóż</button>}</div></div>})}</div>
         <div className="section-kicker spaced">WYGLĄD BRONI · NAKŁADKI KOSMETYCZNE</div>
         <div className="boss-row"><div className="equipment-slot-title"><span className="item-art slot-art" aria-hidden="true">{character.weaponSkinId ? <WeaponSkinArt skinId={character.weaponSkinId} size={44} title={weaponSkinForId(character.weaponSkinId)?.name} /> : '✨'}</span><strong>Nakładka na broń</strong><small>{weaponSkinForId(character.weaponSkinId)?.name ?? 'Brak założonej nakładki'}</small><small className="muted">Autorski system Idle. Zmienia wyłącznie wygląd — nie dodaje obrażeń ani bonusów APPLY.</small></div><div>{character.weaponSkinId && <button className="secondary-button" onClick={() => void equipWeaponSkin(null)}>Zdejmij</button>}</div></div>

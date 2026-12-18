@@ -2,9 +2,11 @@ import Dexie, { type Table } from 'dexie';
 import { initialStatus, statusPointsForLevel, type CharacterStatus } from '../game/status';
 
 export interface BattleEvent { at: string; text: string; kind: 'hit' | 'damage' | 'heal' | 'critical' | 'loot' | 'reward' | 'level' | 'death' | 'info' }
-export interface InventoryEntry { id: string; name: string; quantity: number; source: 'game-balance' | 'wiki' | 'server-proto'; vnum?: number; refineLevel?: number; expiresAt?: number; dragonSoulAdditionalApplies?: { type: string; value: number }[] }
+/** Osadzony Kamień Duszy (VNUM i bonusy skopiowane z item_proto w chwili osadzenia). */
+export interface SocketedStone { vnum: number; name: string; applies: { type: string; value: number }[] }
+export interface InventoryEntry { id: string; name: string; quantity: number; source: 'game-balance' | 'wiki' | 'server-proto'; vnum?: number; refineLevel?: number; expiresAt?: number; dragonSoulAdditionalApplies?: { type: string; value: number ; sockets?: SocketedStone[] }[] ; sockets?: SocketedStone[] }
 export type EquipmentSlot = 'weapon' | 'body' | 'head' | 'shield' | 'bracelet' | 'boots' | 'necklace' | 'earrings' | 'belt' | 'costumeBody' | 'costumeHair';
-export interface EquippedItem { expiresAt?: number; vnum: number; name: string; slot: EquipmentSlot; weaponType?: string; refineLevel?: number; applies: { type: string; value: number }[]; values: number[] }
+export interface EquippedItem { expiresAt?: number; vnum: number; name: string; slot: EquipmentSlot; weaponType?: string; refineLevel?: number; applies: { type: string; value: number }[]; values: number[]; sockets?: SocketedStone[] }
 export type EquipmentSave = Partial<Record<EquipmentSlot, EquippedItem | null>>;
 export type ExpeditionKind = 'training' | 'exploration' | 'hunt';
 export type ExpeditionDifficulty = 'normal' | 'hard' | 'elite';

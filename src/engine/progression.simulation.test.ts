@@ -119,12 +119,15 @@ beforeEach(() => { seed = 20261218; vi.spyOn(Math, 'random').mockImplementation(
 afterEach(() => vi.restoreAllMocks());
 
 describe('deterministyczna symulacja progresji 1 → 75', () => {
-  it('Wojownik z ekwipunkiem +0 przechodzi sagę bez zablokowanych misji (poza celem-bossem), kampanię i zadania poboczne', () => {
+  it('Wojownik z ekwipunkiem +0 przechodzi całą sagę, kampanię i zadania poboczne bez blokad; 1 → 75 ≈ 60 h (decyzja D6)', () => {
     const run = runProgression(75, 120);
     expect(run.c.level).toBe(75);
+    // Krzywa EXP kalibrowana na postać z ekwipunkiem: około 60 h do poziomu 75.
+    expect(run.hours).toBeGreaterThan(52);
+    expect(run.hours).toBeLessThan(68);
     const story = run.c.storyQuests!;
-    // Wszystkie misje sagi poza 29 (50 pojedynków z bossem Wódz Orków, odnowienie 30 min) są ukończone.
-    expect(STORY_QUESTS.filter(quest => !story.completedIds.includes(quest.id)).map(quest => quest.id).filter(id => id !== 'chronicles-29' && id !== 'chronicles-30')).toEqual([]);
+    // Wszystkie 30 misji sagi (misja 29: 5 pojedynków z Wodzem Orków, decyzja D1).
+    expect(story.completedIds).toHaveLength(30);
     expect(run.c.campaign!.completedChapterIds).toHaveLength(5);
     expect(run.c.sideQuests!.completedIds.length).toBeGreaterThanOrEqual(11);
     // Żadna misja ze zwykłym celem nie trwa dłużej niż 3 h od przyjęcia (wykrywanie blokad).
@@ -136,11 +139,10 @@ describe('deterministyczna symulacja progresji 1 → 75', () => {
       expect((end! - start) / 3600, id).toBeLessThan(3);
     }
     // Postęp misji bossowej rośnie w pojedynkach.
-    if (!story.completedIds.includes('chronicles-29')) expect(story.progress).toBeGreaterThan(0);
-    expect(run.bossFights).toBeGreaterThan(0);
-  });
+    expect(run.bossFights).toBeGreaterThanOrEqual(5);
+  }, 120_000);
 
-  it('misja z celem-bossem (Wódz Orków) da się ukończyć wyłącznie pojedynkami: 50 zwycięstw', () => {
+  it('misja z celem-bossem (Wódz Orków) da się ukończyć pojedynkami: 5 zwycięstw (decyzja D1)', () => {
     const boss = bosses.find(row => row.id === '691')!;
     let now = 1_700_000_000_000;
     let c: CharacterSave = { ...newCharacter(now), level: 55, status: { vit: 40, int: 3, str: 90, dex: 3 }, hp: 5000, equipment: plusZeroGear(55),
@@ -154,7 +156,7 @@ describe('deterministyczna symulacja progresji 1 → 75', () => {
       expect(c.activeBossFight).toBeNull();
       fights++;
     }
-    expect(fights).toBe(50);
+    expect(fights).toBe(5);
     expect(c.storyQuests!.completedIds).toContain('chronicles-29');
     expect(c.sideQuests!.completedIds).toContain('side-09');
   });

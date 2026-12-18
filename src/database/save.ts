@@ -6,6 +6,7 @@ import { dragonSoulStoneForVnum } from '../game/dragonSoulAlchemy';
 import { emptyBiologistSave, type BiologistSave } from '../game/biologist';
 import { repairStoryQuestSave } from '../game/storyQuests';
 import { repairSideQuestSave } from '../game/sideQuests';
+import { readSocketedStones } from '../game/soulStones';
 import { companionForId } from '../game/companions';
 import { isWeaponSkinUnlocked } from '../game/weaponSkins';
 
@@ -59,7 +60,8 @@ function readInventory(value: unknown): InventoryEntry[] {
           type: String((apply as Record<string, unknown>).type),
           value: (apply as Record<string, unknown>).value as number
         }))
-      } : {})
+      } : {}),
+      ...(readSocketedStones(entry.sockets) ? { sockets: readSocketedStones(entry.sockets) } : {})
     };
   }).filter(entry => !isUnavailableItemVnum(entry.vnum) && !/^(ksi[eę]ga|opaska) zapomnienia$/i.test(entry.name.trim()));
 }
@@ -85,7 +87,7 @@ function readEquipment(value: unknown): CharacterSave['equipment'] {
       return { type: apply.type, value: apply.value };
     });
     if (!raw.values.every(v => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= Number.MAX_SAFE_INTEGER)) throw new Error('Plik zawiera nieprawidłowe wartości przedmiotu.');
-    const item: EquippedItem = { ...(typeof raw.expiresAt === 'number' ? { expiresAt: raw.expiresAt } : {}), vnum: raw.vnum as number, name: raw.name, slot, ...(requiredText(raw.weaponType) ? { weaponType: raw.weaponType } : {}), refineLevel: typeof raw.refineLevel === 'number' ? raw.refineLevel : 0, applies, values: raw.values as number[] };
+    const item: EquippedItem = { ...(typeof raw.expiresAt === 'number' ? { expiresAt: raw.expiresAt } : {}), vnum: raw.vnum as number, name: raw.name, slot, ...(requiredText(raw.weaponType) ? { weaponType: raw.weaponType } : {}), refineLevel: typeof raw.refineLevel === 'number' ? raw.refineLevel : 0, applies, values: raw.values as number[], ...(readSocketedStones(raw.sockets) ? { sockets: readSocketedStones(raw.sockets) } : {}) };
     result[slot] = item;
   }
   return result;
