@@ -1,5 +1,5 @@
 import type { BossFightSave, BossRecord, CharacterSave, MobCombatTarget, MobDropEntry, MobDropGroup } from '../database/db';
-import { addSafeIntegerCount, addYangReward, applyDragonSoulKillRecovery, applyDragonSoulSteal, applyMobWeaponResistance, characterBonuses, combatChanceAfterResistance, equipmentApplyResistance, grantExp, IDLE_BALANCE, isMobNameUsable, metin2CombatChance, mobWeaponResistance, nextSimulationWatermark, POISON_LEVEL_ADJUST, pveMonsterDamageBonus, regenBonusPercent, rollDropGroups, selectCombatSkillWithPotion } from './idle';
+import { activeEquippedItems, addSafeIntegerCount, addYangReward, applyDragonSoulKillRecovery, applyDragonSoulSteal, applyMobWeaponResistance, characterBonuses, combatChanceAfterResistance, equipmentApplyResistance, grantExp, IDLE_BALANCE, isMobNameUsable, metin2CombatChance, mobWeaponResistance, nextSimulationWatermark, POISON_LEVEL_ADJUST, pveMonsterDamageBonus, regenBonusPercent, rollDropGroups, selectCombatSkillWithPotion } from './idle';
 import { recordLoot } from '../game/lootSession';
 import { rollBiologistQuestDrops } from '../game/questItemDrops';
 import { activeDragonSoulBonuses, BOSS_COR_DRACONIS_NAME, BOSS_COR_DRACONIS_DROP_CHANCE } from '../game/alchemy';
@@ -7,6 +7,7 @@ import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecializatio
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
 import { addInventoryUnitSafely } from '../game/inventory';
 import { isAvailableItemData } from '../game/itemRules';
+import { removeExpiredEquipment } from '../game/timedCostumes';
 import { recordCampaignKill } from '../game/campaign';
 import { recordStoryQuestKill } from '../game/storyQuests';
 import { recordSideQuestKill } from '../game/sideQuests';
@@ -151,8 +152,8 @@ export function equipmentBossBonusSummary(c: CharacterSave): string[] {
 }
 
 export function bossRaceDamageBonus(c: CharacterSave, boss: BossRecord, at = Date.now()): number {
-  const total = boss.raceBonus ? Object.values(c.equipment ?? {}).reduce((sum, item) =>
-    sum + (item?.applies ?? []).reduce((value, apply) =>
+  const total = boss.raceBonus ? activeEquippedItems(c, at).reduce((sum, item) =>
+    sum + (item.applies ?? []).reduce((value, apply) =>
       value + ((apply.type === boss.raceBonus || apply.type === 'APPLY_ATTBONUS_MONSTER') && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0) : 0;
   return Math.max(0, Math.min(BOSS_MAX_RACE_DAMAGE_BONUS, total + pveMonsterDamageBonus(c, at)));
 }
@@ -358,6 +359,13 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
   for (let sec = 0; sec < seconds; sec++) {
     const at = now - (seconds - sec - 1) * 1000;
     if (!n.activeBossFight) break;
+    // Przedmioty czasowe wygasają w swojej sekundzie także w walce z bossem (jak w simulate()),
+    // aby premie rasowe, odporności i kradzież z wygasłego kostiumu nie działały do końca walki.
+    const expiredNow = removeExpiredEquipment(n.equipment, at);
+    if (expiredNow.expired.length) {
+      n.equipment = expiredNow.equipment;
+      for (const item of expiredNow.expired) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Wygasł czasowy przedmiot: ${item.name}.`, kind: 'info' as const }].slice(-30);
+    }
     const effectiveMaxHp = n.maxHp + characterBonuses(n, at).maxHp;
     if (n.hp > effectiveMaxHp) n.hp = effectiveMaxHp;
     n.combatState.mpRegenClock = (n.combatState.mpRegenClock ?? 0) + 1 + regenBonusPercent(n, 'SP_REGEN', at) / 100;

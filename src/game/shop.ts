@@ -61,9 +61,14 @@ export function buyShopItem(c: CharacterSave, proto: ShopProto | undefined, quan
   return { ok: true, character: { ...c, inventory, yang: c.yang - total }, yang: total, quantity, message: `Kupiono ${name} ×${quantity} za ${total.toLocaleString('pl-PL')} Yang.` };
 }
 
-export type SellRequest = { vnum: number; quantity: number };
+/** `entryId` — sprzedaż konkretnej sztuki z plecaka (przycisk przy przedmiocie); bez niego — dowolne sztuki VNUM-u. */
+export type SellRequest = { vnum: number; quantity: number; entryId?: string };
 
-/** Sprzedaje do `quantity` sztuk każdego VNUM-u (najpierw +0). Zwraca liczbę sprzedanych sztuk na VNUM. */
+/**
+ * Sprzedaje do `quantity` sztuk każdego VNUM-u. Bez `entryId` najpierw sprzedawane są sztuki bez osadzonych
+ * Kamieni Duszy, potem o najniższym ulepszeniu — przedmiot z kamieniami nigdy nie jest sprzedawany „przy okazji”
+ * zamiast zwykłej sztuki o tym samym VNUM-ie. Zwraca liczbę sprzedanych sztuk na VNUM.
+ */
 export function sellItems(c: CharacterSave, requests: readonly SellRequest[], protoById: ReadonlyMap<number, ShopProto>): { character: CharacterSave; yang: number; sold: Map<number, number> } {
   let inventory = c.inventory.map(entry => ({ ...entry }));
   let gained = 0;
@@ -72,8 +77,8 @@ export function sellItems(c: CharacterSave, requests: readonly SellRequest[], pr
     const price = shopSellPrice(protoById.get(request.vnum));
     if (price <= 0 || !Number.isSafeInteger(request.quantity) || request.quantity <= 0) continue;
     let remaining = request.quantity;
-    const candidates = inventory.filter(entry => entry.vnum === request.vnum && isSellableEntry(c, entry))
-      .sort((a, b) => (a.refineLevel ?? 0) - (b.refineLevel ?? 0));
+    const candidates = inventory.filter(entry => entry.vnum === request.vnum && isSellableEntry(c, entry) && (request.entryId === undefined || entry.id === request.entryId))
+      .sort((a, b) => (a.sockets?.length ?? 0) - (b.sockets?.length ?? 0) || (a.refineLevel ?? 0) - (b.refineLevel ?? 0));
     for (const entry of candidates) {
       if (remaining <= 0) break;
       const take = Math.min(remaining, entry.quantity);

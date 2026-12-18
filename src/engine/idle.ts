@@ -1,4 +1,4 @@
-import type { BattleEvent, CharacterSave, ExpeditionSave, InventoryEntry, MobCombatTarget, MobDropEntry, MobDropGroup } from '../database/db';
+import type { BattleEvent, CharacterSave, EquippedItem, ExpeditionSave, InventoryEntry, MobCombatTarget, MobDropEntry, MobDropGroup } from '../database/db';
 import { specializationBonuses } from '../game/specializationRules';
 import { dragonSoulStoneForVnum } from '../game/dragonSoulAlchemy';
 import { recordHuntQuestKill } from '../game/huntQuests';
@@ -146,8 +146,13 @@ export function pveMonsterDamageBonus(c: CharacterSave, at = Date.now()): number
   return timed + (Number.isFinite(biologist) ? biologist : 0) + (Number.isFinite(alchemy) ? alchemy : 0);
 }
 
+/** Założone przedmioty, które nie wygasły w chwili `at` (wspólne źródło dla wszystkich sum bonusów z ekwipunku). */
+export function activeEquippedItems(c: Pick<CharacterSave, 'equipment'>, at = Date.now()): EquippedItem[] {
+  return Object.values(c.equipment ?? {}).filter((item): item is EquippedItem => !!item && !isEquippedItemExpired(item, at));
+}
+
 export function mobRaceDamageBonus(c: CharacterSave, target: Pick<MobCombatTarget, 'raceBonus'>, at = Date.now()): number {
-  const total = target.raceBonus ? Object.values(c.equipment ?? {}).reduce((sum, item) =>
+  const total = target.raceBonus ? activeEquippedItems(c, at).reduce((sum, item) =>
     sum + (item?.applies ?? []).reduce((value, apply) =>
       value + ((apply.type === target.raceBonus || apply.type === 'APPLY_ATTBONUS_MONSTER') && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0) : 0;
   return Math.max(0, Math.min(MOB_MAX_RACE_DAMAGE_BONUS, total + pveMonsterDamageBonus(c, at)));
@@ -314,8 +319,8 @@ export function characterBonuses(c: CharacterSave, at = Date.now()) {
   const timedHp = (c.timedExpeditionBuffs ?? []).filter(buff => Number.isFinite(buff.maxHp) && isTimedBuffEffective(c, buff, at)).reduce((sum, buff) => sum + Math.max(0, buff.maxHp), 0);
   const biologist = c.biologist?.permanentBonus ?? { attack: 0, attackPercent: 0, defense: 0, maxHp: 0, maxMp: 0, moveSpeedPercent: 0, attackSpeedPercent: 0, monsterDamageReductionPercent: 0, playerDamageReductionPercent: 0, playerDamageBonusPercent: 0 };
   const additional = alchemy.additionalApplies;
-  const equippedApply = (type: string) => Object.values(c.equipment ?? {}).reduce((sum, item) =>
-    sum + (item?.applies ?? []).reduce((value, apply) => value + (apply.type === `APPLY_${type}` && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
+  const equippedApply = (type: string) => activeEquippedItems(c, at).reduce((sum, item) =>
+    sum + (item.applies ?? []).reduce((value, apply) => value + (apply.type === `APPLY_${type}` && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
   const attack = gear.attack + spec.attack + status.attack + passive.attack + biologist.attack + (alchemyStatus.attack - status.attack) + Math.floor(c.attack * (biologist.attackPercent ?? 0) / 100) + (additional.ATT_BONUS ?? 0);
   const defense = gear.defense + spec.defense + status.defense + passive.defense + biologist.defense + (alchemyStatus.defense - status.defense) + (additional.DEF_BONUS ?? 0);
   const maxHpBase = gear.maxHp + spec.maxHp + status.maxHp + passive.maxHp + timedHp + biologist.maxHp + alchemy.maxHp + (alchemyStatus.maxHp - status.maxHp);
@@ -487,8 +492,8 @@ export function rankHuntTargets(
 /** Metin2 combat semantics: each steal apply has a 10% proc chance and restores its percentage of actual damage dealt. */
 export function applyDragonSoulSteal(c: CharacterSave, actualDamage: number, at: number, random = Math.random): CharacterSave {
   const applies = activeDragonSoulBonuses(c.alchemy, c.inventory).additionalApplies;
-  const equipmentApply = (type: string) => Object.values(c.equipment ?? {}).reduce((sum, item) =>
-    sum + (item?.applies ?? []).reduce((value, apply) => value + (apply.type === `APPLY_${type}` && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
+  const equipmentApply = (type: string) => activeEquippedItems(c, at).reduce((sum, item) =>
+    sum + (item.applies ?? []).reduce((value, apply) => value + (apply.type === `APPLY_${type}` && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
   const damage = Math.max(0, Math.floor(Number.isFinite(actualDamage) ? actualDamage : 0));
   if (!damage) return c;
   let next = c;
@@ -520,8 +525,8 @@ export function applyDragonSoulSteal(c: CharacterSave, actualDamage: number, at:
 /** Metin2 kill recovery: one shared 10% proc restores the configured percentage of maximum HP and SP. */
 export function applyDragonSoulKillRecovery(c: CharacterSave, at: number, random = Math.random): CharacterSave {
   const applies = activeDragonSoulBonuses(c.alchemy, c.inventory).additionalApplies;
-  const equipmentApply = (type: string) => Object.values(c.equipment ?? {}).reduce((sum, item) =>
-    sum + (item?.applies ?? []).reduce((value, apply) => value + (apply.type === `APPLY_${type}` && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
+  const equipmentApply = (type: string) => activeEquippedItems(c, at).reduce((sum, item) =>
+    sum + (item.applies ?? []).reduce((value, apply) => value + (apply.type === `APPLY_${type}` && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
   const hpPercent = Math.max(0, Math.min(100, (applies.KILL_HP_RECOVER ?? 0) + equipmentApply('KILL_HP_RECOVER')));
   const spPercent = Math.max(0, Math.min(100, (applies.KILL_SP_RECOVER ?? 0) + equipmentApply('KILL_SP_RECOVER')));
   if (!hpPercent && !spPercent) return c;
