@@ -48,6 +48,15 @@ export const SOUL_STONE_KINDS = [
   { offset: 43, name: 'Kamień Duszy Przysp.' }
 ] as const;
 
+/**
+ * Decyzja właściciela (18.12.2026): z dropu usunięto rodzaje bez efektu w grze idle — premie przeciw klasom
+ * (Wojownika, Ninja, Sury, Szamana), szybkość zaklęć (Powtórki), szybkość ruchu (Przysp.) oraz cztery rodzaje
+ * z nietypowymi bonusami w TMP4 (Masakry, Paranoi, Traumy, Likanów). Kamienie tych rodzajów, które gracz już ma,
+ * nadal można osadzić.
+ */
+const SOUL_STONE_DROP_OFFSETS: readonly number[] = [30, 31, 37, 38, 39, 40, 42];
+export const SOUL_STONE_DROP_KINDS = SOUL_STONE_KINDS.filter(kind => SOUL_STONE_DROP_OFFSETS.includes(kind.offset));
+
 export function soulStoneVnum(offset: number, grade: number): number {
   return 28000 + grade * 100 + offset;
 }
@@ -94,7 +103,7 @@ export function rollSoulStoneDrop(metin: { mobType?: string; level: number | nul
   const kindRoll = roll(random);
   const gradeRoll = roll(random);
   if (kindRoll === null || gradeRoll === null) return null;
-  const kind = SOUL_STONE_KINDS[Math.floor(kindRoll * SOUL_STONE_KINDS.length)];
+  const kind = SOUL_STONE_DROP_KINDS[Math.floor(kindRoll * SOUL_STONE_DROP_KINDS.length)];
   const high = (metin.level ?? 0) >= SOUL_STONE_HIGH_GRADE_MIN_METIN_LEVEL;
   const grade = high ? (gradeRoll < 0.75 ? 3 : 4) : Math.floor(gradeRoll * 3);
   return { vnum: soulStoneVnum(kind.offset, grade), name: `${kind.name}+${grade}`, quantity: 1 };

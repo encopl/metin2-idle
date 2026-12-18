@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Stones Chronicles — kontrola UX szerokości iPhone</title>
+<style>
+body{margin:0;background:#0b0c10;color:#ddd;font:12px system-ui,sans-serif}
+h1{font-size:15px;margin:10px}
+.row{display:flex;gap:10px;align-items:flex-start;padding:0 10px;overflow-x:auto}
+.frame{flex:0 0 auto}
+.frame b{display:block;margin:4px 0}
+iframe{border:1px solid #555;background:#000;height:760px}
+pre{white-space:pre-wrap;margin:10px;padding:10px;background:#15161c;border-radius:6px}
+</style>
+</head>
+<body>
+<h1>Kontrola UX: 320 / 375 / 390 / 430 px (narzędzie diagnostyczne, nie część gry)</h1>
+<div class="row" id="frames"></div>
+<pre id="report">Trwa sprawdzanie…</pre>
+<script>
+(function () {
+  var widths = [320, 375, 390, 430];
+  var frames = document.getElementById('frames');
+  var report = document.getElementById('report');
+  var lines = [];
+  var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  function describe(el) {
+    var cls = (el.className && typeof el.className === 'string') ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '';
+    var text = (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+    return el.tagName.toLowerCase() + cls + (text ? ' „' + text + '”' : '');
+  }
+  function audit(win, label) {
+    var doc = win.document;
+    var vw = win.innerWidth;
+    var out = [];
+    var pageOverflow = doc.documentElement.scrollWidth - doc.documentElement.clientWidth;
+    if (pageOverflow > 1) out.push('  ✗ przewijanie poziome strony: +' + pageOverflow + ' px');
+    var wide = [];
+    doc.querySelectorAll('body *').forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) return;
+      var style = win.getComputedStyle(el);
+      if (style.position === 'fixed') return;
+      var clipped = false;
+      for (var p = el.parentElement; p && p !== doc.body; p = p.parentElement) {
+        var ps = win.getComputedStyle(p);
+        if (ps.overflowX === 'auto' || ps.overflowX === 'scroll' || ps.overflowX === 'hidden') { clipped = true; break; }
+      }
+      if (!clipped && (r.right > vw + 1 || r.left < -1)) wide.push(el);
+    });
+    var leaves = wide.filter(function (el) { return !wide.some(function (o) { return o !== el && el.contains(o); }); });
+    leaves.slice(0, 6).forEach(function (el) { var r = el.getBoundingClientRect(); out.push('  ✗ wystaje poza ekran (' + Math.round(r.left) + '…' + Math.round(r.right) + ' px): ' + describe(el)); });
+    var tiny = 0, tinyEx = '';
+    doc.querySelectorAll('body *').forEach(function (el) {
+      if (!el.childNodes.length || !Array.prototype.some.call(el.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); })) return;
+      var fs = parseFloat(win.getComputedStyle(el).fontSize);
+      if (fs < 10 && el.getBoundingClientRect().height > 0) { tiny++; if (!tinyEx) tinyEx = describe(el) + ' ' + fs + 'px'; }
+    });
+    if (tiny) out.push('  ! tekst < 10 px: ' + tiny + ' elementów (np. ' + tinyEx + ')');
+    var small = 0, smallEx = '';
+    doc.querySelectorAll('button, a, select, input[type=checkbox]').forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.height > 0 && r.height < 32) { small++; if (!smallEx) smallEx = describe(el) + ' ' + Math.round(r.height) + 'px'; }
+    });
+    if (small) out.push('  ! cele dotyku < 32 px wysokości: ' + small + ' (np. ' + smallEx + ')');
+    var zoom = 0;
+    doc.querySelectorAll('input:not([type=checkbox]):not([type=file]), select, textarea').forEach(function (el) {
+      if (parseFloat(win.getComputedStyle(el).fontSize) < 16 && el.getBoundingClientRect().height > 0) zoom++;
+    });
+    if (zoom) out.push('  ! pola formularza < 16 px (Safari powiększa stronę przy fokusie): ' + zoom);
+    lines.push(label + (out.length ? '\n' + out.join('\n') : ' — OK'));
+  }
+  async function run(width) {
+    var box = document.createElement('div'); box.className = 'frame';
+    box.innerHTML = '<b>' + width + ' px</b>';
+    var frame = document.createElement('iframe'); frame.style.width = width + 'px'; frame.src = './';
+    box.appendChild(frame); frames.appendChild(box);
+    await new Promise(function (r) { frame.onload = r; });
+    await sleep(3500);
+    var win = frame.contentWindow;
+    var tabs = win.document.querySelectorAll('nav.tabs button');
+    if (!tabs.length) { audit(win, width + ' px · ekran startowy'); return; }
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].click();
+      await sleep(900);
+      audit(win, width + ' px · ' + tabs[i].textContent.trim());
+    }
+    win.document.querySelectorAll('nav.tabs button')[0].click();
+  }
+  (async function () {
+    for (var i = 0; i < widths.length; i++) { await run(widths[i]); report.textContent = lines.join('\n'); }
+    report.textContent = lines.join('\n') + '\n\nKONIEC';
+    document.title = 'UX-CHECK-DONE';
+  })();
+})();
+</script>
+</body>
+</html>

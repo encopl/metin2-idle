@@ -38,7 +38,7 @@ export function SoulStonePanel({ character, protoById, onSocket }: Props) {
   if (!stones.length && !socketed.length) return null;
   return <div className="soul-stone-panel">
     <div className="section-kicker spaced">KAMIENIE DUSZY · OSADZANIE</div>
-    <p className="muted tiny">Kamienie z kamieni Metin osadzisz w broni (kamienie broni) i zbroi (Uchylenia, Uniku, Magii, Obrony, Przysp.). Liczba gniazd wynika z item_proto (maks. 3). Osadzenie zawsze się udaje, zużywa 1 kamień, a kamienia nie można wyjąć. Bonus działa, gdy przedmiot jest założony. Przedmiotu z kamieniami nie można sprzedać.</p>
+    <p className="muted tiny">Kamienie z kamieni Metin osadzisz w broni (kamienie broni) i zbroi (Uchylenia, Uniku, Magii, Obrony, Przysp.). Liczba gniazd wynika z item_proto (maks. 3). Osadzenie zawsze się udaje, zużywa 1 kamień, a kamienia nie można wyjąć. Bonus działa, gdy przedmiot jest założony.</p>
     {socketed.length ? <div className="boss-list">{socketed.map(target => <div className="boss-row" key={`s-${target.key}`}><div><strong>{target.label}</strong><small>Gniazda {target.used}/{target.capacity}: {target.sockets.map(stone => stone.name).join(', ')}</small></div></div>)}</div> : null}
     {stones.length ? <div className="boss-list">{stones.map(stone => {
       const proto = protoById.get(stone.vnum!);

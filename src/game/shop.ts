@@ -37,8 +37,8 @@ export function shopSellPrice(proto: ShopProto | undefined): number {
 /** Wpis, który można sprzedać: zwykły przedmiot z prototypu, bez limitu czasu, bonusów alchemii i niezałożony jako Smoczy Kamień. */
 export function isSellableEntry(c: Pick<CharacterSave, 'alchemy'>, entry: InventoryEntry): boolean {
   if (!entry.vnum || entry.source !== 'server-proto' || !Number.isSafeInteger(entry.quantity) || entry.quantity <= 0) return false;
-  // Przedmiot z osadzonymi Kamieniami Duszy nie trafia do sprzedaży (kamienie by przepadły).
-  if (entry.expiresAt !== undefined || entry.dragonSoulAdditionalApplies?.length || entry.sockets?.length) return false;
+  // Przedmioty z osadzonymi Kamieniami Duszy można sprzedawać normalnie (decyzja właściciela 18.12.2026).
+  if (entry.expiresAt !== undefined || entry.dragonSoulAdditionalApplies?.length) return false;
   const equippedStones = Object.values(c.alchemy?.equippedStoneIds ?? {});
   return !equippedStones.includes(entry.id);
 }
