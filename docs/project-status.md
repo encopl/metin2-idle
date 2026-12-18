@@ -306,3 +306,7 @@ D3 (śmierć kończy walkę w Wieży), D4 (minimalne obrażenia na bossa po odj�
 
 Raport: `docs/long-term-systems-audit-2026-12.md`. Naprawiono: premie `HP_REGEN`/`SP_REGEN` (Smocze Kamienie i 120 przedmiotów z item_proto) nie działały — teraz przyspieszają regenerację. Najważniejsze ustalenie: zadania Biologa 3–8 są niewykonalne (przedmioty końcowe 30222–30227 nie mają źródła), a 1–2 wymagają setek wypraw. Decyzje L1–L5 czekają na właściciela.
 
+## Wdrożone decyzje L1–L5 — 18.12.2026
+
+Biolog: przedmioty zadań z potworów wg Wiki (2%, Notatka 20% z bossa) bez limitu poziomu, przedmioty końcowe z każdego Metinu (5%); przedmioty misji fabularnych mimo przewagi poziomów; Kamienie Duszy +0–+4 z Metinów (od poz. 45 tylko +3/+4); bonus wyprawy co 30 min; Szafir z bonusami PvE; jeden aktywny chowaniec; Biolog 7–8 z bonusami PvE. Szczegóły: sekcja 6 w `docs/long-term-systems-audit-2026-12.md`.
+

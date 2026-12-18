@@ -117,7 +117,8 @@ export const BIOLOGIST_TASKS: BiologistTask[] = [
     completionItemVnum: 30226,
     completionItemName: 'Kamień Duszy Lasu',
     requiresTaskId: 'biologist-research-6',
-    reward: { playerDamageReductionPercent: 10 },
+    // Decyzja L5 (18.12.2026): w Wiki odporność na graczy 10%; w grze jednoosobowej zamieniona na odporność na potwory.
+    reward: { monsterDamageReductionPercent: 10 },
     rewardItems: [{ vnum: 50115, name: 'Fiol. Ebonit. Szkatułka', quantity: 1 }],
     source: 'wiki',
     sourceUrl: 'https://pl-wiki.metin2.gameforge.com/index.php/Badania_Biologa_7'
@@ -134,7 +135,8 @@ export const BIOLOGIST_TASKS: BiologistTask[] = [
     completionItemVnum: 30227,
     completionItemName: 'Kamień Liderów',
     requiresTaskId: 'biologist-research-7',
-    reward: { playerDamageBonusPercent: 8 },
+    // Decyzja L5 (18.12.2026): w Wiki atak przeciw graczom 8%; zamieniony na obrażenia przeciw potworom.
+    reward: { monsterDamageBonusPercent: 8 },
     rewardItems: [{ vnum: 50114, name: 'Nieb. Ebon. Szkatułka', quantity: 1 }],
     source: 'wiki',
     sourceUrl: 'https://pl-wiki.metin2.gameforge.com/index.php/Badania_Biologa_8'

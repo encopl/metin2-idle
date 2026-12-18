@@ -16,7 +16,7 @@ describe('biologist turn-in engine', () => {
   expect(immediateRetry.progress.nextAttemptAt).toBe(1001 + 60_000);
 });
  it('blocks another attempt during cooldown', () => { const p = { ...emptyBiologistSave(), taskId: task.id, nextAttemptAt: 2000 }; const r = turnInBiologistItem({ level: 10, inventory, progress: p, task, now: 1999, random: () => 0 }); expect(r.reason).toBe('cooldown'); expect(r.inventory[0].quantity).toBe(3); });
- it('awards permanent bonuses exactly once after required accepted items', () => { const a = turnInBiologistItem({ level: 10, inventory, task, now: 1000, random: () => 0 }); const b = turnInBiologistItem({ level: 10, inventory: a.inventory, progress: { ...a.progress, nextAttemptAt: 0 }, task, now: 2000, random: () => 0 }); expect(b.completed).toBe(true); expect(b.progress.permanentBonus).toEqual({ attack: 3, attackPercent: 0, defense: 0, maxHp: 50, maxMp: 0, moveSpeedPercent: 0, attackSpeedPercent: 0, monsterDamageReductionPercent: 0, playerDamageReductionPercent: 0, playerDamageBonusPercent: 0 }); const c = turnInBiologistItem({ level: 10, inventory: b.inventory, progress: b.progress, task, now: 3000, random: () => 0 }); expect(c.reason).toBe('invalid-task'); expect(c.progress.permanentBonus.attack).toBe(3); });
+ it('awards permanent bonuses exactly once after required accepted items', () => { const a = turnInBiologistItem({ level: 10, inventory, task, now: 1000, random: () => 0 }); const b = turnInBiologistItem({ level: 10, inventory: a.inventory, progress: { ...a.progress, nextAttemptAt: 0 }, task, now: 2000, random: () => 0 }); expect(b.completed).toBe(true); expect(b.progress.permanentBonus).toEqual({ attack: 3, attackPercent: 0, defense: 0, maxHp: 50, maxMp: 0, moveSpeedPercent: 0, attackSpeedPercent: 0, monsterDamageReductionPercent: 0, playerDamageReductionPercent: 0, playerDamageBonusPercent: 0, monsterDamageBonusPercent: 0 }); const c = turnInBiologistItem({ level: 10, inventory: b.inventory, progress: b.progress, task, now: 3000, random: () => 0 }); expect(c.reason).toBe('invalid-task'); expect(c.progress.permanentBonus.attack).toBe(3); });
  it('reports cooldown remaining without negative values', () => { expect(biologistCooldownLeft({ ...emptyBiologistSave(), nextAttemptAt: 5000 }, 4000)).toBe(1000); expect(biologistCooldownLeft(emptyBiologistSave(), 9000)).toBe(0); });
 });
 it('requires and consumes the final spirit stone before granting the reward', () => {
@@ -103,8 +103,8 @@ it('configures verified ebonite chest rewards and exact proto materials for all 
   expect(BIOLOGIST_TASKS[3].reward).toEqual({ attack: 50 });
   expect(BIOLOGIST_TASKS[4].reward).toEqual({ moveSpeedPercent: 11, monsterDamageReductionPercent: 10 });
   expect(BIOLOGIST_TASKS[5].reward).toEqual({ attackPercent: 10, attackSpeedPercent: 6 });
-  expect(BIOLOGIST_TASKS[6].reward).toEqual({ playerDamageReductionPercent: 10 });
-  expect(BIOLOGIST_TASKS[7].reward).toEqual({ playerDamageBonusPercent: 8 });
+  expect(BIOLOGIST_TASKS[6].reward).toEqual({ monsterDamageReductionPercent: 10 });
+  expect(BIOLOGIST_TASKS[7].reward).toEqual({ monsterDamageBonusPercent: 8 });
   expect(BIOLOGIST_TASKS.slice(4).map(row => ({ item: row.itemVnum, stone: row.completionItemVnum, count: row.requiredCount, level: row.levelRequired }))).toEqual([
     { item: 30165, stone: 30224, count: 25, level: 70 },
     { item: 30166, stone: 30225, count: 30, level: 80 },
@@ -120,14 +120,14 @@ describe('Biologist inventory and reward integrity', () => {
       ...task, requiredCount: 1,
       reward: { attack: 2, attackPercent: 3, defense: 4, maxHp: 5, maxMp: 6,
         moveSpeedPercent: 7, attackSpeedPercent: 8, monsterDamageReductionPercent: 9,
-        playerDamageReductionPercent: 10, playerDamageBonusPercent: 11 }
+        playerDamageReductionPercent: 10, playerDamageBonusPercent: 11, monsterDamageBonusPercent: 12 }
     };
     const result = turnInBiologistItem({ level: 10, inventory, task: rewardTask, now: 1000, random: () => 0 });
     expect(result.completed).toBe(true);
     expect(result.progress.permanentBonus).toEqual({
       attack: 2, attackPercent: 3, defense: 4, maxHp: 5, maxMp: 6,
       moveSpeedPercent: 7, attackSpeedPercent: 8, monsterDamageReductionPercent: 9,
-      playerDamageReductionPercent: 10, playerDamageBonusPercent: 11
+      playerDamageReductionPercent: 10, playerDamageBonusPercent: 11, monsterDamageBonusPercent: 12
     });
   });
 
