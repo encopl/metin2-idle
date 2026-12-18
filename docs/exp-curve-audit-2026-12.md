@@ -1,6 +1,7 @@
 # Audyt tempa EXP/Yang — grudzień 2026
 
-Status: **analiza, bez zmian w kodzie. Wymaga decyzji właściciela (balans autorski Idle).**
+Status: **decyzja właściciela z 18.12.2026 wdrożona** (opcja 3 + twardszy etap 75+): poziomy 1–74 zostają jako szybki start (`80 + 45·L`), od 75 koszt poziomu = `floor((80 + 45·L) · (2 + d²) / 2)`, gdzie `d = L − 74` (czyli ×(1 + 0,5·d²)). Stała `STEEP_EXP_START_LEVEL` w `src/engine/idle.ts`.
+Szacunek tej samej metodą (postać bez ekwipunku, optymalny cel): 75→80 ≈ 0,3 h, →90 ≈ 3,8 h, →100 ≈ 13 h (wcześniej ≈ 10 min łącznie). Realny rozwój wymaga ekwipunku, alchemii, ulepszeń i bossów, bo bez nich poziomy 95+ nie mają sustainable celów. Współczynnik 0,5 jest autorskim, łatwym do dostrojenia parametrem. Istniejące zapisy nie tracą poziomów ani EXP.
 
 ## Metoda
 - Silnik: `rankHuntTargets()` z `src/engine/idle.ts`, dane: `public/data/proto_mobs.json` (TMP4), tylko cele zwykłe (ranga inna niż BOSS/KING).
