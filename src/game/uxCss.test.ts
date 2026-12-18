@@ -21,3 +21,10 @@ describe('CSS pod iPhone/Safari', () => {
     expect(css).toContain('min-height:100dvh');
   });
 });
+
+describe('regresja: łamanie tekstu w kartach', () => {
+  it('karty z elementami flex nie używają overflow-wrap:anywhere (ściskało nazwy łupów do jednej litery)', () => {
+    expect(css).not.toMatch(/\.boss-row,\.story-card,\.guidance-item,\.notice\{overflow-wrap:anywhere/);
+    expect(css).toContain('.boss-row,.story-card,.guidance-item,.notice{overflow-wrap:break-word}');
+  });
+});

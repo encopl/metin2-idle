@@ -139,7 +139,7 @@
 .loot-row input{width:22px;height:22px;flex:0 0 auto}
 .loot-actions{flex-wrap:wrap;margin-top:12px}
 .loot-session-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-.guidance-panel{margin-bottom:14px;padding:14px 16px}.guidance-panel summary{list-style:none;display:flex;flex-direction:column;gap:4px;cursor:pointer}.guidance-panel summary::-webkit-details-marker{display:none}.guidance-panel summary strong{font:600 18px Cinzel,serif;color:#f2e8d8}.guidance-panel summary::after{content:'▾';position:absolute;right:16px;margin-top:6px;color:#a98b63;font-size:12px}.guidance-panel details:not([open]) summary::after{content:'▸'}.guidance-panel{position:relative}.guidance-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:9px}.guidance-item{display:flex;gap:10px;align-items:flex-start;padding:11px;border-radius:10px;background:#111218;border:1px solid #ffffff12;min-width:0}.guidance-item.locked{opacity:.72}.guidance-icon{font-size:18px;line-height:1.2;flex:0 0 auto}.guidance-body{display:grid;gap:4px;min-width:0;flex:1}.guidance-body strong{font-size:12px;color:#eee1cc;overflow-wrap:anywhere}.guidance-body p{margin:0;font-size:11px;line-height:1.5;color:#aaa7a4;overflow-wrap:anywhere}.guidance-body small{font-size:10px;line-height:1.45;color:#aaa093;overflow-wrap:anywhere}.guidance-body .mini-track i{background:#c59b5f}.guidance-hint{color:#cdb88f!important}.guidance-warning{color:#e4a06e!important}.guidance-ok{color:#9bc99d!important;align-self:center}.guidance-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.guidance-actions .secondary-button{display:inline-block;width:auto;margin:0;padding:8px 10px;font-size:11px;min-height:36px;max-width:100%;overflow-wrap:anywhere}.guidance-foot{margin:10px 0 0;font-size:10px;line-height:1.5;color:#9a958d}
+.guidance-panel{margin-bottom:14px;padding:14px 16px}.guidance-panel summary{list-style:none;display:flex;flex-direction:column;gap:4px;cursor:pointer}.guidance-panel summary::-webkit-details-marker{display:none}.guidance-panel summary strong{font:600 18px Cinzel,serif;color:#f2e8d8}.guidance-panel summary::after{content:'▾';position:absolute;right:16px;margin-top:6px;color:#a98b63;font-size:12px}.guidance-panel details:not([open]) summary::after{content:'▸'}.guidance-panel{position:relative}.guidance-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:9px}.guidance-item{display:flex;gap:10px;align-items:flex-start;padding:11px;border-radius:10px;background:#111218;border:1px solid #ffffff12;min-width:0}.guidance-item.locked{opacity:.72}.guidance-icon{font-size:18px;line-height:1.2;flex:0 0 auto}.guidance-body{display:grid;gap:4px;min-width:0;flex:1}.guidance-body strong{font-size:12px;color:#eee1cc;overflow-wrap:break-word}.guidance-body p{margin:0;font-size:11px;line-height:1.5;color:#aaa7a4;overflow-wrap:break-word}.guidance-body small{font-size:10px;line-height:1.45;color:#aaa093;overflow-wrap:break-word}.guidance-body .mini-track i{background:#c59b5f}.guidance-hint{color:#cdb88f!important}.guidance-warning{color:#e4a06e!important}.guidance-ok{color:#9bc99d!important;align-self:center}.guidance-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.guidance-actions .secondary-button{display:inline-block;width:auto;margin:0;padding:8px 10px;font-size:11px;min-height:36px;max-width:100%;overflow-wrap:break-word}.guidance-foot{margin:10px 0 0;font-size:10px;line-height:1.5;color:#9a958d}
 
 /* Audyt UX Safari/iOS (18.12.2026): czytelność, cele dotyku, brak powiększania przy fokusie, brak przewijania poziomego. */
 .app-shell{overflow-x:clip}
@@ -152,5 +152,29 @@ select{min-height:40px;max-width:100%;padding:8px 10px;background:#111218;border
 input[type=checkbox],input[type=radio]{width:22px;height:22px;min-width:22px}
 .panel a[target=_blank]{display:inline-block;padding:9px 0;min-height:36px}
 .primary-button,.secondary-button,.achievement-claim{min-height:40px}
-.boss-row,.story-card,.guidance-item,.notice{overflow-wrap:anywhere}
+/* overflow-wrap:break-word (nie anywhere): anywhere zmniejsza minimalną szerokość elementów flex i ściskało nazwy do jednej litery. */
+.boss-row,.story-card,.guidance-item,.notice{overflow-wrap:break-word}
+.boss-row>div:first-child{min-width:0;flex:1 1 auto}
+
+/* Ikony przedmiotów (autorskie SVG) z okienkiem po dotknięciu. */
+.item-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;margin:10px 0}
+.item-grid.compact{grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;margin:6px 0}
+.item-tile{position:relative;aspect-ratio:1;width:100%;min-height:0;padding:6px;border-radius:8px;border:1.5px solid var(--rarity,#a08a62);background:radial-gradient(circle at 50% 40%,#2c2a33,#15151b 75%);box-shadow:inset 0 0 0 1px #00000080,inset 0 0 12px #00000060;cursor:pointer;display:block;color:inherit}
+.item-tile-sm{padding:4px;border-radius:6px}
+.item-tile:focus-visible{outline:2px solid #e0bf7c;outline-offset:2px}
+.item-tile.selected{box-shadow:0 0 0 2px #e0bf7c,inset 0 0 12px #e0bf7c40}
+.item-tile.dimmed{opacity:.45}
+.item-tile-refine{position:absolute;top:2px;left:4px;font:700 11px/1 system-ui,sans-serif;color:#f4e6c6;text-shadow:0 1px 2px #000}
+.item-tile-qty{position:absolute;bottom:2px;right:4px;font:700 11px/1 system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 2px #000}
+.item-tile-check{position:absolute;top:2px;right:3px;width:16px;height:16px;border-radius:50%;background:#e0bf7c;color:#1a1408;font:800 11px/16px system-ui,sans-serif;text-align:center}
+.item-pop{position:fixed;z-index:80;display:grid;gap:4px;padding:12px 14px;border:1.5px solid var(--rarity,#a08a62);border-radius:8px;background:#0f0f13f2;box-shadow:0 10px 30px #000c;text-align:center;font-size:12px;color:#e8e2d6;pointer-events:auto}
+.item-pop-name{font:600 16px Cinzel,serif;color:var(--rarity,#e0bf7c)}
+.item-pop-detail{color:#c9c1b2;font-size:11px}
+.item-pop-rarity{margin-top:2px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--rarity,#a08a62)}
+.item-pop-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
+.item-pop-actions .secondary-button,.item-pop-actions .primary-button{width:auto;margin:0;padding:8px 12px;font-size:12px}
+.loot-panel .panel-heading{align-items:flex-start;gap:10px}
+.loot-panel .panel-heading>div{min-width:0;flex:1}
+.loot-panel .panel-heading .icon-button{flex:0 0 auto;width:40px;height:40px;min-height:40px;padding:0;border-radius:8px}
+.loot-summary-line{font-size:12px;color:#cfc6b4;margin:6px 0 0}
 
