@@ -46,3 +46,7 @@ Wpływ na tempo: ukończenie wszystkich 50 misji skraca drogę do poziomu 75 o o
 **Nie zmieniono (świadomie):**
 - Zleceń łowieckich — są powtarzalne (każdy potwór, co 10 poziomów); przy nagrodzie rzędu 25–75% poziomu za 10 zabójstw obchodziłyby cele czasowe.
 - Nagród EXP osiągnięć, Wieży Demonów i bossów — czekają na osobną decyzję.
+
+## Decyzja E1 (18.12.2026) — zastępuje kalibrację D6
+
+Krzywa przeliczona na postać z **dobrym ekwipunkiem ≈ 150 h do poziomu 75** (scenariusz R: najlepsze wyposażenie ze źródłem w grze na swój poziom, +4/+7/+9, Kamienie Duszy, umiejętności, mikstury PE, misje; bez alchemii, Biologa i chowańca), z uwzględnieniem P1 i P2. Wynik symulacji: 148 h (mediana 8 specjalizacji, zakres 131–195 h). Kształt: 1–49 rosnący czas poziomu (≈ 4 min → ≈ 2 h), 50–74 ≈ 3,9 h/poziom, od 75 koszt(74) + 1%/poziom. Nagrody misji przeliczone proporcjonalnie. Szczegóły, porównanie kosztów i wyniki scenariuszy: `docs/endgame-progression-audit-2026-12.md`, sekcja 16. Narzędzie: `scripts/calibrate-exp-curve.ts`.
