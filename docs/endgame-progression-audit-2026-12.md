@@ -423,7 +423,7 @@ Wnioski:
 
 Godziny w przedziałach (mediana): 50–75 96 h, 75–90 49 h, 90–105 88 h, **105–120 228 h (≈ 15 h/poziom)**. Test `progression.simulation.test.ts` (+0, bez umiejętności) nadal przechodzi wszystkie misje poniżej 75.
 
-**Do decyzji właściciela — tempo 105–120:** (a) mnożnik EXP potworów Przylądka (np. ×1,5–2); (b) niższy koszt poziomów 105–120 (krzywa nadal rosnąca); (c) bez zmian — 105–120 jako długi endgame.
+**Decyzja właściciela (18.12.2026): wariant (c)** — tempo 105–120 bez zmian (≈ 15 h/poziom w R); 105–120 to celowo długi endgame. Odrzucone: (a) mnożnik EXP Przylądka, (b) niższy koszt poziomów 105–120.
 
 ## Załącznik A — profile A–D, 8 specjalizacji (pełna tabela, po korekcie pomiaru, silnik `340f59e`)
 
