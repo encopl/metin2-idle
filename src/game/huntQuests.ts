@@ -1,4 +1,5 @@
 import type { HuntQuestSave } from '../database/db';
+import { isMobNameUsable } from './mobNames';
 
 export interface HuntQuestMob {
   id: number;
@@ -27,7 +28,7 @@ export interface HuntContract {
 const REQUIRED_KILLS = 10;
 const validMob = (mob: HuntQuestMob) =>
   Number.isSafeInteger(mob.id) && mob.id > 0 &&
-  typeof mob.name === 'string' && mob.name.trim().length > 0 &&
+  isMobNameUsable(mob.name) &&
   (mob.type === 'MONSTER' || mob.type === 'STONE') &&
   Number.isSafeInteger(mob.level) && (mob.level ?? 0) > 0 &&
   ['hp','damageMin','damageMax','defense','exp','goldMin','goldMax'].every(key =>

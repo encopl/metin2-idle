@@ -41,7 +41,7 @@ Każdy ekran ma wspierać tę pętlę. Katalog danych bez aktywnej mechaniki nie
 - [ ] Walka pokazuje czytelny log, paski PŻ/PE, efekty, tempo i powód śmierci.
 - [ ] Dobór celu uwzględnia poziom, ryzyko, EXP/min, Yang/min, drop i czas zabicia; rekomendacje nie zastępują rzeczywistej symulacji.
 - [ ] Strefy polowania i progresja poziomów mają sensowne przejścia, a cele nie są wyłącznie listą rekordów.
-- [ ] Testy regresji dla każdej klasy i specjalizacji oraz reprezentatywnych typów przeciwników.
+- [x] Testy regresji dla każdej klasy i specjalizacji oraz reprezentatywnych typów przeciwników (`src/engine/combat.audit.test.ts`, 18.12.2026).
 
 ### D. Ekwipunek, ekonomia i crafting
 - [ ] Plecak z filtrowaniem, sortowaniem, stackowaniem, szczegółami przedmiotu i porównaniem z wyposażeniem.
@@ -152,3 +152,10 @@ Wersję można uznać za pełne, spójne doświadczenie single-player Idle RPG, 
 - [x] Test regresji potwierdza, że +100% szybkości ataku pozwala wykonać pierwszy cios po 1 sekundzie.
 - [x] CI dla kodu HEAD 160248b zakończony sukcesem: 59/59 testów Node, 623/623 Vitest, TypeScript, Vite build, npm audit 0 podatności.
 - [ ] Ręczne testy przeglądarkowe i iOS pozostają otwarte.
+
+### Audyt walki 8 specjalizacji — 18.12.2026
+- [x] Audyt umiejętności, kosztów PE, cooldownów, efektów statusu, śmierci gracza, bossów i spójności online/offline dla wszystkich 8 specjalizacji (`docs/combat-specialization-audit-2026-12.md`).
+- [x] Naprawiono 12 błędów technicznych i logicznych z testami regresyjnymi; przycisk wycofania się z walki z bossem.
+- [ ] Decyzje właściciela D1–D5 (regeneracja PE i PŻ, limit walki z bossem, śmierć w Wieży, regeneracja bossów).
+- [ ] Następny etap: audyt ekonomii Yang i odpływów waluty.
+
