@@ -11,11 +11,11 @@ export interface CampaignChapter {
 }
 
 export const CAMPAIGN_CHAPTERS: readonly CampaignChapter[] = [
-  { id: 'prologue', title: 'Prolog: Pierwsze kroki', description: 'Poznaj rytm walki i udowodnij, że potrafisz przetrwać pierwsze starcia.', levelRequired: 1, requiredKills: 10, rewardExp: 4420, rewardYang: 100 },
-  { id: 'wildlands', title: 'Rozdział I: Niebezpieczne ostępy', description: 'Zagrożenie rośnie. Oczyść szlaki z coraz groźniejszych przeciwników.', levelRequired: 5, requiredKills: 40, rewardExp: 27180, rewardYang: 500 },
-  { id: 'frontier', title: 'Rozdział II: Granica imperium', description: 'Wojna nie kończy się na murach miasta. Przygotuj się na długą wyprawę.', levelRequired: 15, requiredKills: 100, rewardExp: 385220, rewardYang: 1800 },
-  { id: 'darkness', title: 'Rozdział III: Narastający mrok', description: 'Potężniejsi wrogowie zagrażają całej krainie. Nie ustępuj.', levelRequired: 30, requiredKills: 200, rewardExp: 2197540, rewardYang: 6000 },
-  { id: 'awakening', title: 'Rozdział IV: Przebudzenie', description: 'Ostatnia próba kampanii. Pokaż, że jesteś gotów na największe wyzwania.', levelRequired: 50, requiredKills: 350, rewardExp: 6997460, rewardYang: 18000 }
+  { id: 'prologue', title: 'Prolog: Pierwsze kroki', description: 'Poznaj rytm walki i udowodnij, że potrafisz przetrwać pierwsze starcia.', levelRequired: 1, requiredKills: 10, rewardExp: 4450, rewardYang: 100 },
+  { id: 'wildlands', title: 'Rozdział I: Niebezpieczne ostępy', description: 'Zagrożenie rośnie. Oczyść szlaki z coraz groźniejszych przeciwników.', levelRequired: 5, requiredKills: 40, rewardExp: 27260, rewardYang: 500 },
+  { id: 'frontier', title: 'Rozdział II: Granica imperium', description: 'Wojna nie kończy się na murach miasta. Przygotuj się na długą wyprawę.', levelRequired: 15, requiredKills: 100, rewardExp: 385260, rewardYang: 1800 },
+  { id: 'darkness', title: 'Rozdział III: Narastający mrok', description: 'Potężniejsi wrogowie zagrażają całej krainie. Nie ustępuj.', levelRequired: 30, requiredKills: 200, rewardExp: 2206810, rewardYang: 6000 },
+  { id: 'awakening', title: 'Rozdział IV: Przebudzenie', description: 'Ostatnia próba kampanii. Pokaż, że jesteś gotów na największe wyzwania.', levelRequired: 50, requiredKills: 350, rewardExp: 7026980, rewardYang: 18000 }
 ] as const;
 
 export function emptyCampaignSave(): CampaignSave {

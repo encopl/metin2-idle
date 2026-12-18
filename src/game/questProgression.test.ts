@@ -79,7 +79,7 @@ describe('integralność danych misji', () => {
 
   it('dokumentuje misje, których cel jest bossem (postęp tylko w pojedynkach z bossem)', () => {
     const bossQuests = [...STORY_QUESTS, ...SIDE_QUESTS].filter(quest => quest.targetMobId !== undefined && isBossRank(quest.targetMobId)).map(quest => quest.id);
-    expect(bossQuests).toEqual(['chronicles-29', 'side-09']);
+    expect(bossQuests).toEqual(['chronicles-29', 'chronicles-50', 'chronicles-52', 'side-09']);
   });
 });
 
@@ -105,11 +105,11 @@ function runFullSaga(choiceId: string) {
   return { save, inventory, rewards };
 }
 
-describe('pełna ścieżka Sagi (30 misji)', () => {
-  it.each(STORY_DECISIONS['three-oaths'].choices.map(choice => choice.id))('kończy wszystkie 30 misji z wyborem „%s”, każda nagroda tylko raz', (choiceId: string) => {
+describe('pełna ścieżka Sag I i II (52 misje)', () => {
+  it.each(STORY_DECISIONS['three-oaths'].choices.map(choice => choice.id))('kończy wszystkie 52 misje z wyborem „%s”, każda nagroda tylko raz', (choiceId: string) => {
     const { save, rewards } = runFullSaga(choiceId);
     expect(save.completedIds).toEqual(STORY_QUESTS.map(quest => quest.id));
-    expect(rewards).toBe(30);
+    expect(rewards).toBe(STORY_QUESTS.length);
     expect(save.decisions).toEqual({ 'three-oaths': choiceId });
     expect(currentStoryQuest(save, 120)).toBeNull();
   });

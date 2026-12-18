@@ -129,7 +129,8 @@ describe('deterministyczna symulacja progresji 1 → 75', () => {
     expect(run.hours).toBeLessThan(400);
     const story = run.c.storyQuests!;
     // Wszystkie 30 misji sagi (misja 29: 5 pojedynków z Wodzem Orków, decyzja D1).
-    expect(story.completedIds).toHaveLength(30);
+    // Saga I (30) i misje sagi II z progiem poniżej 75.
+    expect(story.completedIds).toHaveLength(STORY_QUESTS.filter(quest => quest.levelRequired < 75).length);
     expect(run.c.campaign!.completedChapterIds).toHaveLength(5);
     expect(run.c.sideQuests!.completedIds.length).toBeGreaterThanOrEqual(11);
     // Żadna misja ze zwykłym celem nie trwa dłużej niż 3 h od przyjęcia (wykrywanie blokad).

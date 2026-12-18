@@ -400,6 +400,31 @@ Wnioski:
 
 **Otwarte decyzje:** P3, G1, T1, B1, Y5, S1-W (sekcja 14). Najważniejsze dla 105–120: **T1** i **G1**.
 
+## 17. Etap 7 — G1, T1, Saga II (18.12.2026)
+
+**Wdrożono:**
+- **G1** (PR #37, `20cf9ce`) — przerabianie: przedmiot +9 → następny model +0 według pola `refine` z `item_proto` **[Metin2]**; przepisy 501 (Seon-Pyeong), 610 (Jae-Seon Kim, Przylądek, poz. 90+) i 530 (zbroje/buty) z Wiki **[Metin2 Wiki]**; Zatruty miecz +9 → Runiczny Miecz +0 — reguła właściciela **[Idle]**; Odłamki Energii u Alchemika — formuła Idle **[Idle]**. Mieczy Cyjanitowych i „Smoka Mroku” brak w `item_proto` — nie dodano ich (zakaz wymyślania przedmiotów).
+- **T1** (PR #38, `ae597c3`) — mapa Przylądek Smoczego Ognia: potwory, bossowie i Metiny z Wiki **[Metin2 Wiki]**; nagrody mimo różnicy 20 poziomów tylko na tej mapie **[Idle]**.
+- **Saga II „Smocze Ognie”** — 22 misje, poz. 59–116, autorska fabuła **[Idle]**, cele z `mob_proto` **[Metin2]**. Liczba pokonań dla celów o dużym HP skalowana (≈ 900 000 HP łącznie, min. 8). Olbrzymów z Krainy Gigantów (72–178 tys. HP) nie użyto jako celów — postać +0 nie robiła na nich postępu (test progresji utykał na 72).
+
+**Kalibracja [Symulacja]:** saga II dodaje EXP z misji w 59–74, więc R spadło do 133 h do 75. Krzywa od 50 przemnożona ×1,22 (`calibrate-exp-curve.ts --write`, nagrody misji przeliczone proporcjonalnie). Po zmianie:
+
+| Spec | → 75 | → 90 | → 105 | → 120 |
+|---|---|---|---|---|
+| body | 148 | 196 | 284 | 498 |
+| mental | 162 | 211 | 304 | 533 |
+| weapon | 195 | 272 | 418 | 782 |
+| black-magic | 149 | 201 | 274 | 483 |
+| dragon | 141 | 186 | 259 | 461 |
+| healer | 142 | 187 | 258 | 460 |
+| blade | 169 | 227 | 331 | 585 |
+| archer | 131 | 176 | 241 | 483 |
+| **mediana** | **148,5** | — | — | **≈ 490** |
+
+Godziny w przedziałach (mediana): 50–75 96 h, 75–90 49 h, 90–105 88 h, **105–120 228 h (≈ 15 h/poziom)**. Test `progression.simulation.test.ts` (+0, bez umiejętności) nadal przechodzi wszystkie misje poniżej 75.
+
+**Do decyzji właściciela — tempo 105–120:** (a) mnożnik EXP potworów Przylądka (np. ×1,5–2); (b) niższy koszt poziomów 105–120 (krzywa nadal rosnąca); (c) bez zmian — 105–120 jako długi endgame.
+
 ## Załącznik A — profile A–D, 8 specjalizacji (pełna tabela, po korekcie pomiaru, silnik `340f59e`)
 
 | Spec | Poz. | Profil | Cel (poz.) | Zab./h | s/zab. | Śm./h | EXP/h | Yang/h brutto | Mikstury PE/h | Yang/h netto | Boss (poz.): wynik, czas |
