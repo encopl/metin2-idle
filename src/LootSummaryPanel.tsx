@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
 import type { CharacterSave, LootSessionSave } from './database/db';
 import { sellableQuantity, shopSellPrice, type SellRequest, type ShopProto } from './game/shop';
+import type { ItemArtProto } from './game/itemArt';
+import { ItemGrid, ItemIcon } from './ItemIcon';
 
 type Props = {
   session: LootSessionSave;
   character: CharacterSave;
-  protoItemById: ReadonlyMap<number, ShopProto>;
+  protoItemById: ReadonlyMap<number, ShopProto & ItemArtProto>;
   onSell: (requests: SellRequest[]) => void;
   onKeepAll: () => void;
   onHide: () => void;
@@ -27,13 +29,17 @@ export function LootSummaryPanel({ session, character, protoItemById, onSell, on
   const since = new Date(session.since).toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   return <div className="loot-overlay" role="dialog" aria-modal="true" aria-label="Podsumowanie łupów">
     <section className="panel loot-panel">
-      <div className="panel-heading"><div><div className="section-kicker">PODSUMOWANIE SESJI WALKI · OD {since}</div><h2>Zdobyte łupy</h2></div><button className="secondary-button" onClick={onHide} aria-label="Zamknij">✕</button></div>
-      <p className="muted tiny">Zaznacz, co sprzedać. Niezaznaczone przedmioty zostają w plecaku. Przedmioty fabularne, czasowe, założone i z bonusami alchemii nie są skupowane.</p>
+      <div className="panel-heading"><div><div className="section-kicker">PODSUMOWANIE SESJI WALKI · OD {since}</div><h2>Zdobyte łupy</h2></div><button className="secondary-button icon-button" onClick={onHide} aria-label="Zamknij">✕</button></div>
+      <p className="muted tiny">Dotknij przedmiotu, aby zobaczyć nazwę i zaznaczyć go do sprzedaży. Niezaznaczone zostają w plecaku. Przyciemnione nie są skupowane (fabularne, czasowe, założone, z bonusami alchemii).</p>
       {sellable.length > 1 && <div className="skill-actions"><button className="secondary-button" onClick={() => setSelected(Object.fromEntries(sellable.map(row => [row.vnum, true])))}>Zaznacz wszystko</button><button className="secondary-button" onClick={() => setSelected({})}>Odznacz</button></div>}
-      <div className="boss-list">{rows.map(row => <label className="boss-row loot-row" key={row.vnum}>
-        <div><strong>{row.name} ×{fmt(row.quantity)}</strong><small>{row.price > 0 ? (row.available > 0 ? `Sprzedaż: ${fmt(row.price)} Yang/szt. · razem ${fmt(row.price * row.available)} Yang${row.available < row.quantity ? ` (dostępne ${fmt(row.available)})` : ''}` : 'Już nie ma w plecaku') : 'Nie do sprzedania — zostaje'}</small></div>
-        <input type="checkbox" disabled={row.price <= 0 || row.available <= 0} checked={!!selected[row.vnum]} onChange={event => setSelected(prev => ({ ...prev, [row.vnum]: event.target.checked }))} />
-      </label>)}</div>
+      <ItemGrid label="Zdobyte łupy">{rows.map(row => {
+        const canSell = row.price > 0 && row.available > 0;
+        const proto = protoItemById.get(row.vnum);
+        return <ItemIcon key={row.vnum} name={row.name} proto={proto} quantity={row.quantity} selected={!!selected[row.vnum]} dimmed={!canSell}
+          details={[canSell ? `Sprzedaż: ${fmt(row.price)} Yang/szt. · razem ${fmt(row.price * row.available)} Yang` : row.price > 0 ? 'Już nie ma w plecaku' : 'Nie do sprzedania — zostaje w plecaku', row.available < row.quantity && row.available > 0 ? `Dostępne do sprzedaży: ${fmt(row.available)}` : null]}
+          actions={canSell ? <button className={selected[row.vnum] ? 'secondary-button' : 'primary-button'} onClick={() => setSelected(prev => ({ ...prev, [row.vnum]: !prev[row.vnum] }))}>{selected[row.vnum] ? 'Zostaw w plecaku' : 'Zaznacz do sprzedaży'}</button> : undefined} />;
+      })}</ItemGrid>
+      <p className="loot-summary-line">Zaznaczone: {sellable.filter(row => selected[row.vnum]).length} z {sellable.length} możliwych do sprzedaży.</p>
       <div className="skill-actions loot-actions">
         <button className="primary-button" disabled={busy || total <= 0} onClick={() => { setBusy(true); onSell(sellable.filter(row => selected[row.vnum]).map(row => ({ vnum: row.vnum, quantity: row.available }))); }}>Sprzedaj zaznaczone · +{fmt(total)} Yang</button>
         <button className="secondary-button" disabled={busy} onClick={() => { setBusy(true); onKeepAll(); }}>Zachowaj wszystko</button>
