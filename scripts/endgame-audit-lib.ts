@@ -31,6 +31,8 @@ import { STORY_QUESTS } from '../src/game/storyQuests';
 import { SIDE_QUESTS } from '../src/game/sideQuests';
 import { CAMPAIGN_CHAPTERS } from '../src/game/campaign';
 import { characterBonuses, isMobNameUsable, rankHuntTargets } from '../src/engine/idle';
+import { evolutionFor, type EvolutionProto } from '../src/game/itemEvolution';
+import { mapGrantsRewardsDespiteLevelGap } from '../src/game/huntMaps';
 import { bosses, mulberry32, protoMobs, referenceCharacter, runHunt, targetFrom } from './combat-audit-lib';
 
 export type ProtoItem = SoulStoneProto & {
@@ -64,7 +66,7 @@ export function familyAt(base: number, refine: number): number {
   return base;
 }
 
-export interface GearSource { kind: 'mob' | 'boss' | 'metin' | 'tower' | 'achievement'; label: string; level: number | null; chancePercent: number | null }
+export interface GearSource { kind: 'mob' | 'boss' | 'metin' | 'tower' | 'achievement' | 'evolution'; label: string; level: number | null; chancePercent: number | null }
 
 /** Źródła wyposażenia w grze: tabele dropu (zwykłe moby, bossowie, kamienie Metin), szkatułka Wieży, broń z osiągnięć. */
 export function gearSources(): Map<number, GearSource[]> {
@@ -90,6 +92,18 @@ export function gearSources(): Map<number, GearSource[]> {
   for (const row of DEMON_TOWER_REAPER_CHEST_REWARDS) if (row.vnum) add(row.vnum, { kind: 'tower', label: 'Szkatułka Wieży Demonów', level: null, chancePercent: null });
   for (const achievement of ACHIEVEMENTS) for (const options of Object.values(achievement.weaponChoice?.byClass ?? {}))
     for (const option of options) add(option.vnum, { kind: 'achievement', label: achievement.title, level: option.requiredLevel, chancePercent: 100 });
+  // G1: przedmioty z przerabiania +9 → +0 (receptury Wiki), iteracyjnie (65 → 80 → 87).
+  const evoProtos = protoItems as unknown as EvolutionProto[];
+  const evoById = new Map(evoProtos.map(p => [p.id, p]));
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const proto of evoProtos) {
+      const evo = evolutionFor(proto, evoById);
+      if (!evo || !sources.has(familyBase(proto.id)) || sources.has(evo.target.id)) continue;
+      sources.set(evo.target.id, [{ kind: 'evolution', label: `${evo.recipe.npc}: ${proto.name}`, level: null, chancePercent: null }]);
+      changed = true;
+    }
+  }
   return sources;
 }
 export const GEAR_SOURCES = gearSources();
@@ -233,7 +247,7 @@ export function profileCharacter(classId: CharacterSave['classId'], specializati
 
 /** Najlepszy cel dla danej postaci (ranking gry) wśród zwykłych potworów, które dają nagrody (różnica < 20 poz.). */
 export function bestTarget(c: CharacterSave) {
-  const band = protoMobs.filter(m => m.type === 'MONSTER' && m.rank !== 'BOSS' && m.rank !== 'KING' && m.level !== null && m.hp && m.hp > 0 && (m.level ?? 0) > c.level - 20 && (m.level ?? 0) <= c.level + 10);
+  const band = protoMobs.filter(m => m.type === 'MONSTER' && m.rank !== 'BOSS' && m.rank !== 'KING' && m.level !== null && m.hp && m.hp > 0 && ((m.level ?? 0) > c.level - 20 || mapGrantsRewardsDespiteLevelGap(c.level, m.id)) && (m.level ?? 0) <= c.level + 10);
   const ranked = rankHuntTargets(c, band, 0);
   return ranked.find(r => r.sustainable)?.mob ?? ranked[0]?.mob ?? null;
 }

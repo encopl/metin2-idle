@@ -18,6 +18,7 @@ import { expNeededForLevel } from '../game/expCurve';
 import { isMobNameUsable } from '../game/mobNames';
 import { drinkMpPotion } from '../game/potions';
 import { recordLoot, recordSessionKill, recordSessionPotion } from '../game/lootSession';
+import { mapGrantsRewardsDespiteLevelGap } from '../game/huntMaps';
 export { isMobNameUsable };
 import { effectiveCompanionId, isTimedBuffEffective, rollCompanion, PET_CHEST_TOTAL_DROP_CHANCE } from '../game/companions';
 import { activeDragonSoulBonuses, autoConvertDragonSoulFragments, DRAGON_SOUL_FRAGMENT_DROP_CHANCE, DRAGON_SOUL_FRAGMENT_VNUM, RAW_COR_DRACONIS_VNUM, type AlchemySave } from '../game/alchemy';
@@ -375,7 +376,7 @@ export function rankHuntTargets(
     if (!isMobNameUsable(mob.name)) continue;
     const required = [mob.hp, mob.damageMin, mob.damageMax, mob.defense, mob.exp, mob.goldMin, mob.goldMax];
     if (required.some(value => !Number.isSafeInteger(value) || (value as number) < 0) || mob.hp! <= 0) continue;
-    if (mob.level !== null && mob.level !== undefined && character.level - mob.level >= OVERLEVEL_NO_REWARD_GAP) continue;
+    if (mob.level !== null && mob.level !== undefined && character.level - mob.level >= OVERLEVEL_NO_REWARD_GAP && !mapGrantsRewardsDespiteLevelGap(character.level, mob.id)) continue;
     const penetrationChance = metin2CombatChance(bonuses.penetrateChance) / 100;
     const weaponResistance = mobWeaponResistance(character, mob);
     // Runtime rolls penetration before normal-hit bonuses and weapon resistance.
@@ -736,7 +737,10 @@ function resolveMobDefeat(
   c.kills = addSafeIntegerCount(c.kills, 1);
   c = applyDragonSoulKillRecovery(c, at);
   const levelGap = c.targetMob?.level == null ? null : c.level - c.targetMob.level;
-  const overleveled = levelGap !== null && levelGap >= overlevelGap;
+  // Mapa T1 (Przylądek Smoczego Ognia): nagrody do poz. 120 mimo granicy 20 poziomów — tylko przy ogólnej zasadzie,
+  // nie w Wieży Demonów (własna granica).
+  const mapException = overlevelGap === OVERLEVEL_NO_REWARD_GAP && mapGrantsRewardsDespiteLevelGap(c.level, c.targetMob?.id);
+  const overleveled = levelGap !== null && levelGap >= overlevelGap && !mapException;
   // Decyzja właściciela 18.12.2026: przy przewadze poziomów nie ma też Yang (spójnie z EXP i dropem).
   const yangReward = overleveled ? 0 : rollYangReward(enemy.yangMin, enemy.yangMax);
   c.yang = addYangReward(c.yang, yangReward);
