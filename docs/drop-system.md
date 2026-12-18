@@ -34,6 +34,6 @@ Silnik Idle przyznaje drop po pokonaniu zwykłego potwora lub bossa, jeżeli rek
 
 Serwer źródłowy dodatkowo uwzględnia m.in. różnicę poziomów, globalne stawki dropu, eventy i bonusy premium. Idle nie symuluje tych modyfikatorów, ponieważ nie ma ich kompletnych ustawień. Wartości są neutralną bazą wynikającą z formuły źródłowej, a nie deklaracją identycznych szans jak na dowolnym serwerze Gameforge.
 
-Przy różnicy poziomów wynoszącej co najmniej 16 poziomów silnik Idle nie przyznaje EXP ani dropu za zwykłego potwora; Yang pozostaje przyznawany. Scroll błogosławieństwa jest rozliczany przez osobną regułę dropu, niezależną od `mob_drop_item.txt`.
+Przy różnicy poziomów wynoszącej co najmniej 20 poziomów (Wieża Demonów: 16) silnik Idle nie przyznaje EXP ani dropu za zwykłego potwora; Yang pozostaje przyznawany. Scroll błogosławieństwa jest rozliczany przez osobną regułę dropu, niezależną od `mob_drop_item.txt`.
 
 Statystyki walki pozostają oparte na prototypach serwera. Dane Wiki są katalogiem referencyjnym i nie nadpisują balansu walki.

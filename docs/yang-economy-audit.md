@@ -7,7 +7,7 @@ Audyt obejmuje aktualne dane `proto_mobs.json`, `bosses.json` oraz formuły nagr
 ## Zwykłe polowanie
 
 - Nagroda za zabicie jest losowana równomiernie i z obu końców zakresu włącznie: `goldMin..goldMax` z wybranego rekordu potwora.
-- Gdy postać ma co najmniej 16 poziomów przewagi, nie dostaje EXP ani przedmiotów z dropu, ale Yang nadal jest przyznawany. To istniejąca, jawnie testowana reguła gry.
+- Gdy postać ma co najmniej 20 poziomów przewagi (Wieża Demonów: 16), nie dostaje EXP ani przedmiotów z dropu, ale Yang nadal jest przyznawany. To istniejąca, jawnie testowana reguła gry.
 - Bestiariusz pozwala rozpocząć zwykłe polowanie tylko na potwory, których ranga nie jest `BOSS` ani `KING`. Bossowie i królowie korzystają z osobnego systemu walk.
 - Wśród aktualnie wybieralnych, kompletnych celów najwyższe zakresy Yang ma Dowódca Yonghan (poziom 93: 41 500–67 250) oraz Dowódca Huashin (poziom 88: 31 200–46 800). Nie znaleziono w tej puli niskopoziomowego celu z porównywalną nagrodą.
 - Wartości takie jak 50 000 Yang dla Pirata Tanaki i 23 400 000–35 100 000 dla Berana-Setaou należą do rekordów rangi BOSS/KING; nie można wybrać ich jako zwykłego celu polowania.

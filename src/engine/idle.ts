@@ -23,6 +23,8 @@ export function elapsedSimulationSeconds(lastSimulatedAt: number, now = Date.now
   if (!Number.isFinite(lastSimulatedAt) || !Number.isFinite(now)) return 0;
   return Math.min(IDLE_BALANCE.offlineCapSeconds, Math.max(0, Math.floor((now - lastSimulatedAt) / 1000)));
 }
+/** Autorski balans Idle (decyzja właściciela 18.12.2026): od tej różnicy poziomów zwykły potwór nie daje EXP ani dropu. */
+export const OVERLEVEL_NO_REWARD_GAP = 20;
 export const MOB_MAX_ELEMENTAL_RESISTANCE = 75;
 export const MOB_MAX_RACE_DAMAGE_BONUS = 100;
 export const POISON_LEVEL_ADJUST = [100, 90, 80, 70, 50, 30, 10, 5, 0] as const;
@@ -321,7 +323,7 @@ export function rankHuntTargets(
     if (mobType !== 'MONSTER' && mobType !== 'STONE') continue;
     const required = [mob.hp, mob.damageMin, mob.damageMax, mob.defense, mob.exp, mob.goldMin, mob.goldMax];
     if (required.some(value => !Number.isSafeInteger(value) || (value as number) < 0) || mob.hp! <= 0) continue;
-    if (mob.level !== null && mob.level !== undefined && character.level - mob.level >= 16) continue;
+    if (mob.level !== null && mob.level !== undefined && character.level - mob.level >= OVERLEVEL_NO_REWARD_GAP) continue;
     const penetrationChance = metin2CombatChance(bonuses.penetrateChance) / 100;
     const weaponResistance = mobWeaponResistance(character, mob);
     // Runtime rolls penetration before normal-hit bonuses and weapon resistance.
@@ -626,7 +628,8 @@ function resolveMobDefeat(
   character: CharacterSave,
   state: CharacterSave['combatState'],
   enemy: ReturnType<typeof enemyFor>,
-  at: number
+  at: number,
+  overlevelGap = OVERLEVEL_NO_REWARD_GAP
 ): CharacterSave {
   let c = { ...character };
   c.kills = addSafeIntegerCount(c.kills, 1);
@@ -634,9 +637,9 @@ function resolveMobDefeat(
   const yangReward = rollYangReward(enemy.yangMin, enemy.yangMax);
   c.yang = addYangReward(c.yang, yangReward);
   const levelGap = c.targetMob?.level == null ? null : c.level - c.targetMob.level;
-  const overleveled = levelGap !== null && levelGap >= 16;
+  const overleveled = levelGap !== null && levelGap >= overlevelGap;
   if (overleveled) {
-    c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}. Różnica poziomów wynosi ${levelGap}; zgodnie z zasadą 16 poziomów nie przyznano EXP ani dropu.`, 'info', at);
+    c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}. Różnica poziomów wynosi ${levelGap}; zgodnie z zasadą ${overlevelGap} poziomów nie przyznano EXP ani dropu.`, 'info', at);
   } else {
     c = grantExp(c, enemy.exp, at);
     c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}: +${enemy.exp} EXP, +${yangReward} Yang.`, 'reward', at);
@@ -722,7 +725,7 @@ export function simulate(
   character: CharacterSave,
   elapsedSeconds: number,
   now = Date.now(),
-  options: { disableEnemyRegeneration?: boolean } = {}
+  options: { disableEnemyRegeneration?: boolean; overlevelGap?: number } = {}
 ): CharacterSave {
   const seconds = Number.isFinite(elapsedSeconds)
     ? Math.max(0, Math.min(Math.floor(elapsedSeconds), IDLE_BALANCE.offlineCapSeconds))
@@ -752,6 +755,7 @@ export function simulate(
   const state = { ...c.combatState, skillClocks: { ...(c.combatState.skillClocks ?? {}) } };
   if (activeSkill && state.skillClocks[activeSkill.id] === undefined) state.skillClocks[activeSkill.id] = state.skillClock ?? 0;
   if (!Number.isFinite(state.enemyHp) || state.enemyHp <= 0) state.enemyHp = enemyFor(c.level, c.targetMob).hp;
+  const overlevelGap = Number.isSafeInteger(options.overlevelGap) && options.overlevelGap! > 0 ? options.overlevelGap! : OVERLEVEL_NO_REWARD_GAP;
   const offline = seconds > 8;
   for (let s = 0; s < seconds; s++) {
     const t = now - (seconds - s) * 1000;
@@ -827,7 +831,7 @@ export function simulate(
       if ((state.burnSeconds ?? 0) > 0) { const dot = Math.max(1, Math.floor(enemy.hp * 0.02)); state.enemyHp -= dot; c.battleLog = addLog(c.battleLog, `🔥 Ogień zadaje ${dot} obrażeń.`, 'hit', t); }
       if (state.enemyHp <= 0) {
         enemyDefeated = true;
-        c = resolveMobDefeat(c, state, enemy, t);
+        c = resolveMobDefeat(c, state, enemy, t, overlevelGap);
       }
     }
     if ((state.poisonSeconds ?? 0) > 0) state.poisonSeconds = Math.max(0, state.poisonSeconds! - 1);
@@ -890,7 +894,7 @@ export function simulate(
       state.enemyHp -= damage;
       if (state.enemyHp <= 0) {
         enemyDefeated = true;
-        c = resolveMobDefeat(c, state, enemy, t);
+        c = resolveMobDefeat(c, state, enemy, t, overlevelGap);
       }
     }
     if (!enemyDefeated && (state.stunSeconds ?? 0) <= 0 && state.enemyClock >= (state.slowSeconds && state.slowSeconds > 0 ? IDLE_BALANCE.enemyAttackEvery + 2 : IDLE_BALANCE.enemyAttackEvery)) {
@@ -956,7 +960,7 @@ export function simulate(
             c.battleLog = addLog(c.battleLog, `🔁 Odbijasz ${reflected} obrażeń w ${enemy.name}.`, 'hit', t);
             if (state.enemyHp <= 0) {
               enemyDefeated = true;
-              c = resolveMobDefeat(c, state, enemy, t);
+              c = resolveMobDefeat(c, state, enemy, t, overlevelGap);
             }
           }
         }

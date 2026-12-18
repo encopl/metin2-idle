@@ -160,7 +160,7 @@ The current checked-in Metin2DB data is a four-record verified sample only. See 
 
 ## Zasada różnicy poziomów
 
-- Jeśli postać ma co najmniej 16 poziomów więcej niż wybrany potwór, pokonanie go nie przyznaje EXP ani przedmiotów z dropu.
+- Jeśli postać ma co najmniej 20 poziomów więcej niż wybrany potwór, pokonanie go nie przyznaje EXP ani przedmiotów z dropu.
 - Yang pozostaje rozliczany według danych celu; ograniczenie dotyczy EXP i dropu przedmiotów.
 - Gdy poziom potwora nie jest znany (`null`), system nie zakłada różnicy poziomów i nie nakłada tej blokady.
 - Brak dodatkowego mnożnika EXP nie jest zgadywany: silnik zachowuje bazowe EXP z rekordu źródłowego.
