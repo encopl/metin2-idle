@@ -1,4 +1,5 @@
 import type { CharacterSave, EquipmentSlot } from './database/db';
+import { ItemIcon } from './ItemIcon';
 import { isSoulStoneVnum, itemSocketKind, socketCapacity, soulStoneSocketKind, type SocketTarget, type SoulStoneProto } from './game/soulStones';
 
 type Props = {
@@ -39,15 +40,14 @@ export function SoulStonePanel({ character, protoById, onSocket }: Props) {
   return <div className="soul-stone-panel">
     <div className="section-kicker spaced">KAMIENIE DUSZY · OSADZANIE</div>
     <p className="muted tiny">Kamienie z kamieni Metin osadzisz w broni (kamienie broni) i zbroi (Uchylenia, Uniku, Magii, Obrony, Przysp.). Liczba gniazd wynika z item_proto (maks. 3). Osadzenie zawsze się udaje, zużywa 1 kamień, a kamienia nie można wyjąć. Bonus działa, gdy przedmiot jest założony.</p>
-    {socketed.length ? <div className="boss-list">{socketed.map(target => <div className="boss-row" key={`s-${target.key}`}><div><strong>{target.label}</strong><small>Gniazda {target.used}/{target.capacity}: {target.sockets.map(stone => stone.name).join(', ')}</small></div></div>)}</div> : null}
-    {stones.length ? <div className="boss-list">{stones.map(stone => {
+    {socketed.length ? <div className="boss-list">{socketed.map(target => <div className="boss-row" key={`s-${target.key}`}><div><strong>{target.label}</strong><small>Gniazda {target.used}/{target.capacity}</small><div className="item-grid compact" role="list" aria-label="Osadzone kamienie">{target.sockets.map((stone, index) => <ItemIcon key={index} size="sm" name={stone.name} proto={protoById.get(stone.vnum)} vnum={stone.vnum} details={[applyText(protoById.get(stone.vnum))]} />)}</div></div></div>)}</div> : null}
+    {stones.length ? <><small className="muted">Dotknij kamienia, aby wybrać przedmiot do osadzenia.</small><div className="item-grid" role="list" aria-label="Kamienie Duszy do osadzenia">{stones.map(stone => {
       const proto = protoById.get(stone.vnum!);
       const kind = soulStoneSocketKind(proto);
       const fitting = targets.filter(target => target.kind === kind && target.used < target.capacity);
-      return <div className="boss-row" key={stone.id}><div><strong>{stone.name} ×{stone.quantity}</strong><small>{kind === 'weapon' ? 'Do broni' : 'Do zbroi'} · {applyText(proto)}</small>
-        {fitting.length ? fitting.map(target => <button className="secondary-button" key={target.key} onClick={() => onSocket(stone.id, target.target)}>Osadź w: {target.label} ({target.used}/{target.capacity})</button>)
-          : <small className="muted">Brak {kind === 'weapon' ? 'broni' : 'zbroi'} z wolnym gniazdem w plecaku ani w wyposażeniu.</small>}
-      </div></div>;
-    })}</div> : null}
+      return <ItemIcon key={stone.id} name={stone.name} proto={proto} vnum={stone.vnum} quantity={stone.quantity} details={[kind === 'weapon' ? 'Do broni' : 'Do zbroi', applyText(proto)]}
+        actions={fitting.length ? fitting.map(target => <button className="secondary-button" key={target.key} onClick={() => onSocket(stone.id, target.target)}>Osadź w: {target.label} ({target.used}/{target.capacity})</button>)
+          : <small className="muted">Brak {kind === 'weapon' ? 'broni' : 'zbroi'} z wolnym gniazdem w plecaku ani w wyposażeniu.</small>} />;
+    })}</div></> : null}
   </div>;
 }

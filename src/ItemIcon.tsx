@@ -1,5 +1,6 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { iconPackVersion, iconUrlForVnum, subscribeIconPack } from './game/iconPack';
 import { itemArtKind, itemArtPalette, itemRarity, itemTooltipFacts, type ItemArtKind, type ItemArtProto } from './game/itemArt';
 
 /** Autorska grafika przedmiotu (SVG 64×64). */
@@ -57,12 +58,16 @@ type IconProps = {
   size?: 'sm' | 'md';
   /** Wymuszona grafika (np. pusty slot wyposażenia). */
   artKind?: ItemArtKind;
+  /** VNUM, gdy nie ma prototypu (do grafiki z paczki gracza). */
+  vnum?: number | null;
 };
 
 const OPEN_EVENT = 'item-icon-open';
 
 /** Ikona przedmiotu: grafika, „+N”, liczba sztuk; po dotknięciu (lub najechaniu) okienko z nazwą i akcjami. */
-export function ItemIcon({ name, proto, quantity, refineLevel = 0, details = [], actions, selected, dimmed, size = 'md', artKind }: IconProps) {
+export function ItemIcon({ name, proto, quantity, refineLevel = 0, details = [], actions, selected, dimmed, size = 'md', artKind, vnum }: IconProps) {
+  useSyncExternalStore(subscribeIconPack, iconPackVersion, iconPackVersion);
+  const iconUrl = artKind ? null : iconUrlForVnum(vnum ?? proto?.id);
   const id = useId();
   const [open, setOpen] = useState(false);
   const [hover, setHover] = useState(false);
@@ -120,7 +125,7 @@ export function ItemIcon({ name, proto, quantity, refineLevel = 0, details = [],
       onPointerEnter={event => { if (event.pointerType === 'mouse') setHover(true); }}
       onPointerLeave={event => { if (event.pointerType === 'mouse') setHover(false); }}
     >
-      <ItemArt kind={kind} main={palette.main} accent={palette.accent} />
+      {iconUrl ? <img className="item-tile-img" src={iconUrl} alt="" draggable={false} /> : <ItemArt kind={kind} main={palette.main} accent={palette.accent} />}
       {refineLevel > 0 && <span className="item-tile-refine">+{refineLevel}</span>}
       {quantity !== undefined && quantity > 1 && <span className="item-tile-qty">{quantity > 999 ? `${Math.floor(quantity / 1000)}k` : quantity}</span>}
       {selected && <span className="item-tile-check" aria-hidden="true">✓</span>}

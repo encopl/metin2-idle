@@ -12,6 +12,7 @@ import {
 } from './game/demonTower';
 import { ACHIEVEMENTS, achievementProgress } from './game/achievements';
 import { itemDisplayName } from './game/itemRules';
+import { ItemIcon } from './ItemIcon';
 
 type Props = {
   character: CharacterSave;
@@ -232,7 +233,7 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
       </div>
       <small className="muted">Szanse wyświetlane poniżej są normalizowane z wag źródłowych wyłącznie dla dostępnych pozycji. To zastępczy balans Idle, a nie oficjalne procenty Gameforge. Brakujące prototypy nie są losowane.</small>
       {showReaperLoot && <>
-        <div className="boss-list">{reaperLoot.map(row => <div className="boss-row" key={row.vnum}><div><strong>{row.name}</strong><small>VNUM {row.vnum} · waga źródłowa {row.weight}</small></div><span>{row.chance.toFixed(3).replace('.', ',')}%</span></div>)}</div>
+        <div className="item-grid compact" role="list" aria-label="Zawartość szkatułki">{reaperLoot.map(row => <ItemIcon key={row.vnum} size="sm" name={row.name} proto={protoItems.find(item => item.id === row.vnum)} vnum={row.vnum} details={[`Szansa: ${row.chance.toFixed(3).replace('.', ',')}%`, `Waga źródłowa: ${row.weight}`]} />)}</div>
         {missingReaperLoot.length > 0 && <div className="notice">
           <strong>Brakujące prototypy: {missingReaperLoot.length}</strong>
           <small className="muted">Te pozycje występują w źródłowej tabeli szkatułki, ale nie mają jeszcze zgodnego rekordu w lokalnym item_proto. Nie mogą zostać wylosowane.</small>
