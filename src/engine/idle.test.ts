@@ -4,6 +4,7 @@ import { bossCooldownLeft, bossTargetHits, canFightBoss, isBossCombatDataValid, 
 import { rankHuntTargets, characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, hydrateMobCombatTarget, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, combatChanceAfterResistance, rollDropGroups, rollMobDrops, rollYangReward, addYangReward, addSafeIntegerCount, simulate, startExpedition, elapsedSimulationSeconds, expeditionRewards, applyExpeditionBonusReward, openPetChest, applyDragonSoulSteal, applyDragonSoulKillRecovery, grantExp, expNeededFor, IDLE_BALANCE } from './idle';
 import { EXP_COST_AT_LEVEL_75 } from '../game/expCurve';
 import { SIDE_QUESTS } from '../game/sideQuests';
+import { CAMPAIGN_CHAPTERS } from '../game/campaign';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { emptyBiologistSave } from '../game/biologist';
 import { activeDragonSoulBonuses, emptyAlchemySave, equipDragonSoul, BOSS_COR_DRACONIS_NAME } from '../game/alchemy';
@@ -3469,7 +3470,7 @@ describe('integracja kampanii fabularnej z symulacją walki', () => {
     const result = simulate(fighter, 1, 1000);
     expect(result.kills).toBe(1);
     expect(result.campaign).toEqual({ completedChapterIds: ['prologue'], activeChapterId: null, progress: 0 });
-    const expected = grantExp(grantExp(character(), 30, 1000), 120, 1000); // EXP moba + nagroda rozdziału „Prolog” (120)
+    const expected = grantExp(grantExp(character(), 30, 1000), CAMPAIGN_CHAPTERS.find(chapter => chapter.id === 'prologue')!.rewardExp, 1000); // EXP moba + nagroda rozdziału „Prolog”
     expect(result.level).toBe(expected.level);
     expect(result.exp).toBe(expected.exp);
     expect(result.yang).toBe(106);
