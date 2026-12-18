@@ -10,7 +10,7 @@ import { skillsForSpecialization } from './classSkills';
 import { initialStatus } from './status';
 import { buyShopItem, MP_POTIONS, sellItems, shopBuyPrice, shopSellPrice, type ShopProto } from './shop';
 import { drinkMpPotion, mpPotionCount } from './potions';
-import { recordLoot, removeFromLootSession } from './lootSession';
+import { recordLoot, recordSessionKill, recordSessionPotion, removeFromLootSession } from './lootSession';
 import { REFINE_STEPS, resolveRefineRecipe } from './refinement';
 import { simulateDemonTowerFight, startDemonTower, type DemonTowerMob } from './demonTower';
 
@@ -190,5 +190,35 @@ describe('Y3: ulepszanie +0–+9 według tabeli Idle', () => {
     expect(resolveRefineRecipe([], null, 0)).toBeNull();
     const imported = { refineSet: 101, successChance: 50, yangCost: 7, materials: [], failurePolicy: 'destroy' as const };
     expect(resolveRefineRecipe([imported], 101, 0)).toBe(imported);
+  });
+});
+
+describe('bilans sesji walki (Etap 6, 18.12.2026)', () => {
+  it('liczy zabicia, EXP, Yang i mikstury; łupy i bilans współistnieją', () => {
+    let session = recordSessionKill(null, 100, 20, 50);
+    session = recordSessionKill(session, 50, 5, 60);
+    session = recordSessionPotion(session, 27006, 70);
+    session = recordSessionPotion(session, 27006, 80);
+    session = recordLoot(session, [{ id: 'd', name: 'P1', quantity: 1, source: 'server-proto', vnum: 1 }], 90)!;
+    expect(session).toEqual({ since: 50, items: [{ vnum: 1, name: 'P1', quantity: 1 }], stats: { kills: 2, exp: 150, yang: 25, mpPotions: [{ vnum: 27006, count: 2 }] } });
+    expect(removeFromLootSession(session, new Map([[1, 1]]))).toBeNull();
+  });
+
+  it('polowanie zapisuje zabicia i wypite mikstury w bilansie sesji', () => {
+    const clocks = Object.fromEntries(skillsForSpecialization('body').map(skill => [skill.id, 999]));
+    const c = character({ skillProgress: allSkills('body'), inventory: [potions(27004, 5)], targetMob: dummy({ hp: 10 }), combatState: { enemyHp: 10, playerClock: 2, enemyClock: 0, skillClock: 0, respawn: 0, skillClocks: clocks } });
+    const after = simulate(c, 30, 30_000);
+    const stats = after.lootSession?.stats;
+    expect(after.kills).toBeGreaterThan(0);
+    expect(stats?.kills).toBe(after.kills);
+    expect(stats?.exp).toBe(after.kills * dummy().exp!);
+    expect(stats?.mpPotions).toEqual([{ vnum: 27004, count: 5 - mpPotionCount(after.inventory, 27004) }]);
+    expect(stats!.mpPotions[0].count).toBeGreaterThan(0);
+  });
+
+  it('zapis zachowuje bilans i odrzuca błędne wartości; sama statystyka bez łupów jest poprawną sesją', () => {
+    const base = character({ lootSession: { since: 5, items: [], stats: { kills: 3, exp: 90, yang: -7 as never, mpPotions: [{ vnum: 27004, count: 2 }, { vnum: 0, count: 1 }] } } });
+    const normalized = normalizeCharacter(JSON.parse(JSON.stringify(base)));
+    expect(normalized.lootSession).toEqual({ since: 5, items: [], stats: { kills: 3, exp: 90, yang: 0, mpPotions: [{ vnum: 27004, count: 2 }] } });
   });
 });

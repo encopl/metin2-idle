@@ -318,7 +318,17 @@ function readLootSession(value: unknown): CharacterSave['lootSession'] {
     Number.isSafeInteger(item.quantity) && (item.quantity as number) > 0)
     .slice(0, 200)
     .map(item => ({ vnum: item.vnum as number, name: (item.name as string).slice(0, 120), quantity: item.quantity as number }));
-  return items.length ? { since: value.since as number, items } : null;
+  const stats = readLootSessionStats(value.stats);
+  return items.length || stats ? { since: value.since as number, items, ...(stats ? { stats } : {}) } : null;
+}
+
+function readLootSessionStats(value: unknown): NonNullable<CharacterSave['lootSession']>['stats'] {
+  if (!isRecord(value)) return undefined;
+  const count = (v: unknown) => Number.isSafeInteger(v) && (v as number) >= 0 ? v as number : 0;
+  const mpPotions = Array.isArray(value.mpPotions) ? value.mpPotions.filter((row): row is Record<string, unknown> => isRecord(row) &&
+    Number.isSafeInteger(row.vnum) && (row.vnum as number) > 0 && Number.isSafeInteger(row.count) && (row.count as number) > 0)
+    .slice(0, 10).map(row => ({ vnum: row.vnum as number, count: row.count as number })) : [];
+  return { kills: count(value.kills), exp: count(value.exp), yang: count(value.yang), mpPotions };
 }
 
 export function normalizeCharacter(raw: unknown): CharacterSave {

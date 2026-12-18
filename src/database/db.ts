@@ -20,7 +20,9 @@ export interface BossRecord { id: string; name: string; mobType?: string; aiFlag
 export interface MobDropEntry { itemVnum: number; itemName: string | null; quantity: number; chanceRaw: number; extraRaw: number[]; stackable?: boolean; }
 export interface MobDropGroup { type: 'drop' | 'kill' | 'limit'; killDrop: number | null; levelLimit?: number; entries: MobDropEntry[]; }
 export interface MobCombatTarget { id: number; name: string; mobType?: string; level: number | null; hp: number; damageMin: number; damageMax: number; defense: number; exp: number; goldMin: number; goldMax: number; regenCycle?: number | null; regenPercent?: number | null; battleType?: string; raceBonus?: BossRaceBonus | null; element?: BossElement | null; resistances?: Record<string, number | null>; enchant?: Partial<Record<'curse' | 'slow' | 'poison' | 'stun' | 'critical' | 'penetrate', number>> | null; drops?: MobDropGroup[]; }
-export interface LootSessionSave { since: number; items: { vnum: number; name: string; quantity: number }[] }
+/** Bilans sesji walki: zabicia, EXP i Yang z potworów oraz zużyte mikstury PE (VNUM → sztuki). */
+export interface LootSessionStats { kills: number; exp: number; yang: number; mpPotions: { vnum: number; count: number }[] }
+export interface LootSessionSave { since: number; items: { vnum: number; name: string; quantity: number }[]; stats?: LootSessionStats }
 export interface CombatState { enemyHp: number; playerClock: number; enemyClock: number; skillClock: number; respawn: number; mpRegenClock?: number; hpRegenClock?: number; enemyRegenClock?: number; skillClocks?: Record<string, number>; poisonSeconds?: number; burnSeconds?: number; stunSeconds?: number; slowSeconds?: number; effectClock?: number; playerPoisonTicksRemaining?: number; playerPoisonClock?: number; playerStunSeconds?: number }
 export interface HuntQuestContractSave {
   id: string;
