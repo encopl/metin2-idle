@@ -621,7 +621,16 @@ export function rollMobDrops(inventory: InventoryEntry[], target: Pick<MobCombat
   return { inventory: nextInventory, dropped, ...(alchemy ? { alchemy } : {}) };
 }
 
-const expNeeded = (level: number) => 80 + level * 45;
+// Autorski balans Idle (decyzja właściciela 18.12.2026): poziomy 1–74 zachowują szybki start,
+// od 75 koszt poziomu rośnie ×(1 + 0,5·(poziom−74)²), by dalszy rozwój wymagał ekwipunku,
+// alchemii, ulepszeń i bossów. Zmiana dotyczy tylko kosztu EXP, nie statystyk źródłowych mobów.
+export const STEEP_EXP_START_LEVEL = 75;
+const expNeeded = (level: number) => {
+  const base = 80 + level * 45;
+  if (level < STEEP_EXP_START_LEVEL) return base;
+  const steps = level - (STEEP_EXP_START_LEVEL - 1);
+  return Math.floor(base * (2 + steps * steps) / 2);
+};
 const addLog = (log: BattleEvent[], text: string, kind: BattleEvent['kind'], at: number) => [...log, { at: new Date(at).toISOString(), text, kind }].slice(-30);
 
 function resolveMobDefeat(
@@ -978,19 +987,20 @@ export function simulate(
   }
   return c;
 }
-function levelsAffordableWithExp(level: number, exp: number): number {
-  const available = BigInt(exp);
-  const maxLevels = BigInt(Number.MAX_SAFE_INTEGER - level);
-  const costFor = (count: bigint) =>
-    count * (80n + 45n * BigInt(level)) + 45n * count * (count - 1n) / 2n;
-  let low = 0n;
-  let high = maxLevels;
-  while (low < high) {
-    const middle = (low + high + 1n) / 2n;
-    if (costFor(middle) <= available) low = middle;
-    else high = middle - 1n;
+/** Number of level-ups affordable with `exp`. Cost per level is strictly increasing, so the loop is bounded
+ *  (≤74 linear steps, then cubic growth exhausts any safe-integer EXP within a few thousand levels). */
+function levelsAffordableWithExp(level: number, exp: number): { levels: number; spent: number } {
+  let levels = 0;
+  let spent = 0;
+  let current = level;
+  while (current < Number.MAX_SAFE_INTEGER) {
+    const cost = expNeeded(current);
+    if (!Number.isSafeInteger(cost) || spent + cost > exp) break;
+    spent += cost;
+    current += 1;
+    levels += 1;
   }
-  return Number(low);
+  return { levels, spent };
 }
 
 export function grantExp(c: CharacterSave, amount: number, at: number): CharacterSave {
@@ -999,10 +1009,8 @@ export function grantExp(c: CharacterSave, amount: number, at: number): Characte
   const safeLevel = Number.isSafeInteger(c.level) && c.level >= 1 ? c.level : 1;
   const previousLevel = safeLevel;
   const availableExp = Math.min(Number.MAX_SAFE_INTEGER, currentExp + safeAmount);
-  const levelsGained = levelsAffordableWithExp(safeLevel, availableExp);
-  const spentExp = BigInt(levelsGained) * (80n + 45n * BigInt(safeLevel)) +
-    45n * BigInt(levelsGained) * BigInt(levelsGained - 1) / 2n;
-  const remainingExp = Number(BigInt(availableExp) - spentExp);
+  const { levels: levelsGained, spent: spentExp } = levelsAffordableWithExp(safeLevel, availableExp);
+  const remainingExp = availableExp - spentExp;
   const earnedStatusPoints = Math.max(0, statusPointsForLevel(safeLevel + levelsGained) - statusPointsForLevel(safeLevel));
   const next: CharacterSave = {
     ...c,

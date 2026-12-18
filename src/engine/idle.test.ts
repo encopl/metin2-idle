@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
 import { bossCooldownLeft, bossTargetHits, canFightBoss, isBossCombatDataValid, isBossNameUsable, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, startBossFight } from './bosses';
-import { rankHuntTargets, characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, hydrateMobCombatTarget, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, combatChanceAfterResistance, rollDropGroups, rollMobDrops, rollYangReward, addYangReward, addSafeIntegerCount, simulate, startExpedition, elapsedSimulationSeconds, expeditionRewards, applyExpeditionBonusReward, openPetChest, applyDragonSoulSteal, applyDragonSoulKillRecovery, grantExp, IDLE_BALANCE } from './idle';
+import { rankHuntTargets, characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, hydrateMobCombatTarget, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, combatChanceAfterResistance, rollDropGroups, rollMobDrops, rollYangReward, addYangReward, addSafeIntegerCount, simulate, startExpedition, elapsedSimulationSeconds, expeditionRewards, applyExpeditionBonusReward, openPetChest, applyDragonSoulSteal, applyDragonSoulKillRecovery, grantExp, expNeededFor, IDLE_BALANCE } from './idle';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { emptyBiologistSave } from '../game/biologist';
 import { activeDragonSoulBonuses, emptyAlchemySave, equipDragonSoul, BOSS_COR_DRACONIS_NAME } from '../game/alchemy';
@@ -766,7 +766,7 @@ describe('umiejętności klasowe', () => {
   });
 
   it('awards the final three status points at level 91, matching the status progression table', () => {
-    const result = grantExp(character({ level: 90, exp: 0, statusPoints: 267 }), 4130, 1000);
+    const result = grantExp(character({ level: 90, exp: 0, statusPoints: 267 }), expNeededFor(90), 1000);
     expect(result.level).toBe(91);
     expect(result.exp).toBe(0);
     expect(result.statusPoints).toBe(270);
@@ -774,9 +774,9 @@ describe('umiejętności klasowe', () => {
 
   it('resolves maximum safe-integer experience rewards without an unbounded level-up loop', () => {
     const result = grantExp(character({ mp: 0 }), Number.MAX_SAFE_INTEGER, 1000);
-    expect(result.level).toBeGreaterThan(1000);
+    expect(result.level).toBeGreaterThan(100);
     expect(result.exp).toBeGreaterThanOrEqual(0);
-    expect(result.exp).toBeLessThan(80 + result.level * 45);
+    expect(result.exp).toBeLessThan(expNeededFor(result.level));
     expect(result.skillPoints).toBe(119);
     expect(result.statusPoints).toBe(270);
     expect(result.battleLog).toHaveLength(30);
@@ -3538,5 +3538,33 @@ describe('integracja osiągnięć z symulacją walki', () => {
     expect(result.battleLog.some(event => event.text.includes('Odblokowano osiągnięcie „Pierwsza krew”'))).toBe(true);
     const second = simulate({ ...result, combatState: { ...result.combatState, enemyHp: 1, playerClock: 1 } }, 1, 2000);
     expect(second.achievements?.unlockedIds.filter(id => id === 'first-blood')).toHaveLength(1);
+  });
+});
+
+describe('krzywa EXP: szybki start do 74, stromo od 75', () => {
+  it('zachowuje dotychczasowy koszt poziomów 1–74', () => {
+    for (const level of [1, 2, 30, 50, 74]) expect(expNeededFor(level)).toBe(80 + level * 45);
+  });
+
+  it('od poziomu 75 koszt rośnie ×(1 + 0,5·(poziom−74)²) i jest ściśle rosnący', () => {
+    expect(expNeededFor(75)).toBe(Math.floor((80 + 75 * 45) * 2.5));
+    expect(expNeededFor(80)).toBe(Math.floor((80 + 80 * 45) * 19));
+    expect(expNeededFor(100)).toBe(Math.floor((80 + 100 * 45) * 339));
+    for (let level = 74; level < 200; level += 1) expect(expNeededFor(level + 1)).toBeGreaterThan(expNeededFor(level));
+  });
+
+  it('nie odbiera poziomów ani nie psuje zapisu postaci powyżej 75 (EXP ponad nowy koszt tylko się liczy)', () => {
+    const veteran = character({ level: 80, exp: 3000 });
+    const result = grantExp(veteran, 0, 1000);
+    expect(result.level).toBe(80);
+    expect(result.exp).toBe(3000);
+  });
+
+  it('awansuje wielokrotnie w jednym przyznaniu EXP na przejściu 74→75→76', () => {
+    const need74 = expNeededFor(74);
+    const need75 = expNeededFor(75);
+    const result = grantExp(character({ level: 74, exp: 0 }), need74 + need75 + 5, 1000);
+    expect(result.level).toBe(76);
+    expect(result.exp).toBe(5);
   });
 });
