@@ -363,4 +363,4 @@ Raport: `docs/endgame-progression-audit-2026-12.md`. Narzędzia: `scripts/endgam
 - [x] **Y5** — automatyczne Czerwone Mikstury z progiem ustawianym suwakiem (domyślnie 30%), sklep NPC, bilans sesji.
 - [x] **B1** — bossowie zależni od wyposażenia: skalibrowana moc ataku, bez limitu % PŻ; +7 na poziomie bossa wygrywa na styk (87% walk), +4 — 47%, +9 — 95%. Narzędzie: `scripts/boss-gear-audit.ts`.
 - [x] **S1-W** — bez zmian (decyzja właściciela).
-- [ ] Do ewentualnej decyzji: Szaman Healer prawie odporny na bossów dzięki leczeniu (sekcja 18 raportu endgame).
+- [x] Leczenie w walce z bossem z 5% skuteczności — Szaman Healer nie jest już niezniszczalny (+0: 32% wygranych, +7: 98%). Raport dla ChatGPT: `docs/raport-dla-chatgpt-2026-12-19.md`.

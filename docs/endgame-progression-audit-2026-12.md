@@ -440,7 +440,9 @@ Godziny w przedziałach (mediana): 50–75 96 h, 75–90 49 h, 90–105 88 h, **
 | po B1, +7 | 87% | 35% |
 | po B1, +9 | 95% | 46% |
 
-Najsłabiej przy +7: Sura Weapon (71% walk; S1-W bez zmian z decyzji właściciela). Szaman Healer wygrywa ≈ 99% nawet na +0 — leczenie przewyższa obrażenia bossów; do ewentualnej decyzji. Mikstury PŻ dają dodatkowy zapas ponad kalibrację.
+Najsłabiej przy +7: Sura Weapon (71% walk; S1-W bez zmian z decyzji właściciela). Mikstury PŻ dają dodatkowy zapas ponad kalibrację.
+
+**Healer (decyzja właściciela 19.12.2026):** przed zmianą Szaman Healer wygrywał ≈ 99% walk nawet na +0 (leczenie przewyższało obrażenia). Leczenie w walce z bossem działa teraz z 5% skuteczności (`BOSS_HEAL_RATIO`, przegląd wartości 0,5 / 0,3 / 0,15 / 0,08 / 0,05 / 0,03); w polowaniu bez zmian. Healer: +0 32%, +4 53%, +7 98%, +9 99%. Wszystkie specjalizacje razem: +0 22%, +4 41%, +7 87%, +9 95% (śr. PŻ po wygranej 20 / 23 / 28 / 41%).
 
 ## Załącznik A — profile A–D, 8 specjalizacji (pełna tabela, po korekcie pomiaru, silnik `340f59e`)
 
