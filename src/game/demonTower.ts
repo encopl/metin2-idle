@@ -444,7 +444,9 @@ export function simulateDemonTowerFight(
   for (let second = 1; second <= maxFightSeconds; second++) {
     // Every tick uses the real wall clock. Advancing into the future would expire
     // timed items early and freeze idle training until the clock caught up.
-    fighter = simulate(fighter, 1, now, { disableEnemyRegeneration: true, overlevelGap: DEMON_TOWER_OVERLEVEL_GAP });
+    // keepEnemyHpOnPlayerDeath: zatwierdzony balans Wieży (przeciwnik nie odnawia się po śmierci gracza).
+    // Zmiana wymaga decyzji właściciela — patrz docs/combat-specialization-audit-2026-12.md.
+    fighter = simulate(fighter, 1, now, { disableEnemyRegeneration: true, overlevelGap: DEMON_TOWER_OVERLEVEL_GAP, keepEnemyHpOnPlayerDeath: true });
     if (fighter.kills > startingKills) {
       const reaperChestDropped = countReaperChests(fighter.inventory) > startingReaperChests;
       const result = completeDemonTowerStage(fighter, mobs, now, random, true, reaperChestDropped);

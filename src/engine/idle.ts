@@ -14,6 +14,8 @@ import { isEquippedItemExpired, removeExpiredEquipment } from '../game/timedCost
 import { rollDemonMemorialDrop } from '../game/specialMaterialDrops';
 import { addInventoryUnitSafely } from '../game/inventory';
 import { expNeededForLevel } from '../game/expCurve';
+import { isMobNameUsable } from '../game/mobNames';
+export { isMobNameUsable };
 import { rollCompanion, PET_CHEST_TOTAL_DROP_CHANCE } from '../game/companions';
 import { activeDragonSoulBonuses, autoConvertDragonSoulFragments, DRAGON_SOUL_FRAGMENT_DROP_CHANCE, DRAGON_SOUL_FRAGMENT_VNUM, RAW_COR_DRACONIS_VNUM, type AlchemySave } from '../game/alchemy';
 
@@ -24,6 +26,18 @@ export function elapsedSimulationSeconds(lastSimulatedAt: number, now = Date.now
   if (!Number.isFinite(lastSimulatedAt) || !Number.isFinite(now)) return 0;
   return Math.min(IDLE_BALANCE.offlineCapSeconds, Math.max(0, Math.floor((now - lastSimulatedAt) / 1000)));
 }
+/**
+ * Nowy znacznik symulacji po rozliczeniu `simulatedSeconds` pełnych sekund.
+ * Zachowuje niepełną sekundę (np. 1,6 s między tickami Safari → 1 s teraz, 0,6 s w kolejnym ticku),
+ * zamiast ją gubić. Przy limicie offline lub nieciągłym znaczniku przeskakuje do `now`.
+ */
+export function nextSimulationWatermark(previous: number, simulatedSeconds: number, now: number): number {
+  const seconds = Number.isSafeInteger(simulatedSeconds) && simulatedSeconds >= 0 ? simulatedSeconds : 0;
+  const advanced = previous + seconds * 1000;
+  if (Number.isSafeInteger(previous) && Number.isSafeInteger(advanced) && Number.isFinite(now) && advanced <= now && now - advanced < 1000) return advanced;
+  return now;
+}
+
 /** Autorski balans Idle (decyzja właściciela 18.12.2026): od tej różnicy poziomów zwykły potwór nie daje EXP ani dropu. */
 export const OVERLEVEL_NO_REWARD_GAP = 20;
 export const MOB_MAX_ELEMENTAL_RESISTANCE = 75;
@@ -322,6 +336,7 @@ export function rankHuntTargets(
   for (const mob of mobs) {
     const mobType = mob.type?.toUpperCase();
     if (mobType !== 'MONSTER' && mobType !== 'STONE') continue;
+    if (!isMobNameUsable(mob.name)) continue;
     const required = [mob.hp, mob.damageMin, mob.damageMax, mob.defense, mob.exp, mob.goldMin, mob.goldMax];
     if (required.some(value => !Number.isSafeInteger(value) || (value as number) < 0) || mob.hp! <= 0) continue;
     if (mob.level !== null && mob.level !== undefined && character.level - mob.level >= OVERLEVEL_NO_REWARD_GAP) continue;
@@ -349,7 +364,8 @@ export function rankHuntTargets(
           ? skillDamageRatio(candidate, level) * skillAttributeDamageMultiplier(character) * (1 + bonuses.skillDamageBonusPercent / 100)
           : 0 };
       })
-      .filter(entry => entry.level > 0 && entry.ratio > 0 && entry.candidate.manaCostWiki > 0 && character.maxMp + bonuses.maxMp >= entry.candidate.manaCostWiki);
+      // Runtime casts a skill only once it has at least one basic point.
+      .filter(entry => skillProgressFor(character, entry.candidate).basicPoints > 0 && entry.ratio > 0 && entry.candidate.manaCostWiki > 0 && character.maxMp + bonuses.maxMp >= entry.candidate.manaCostWiki);
     let remainingAttackSlotsPerSecond = attacksPerSecond;
     let remainingManaPerSecond = 1 / IDLE_BALANCE.mpRegenEvery;
     let skillDamagePerSecond = 0;
@@ -622,6 +638,30 @@ export function rollMobDrops(inventory: InventoryEntry[], target: Pick<MobCombat
   return { inventory: nextInventory, dropped, ...(alchemy ? { alchemy } : {}) };
 }
 
+export type CombatSkill = ReturnType<typeof skillsForSpecialization>[number];
+
+/**
+ * Wybór umiejętności na dany cios — wspólny dla polowania, Wieży Demonów i bossów.
+ * 1. Leczenie ma pierwszeństwo, gdy PŻ spadną poniżej 80% maksimum.
+ * 2. Gdy postać zna Leczenie, ataki nie schodzą z PE poniżej jego kosztu (rezerwa PE na leczenie).
+ *    Bez tej rezerwy tańsze ataki zużywały każdą regenerację PE i Leczenie w praktyce nie rzucało się nigdy.
+ * 3. W pozostałych przypadkach pierwsza gotowa umiejętność ataku w kolejności z katalogu.
+ */
+export function selectCombatSkill(c: CharacterSave, skills: readonly CombatSkill[], clocks: Readonly<Record<string, number>>, effectiveMaxHp: number): CombatSkill | null {
+  const unlocked = (skill: CombatSkill) => skill.role !== 'passive' && skill.cooldownSeconds !== null && skillProgressFor(c, skill).basicPoints > 0;
+  const ready = (skill: CombatSkill) => unlocked(skill) && (clocks[skill.id] ?? 0) >= skill.cooldownSeconds!;
+  const heal = skills.find(skill => skill.role === 'heal' && unlocked(skill)) ?? null;
+  if (heal && c.hp < effectiveMaxHp * 0.8 && ready(heal) && c.mp >= heal.manaCostWiki) return heal;
+  const reserve = heal ? heal.manaCostWiki : 0;
+  return skills.find(skill => skill.role === 'attack' && ready(skill) && c.mp - skill.manaCostWiki >= reserve) ?? null;
+}
+
+/** Earliest finite expiry among equipped items (Infinity when nothing is timed). */
+function nextEquipmentExpiry(c: CharacterSave): number {
+  return Object.values(c.equipment ?? {}).reduce((earliest, item) =>
+    item?.expiresAt !== undefined && Number.isFinite(item.expiresAt) ? Math.min(earliest, item.expiresAt) : earliest, Number.POSITIVE_INFINITY);
+}
+
 const expNeeded = expNeededForLevel;
 const addLog = (log: BattleEvent[], text: string, kind: BattleEvent['kind'], at: number) => [...log, { at: new Date(at).toISOString(), text, kind }].slice(-30);
 
@@ -726,13 +766,15 @@ export function simulate(
   character: CharacterSave,
   elapsedSeconds: number,
   now = Date.now(),
-  options: { disableEnemyRegeneration?: boolean; overlevelGap?: number } = {}
+  options: { disableEnemyRegeneration?: boolean; overlevelGap?: number; keepEnemyHpOnPlayerDeath?: boolean } = {}
 ): CharacterSave {
   const seconds = Number.isFinite(elapsedSeconds)
     ? Math.max(0, Math.min(Math.floor(elapsedSeconds), IDLE_BALANCE.offlineCapSeconds))
     : 0;
   let c: CharacterSave = { ...character, battleLog: [...character.battleLog], inventory: character.inventory.filter(item => isAvailableItemData({ id: item.vnum, name: item.name }) && (item.vnum === DRAGON_SOUL_FRAGMENT_VNUM || item.expiresAt === undefined || item.expiresAt > now || dragonSoulStoneForVnum(item.vnum) !== null)) };
-  const expiredGear = removeExpiredEquipment(c.equipment, now);
+  // Items that expired before this window are removed up front; items expiring inside it keep
+  // working until their own expiry second (offline must match online, second by second).
+  const expiredGear = removeExpiredEquipment(c.equipment, now - seconds * 1000);
   if (expiredGear.expired.length) {
     c = { ...c, equipment: expiredGear.equipment };
     for (const item of expiredGear.expired) c.battleLog = addLog(c.battleLog, `Wygasł czasowy przedmiot: ${item.name}.`, 'info', now);
@@ -758,8 +800,34 @@ export function simulate(
   if (!Number.isFinite(state.enemyHp) || state.enemyHp <= 0) state.enemyHp = enemyFor(c.level, c.targetMob).hp;
   const overlevelGap = Number.isSafeInteger(options.overlevelGap) && options.overlevelGap! > 0 ? options.overlevelGap! : OVERLEVEL_NO_REWARD_GAP;
   const offline = seconds > 8;
+  let equipmentExpiryAt = nextEquipmentExpiry(c);
+  const resetEnemyEncounter = () => {
+    state.enemyHp = enemyFor(c.level, c.targetMob).hp;
+    state.enemyClock = 0;
+    state.enemyRegenClock = 0;
+    state.effectClock = 0;
+    state.poisonSeconds = 0;
+    state.burnSeconds = 0;
+    state.slowSeconds = 0;
+    state.stunSeconds = 0;
+  };
+  // Player death: 5 s respawn. The opponent recovers fully (as in Metin2 after the attacker falls),
+  // so dying cannot be used as a free full heal while the enemy keeps its lost HP.
+  const defeatPlayer = (text: string, at: number) => {
+    c.hp = 0; state.playerPoisonTicksRemaining = 0; state.playerStunSeconds = 0; state.respawn = IDLE_BALANCE.respawnSeconds;
+    if (!options.keepEnemyHpOnPlayerDeath) resetEnemyEncounter();
+    c.battleLog = addLog(c.battleLog, text, 'death', at);
+  };
   for (let s = 0; s < seconds; s++) {
     const t = now - (seconds - s) * 1000;
+    if (t >= equipmentExpiryAt) {
+      const expiredNow = removeExpiredEquipment(c.equipment, t);
+      if (expiredNow.expired.length) {
+        c = { ...c, equipment: expiredNow.equipment };
+        for (const item of expiredNow.expired) c.battleLog = addLog(c.battleLog, `Wygasł czasowy przedmiot: ${item.name}.`, 'info', t);
+      }
+      equipmentExpiryAt = nextEquipmentExpiry(c);
+    }
     const effectiveMaxHp = c.maxHp + characterBonuses(c, t).maxHp;
     if (c.hp > effectiveMaxHp) c.hp = effectiveMaxHp;
     if (!c.activeBossFight) {
@@ -785,6 +853,9 @@ export function simulate(
     if (c.activeBossFight) continue; // boss hunt replaces normal training combat
     if (!c.autoCombat) continue;
     if (state.respawn > 0) { state.respawn--; if (state.respawn === 0) c.hp = c.maxHp + characterBonuses(c, t).maxHp; continue; }
+    // A character can reach 0 HP outside this loop (e.g. a boss killed by reflect on the same hit).
+    // It must not keep fighting at 0 HP: start the regular respawn instead.
+    if (!(c.hp > 0)) { defeatPlayer('Postać nie ma punktów życia. Odzyskuje siły i wraca do treningu.', t); continue; }
     if ((state.playerStunSeconds ?? 0) > 0) state.playerStunSeconds = Math.max(0, state.playerStunSeconds! - 1);
     if ((state.playerPoisonTicksRemaining ?? 0) > 0) {
       state.playerPoisonClock = (state.playerPoisonClock ?? 0) + 1;
@@ -798,8 +869,7 @@ export function simulate(
           c.battleLog = addLog(c.battleLog, `☠️ Trucizna odbiera Ci ${poisonDamage} PŻ.`, 'hit', t);
         }
         if (c.hp <= 0) {
-          c.hp = 0; state.playerPoisonTicksRemaining = 0; state.playerStunSeconds = 0; state.respawn = IDLE_BALANCE.respawnSeconds;
-          c.battleLog = addLog(c.battleLog, 'Postać została pokonana przez truciznę. Odzyskuje siły i wraca do treningu.', 'death', t);
+          defeatPlayer('Postać została pokonana przez truciznę. Odzyskuje siły i wraca do treningu.', t);
           continue;
         }
       }
@@ -821,7 +891,9 @@ export function simulate(
     } else {
       state.enemyRegenClock = 0;
     }
-    state.playerClock += (100 + gear.attackSpeedPercent) / 100; state.enemyClock++; state.skillClock++;
+    // Keep the fractional remainder between attacks so attack-speed bonuses below +100% matter.
+    // Capped at two attack intervals: at most one attack per second, no burst after a stun.
+    state.playerClock = Math.min(state.playerClock + Math.max(0.01, (100 + gear.attackSpeedPercent) / 100), IDLE_BALANCE.playerAttackEvery * 2); state.enemyClock++; state.skillClock++;
     state.effectClock = (state.effectClock ?? 0) + 1;
     if (state.stunSeconds && state.stunSeconds > 0) state.stunSeconds--;
     if (state.slowSeconds && state.slowSeconds > 0) state.slowSeconds--;
@@ -839,14 +911,8 @@ export function simulate(
     if ((state.burnSeconds ?? 0) > 0) state.burnSeconds = Math.max(0, state.burnSeconds! - 1);
     for (const candidate of activeSkills) if (candidate.role !== 'passive' && candidate.cooldownSeconds !== null && skillProgressFor(c, candidate).basicPoints > 0) state.skillClocks![candidate.id] = (state.skillClocks![candidate.id] ?? 0) + 1;
     if (!enemyDefeated && state.playerClock >= IDLE_BALANCE.playerAttackEvery && (state.playerStunSeconds ?? 0) <= 0) {
-      state.playerClock = 0;
-      const skill = activeSkills.find(candidate => {
-        if (candidate.role === 'passive' || candidate.cooldownSeconds === null) return false;
-        const progress = skillProgressFor(c, candidate);
-        if (progress.basicPoints <= 0 || c.mp < candidate.manaCostWiki || (state.skillClocks![candidate.id] ?? 0) < candidate.cooldownSeconds) return false;
-        if (candidate.role === 'heal' && c.hp >= (c.maxHp + characterBonuses(c, t).maxHp) * 0.8) return false;
-        return true;
-      }) ?? null;
+      state.playerClock = Math.max(0, state.playerClock - IDLE_BALANCE.playerAttackEvery);
+      const skill = selectCombatSkill(c, activeSkills, state.skillClocks!, c.maxHp + gear.maxHp);
       const skillProgress = skill ? skillProgressFor(c, skill) : null;
       if (skill && skillProgress) {
         state.skillClocks![skill.id] = 0;
@@ -854,16 +920,18 @@ export function simulate(
         c.mp -= skill.manaCostWiki;
         c.battleLog = addLog(c.battleLog, `Użyto umiejętności: ${skill.name} (-${skill.manaCostWiki} PE).`, 'hit', t);
       }
-      const effectiveAttack = c.attack + characterBonuses(c, t).attack;
-      const effectiveMagicAttack = c.magicAttack + characterBonuses(c, t).magicAttack;
+      const effectiveAttack = c.attack + gear.attack;
+      const effectiveMagicAttack = c.magicAttack + gear.magicAttack;
       if (skill?.role === 'heal') {
         const beforeHeal = c.hp;
-        c.hp = Math.min(c.maxHp + characterBonuses(c, t).maxHp, c.hp + Math.max(20, effectiveMagicAttack * 3 + (skillProgress?.basicPoints ?? 0) * 5));
+        c.hp = Math.min(c.maxHp + gear.maxHp, c.hp + Math.max(20, effectiveMagicAttack * 3 + (skillProgress?.basicPoints ?? 0) * 5));
         const healed = c.hp - beforeHeal;
         if (healed > 0) c.battleLog = addLog(c.battleLog, `✚ Leczenie: odzyskano ${healed} PŻ.`, 'heal', t);
       }
       const penetrateChance = metin2CombatChance(gear.penetrateChance);
-      const penetrates = penetrateChance > 0 && Math.random() * 100 < penetrateChance;
+      // Penetration ignores defence; magical skills already ignore it, so only physical hits roll it.
+      const physicalHit = !(skill?.role === 'attack' && skill.damageType === 'magical');
+      const penetrates = physicalHit && penetrateChance > 0 && Math.random() * 100 < penetrateChance;
       const skillLevel = (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0);
       const skillRatio = skill && skill.role === 'attack'
         ? skillDamageRatio(skill, skillLevel) * skillAttributeDamageMultiplier(c) * (1 + gear.skillDamageBonusPercent / 100)
@@ -884,10 +952,10 @@ export function simulate(
       }
       const skillSignature = skill?.role === 'attack' ? (skill.name + ' ' + skill.effect).toLowerCase() : '';
       const skillStunChance = /omdlen|ogłus|stun/.test(skillSignature) ? 0.18 : 0;
-      const stunChance = Math.max(0, Math.min(1, skillStunChance + equipmentBonuses(c).stunChance / 100));
+      const stunChance = Math.max(0, Math.min(1, skillStunChance + gear.stunChance / 100));
       if (stunChance > 0 && Math.random() < stunChance) { state.stunSeconds = Math.max(state.stunSeconds ?? 0, 2); c.battleLog = addLog(c.battleLog, `💫 ${enemy.name} został ogłuszony!`, 'hit', t); }
       damage = Math.floor(damage * (1 + mobRaceDamageBonus(c, c.targetMob ?? { id: 0, name: enemy.name, level: null, hp: enemy.hp, damageMin: enemy.attack, damageMax: enemy.attack, defense: enemy.defense, exp: enemy.exp, goldMin: enemy.yangMin, goldMax: enemy.yangMax }, t) / 100));
-      const criticalChance = Math.max(0, Math.min(1, 0.1 + (skillProgress?.basicPoints ?? 0) * 0.002 + metin2CombatChance(equipmentBonuses(c).criticalChance) / 100));
+      const criticalChance = Math.max(0, Math.min(1, 0.1 + (skillProgress?.basicPoints ?? 0) * 0.002 + metin2CombatChance(gear.criticalChance) / 100));
       const critical = Math.random() < criticalChance;
       if (critical) { damage = Math.floor(damage * 2); c.battleLog = addLog(c.battleLog, `💥 CIOS KRYTYCZNY: ${damage} obrażeń przeciwnikowi.`, 'critical', t); }
       else c.battleLog = addLog(c.battleLog, `⚔️ Zadajesz ${damage} obrażeń przeciwnikowi.`, 'damage', t);
@@ -967,11 +1035,11 @@ export function simulate(
         }
         c.battleLog = addLog(c.battleLog, `🩸 ${enemy.name} zadaje Ci ${damage} obrażeń.`, 'hit', t);
       }
-      if (c.hp <= 0) { c.hp = 0; state.playerPoisonTicksRemaining = 0; state.playerStunSeconds = 0; state.respawn = IDLE_BALANCE.respawnSeconds; c.battleLog = addLog(c.battleLog, 'Postać została pokonana. Odzyskuje siły i wraca do treningu.', 'death', t); }
+      if (c.hp <= 0) defeatPlayer('Postać została pokonana. Odzyskuje siły i wraca do treningu.', t);
     }
   }
   c.combatState = state;
-  if (!c.activeBossFight) c.lastSimulatedAt = now;
+  if (!c.activeBossFight) c.lastSimulatedAt = nextSimulationWatermark(character.lastSimulatedAt, seconds, now);
   if (offline && seconds > 0) {
     const previousOfflineSeconds = Number.isSafeInteger(c.totalOfflineSeconds) ? Math.max(0, c.totalOfflineSeconds) : 0;
     c.totalOfflineSeconds = Math.min(Number.MAX_SAFE_INTEGER, previousOfflineSeconds + seconds);

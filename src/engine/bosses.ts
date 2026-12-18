@@ -1,5 +1,5 @@
 import type { BossFightSave, BossRecord, CharacterSave, MobCombatTarget, MobDropEntry, MobDropGroup } from '../database/db';
-import { addSafeIntegerCount, addYangReward, applyDragonSoulKillRecovery, applyDragonSoulSteal, applyMobWeaponResistance, characterBonuses, combatChanceAfterResistance, equipmentApplyResistance, grantExp, IDLE_BALANCE, metin2CombatChance, mobWeaponResistance, POISON_LEVEL_ADJUST, rollDropGroups } from './idle';
+import { addSafeIntegerCount, addYangReward, applyDragonSoulKillRecovery, applyDragonSoulSteal, applyMobWeaponResistance, characterBonuses, combatChanceAfterResistance, equipmentApplyResistance, grantExp, IDLE_BALANCE, isMobNameUsable, metin2CombatChance, mobWeaponResistance, nextSimulationWatermark, POISON_LEVEL_ADJUST, rollDropGroups, selectCombatSkill } from './idle';
 import { activeDragonSoulBonuses, BOSS_COR_DRACONIS_NAME, BOSS_COR_DRACONIS_DROP_CHANCE } from '../game/alchemy';
 import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
@@ -207,12 +207,7 @@ export function bossCooldownLeft(c: CharacterSave, bossId: string, now = Date.no
 }
 /** Rejects placeholder and map-coordinate labels accidentally imported as boss names. */
 export function isBossNameUsable(name: string | null | undefined): boolean {
-  if (typeof name !== 'string' || !name.trim()) return false;
-  const normalized = name.trim();
-  if (/^no.?name$/i.test(normalized)) return false;
-  if (/^\?+(?:\s+\?+)*$/.test(normalized)) return false;
-  if (/^[.·]\s*\d+(?:\s+\d+)+$/.test(normalized)) return false;
-  return true;
+  return isMobNameUsable(name);
 }
 
 const bossHasAiFlag = (boss: BossRecord, flag: string): boolean =>
@@ -235,11 +230,27 @@ export function startBossFight(c: CharacterSave, boss: BossRecord, now = Date.no
   const fight: BossFightSave = { bossId: boss.id, bossHp: boss.hp!, playerClock: 0, bossClock: 0, skillClock: 0, skillClocks: {} };
   return { ...c, activeBossFight: fight, lastSimulatedAt: now, battleLog: [...c.battleLog, { at: new Date(now).toISOString(), text: `Rozpoczęto walkę z bossem: ${boss.name}.`, kind: 'info' as const }].slice(-30) };
 }
+/**
+ * Wycofanie się z walki z bossem: bez nagrody i bez cooldownu bossa.
+ * Chroni przed trwałą blokadą postaci, gdy regeneracja bossa przewyższa jej obrażenia
+ * (walka bez rozstrzygnięcia blokowała polowanie, wyprawy i Wieżę Demonów).
+ */
+export function retreatFromBossFight(c: CharacterSave, bossName: string | undefined, now = Date.now()): CharacterSave {
+  if (!c.activeBossFight) return c;
+  const name = bossName?.trim() || 'bossem';
+  return {
+    ...c,
+    activeBossFight: null,
+    lastSimulatedAt: now,
+    battleLog: [...c.battleLog, { at: new Date(now).toISOString(), text: `Wycofano się z walki z ${name}. Brak nagrody; boss pozostaje dostępny.`, kind: 'info' as const }].slice(-30)
+  };
+}
 function grantBossExp(c: CharacterSave, amount: number, at: number): CharacterSave {
   return grantExp(c, amount, at);
 }
 export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined, elapsedSeconds: number, now = Date.now()): CharacterSave {
-  if (!c.activeBossFight) return { ...c, lastSimulatedAt: now };
+  // No fight: keep a sub-second remainder left by simulate(), otherwise jump to now.
+  if (!c.activeBossFight) return { ...c, lastSimulatedAt: nextSimulationWatermark(c.lastSimulatedAt, 0, now) };
   // Keep the unprocessed interval when boss data is temporarily unavailable or mismatched.
   if (!boss || boss.id !== c.activeBossFight.bossId) return c;
   // Older saves may contain an encounter started before COWARD targets were excluded.
@@ -247,8 +258,11 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
     return { ...c, activeBossFight: null, lastSimulatedAt: now, battleLog: [...c.battleLog, { at: new Date(now).toISOString(), text: `Boss ${boss.name} ucieka. Walka solo została zakończona bez nagrody.`, kind: 'info' as const }].slice(-30) };
   }
   if (!isBossCombatDataValid(boss)) return c;
-  let n: CharacterSave = { ...c, bossCooldowns: { ...(c.bossCooldowns ?? {}) }, activeBossFight: { ...c.activeBossFight }, battleLog: [...c.battleLog] };
+  // Copy every nested object the loop mutates, so the caller's save is never changed in place.
+  let n: CharacterSave = { ...c, bossCooldowns: { ...(c.bossCooldowns ?? {}) }, combatState: { ...c.combatState }, activeBossFight: { ...c.activeBossFight, skillClocks: { ...(c.activeBossFight.skillClocks ?? {}) } }, battleLog: [...c.battleLog] };
   const fight = n.activeBossFight!;
+  // When the fight ends early, the rest of the window belongs to normal training (processed by simulate()).
+  let endedAt: number | null = null;
   const resolveBossVictory = (at: number) => {
     n.kills = addSafeIntegerCount(n.kills, 1);
     const bossVictories = { ...(n.bossVictories ?? {}) };
@@ -259,6 +273,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
     n = grantBossExp(n, boss.exp!, at);
     n.bossCooldowns![boss.id] = at + BOSS_RESPAWN_MS;
     n.activeBossFight = null;
+    endedAt = at;
     const loot = rollDropGroups(n.inventory, boss.drops ?? [], n.level);
     n.inventory = loot.inventory;
     if (Math.random() < BOSS_COR_DRACONIS_DROP_CHANCE) {
@@ -327,8 +342,9 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
       n.combatState.mpRegenClock = 0;
       n.mp = Math.min(n.maxMp + characterBonuses(n, at).maxMp, n.mp + 1);
     }
-    if (n.hp <= 0) { n.hp = n.maxHp + characterBonuses(n, at).maxHp; fight.playerPoisonTicksRemaining = 0; fight.playerStunSeconds = 0; n.activeBossFight = null; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Nie udało się pokonać bossa ${boss.name}. Walka zakończona porażką.`, kind: 'death' as const }].slice(-30); break; }
-    fight.playerClock += Math.max(0.01, (100 + characterBonuses(n, at).attackSpeedPercent) / 100); fight.bossClock++; fight.skillClock = (fight.skillClock ?? 0) + 1;
+    if (n.hp <= 0) { n.hp = n.maxHp + characterBonuses(n, at).maxHp; fight.playerPoisonTicksRemaining = 0; fight.playerStunSeconds = 0; n.activeBossFight = null; endedAt = at; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Nie udało się pokonać bossa ${boss.name}. Walka zakończona porażką.`, kind: 'death' as const }].slice(-30); break; }
+    // Keep the fractional remainder (attack speed below +100% must matter); at most one attack per second.
+    fight.playerClock = Math.min(fight.playerClock + Math.max(0.01, (100 + characterBonuses(n, at).attackSpeedPercent) / 100), IDLE_BALANCE.playerAttackEvery * 2); fight.bossClock++; fight.skillClock = (fight.skillClock ?? 0) + 1;
     fight.effectClock = (fight.effectClock ?? 0) + 1;
     if (fight.stunSeconds && fight.stunSeconds > 0) fight.stunSeconds--;
     if (fight.slowSeconds && fight.slowSeconds > 0) fight.slowSeconds--;
@@ -345,7 +361,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
           n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `☠️ Trucizna odbiera Ci ${poisonDamage} PŻ.`, kind: 'hit' as const }].slice(-30);
         }
         if (n.hp <= 0) {
-          n.hp = n.maxHp + characterBonuses(n, at).maxHp; fight.playerPoisonTicksRemaining = 0; fight.playerStunSeconds = 0; n.activeBossFight = null;
+          n.hp = n.maxHp + characterBonuses(n, at).maxHp; fight.playerPoisonTicksRemaining = 0; fight.playerStunSeconds = 0; n.activeBossFight = null; endedAt = at;
           n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Nie udało się pokonać bossa ${boss.name}. Walka zakończona porażką.`, kind: 'death' as const }].slice(-30);
           break;
         }
@@ -377,15 +393,9 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
     }
     for (const candidate of activeSkills) if (candidate.role !== 'passive' && candidate.cooldownSeconds !== null && skillProgressFor(n, candidate).basicPoints > 0) fight.skillClocks![candidate.id] = (fight.skillClocks![candidate.id] ?? 0) + 1;
     const gear = characterBonuses(n, at);
-    if (fight.playerClock >= 2 && (fight.playerStunSeconds ?? 0) <= 0) {
-      fight.playerClock = 0;
-      const skill = activeSkills.find(candidate => {
-        if (candidate.role === 'passive' || candidate.cooldownSeconds === null) return false;
-        const progress = skillProgressFor(n, candidate);
-        if (progress.basicPoints <= 0 || n.mp < candidate.manaCostWiki || (fight.skillClocks![candidate.id] ?? 0) < candidate.cooldownSeconds) return false;
-        if (candidate.role === 'heal' && n.hp >= (n.maxHp + gear.maxHp) * 0.8) return false;
-        return true;
-      }) ?? null;
+    if (fight.playerClock >= IDLE_BALANCE.playerAttackEvery && (fight.playerStunSeconds ?? 0) <= 0) {
+      fight.playerClock = Math.max(0, fight.playerClock - IDLE_BALANCE.playerAttackEvery);
+      const skill = selectCombatSkill(n, activeSkills, fight.skillClocks!, n.maxHp + gear.maxHp);
       const skillProgress = skill ? skillProgressFor(n, skill) : null;
       if (skill && skillProgress) {
         fight.skillClocks![skill.id] = 0;
@@ -408,7 +418,8 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
         ? Math.floor(skillBase * skillDamageRatio(skill, (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0)) * skillAttributeDamageMultiplier(n) * (1 + gear.skillDamageBonusPercent / 100))
         : 0;
       const penetrateChance = metin2CombatChance(gear.penetrateChance);
-      const penetrates = penetrateChance > 0 && Math.random() * 100 < penetrateChance;
+      // Magical skills already ignore defence, so only physical hits roll penetration.
+      const penetrates = !isMagicalSkill && penetrateChance > 0 && Math.random() * 100 < penetrateChance;
       let damage = soloBossDamage(skillBase, isMagicalSkill || penetrates ? 0 : boss.defense!, boss.hp!, skillBonus, bossTargetHits(boss));
       if (skill?.role !== 'attack') damage = Math.floor(damage * (1 + gear.normalHitDamageBonusPercent / 100));
       if (!isMagicalSkill) damage = applyMobWeaponResistance(damage, mobWeaponResistance(n, boss));
@@ -507,6 +518,8 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
       }
     }
   }
-  n.activeBossFight = n.activeBossFight ? fight : null; n.lastSimulatedAt = now; return n;
+  n.activeBossFight = n.activeBossFight ? fight : null;
+  n.lastSimulatedAt = endedAt !== null ? endedAt : nextSimulationWatermark(c.lastSimulatedAt, seconds, now);
+  return n;
 }
 export function formatCooldown(ms: number) { const total = Math.ceil(ms / 1000); const m = Math.floor(total / 60), s = total % 60; return `${m}:${String(s).padStart(2, '0')}`; }
