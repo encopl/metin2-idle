@@ -3,7 +3,7 @@ import { addInventoryUnitSafely } from './inventory';
 import { grantExp, addYangReward, hydrateMobCombatTarget, simulate, IDLE_BALANCE } from '../engine/idle';
 import { evaluateAchievements } from './achievements';
 import { copyRefinementMetadata } from './refineRecipes';
-import { effectiveRefineLevel } from './itemRules';
+import { effectiveRefineLevel, effectiveWearFlags } from './itemRules';
 
 export type DemonTowerBlacksmith = 'jeweler' | 'weaponsmith' | 'armorer';
 export type DemonTowerStatus = 'idle' | 'active' | 'completed';
@@ -492,7 +492,8 @@ export function simulateDemonTowerFight(
 export function demonTowerSmithForItem(blacksmith: DemonTowerBlacksmith | null, item: DemonTowerItem): boolean {
   if (!blacksmith || !Number.isSafeInteger(item.id) || item.id <= 0 || !Number.isSafeInteger(item.refine) || (item.refine ?? 0) <= 0) return false;
   const smith = DEMON_TOWER_BLACKSMITHS.find(row => row.id === blacksmith);
-  return Boolean(smith && item.wear && smith.wears.includes(item.wear));
+  // Tarcze mają w item_proto WEAR_UNIQUE; flaga założenia wynika z podtypu (effectiveWearFlags).
+  return Boolean(smith && effectiveWearFlags(item).some(flag => smith.wears.includes(flag)));
 }
 
 export function demonTowerUpgradeChance(refineLevel: number): number {

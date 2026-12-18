@@ -53,6 +53,16 @@ export function formatBlockedClasses(antiFlag: string | null | undefined): strin
   return blockedClassesByAntiFlag(antiFlag).map(classId => CLASS_NAMES[classId]).join(', ');
 }
 
+/**
+ * Flagi założenia przedmiotu. W zaimportowanym item_proto wszystkie tarcze (ITEM_ARMOR / ARMOR_SHIELD, 120 rekordów)
+ * mają `wear` = WEAR_UNIQUE zamiast WEAR_SHIELD, przez co slot tarczy był nieosiągalny. Podtyp ARMOR_SHIELD jest
+ * jednoznaczny, więc dla tarcz flaga WEAR_SHIELD jest wyprowadzana z podtypu (dane źródłowe pozostają bez zmian).
+ */
+export function effectiveWearFlags(item: { type?: string; subtype?: string; wear?: string }): string[] {
+  if (item.type === 'ITEM_ARMOR' && item.subtype === 'ARMOR_SHIELD') return ['WEAR_SHIELD'];
+  return (item.wear ?? '').split('|').map(flag => flag.trim()).filter(Boolean);
+}
+
 export function equipmentSlotForItem(item: { type?: string; subtype?: string; wear?: string }): EquipmentSlot | null {
   if (item.type === 'ITEM_COSTUME') {
     if (item.subtype === 'COSTUME_BODY') return 'costumeBody';
@@ -61,7 +71,7 @@ export function equipmentSlotForItem(item: { type?: string; subtype?: string; we
   }
   // Consumables such as timed potions carry a WEAR_ flag but are not gear.
   if (item.type === 'ITEM_USE') return null;
-  const wearFlags = (item.wear ?? '').split('|').map(flag => flag.trim());
+  const wearFlags = effectiveWearFlags(item);
   const slotByWear: Record<string, EquipmentSlot> = {
     WEAR_WEAPON: 'weapon', WEAR_BODY: 'body', WEAR_HEAD: 'head', WEAR_SHIELD: 'shield',
     WEAR_WRIST: 'bracelet', WEAR_FOOTS: 'boots', WEAR_NECK: 'necklace', WEAR_EAR: 'earrings', WEAR_BELT: 'belt'
