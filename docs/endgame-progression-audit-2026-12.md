@@ -16,10 +16,12 @@ Dane źródłowe, krzywa EXP, ceny, bonusy Biologa i Smoczego Szafiru oraz balan
 
 ---
 
+> **Korekta (18.12.2026, po scaleniu PR #32).** Postać pomiarowa w narzędziach nie miała postępu misji i w trakcie każdej godziny pomiaru kończyła rozdziały kampanii; nagrody EXP tych rozdziałów zawyżały zmierzone EXP/h (o ≈ 0,7 mln/h, najbardziej na poz. 30–75), a w symulacji progresji misje liczyły się podwójnie. Liczba zabić, śmierci, Yang i wyniki bossów nie były dotknięte. Błąd naprawiono w PR #33; tabele w sekcjach 4, 11, 13 oraz załącznikach A i F zastąpiono wynikami przeliczonymi na **tym samym silniku co Etap 4** (commit `340f59e`). Wnioski się nie zmieniły, zmieniły się wartości (np. do 75: 19–44 h zamiast 17–34 h). Liczby w sekcji 9 i Załączniku D pochodzą z pierwotnego przebiegu (procenty wpływu systemów są przybliżone); aktualne — w sekcji 16.
+
 ## 1. Najważniejsze wnioski
 
 1. **Niskie tempo 2–16 zabić/h na poziomie 90+ to efekt braku wyposażenia, nie błąd.** Ta sama postać z podstawowym ekwipunkiem +4 i miksturami PE (profil B) zabija 70–330 potworów/h (najmniej Sura Weapon), a z rozwiniętymi systemami (C/D) 240–850/h. Mechanika walki skaluje się poprawnie; skok wynika z odejmowania obrony (atak − obrona) i z tego, że bez mikstur PE postać na 90+ prawie nie używa umiejętności. **[Symulacja]**
-2. **Krzywa EXP do poziomu 75 jest 2–3,5× szybsza niż zakładane ≈ 60 h.** Przyczyna: kalibracja D6 zakładała postać **bez rozdanych punktów umiejętności i bez mikstur PE**. Odtworzyłem ją w nowym narzędziu (54 h do 75); te same założenia + umiejętności dają 48 h, a + automatyczne mikstury PE (Y1, wdrożone po D6) — 24 h. Mediana realistycznych scenariuszy: 17–34 h do 75. Propozycja E1 w sekcji 13. **[Symulacja]**
+2. **Krzywa EXP do poziomu 75 była 1,4–3× szybsza niż zakładane ≈ 60 h.** Przyczyna: kalibracja D6 zakładała postać **bez rozdanych punktów umiejętności i bez mikstur PE**. Odtworzyłem ją w nowym narzędziu (wojownik: dokładnie 60 h do 75); te same założenia + umiejętności dają 56 h, a + automatyczne mikstury PE (Y1, wdrożone po D6) — 29 h. Mediana realistycznych scenariuszy: 19–44 h do 75. Właściciel zdecydował (E1): ≈ 150 h do 75 dla postaci z dobrym ekwipunkiem — wdrożone, sekcja 16. **[Symulacja]**
 3. **Ślepa uliczka wyposażenia od poziomu 75.** Żadne źródło w grze (drop potworów, bossowie, Metiny, Wieża, osiągnięcia) nie daje broni powyżej poz. 75, zbroi powyżej 66, butów powyżej 65 ani biżuterii powyżej 58–62, choć `item_proto` ma przedmioty do poz. 105. Postęp 75–120 opiera się wyłącznie na ulepszaniu, Kamieniach Duszy, alchemii, Biologu i chowańcu. Nie blokuje to awansu, ale wyposażenie przestaje rosnąć na 45 poziomów. **[Metin2 + Symulacja]**
 4. **Smocza Alchemia jest dominującym systemem endgame** (bez niej EXP/h spada o 43–78%); chowaniec daje 8–26%, Biolog do 25%, Kamienie Duszy 0–20%. **[Symulacja]**
 5. **Trzy błędy techniczne naprawione** (PR #31): tarcz nie dało się założyć wcale, przycisk „Sprzedaj” mógł sprzedać przedmiot z Kamieniami Duszy zamiast wybranego, a kostiumy czasowe działały do końca walki z bossem po wygaśnięciu.
@@ -69,58 +71,58 @@ Pełna tabela (192 wiersze: cel, zabicia/h, s/zabicie, śmierci/h, EXP/h, Yang/h
 
 | Spec | Poz. | A: zab./h · mln EXP/h | B | C | D | Boss poziomu (A / B / C / D) |
 |---|---|---|---|---|---|---|
-| body | 30 | 867 · 2.50 | 1063 · 2.90 | 1800 · 4.42 | 1800 · 4.42 | W / W / W / W |
-| body | 50 | 491 · 1.57 | 1007 · 2.53 | 1890 · 2.53 | 1890 · 2.53 | W / W / W / W |
-| body | 75 | 95 · 0.49 | 574 · 3.56 | 640 · 8.49 | 860 · 12.13 | W / W / W / W |
-| body | 90 | 17 · 0.16 | 195 · 1.96 | 535 · 5.63 | 617 · 6.38 | P / P / W / W |
-| body | 105 | 60 · 0.09 | 237 · 0.89 | 494 · 4.28 | 583 · 4.92 | P / P / W / W |
-| body | 120 | 16 · 0.05 | 239 · 0.93 | 575 · 2.54 | 693 · 2.91 | — / — / — / — |
-| mental | 30 | 866 · 2.50 | 961 · 2.69 | 1800 · 4.42 | 1800 · 4.42 | W / W / W / W |
-| mental | 50 | 498 · 1.57 | 852 · 2.53 | 1890 · 2.53 | 1890 · 2.53 | W / W / W / W |
-| mental | 75 | 92 · 0.47 | 517 · 3.28 | 647 · 8.58 | 844 · 11.93 | W / W / W / W |
-| mental | 90 | 57 · 0.12 | 177 · 1.79 | 499 · 5.30 | 574 · 5.99 | P / P / P / W |
-| mental | 105 | 53 · 0.08 | 209 · 0.80 | 477 · 4.15 | 579 · 4.89 | W / P / W / W |
-| mental | 120 | 13 · 0.05 | 209 · 0.83 | 524 · 2.38 | 632 · 2.72 | — / — / — / — |
-| weapon | 30 | 860 · 2.48 | 1003 · 2.78 | 1800 · 4.42 | 1800 · 4.42 | W / W / W / W |
-| weapon | 50 | 489 · 1.57 | 893 · 2.53 | 1677 · 2.53 | 1890 · 2.53 | W / W / W / W |
-| weapon | 75 | 97 · 0.50 | 270 · 1.50 | 398 · 5.55 | 490 · 6.67 | W / W / W / W |
-| weapon | 90 | 14 · 0.13 | 69 · 0.65 | 252 · 2.48 | 341 · 3.30 | P / W / P / W |
-| weapon | 105 | 56 · 0.08 | 167 · 0.38 | 243 · 1.92 | 324 · 2.50 | P / P / P / W |
-| weapon | 120 | 14 · 0.05 | 78 · 0.26 | 264 · 1.00 | 344 · 1.26 | — / — / — / — |
-| black-magic | 30 | 317 · 0.82 | 961 · 2.69 | 1800 · 4.42 | 1800 · 4.42 | W / W / W / W |
-| black-magic | 50 | 261 · 0.81 | 945 · 2.53 | 1299 · 2.53 | 1890 · 2.53 | W / W / W / W |
-| black-magic | 75 | 38 · 0.19 | 440 · 2.89 | 447 · 6.15 | 535 · 7.22 | W / W / W / W |
-| black-magic | 90 | 19 · 0.04 | 288 · 0.47 | 327 · 3.17 | 424 · 4.61 | P / P / W / W |
-| black-magic | 105 | 31 · 0.04 | 329 · 0.58 | 325 · 2.51 | 431 · 3.82 | P / W / W / P |
-| black-magic | 120 | 0 · 0.00 | 157 · 0.67 | 296 · 1.11 | 377 · 1.91 | — / — / — / — |
-| dragon | 30 | 659 · 2.07 | 1359 · 3.51 | 1800 · 4.42 | 1800 · 4.42 | W / W / W / W |
-| dragon | 50 | 519 · 1.57 | 1102 · 2.53 | 1890 · 2.53 | 1890 · 2.53 | W / W / W / W |
-| dragon | 75 | 95 · 0.49 | 432 · 2.86 | 417 · 5.78 | 527 · 7.12 | W / W / W / W |
-| dragon | 90 | 56 · 0.12 | 242 · 0.62 | 303 · 2.95 | 387 · 4.27 | P / W / W / W |
-| dragon | 105 | 62 · 0.09 | 145 · 0.46 | 322 · 2.49 | 423 · 3.76 | P / P / P / W |
-| dragon | 120 | 17 · 0.06 | 148 · 0.48 | 289 · 1.08 | 366 · 1.88 | — / — / — / — |
-| healer | 30 | 659 · 2.07 | 1169 · 3.12 | 1800 · 4.42 | 1800 · 4.42 | W / W / W / W |
-| healer | 50 | 516 · 1.57 | 1091 · 2.53 | 1890 · 2.53 | 1890 · 2.53 | W / W / W / W |
-| healer | 75 | 93 · 0.48 | 424 · 2.82 | 412 · 5.72 | 525 · 7.09 | W / W / W / W |
-| healer | 90 | 17 · 0.16 | 157 · 1.61 | 321 · 3.12 | 406 · 4.44 | W / W / W / W |
-| healer | 105 | 60 · 0.09 | 143 · 0.45 | 327 · 2.52 | 431 · 3.82 | W / W / W / W |
-| healer | 120 | 17 · 0.06 | 141 · 0.46 | 302 · 1.13 | 379 · 1.92 | — / — / — / — |
-| blade | 30 | 856 · 2.48 | 1022 · 2.82 | 1800 · 4.42 | 1800 · 4.42 | W / W / W / W |
-| blade | 50 | 494 · 1.57 | 873 · 2.53 | 1890 · 2.53 | 1890 · 2.53 | W / W / W / W |
-| blade | 75 | 96 · 0.49 | 439 · 2.89 | 564 · 7.57 | 688 · 9.07 | W / W / W / W |
-| blade | 90 | 14 · 0.13 | 139 · 1.29 | 420 · 4.57 | 528 · 5.57 | W / W / W / W |
-| blade | 105 | 59 · 0.09 | 289 · 0.53 | 437 · 3.87 | 541 · 4.62 | P / P / W / W |
-| blade | 120 | 16 · 0.05 | 159 · 0.67 | 424 · 2.06 | 529 · 2.39 | — / — / — / — |
-| archer | 30 | 862 · 2.49 | 1800 · 4.42 | 1800 · 4.42 | 1800 · 4.42 | W / W / W / W |
-| archer | 50 | 495 · 1.57 | 1127 · 2.53 | 1890 · 2.53 | 1890 · 2.53 | W / W / W / W |
-| archer | 75 | 97 · 0.50 | 529 · 3.34 | 613 · 8.16 | 803 · 11.43 | W / W / W / W |
-| archer | 90 | 13 · 0.12 | 205 · 2.05 | 529 · 5.57 | 845 · 7.77 | W / P / W / W |
-| archer | 105 | 54 · 0.08 | 276 · 2.16 | 697 · 5.74 | 850 · 7.80 | P / W / P / W |
-| archer | 120 | 12 · 0.04 | 135 · 0.44 | 360 · 1.86 | 439 · 2.11 | — / — / — / — |
+| body | 30 | 863 · 1.78 | 1062 · 2.19 | 1800 · 3.70 | 1800 · 3.70 | W / W / W / W |
+| body | 50 | 489 · 1.20 | 1004 · 1.28 | 1890 · 1.28 | 1890 · 1.28 | W / W / W / W |
+| body | 75 | 95 · 0.47 | 574 · 2.84 | 640 · 7.78 | 860 · 10.45 | W / W / W / W |
+| body | 90 | 17 · 0.16 | 195 · 1.79 | 535 · 4.92 | 617 · 5.67 | P / P / W / W |
+| body | 105 | 60 · 0.08 | 237 · 0.72 | 494 · 3.56 | 583 · 4.20 | P / P / W / W |
+| body | 120 | 16 · 0.05 | 239 · 0.76 | 575 · 1.83 | 693 · 2.20 | — / — / — / — |
+| mental | 30 | 866 · 1.78 | 953 · 1.96 | 1800 · 3.70 | 1800 · 3.70 | W / W / W / W |
+| mental | 50 | 498 · 1.22 | 845 · 1.28 | 1890 · 1.28 | 1890 · 1.28 | W / W / W / W |
+| mental | 75 | 92 · 0.46 | 517 · 2.56 | 647 · 7.86 | 844 · 10.26 | W / W / W / W |
+| mental | 90 | 57 · 0.11 | 177 · 1.63 | 499 · 4.58 | 574 · 5.27 | P / P / P / W |
+| mental | 105 | 53 · 0.07 | 209 · 0.64 | 477 · 3.44 | 579 · 4.18 | W / P / W / W |
+| mental | 120 | 13 · 0.04 | 209 · 0.66 | 524 · 1.66 | 632 · 2.01 | — / — / — / — |
+| weapon | 30 | 860 · 1.77 | 994 · 2.05 | 1800 · 3.70 | 1800 · 3.70 | W / W / W / W |
+| weapon | 50 | 488 · 1.20 | 885 · 1.28 | 1663 · 1.28 | 1890 · 1.28 | W / W / W / W |
+| weapon | 75 | 97 · 0.48 | 270 · 1.34 | 398 · 4.84 | 490 · 5.95 | W / W / W / W |
+| weapon | 90 | 14 · 0.13 | 69 · 0.63 | 252 · 2.32 | 341 · 3.13 | P / W / P / W |
+| weapon | 105 | 56 · 0.07 | 167 · 0.21 | 243 · 1.75 | 324 · 2.34 | P / P / P / W |
+| weapon | 120 | 14 · 0.04 | 78 · 0.25 | 264 · 0.84 | 344 · 1.09 | — / — / — / — |
+| black-magic | 30 | 317 · 0.65 | 961 · 1.98 | 1800 · 3.70 | 1800 · 3.70 | W / W / W / W |
+| black-magic | 50 | 261 · 0.64 | 939 · 1.28 | 1296 · 1.28 | 1890 · 1.28 | W / W / W / W |
+| black-magic | 75 | 38 · 0.19 | 440 · 2.18 | 447 · 5.43 | 536 · 6.51 | W / W / W / W |
+| black-magic | 90 | 19 · 0.04 | 288 · 0.31 | 327 · 3.00 | 424 · 3.90 | P / P / W / W |
+| black-magic | 105 | 31 · 0.04 | 329 · 0.41 | 325 · 2.34 | 431 · 3.11 | P / W / W / P |
+| black-magic | 120 | 0 · 0.00 | 157 · 0.50 | 296 · 0.94 | 377 · 1.20 | — / — / — / — |
+| dragon | 30 | 659 · 1.36 | 1359 · 2.80 | 1800 · 3.70 | 1800 · 3.70 | W / W / W / W |
+| dragon | 50 | 519 · 1.27 | 1111 · 1.28 | 1890 · 1.28 | 1890 · 1.28 | W / W / W / W |
+| dragon | 75 | 95 · 0.47 | 432 · 2.14 | 417 · 5.07 | 527 · 6.40 | W / W / W / W |
+| dragon | 90 | 56 · 0.10 | 242 · 0.45 | 303 · 2.78 | 387 · 3.56 | P / W / W / W |
+| dragon | 105 | 62 · 0.08 | 145 · 0.44 | 322 · 2.32 | 423 · 3.05 | P / P / P / W |
+| dragon | 120 | 17 · 0.05 | 148 · 0.47 | 289 · 0.92 | 366 · 1.16 | — / — / — / — |
+| healer | 30 | 661 · 1.36 | 1169 · 2.41 | 1800 · 3.70 | 1800 · 3.70 | W / W / W / W |
+| healer | 50 | 514 · 1.26 | 1075 · 1.28 | 1890 · 1.28 | 1890 · 1.28 | W / W / W / W |
+| healer | 75 | 93 · 0.46 | 424 · 2.10 | 412 · 5.01 | 525 · 6.38 | W / W / W / W |
+| healer | 90 | 17 · 0.16 | 157 · 1.44 | 321 · 2.95 | 406 · 3.73 | W / W / W / W |
+| healer | 105 | 60 · 0.08 | 143 · 0.44 | 327 · 2.36 | 431 · 3.11 | W / W / W / W |
+| healer | 120 | 17 · 0.05 | 141 · 0.45 | 302 · 0.96 | 379 · 1.20 | — / — / — / — |
+| blade | 30 | 862 · 1.77 | 1018 · 2.10 | 1800 · 3.70 | 1800 · 3.70 | W / W / W / W |
+| blade | 50 | 494 · 1.21 | 862 · 1.28 | 1890 · 1.28 | 1890 · 1.28 | W / W / W / W |
+| blade | 75 | 96 · 0.48 | 439 · 2.18 | 564 · 6.85 | 688 · 8.36 | W / W / W / W |
+| blade | 90 | 14 · 0.13 | 139 · 1.28 | 420 · 3.86 | 528 · 4.85 | W / W / W / W |
+| blade | 105 | 59 · 0.07 | 289 · 0.36 | 437 · 3.15 | 541 · 3.90 | P / P / W / W |
+| blade | 120 | 16 · 0.05 | 159 · 0.50 | 424 · 1.35 | 529 · 1.68 | — / — / — / — |
+| archer | 30 | 869 · 1.79 | 1800 · 3.70 | 1800 · 3.70 | 1800 · 3.70 | W / W / W / W |
+| archer | 50 | 493 · 1.21 | 1125 · 1.28 | 1890 · 1.28 | 1890 · 1.28 | W / W / W / W |
+| archer | 75 | 97 · 0.48 | 529 · 2.62 | 613 · 7.45 | 803 · 9.76 | W / W / W / W |
+| archer | 90 | 13 · 0.12 | 205 · 1.88 | 529 · 4.86 | 845 · 6.09 | W / P / W / W |
+| archer | 105 | 54 · 0.07 | 276 · 1.99 | 697 · 5.03 | 850 · 6.13 | P / W / P / W |
+| archer | 120 | 12 · 0.04 | 135 · 0.43 | 360 · 1.14 | 439 · 1.39 | — / — / — / — |
 
 Obserwacje:
 - **Do poziomu 50** wszystkie specjalizacje z profilem C/D trafiają w limit tempa walki (1 800–1 890 zabić/h = cios co 2 s, jedno trafienie na cel). Różnice ujawniają się dopiero od 75.
-- **Najsłabsza specjalizacja: Sura Weapon.** Od poz. 90 ma 35–56% tempa wojownika body przy tym samym profilu (np. D/105: 324 wobec 583 zabić/h). Najsilniejszy w endgame: Ninja Archer (D/105: 850 zabić/h, 7,8 mln EXP/h). W pełnej progresji S4 czas do 120 wynosi od 83 h (Archer) do 181 h (Weapon) — 2,2× (sekcja 11).
+- **Najsłabsza specjalizacja: Sura Weapon.** Od poz. 90 ma 35–56% tempa wojownika body przy tym samym profilu (np. D/105: 324 wobec 583 zabić/h). Najsilniejszy w endgame: Ninja Archer (D/105: 850 zabić/h, 6,1 mln EXP/h). W pełnej progresji S4 czas do 120 wynosi od 83 h (Archer) do 181 h (Weapon) — 2,2× (sekcja 11).
 - **Black Magic bez ekwipunku na 120 nie zabija nic** (0 zabić, 26 śmierci/h) — przy jakimkolwiek wyposażeniu problem znika (B: 157/h).
 - **Przeżywalność:** od profilu B śmierci na najlepszym celu spadają do 0–1/h na każdym poziomie. Śmierci występują głównie w profilu A na 30 (40–49/h przy celu z 1 800 zabić/h) i 90–120.
 - **Zużycie PE i mikstur:** profil B wypija 43–135 mikstur/h (30–95 tys. Yang/h). C — 0–53/h, D — 0: pula PE z alchemii i kradzież PE w pełni wystarczają.
@@ -129,12 +131,12 @@ Obserwacje:
 
 | Przedział | Co ogranicza postęp **[Symulacja]** | Godziny (mediana S1 / S4) |
 |---|---|---|
-| 1–30 | nic — limit tempa walki; misje dają ≈ 37% EXP do poz. 53 | 10 / 7 |
-| 30–50 | nic — postać z ekwipunkiem uderza w limit 1 cios / 2 s | 9 / 4,5 |
-| 50–75 | brak mikstur PE (bez nich umiejętności rzadko); od 70 cele „bezpieczne” dla A maleją | 14 / 6 |
-| 75–90 | wyposażenie przestaje rosnąć (broń 75, zbroja 66); skok kosztu poziomu na 75 (×5) | 50 / 18 |
-| 90–105 | mało potworów wokół 90 (27 rekordów w paśmie ±5 poz.), mediana PŻ 20 tys.; od 100 EXP/PŻ spada do 0,21 | 141 / 27 |
-| 105–120 | najwyższy zwykły potwór ma poz. 107; od 110 ranking wybiera cele 95–103 | 256 / 59 |
+| 1–30 | nic — limit tempa walki; misje dają ≈ 37% EXP do poz. 53 | 11 / 7,6 |
+| 30–50 | nic — postać z ekwipunkiem uderza w limit 1 cios / 2 s | 12 / 5,4 |
+| 50–75 | brak mikstur PE (bez nich umiejętności rzadko); od 70 cele „bezpieczne” dla A maleją | 22 / 7,5 |
+| 75–90 | wyposażenie przestaje rosnąć (broń 75, zbroja 66); skok kosztu poziomu na 75 (×5) | 76 / 23 |
+| 90–105 | mało potworów wokół 90 (27 rekordów w paśmie ±5 poz.), mediana PŻ 20 tys.; od 100 EXP/PŻ spada do 0,21 | 211 / 36 |
+| 105–120 | najwyższy zwykły potwór ma poz. 107; od 110 ranking wybiera cele 95–103 | 389 / 101 |
 
 **Diagnoza 90+ (Załącznik B):** na poziomie 90 nagrody daje 159 zwykłych potworów, ale „bezpiecznych” (ranking: postać przeżywa) dla postaci A jest 29, dla D — 108. Postać A zabija 15 potworów/h, D — 629. Wariant D z hipotetycznymi przedmiotami 90–105 z `item_proto` (bez źródła w grze) zabija 470–790/h — tyle samo lub niewiele więcej niż D z przedmiotami 75 (617–693/h). Wniosek: **od 75 to ulepszenia i systemy, a nie poziom przedmiotu, decydują o tempie**; brak przedmiotów 76–105 jest raczej brakiem celu długoterminowego niż blokadą.
 
@@ -240,10 +242,10 @@ Godziny łącznie od poziomu 1 — mediana 8 specjalizacji (zakres min–maks) i
 
 | Scen. | → 30 | → 50 | → 75 | → 90 | → 105 | → 120 | 1–30 | 30–50 | 50–75 | 75–90 | 90–105 | 105–120 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| S1 | 10 | 19 | 34 (31–44) | 83 | 224 | 498 (327–746) | 10 | 9 | 14 | 50 | 141 | 256 |
-| S2 | 7 | 13 | 19 (18–24) | 41 | 79 | 171 (115–243) | 7 | 6 | 7 | 21 | 38 | 97 |
-| S3 | 10 | 18,5 | 28 (25–32) | 50 | 91 | 201 (134–291) | 10 | 9 | 10 | 22 | 40 | 116 |
-| S4 | 7 | 11 | 17 (15–20) | 35 | 64 | 123 (83–181) | 7 | 4,5 | 6 | 18 | 27 | 59 |
+| S1 | 11 | 23 | 44 (39–55) | 109 | 286 | 689 (401–1 128) | 11 | 12 | 22 | 76 | 211 | 389 |
+| S2 | 7,7 | 15 | 24 (21–29) | 49 | 92 | 210 (149–283) | 7,8 | 7,8 | 9,3 | 30 | 47 | 137 |
+| S3 | 10 | 22 | 36 (33–41) | 62 | 107 | 237 (180–352) | 11 | 12 | 15 | 30 | 52 | 154 |
+| S4 | 7,5 | 13 | 19 (18–23) | 40 | 73 | 160 (105–209) | 7,6 | 5,4 | 7,5 | 23 | 36 | 101 |
 
 Pełna tabela per specjalizacja — **Załącznik F**.
 
@@ -258,9 +260,9 @@ Pełna tabela per specjalizacja — **Załącznik F**.
 
 | Scen. | Założenia | → 75 | → 120 |
 |---|---|---|---|
-| K0 | replika D6: ekwipunek +0 na swój poziom, misje, **bez umiejętności i mikstur** | 54 / 67 h | 1 589 / 2 546 h |
-| K1 | K0 + punkty umiejętności | 48 / 58 h | 1 201 / 1 913 h |
-| K2 | K1 + mikstury PE | 24 / 23 h | 317 / 512 h |
+| K0 | replika D6: ekwipunek +0 na swój poziom, misje, **bez umiejętności i mikstur** | 60 / 74 h | 1 647 / 2 873 h |
+| K1 | K0 + punkty umiejętności | 56 / 64 h | 1 283 / 2 096 h |
+| K2 | K1 + mikstury PE | 29 / 29 h | 387 / 711 h |
 
 K0 odtwarza wynik kalibracji D6 (≈ 60 h do 75) — model jest spójny z testem `progression.simulation.test.ts`. Różnica między D6 a rzeczywistym tempem wynika z umiejętności i mikstur PE, nie z błędu w krzywej.
 
@@ -287,6 +289,8 @@ Plik testów: `src/engine/endgame.audit.test.ts` (9 testów; 7 nie przechodzi na
 | 8 | Brak źródeł wyposażenia powyżej poz. 75 (broń) / 66 (zbroja). | G1 |
 
 ## 13. Propozycje zmian balansu (z symulacjami)
+
+> **Status:** właściciel zatwierdził E1 ze zmienionym celem — ≈ 150 h do 75 dla postaci z dobrym ekwipunkiem. Wdrożono inną kalibrację (sekcja 16); tabela poniżej to pierwotna propozycja (liczby sprzed korekty).
 
 **E1 — Krzywa EXP 1–74 przeliczona z umiejętnościami i miksturami PE.** Ta sama metoda co D6, ale postać używa umiejętności i mikstur (K2). Mnożniki kosztów: **poziomy 1–29 ×1,45; 30–49 ×1,91; 50–74 ×3,59**; od 75 bez zmian. Krzywa pozostaje ściśle rosnąca (koszt 74 → 75: 4,95 mln → 6,96 mln). Po zmianie **trzeba przeliczyć nagrody EXP misji** (test `questExpRewards.test.ts` pilnuje widełek 25–75% kosztu poziomu).
 
@@ -320,6 +324,8 @@ Alternatywa E1-0: zostawić krzywę — gra jest wtedy ≈ 2,5× szybsza do 75 n
 
 ## 14. Decyzje wymagające zatwierdzenia właściciela
 
+**Status 18.12.2026:** P1 i P2 zatwierdzone i wdrożone; E1 zatwierdzone z celem ≈ 150 h do 75, wdrożone (PR #33). Pozostałe — bez decyzji.
+
 | # | Pytanie | Rekomendacja |
 |---|---|---|
 | E1 | Przeliczyć koszty poziomów 1–74 (×1,45 / ×1,91 / ×3,59) i nagrody misji? | **Tak**, razem z P2, jeśli P2 zostanie przyjęte |
@@ -339,202 +345,257 @@ W tym etapie **nie wykonano pomiarów na prawdziwym zapisie** (właściciel prac
 
 ---
 
-## Załącznik A — profile A–D, 8 specjalizacji (pełna tabela)
+## 16. Etap 5 — wdrożone decyzje P1, P2, E1 (18.12.2026, PR #33, `b6fea0f`)
+
+**Wdrożono:**
+- **P1** — atak magiczny broni: `floor((values[1] + values[2]) / 2) + values[5]` doliczany do ataku magicznego (jak w Metin2). **[Metin2 → silnik]**
+- **P2** — `APPLY_ATT_SPEED` z założonych przedmiotów (broń, bransolety) doliczany do szybkości ataku razem z Biologiem; limit +100% (1 cios/s). **[Metin2 → silnik]**
+- **E1** — krzywa EXP: postać z **dobrym ekwipunkiem ≈ 150 h do poziomu 75** (decyzja właściciela). **[Idle]**
+- Poprawka narzędzi: postać pomiarowa ma ukończone misje (patrz „Korekta” na początku dokumentu).
+
+**Referencja kalibracji — scenariusz R** (`scripts/progression-sim.ts`): najlepsze wyposażenie ze źródłem w grze na swój poziom, +4 / +7 od 40 / +9 od 75 (opłacane z salda Yang), Kamienie Duszy +3 od 50 / +4 od 90, rozdane umiejętności, automatyczne mikstury PE, saga, zadania poboczne i kampania; **bez** alchemii, Biologa i chowańca. Kalibracja: `scripts/calibrate-exp-curve.ts`, 3 iteracje do zbieżności (EXP/h zależy od zapasu Yang na ulepszenia, a ten — od długości gry).
+
+**Kształt krzywej:** poziomy 1–49 — czas poziomu rośnie liniowo od ≈ 4 min do ≈ 2 h; 50–74 — stały ≈ 3,9 h/poziom; od 75 — koszt poziomu 74 + 1% na poziom (ta sama reguła wzrostu co przed E1). Stałe 8 h/poziom od 75 (cel D6) jest niemożliwe przy ściśle rosnącej krzywej, bo EXP/h od 105 spada ≈ 4× (brak celów, T1). Tabela obejmuje 1–119; nagrody EXP sagi, zadań pobocznych i kampanii przeliczono proporcjonalnie (te same widełki 25–75%). Zlecenia łowieckie (4× EXP potwora), osiągnięcia, bossowie i wyprawy bez zmian.
+
+| Poziom | Koszt przed E1 | Koszt po E1 | Zmiana |
+|---|---|---|---|
+| 1 | 15 260 | 17 630 | ×1.16 |
+| 5 | 33 870 | 86 860 | ×2.56 |
+| 10 | 137 500 | 282 480 | ×2.05 |
+| 20 | 748 060 | 2 528 780 | ×3.38 |
+| 29 | 1 251 170 | 4 813 510 | ×3.85 |
+| 30 | 1 251 180 | 5 019 850 | ×4.01 |
+| 40 | 1 251 280 | 7 251 380 | ×5.80 |
+| 49 | 1 274 650 | 9 270 980 | ×7.27 |
+| 50 | 1 278 710 | 9 317 340 | ×7.29 |
+| 60 | 1 319 980 | 12 925 000 | ×9.79 |
+| 74 | 1 380 000 | 13 859 820 | ×10.04 |
+| 75 | 6 956 000 | 13 998 418 | ×2.01 |
+| 90 | 7 999 399 | 16 077 391 | ×2.01 |
+| 105 | 9 042 800 | 18 156 364 | ×2.01 |
+| 119 | 10 016 640 | 20 096 739 | ×2.01 |
+
+**Wyniki po wdrożeniu [Symulacja]** — godziny łącznie od poz. 1, mediana 8 specjalizacji (zakres do 75 i do 120):
+
+| Scen. | → 30 | → 50 | → 75 | → 90 | → 105 | → 120 | zakres → 75 | zakres → 120 |
+|---|---|---|---|---|---|---|---|---|
+| **R (referencja E1)** | 18 | 52 | **148** | 207 | 316 | 667 | 131–195 | 562–1 140 |
+| S1 auto-polowanie | 29 | 82 | 240 | 333 | 510 | 1 033 | 204–306 | 875–2 093 |
+| S2 misje i systemy poboczne | 19 | 55 | 109 | 147 | 220 | 415 | 94–133 | 324–545 |
+| S3 farmienie i wyposażenie | 26 | 76 | 160 | 192 | 252 | 442 | 128–184 | 361–598 |
+| S4 wszystkie systemy | 19 | 42 | 84 | 115 | 165 | 267 | 75–96 | 216–359 |
+| K0 +0, bez umiejętności i mikstur (wojownik / szaman) | 24 | 69 | 435 | 757 | 1 731 | 3 682 | 387–483 | 2 601–4 763 |
+| K2 +0, umiejętności i mikstury (wojownik / szaman) | 19 | 53 | 167 | 247 | 423 | 889 | 154–180 | 813–966 |
+
+Wnioski:
+- Cel E1 spełniony: **148 h** do 75 dla R. Gracz rozwijający wszystkie systemy (S4) potrzebuje ≈ 84 h, gracz tylko polujący na zdobytym ekwipunku bez ulepszeń (S1) ≈ 240 h. Rozwój postaci ma teraz wyraźną wartość czasową.
+- Sura Weapon nadal najwolniejsza (R: 195 h do 75, 1 140 h do 120); najszybszy Archer (131 h / 562 h). Rozrzut do 75: 1,5×.
+- 75→120 dla R: ≈ 520 h (średnio ≈ 11,5 h/poziom), z czego ≈ 350 h przypada na 105–120 — skutek braku celów polowania 100+ (T1) i wyposażenia 76+ (G1).
+- Test `progression.simulation.test.ts` (postać bez umiejętności i mikstur, +0) potwierdza przejście wszystkich misji bez blokad; czas 1 → 75 ≈ 322 h (test: > 150 h, < 400 h).
+
+**Wkład systemów po P1/P2 (profil D minus system, EXP/h, poz. 75 / 90 / 105, 4 specjalizacje)** — Załącznik H:
+- Smocza Alchemia: −32…−77% — nadal główny system endgame.
+- Chowaniec: −6…−17%; Biolog: +3…−20%; Kamienie Duszy: 0…−12% (wartości dla wojownika na 105 odstają — bez Biologa lub chowańca ranking wybiera inny cel, −55%).
+- Mikstury PE i tarcza: 0% dla profilu D (pula PE z alchemii; brak śmierci).
+
+**Otwarte decyzje:** P3, G1, T1, B1, Y5, S1-W (sekcja 14). Najważniejsze dla 105–120: **T1** i **G1**.
+
+## Załącznik A — profile A–D, 8 specjalizacji (pełna tabela, po korekcie pomiaru, silnik `340f59e`)
 
 | Spec | Poz. | Profil | Cel (poz.) | Zab./h | s/zab. | Śm./h | EXP/h | Yang/h brutto | Mikstury PE/h | Yang/h netto | Boss (poz.): wynik, czas |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| body | 30 | A | Bezduszna Eun-Jung (26) | 867 | 4 | 45 | 2 498 566 | 249 884 | 0 | 249 884 | Skalista Małpa (30): wygrana, 260 s |
-| body | 30 | B | Bezduszna Eun-Jung (26) | 1063 | 3 | 35 | 2 901 934 | 303 650 | 85 | 244 150 | Skalista Małpa (30): wygrana, 70 s |
-| body | 30 | C | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 4 418 680 | 508 872 | 3 | 506 772 | Skalista Małpa (30): wygrana, 18 s |
-| body | 30 | D | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 4 418 680 | 511 274 | 0 | 511 274 | Skalista Małpa (30): wygrana, 16 s |
-| body | 50 | A | Bezduszna Jin-Hee (31) | 491 | 7 | 1 | 1 571 780 | 122 310 | 0 | 122 310 | Wódz Orków (50): wygrana, 228 s |
-| body | 50 | B | Bezduszna Jin-Hee (31) | 1007 | 4 | 0 | 2 532 110 | 142 166 | 117 | 60 266 | Wódz Orków (50): wygrana, 76 s |
-| body | 50 | C | Bezduszna Jin-Hee (31) | 1890 | 2 | 0 | 2 532 110 | 141 448 | 68 | 93 848 | Wódz Orków (50): wygrana, 27 s |
-| body | 50 | D | Bezduszna Jin-Hee (31) | 1890 | 2 | 0 | 2 532 110 | 141 366 | 0 | 141 366 | Wódz Orków (50): wygrana, 25 s |
-| body | 75 | A | Best. Człowiek Skorpion (60) | 95 | 38 | 0 | 485 240 | 63 829 | 0 | 63 829 | Król Demonów (75): wygrana, 210 s |
-| body | 75 | B | Best. Człowiek Skorpion (60) | 574 | 6 | 0 | 3 559 024 | 391 390 | 130 | 300 390 | Król Demonów (75): wygrana, 42 s |
-| body | 75 | C | Pustynny Zawadiaka (68) | 640 | 6 | 0 | 8 491 560 | 607 836 | 25 | 590 336 | Król Demonów (75): wygrana, 16 s |
-| body | 75 | D | Pustynny Zawadiaka (68) | 860 | 4 | 0 | 12 125 330 | 831 039 | 0 | 831 039 | Król Demonów (75): wygrana, 14 s |
-| body | 90 | A | Podziemny Lod. Człowiek (83) | 17 | 212 | 5 | 160 016 | 19 145 | 0 | 19 145 | Generał Huashin (90): porażka, 162 s |
-| body | 90 | B | Podziemny Lod. Człowiek (83) | 195 | 18 | 0 | 1 958 210 | 218 877 | 131 | 127 177 | Generał Huashin (90): porażka, 156 s |
-| body | 90 | C | Podziemny Lod. Człowiek (83) | 535 | 7 | 0 | 5 629 860 | 606 466 | 10 | 599 466 | Generał Huashin (90): wygrana, 161 s |
-| body | 90 | D | Podziemny Lod. Człowiek (83) | 617 | 6 | 0 | 6 383 276 | 692 912 | 0 | 692 912 | Generał Huashin (90): wygrana, 161 s |
-| body | 105 | A | Gnoll Wojownik (95) | 60 | 60 | 5 | 89 840 | 14 002 | 0 | 14 002 | Główny Gnoll Strażnik (105): porażka, 225 s |
-| body | 105 | B | Gnoll Łucznik (96) | 237 | 15 | 0 | 889 163 | 112 681 | 109 | 36 381 | Główny Gnoll Strażnik (105): porażka, 72 s |
-| body | 105 | C | Łowca Setaou (89) | 494 | 7 | 0 | 4 277 008 | 426 808 | 16 | 415 608 | Główny Gnoll Strażnik (105): wygrana, 238 s |
-| body | 105 | D | Łowca Setaou (89) | 583 | 6 | 0 | 4 918 876 | 497 739 | 0 | 497 739 | Główny Gnoll Strażnik (105): wygrana, 238 s |
-| body | 120 | A | Frost Golem (103) | 16 | 225 | 3 | 54 620 | 7653 | 0 | 7653 | — |
-| body | 120 | B | Frost Golem (103) | 239 | 15 | 0 | 925 375 | 116 874 | 108 | 41 274 | — |
-| body | 120 | C | Frost Golem (103) | 575 | 6 | 0 | 2 539 905 | 283 009 | 0 | 283 009 | — |
-| body | 120 | D | Frost Golem (103) | 693 | 5 | 0 | 2 914 555 | 341 058 | 0 | 341 058 | — |
-| mental | 30 | A | Bezduszna Eun-Jung (26) | 866 | 4 | 45 | 2 496 508 | 251 307 | 0 | 251 307 | Skalista Małpa (30): wygrana, 258 s |
-| mental | 30 | B | Bezduszna Eun-Jung (26) | 961 | 4 | 40 | 2 692 018 | 275 385 | 57 | 235 485 | Skalista Małpa (30): wygrana, 80 s |
-| mental | 30 | C | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 4 418 680 | 511 383 | 0 | 511 383 | Skalista Małpa (30): wygrana, 26 s |
-| mental | 30 | D | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 4 418 680 | 507 768 | 0 | 507 768 | Skalista Małpa (30): wygrana, 16 s |
-| mental | 50 | A | Bezduszna Jin-Hee (31) | 498 | 7 | 1 | 1 571 780 | 123 381 | 0 | 123 381 | Wódz Orków (50): wygrana, 210 s |
-| mental | 50 | B | Bezduszna Jin-Hee (31) | 852 | 4 | 0 | 2 532 110 | 141 698 | 76 | 88 498 | Wódz Orków (50): wygrana, 96 s |
-| mental | 50 | C | Bezduszna Jin-Hee (31) | 1890 | 2 | 0 | 2 532 110 | 141 581 | 32 | 119 181 | Wódz Orków (50): wygrana, 31 s |
-| mental | 50 | D | Bezduszna Jin-Hee (31) | 1890 | 2 | 0 | 2 532 110 | 140 653 | 0 | 140 653 | Wódz Orków (50): wygrana, 29 s |
-| mental | 75 | A | Best. Człowiek Skorpion (60) | 92 | 39 | 0 | 470 372 | 62 276 | 0 | 62 276 | Król Demonów (75): wygrana, 222 s |
-| mental | 75 | B | Best. Człowiek Skorpion (60) | 517 | 7 | 0 | 3 276 532 | 355 534 | 135 | 261 034 | Król Demonów (75): wygrana, 54 s |
-| mental | 75 | C | Pustynny Zawadiaka (68) | 647 | 6 | 0 | 8 576 624 | 617 167 | 17 | 605 267 | Król Demonów (75): wygrana, 23 s |
-| mental | 75 | D | Pustynny Zawadiaka (68) | 844 | 4 | 0 | 11 930 898 | 821 262 | 0 | 821 262 | Król Demonów (75): wygrana, 20 s |
-| mental | 90 | A | Czerwona Driada (77) | 57 | 63 | 0 | 120 098 | 63 581 | 0 | 63 581 | Generał Huashin (90): porażka, 261 s |
-| mental | 90 | B | Podziemny Lod. Człowiek (83) | 177 | 20 | 0 | 1 792 826 | 198 489 | 129 | 108 189 | Generał Huashin (90): porażka, 230 s |
-| mental | 90 | C | Podziemny Lod. Człowiek (83) | 499 | 7 | 0 | 5 299 092 | 564 934 | 22 | 549 534 | Generał Huashin (90): porażka, 138 s |
-| mental | 90 | D | Podziemny Lod. Człowiek (83) | 574 | 6 | 0 | 5 988 192 | 648 879 | 0 | 648 879 | Generał Huashin (90): wygrana, 161 s |
-| mental | 105 | A | Gnoll Wojownik (95) | 53 | 68 | 1 | 81 041 | 12 658 | 0 | 12 658 | Główny Gnoll Strażnik (105): wygrana, 322 s |
-| mental | 105 | B | Gnoll Łucznik (96) | 209 | 17 | 1 | 803 791 | 98 777 | 118 | 16 177 | Główny Gnoll Strażnik (105): porażka, 72 s |
-| mental | 105 | C | Łowca Setaou (89) | 477 | 8 | 0 | 4 154 404 | 409 830 | 21 | 395 130 | Główny Gnoll Strażnik (105): wygrana, 238 s |
-| mental | 105 | D | Łowca Setaou (89) | 579 | 6 | 0 | 4 890 028 | 498 098 | 0 | 498 098 | Główny Gnoll Strażnik (105): wygrana, 238 s |
-| mental | 120 | A | Frost Golem (103) | 13 | 277 | 0 | 45 095 | 6416 | 0 | 6416 | — |
-| mental | 120 | B | Frost Golem (103) | 209 | 17 | 0 | 830 125 | 104 090 | 116 | 22 890 | — |
-| mental | 120 | C | Frost Golem (103) | 524 | 7 | 0 | 2 377 980 | 258 058 | 3 | 255 958 | — |
-| mental | 120 | D | Frost Golem (103) | 632 | 6 | 0 | 2 720 880 | 311 189 | 0 | 311 189 | — |
-| weapon | 30 | A | Bezduszna Eun-Jung (26) | 860 | 4 | 49 | 2 484 160 | 248 503 | 0 | 248 503 | Skalista Małpa (30): wygrana, 300 s |
-| weapon | 30 | B | Bezduszna Eun-Jung (26) | 1003 | 4 | 41 | 2 778 454 | 288 128 | 53 | 251 028 | Skalista Małpa (30): wygrana, 120 s |
-| weapon | 30 | C | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 4 418 680 | 511 335 | 0 | 511 335 | Skalista Małpa (30): wygrana, 28 s |
-| weapon | 30 | D | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 4 418 680 | 507 774 | 0 | 507 774 | Skalista Małpa (30): wygrana, 20 s |
-| weapon | 50 | A | Bezduszna Jin-Hee (31) | 489 | 7 | 1 | 1 571 780 | 122 988 | 0 | 122 988 | Wódz Orków (50): wygrana, 284 s |
-| weapon | 50 | B | Bezduszna Jin-Hee (31) | 893 | 4 | 0 | 2 532 110 | 141 326 | 87 | 80 426 | Wódz Orków (50): wygrana, 170 s |
-| weapon | 50 | C | Bezduszna Jin-Hee (31) | 1677 | 2 | 0 | 2 532 110 | 141 353 | 53 | 104 253 | Wódz Orków (50): wygrana, 39 s |
-| weapon | 50 | D | Bezduszna Jin-Hee (31) | 1890 | 2 | 0 | 2 532 110 | 141 419 | 0 | 141 419 | Wódz Orków (50): wygrana, 37 s |
-| weapon | 75 | A | Best. Człowiek Skorpion (60) | 97 | 37 | 0 | 495 152 | 64 678 | 0 | 64 678 | Król Demonów (75): wygrana, 280 s |
-| weapon | 75 | B | Best. Człowiek Skorpion (60) | 270 | 13 | 0 | 1 504 670 | 183 200 | 73 | 132 100 | Król Demonów (75): wygrana, 152 s |
-| weapon | 75 | C | Pustynny Zawadiaka (68) | 398 | 9 | 0 | 5 550 776 | 380 567 | 8 | 374 967 | Król Demonów (75): wygrana, 37 s |
-| weapon | 75 | D | Pustynny Zawadiaka (68) | 490 | 7 | 0 | 6 668 760 | 466 098 | 0 | 466 098 | Król Demonów (75): wygrana, 23 s |
-| weapon | 90 | A | Podziemny Lod. Człowiek (83) | 14 | 257 | 4 | 132 452 | 15 458 | 0 | 15 458 | Generał Huashin (90): porażka, 263 s |
-| weapon | 90 | B | Podziemny Lod. Człowiek (83) | 69 | 52 | 0 | 648 392 | 78 765 | 59 | 37 465 | Generał Huashin (90): wygrana, 304 s |
-| weapon | 90 | C | Podziemny Lod. Człowiek (83) | 252 | 14 | 0 | 2 481 926 | 282 481 | 0 | 282 481 | Generał Huashin (90): porażka, 132 s |
-| weapon | 90 | D | Podziemny Lod. Człowiek (83) | 341 | 11 | 0 | 3 299 658 | 381 202 | 0 | 381 202 | Generał Huashin (90): wygrana, 161 s |
-| weapon | 105 | A | Gnoll Wojownik (95) | 56 | 64 | 1 | 84 812 | 13 576 | 0 | 13 576 | Główny Gnoll Strażnik (105): porażka, 230 s |
-| weapon | 105 | B | Czerwona Amazonka (95) | 167 | 22 | 1 | 376 469 | 40 049 | 53 | 2949 | Główny Gnoll Strażnik (105): porażka, 72 s |
-| weapon | 105 | C | Łowca Setaou (89) | 243 | 15 | 0 | 1 919 066 | 208 316 | 0 | 208 316 | Główny Gnoll Strażnik (105): porażka, 124 s |
-| weapon | 105 | D | Łowca Setaou (89) | 324 | 11 | 0 | 2 503 238 | 274 999 | 0 | 274 999 | Główny Gnoll Strażnik (105): wygrana, 238 s |
-| weapon | 120 | A | Frost Golem (103) | 14 | 257 | 0 | 48 270 | 6987 | 0 | 6987 | — |
-| weapon | 120 | B | Frost Golem (103) | 78 | 46 | 1 | 262 070 | 38 575 | 45 | 7075 | — |
-| weapon | 120 | C | Frost Golem (103) | 264 | 14 | 0 | 1 004 750 | 129 061 | 0 | 129 061 | — |
-| weapon | 120 | D | Frost Golem (103) | 344 | 10 | 0 | 1 258 750 | 167 806 | 0 | 167 806 | — |
-| black-magic | 30 | A | Bezduszna Eun-Jung (26) | 317 | 11 | 0 | 818 936 | 90 530 | 0 | 90 530 | Skalista Małpa (30): wygrana, 58 s |
-| black-magic | 30 | B | Bezduszna Eun-Jung (26) | 961 | 4 | 0 | 2 692 018 | 277 646 | 55 | 239 146 | Skalista Małpa (30): wygrana, 58 s |
-| black-magic | 30 | C | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 4 418 680 | 508 874 | 0 | 508 874 | Skalista Małpa (30): wygrana, 28 s |
-| black-magic | 30 | D | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 4 418 680 | 511 574 | 0 | 511 574 | Skalista Małpa (30): wygrana, 20 s |
-| black-magic | 50 | A | Bezduszna Jin-Hee (31) | 261 | 14 | 0 | 806 000 | 88 864 | 0 | 88 864 | Wódz Orków (50): wygrana, 96 s |
-| black-magic | 50 | B | Bezduszna Jin-Hee (31) | 945 | 4 | 0 | 2 532 110 | 141 133 | 103 | 69 033 | Wódz Orków (50): wygrana, 96 s |
-| black-magic | 50 | C | Bezduszna Jin-Hee (31) | 1299 | 3 | 0 | 2 532 110 | 140 713 | 30 | 119 713 | Wódz Orków (50): wygrana, 52 s |
-| black-magic | 50 | D | Bezduszna Jin-Hee (31) | 1890 | 2 | 0 | 2 532 110 | 141 808 | 0 | 141 808 | Wódz Orków (50): wygrana, 31 s |
-| black-magic | 75 | A | Best. Człowiek Skorpion (60) | 38 | 95 | 0 | 192 148 | 26 529 | 0 | 26 529 | Król Demonów (75): wygrana, 112 s |
-| black-magic | 75 | B | Best. Człowiek Skorpion (60) | 440 | 8 | 0 | 2 894 920 | 304 923 | 119 | 221 623 | Król Demonów (75): wygrana, 124 s |
-| black-magic | 75 | C | Pustynny Zawadiaka (68) | 447 | 8 | 0 | 6 146 224 | 425 447 | 22 | 410 047 | Król Demonów (75): wygrana, 40 s |
-| black-magic | 75 | D | Pustynny Zawadiaka (68) | 535 | 7 | 0 | 7 215 600 | 508 402 | 0 | 508 402 | Król Demonów (75): wygrana, 29 s |
-| black-magic | 90 | A | Czerwona Driada (77) | 19 | 189 | 0 | 39 046 | 21 514 | 0 | 21 514 | Generał Huashin (90): porażka, 143 s |
-| black-magic | 90 | B | Czerw. Duch Drzewa (74) | 288 | 13 | 0 | 474 422 | 224 496 | 111 | 146 796 | Generał Huashin (90): porażka, 152 s |
-| black-magic | 90 | C | Podziemny Lod. Człowiek (83) | 327 | 11 | 0 | 3 171 026 | 364 288 | 0 | 364 288 | Generał Huashin (90): wygrana, 152 s |
-| black-magic | 90 | D | Podziemny Lod. Człowiek (83) | 424 | 8 | 0 | 4 609 992 | 480 169 | 0 | 480 169 | Generał Huashin (90): wygrana, 161 s |
-| black-magic | 105 | A | Gnoll Wojownik (95) | 31 | 116 | 3 | 42 787 | 7282 | 0 | 7282 | Główny Gnoll Strażnik (105): porażka, 223 s |
-| black-magic | 105 | B | Czerwona Amazonka (95) | 329 | 11 | 0 | 580 103 | 77 586 | 84 | 18 786 | Główny Gnoll Strażnik (105): wygrana, 292 s |
-| black-magic | 105 | C | Łowca Setaou (89) | 325 | 11 | 0 | 2 510 450 | 280 140 | 0 | 280 140 | Główny Gnoll Strażnik (105): wygrana, 228 s |
-| black-magic | 105 | D | Łowca Setaou (89) | 431 | 8 | 0 | 3 822 652 | 370 089 | 0 | 370 089 | Główny Gnoll Strażnik (105): porażka, 167 s |
+| body | 30 | A | Bezduszna Eun-Jung (26) | 863 | 4 | 45 | 1 776 054 | 239 749 | 0 | 239 749 | Skalista Małpa (30): wygrana, 260 s |
+| body | 30 | B | Bezduszna Eun-Jung (26) | 1062 | 3 | 35 | 2 185 596 | 295 347 | 85 | 235 847 | Skalista Małpa (30): wygrana, 70 s |
+| body | 30 | C | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 3 704 400 | 500 472 | 3 | 498 372 | Skalista Małpa (30): wygrana, 18 s |
+| body | 30 | D | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 3 704 400 | 502 874 | 0 | 502 874 | Skalista Małpa (30): wygrana, 16 s |
+| body | 50 | A | Bezduszna Jin-Hee (31) | 489 | 7 | 1 | 1 198 050 | 159 642 | 0 | 159 642 | Wódz Orków (50): wygrana, 228 s |
+| body | 50 | B | Bezduszna Jin-Hee (31) | 1004 | 4 | 0 | 1 278 900 | 173 211 | 117 | 91 311 | Wódz Orków (50): wygrana, 76 s |
+| body | 50 | C | Bezduszna Jin-Hee (31) | 1890 | 2 | 0 | 1 278 900 | 171 800 | 62 | 128 400 | Wódz Orków (50): wygrana, 27 s |
+| body | 50 | D | Bezduszna Jin-Hee (31) | 1890 | 2 | 0 | 1 278 900 | 171 639 | 0 | 171 639 | Wódz Orków (50): wygrana, 25 s |
+| body | 75 | A | Best. Człowiek Skorpion (60) | 95 | 38 | 0 | 470 820 | 63 229 | 0 | 63 229 | Król Demonów (75): wygrana, 210 s |
+| body | 75 | B | Best. Człowiek Skorpion (60) | 574 | 6 | 0 | 2 844 744 | 382 990 | 130 | 291 990 | Król Demonów (75): wygrana, 42 s |
+| body | 75 | C | Pustynny Zawadiaka (68) | 640 | 6 | 0 | 7 777 280 | 599 436 | 25 | 581 936 | Król Demonów (75): wygrana, 16 s |
+| body | 75 | D | Pustynny Zawadiaka (68) | 860 | 4 | 0 | 10 450 720 | 804 639 | 0 | 804 639 | Król Demonów (75): wygrana, 14 s |
+| body | 90 | A | Podziemny Lod. Człowiek (83) | 17 | 212 | 5 | 156 196 | 19 045 | 0 | 19 045 | Generał Huashin (90): porażka, 162 s |
+| body | 90 | B | Podziemny Lod. Człowiek (83) | 195 | 18 | 0 | 1 791 660 | 216 477 | 131 | 124 777 | Generał Huashin (90): porażka, 156 s |
+| body | 90 | C | Podziemny Lod. Człowiek (83) | 535 | 7 | 0 | 4 915 580 | 598 066 | 10 | 591 066 | Generał Huashin (90): wygrana, 161 s |
+| body | 90 | D | Podziemny Lod. Człowiek (83) | 617 | 6 | 0 | 5 668 996 | 684 512 | 0 | 684 512 | Generał Huashin (90): wygrana, 161 s |
+| body | 105 | A | Gnoll Wojownik (95) | 60 | 60 | 5 | 75 420 | 13 402 | 0 | 13 402 | Główny Gnoll Strażnik (105): porażka, 225 s |
+| body | 105 | B | Gnoll Łucznik (96) | 237 | 15 | 0 | 722 613 | 110 281 | 109 | 33 981 | Główny Gnoll Strażnik (105): porażka, 72 s |
+| body | 105 | C | Łowca Setaou (89) | 494 | 7 | 0 | 3 562 728 | 418 408 | 16 | 407 208 | Główny Gnoll Strażnik (105): wygrana, 238 s |
+| body | 105 | D | Łowca Setaou (89) | 583 | 6 | 0 | 4 204 596 | 489 339 | 0 | 489 339 | Główny Gnoll Strażnik (105): wygrana, 238 s |
+| body | 120 | A | Frost Golem (103) | 16 | 225 | 3 | 50 800 | 7553 | 0 | 7553 | — |
+| body | 120 | B | Frost Golem (103) | 239 | 15 | 0 | 758 825 | 114 474 | 108 | 38 874 | — |
+| body | 120 | C | Frost Golem (103) | 575 | 6 | 0 | 1 825 625 | 274 609 | 0 | 274 609 | — |
+| body | 120 | D | Frost Golem (103) | 693 | 5 | 0 | 2 200 275 | 332 658 | 0 | 332 658 | — |
+| mental | 30 | A | Bezduszna Eun-Jung (26) | 866 | 4 | 45 | 1 782 228 | 243 007 | 0 | 243 007 | Skalista Małpa (30): wygrana, 258 s |
+| mental | 30 | B | Bezduszna Eun-Jung (26) | 953 | 4 | 41 | 1 961 274 | 264 108 | 57 | 224 208 | Skalista Małpa (30): wygrana, 80 s |
+| mental | 30 | C | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 3 704 400 | 502 983 | 0 | 502 983 | Skalista Małpa (30): wygrana, 26 s |
+| mental | 30 | D | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 3 704 400 | 499 368 | 0 | 499 368 | Skalista Małpa (30): wygrana, 16 s |
+| mental | 50 | A | Bezduszna Jin-Hee (31) | 498 | 7 | 1 | 1 220 100 | 164 044 | 0 | 164 044 | Wódz Orków (50): wygrana, 210 s |
+| mental | 50 | B | Bezduszna Jin-Hee (31) | 845 | 4 | 0 | 1 278 900 | 170 755 | 76 | 117 555 | Wódz Orków (50): wygrana, 96 s |
+| mental | 50 | C | Bezduszna Jin-Hee (31) | 1890 | 2 | 0 | 1 278 900 | 171 325 | 34 | 147 525 | Wódz Orków (50): wygrana, 31 s |
+| mental | 50 | D | Bezduszna Jin-Hee (31) | 1890 | 2 | 0 | 1 278 900 | 170 117 | 0 | 170 117 | Wódz Orków (50): wygrana, 29 s |
+| mental | 75 | A | Best. Człowiek Skorpion (60) | 92 | 39 | 0 | 455 952 | 61 676 | 0 | 61 676 | Król Demonów (75): wygrana, 222 s |
+| mental | 75 | B | Best. Człowiek Skorpion (60) | 517 | 7 | 0 | 2 562 252 | 347 134 | 135 | 252 634 | Król Demonów (75): wygrana, 54 s |
+| mental | 75 | C | Pustynny Zawadiaka (68) | 647 | 6 | 0 | 7 862 344 | 608 767 | 17 | 596 867 | Król Demonów (75): wygrana, 23 s |
+| mental | 75 | D | Pustynny Zawadiaka (68) | 844 | 4 | 0 | 10 256 288 | 794 862 | 0 | 794 862 | Król Demonów (75): wygrana, 20 s |
+| mental | 90 | A | Czerwona Driada (77) | 57 | 63 | 0 | 105 678 | 62 981 | 0 | 62 981 | Generał Huashin (90): porażka, 261 s |
+| mental | 90 | B | Podziemny Lod. Człowiek (83) | 177 | 20 | 0 | 1 626 276 | 196 089 | 129 | 105 789 | Generał Huashin (90): porażka, 230 s |
+| mental | 90 | C | Podziemny Lod. Człowiek (83) | 499 | 7 | 0 | 4 584 812 | 556 534 | 22 | 541 134 | Generał Huashin (90): porażka, 138 s |
+| mental | 90 | D | Podziemny Lod. Człowiek (83) | 574 | 6 | 0 | 5 273 912 | 640 479 | 0 | 640 479 | Generał Huashin (90): wygrana, 161 s |
+| mental | 105 | A | Gnoll Wojownik (95) | 53 | 68 | 1 | 66 621 | 12 058 | 0 | 12 058 | Główny Gnoll Strażnik (105): wygrana, 322 s |
+| mental | 105 | B | Gnoll Łucznik (96) | 209 | 17 | 1 | 637 241 | 96 377 | 118 | 13 777 | Główny Gnoll Strażnik (105): porażka, 72 s |
+| mental | 105 | C | Łowca Setaou (89) | 477 | 8 | 0 | 3 440 124 | 401 430 | 21 | 386 730 | Główny Gnoll Strażnik (105): wygrana, 238 s |
+| mental | 105 | D | Łowca Setaou (89) | 579 | 6 | 0 | 4 175 748 | 489 698 | 0 | 489 698 | Główny Gnoll Strażnik (105): wygrana, 238 s |
+| mental | 120 | A | Frost Golem (103) | 13 | 277 | 0 | 41 275 | 6316 | 0 | 6316 | — |
+| mental | 120 | B | Frost Golem (103) | 209 | 17 | 0 | 663 575 | 101 690 | 116 | 20 490 | — |
+| mental | 120 | C | Frost Golem (103) | 524 | 7 | 0 | 1 663 700 | 249 658 | 3 | 247 558 | — |
+| mental | 120 | D | Frost Golem (103) | 632 | 6 | 0 | 2 006 600 | 302 789 | 0 | 302 789 | — |
+| weapon | 30 | A | Bezduszna Eun-Jung (26) | 860 | 4 | 50 | 1 769 880 | 239 620 | 0 | 239 620 | Skalista Małpa (30): wygrana, 300 s |
+| weapon | 30 | B | Bezduszna Eun-Jung (26) | 994 | 4 | 42 | 2 045 652 | 277 476 | 53 | 240 376 | Skalista Małpa (30): wygrana, 120 s |
+| weapon | 30 | C | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 3 704 400 | 502 935 | 0 | 502 935 | Skalista Małpa (30): wygrana, 28 s |
+| weapon | 30 | D | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 3 704 400 | 499 374 | 0 | 499 374 | Skalista Małpa (30): wygrana, 20 s |
+| weapon | 50 | A | Bezduszna Jin-Hee (31) | 488 | 7 | 1 | 1 195 600 | 160 336 | 0 | 160 336 | Wódz Orków (50): wygrana, 284 s |
+| weapon | 50 | B | Bezduszna Jin-Hee (31) | 885 | 4 | 0 | 1 278 900 | 171 495 | 87 | 110 595 | Wódz Orków (50): wygrana, 170 s |
+| weapon | 50 | C | Bezduszna Jin-Hee (31) | 1663 | 2 | 0 | 1 278 900 | 171 658 | 49 | 137 358 | Wódz Orków (50): wygrana, 39 s |
+| weapon | 50 | D | Bezduszna Jin-Hee (31) | 1890 | 2 | 0 | 1 278 900 | 171 389 | 0 | 171 389 | Wódz Orków (50): wygrana, 37 s |
+| weapon | 75 | A | Best. Człowiek Skorpion (60) | 97 | 37 | 0 | 480 732 | 64 078 | 0 | 64 078 | Król Demonów (75): wygrana, 280 s |
+| weapon | 75 | B | Best. Człowiek Skorpion (60) | 270 | 13 | 0 | 1 338 120 | 180 800 | 73 | 129 700 | Król Demonów (75): wygrana, 152 s |
+| weapon | 75 | C | Pustynny Zawadiaka (68) | 398 | 9 | 0 | 4 836 496 | 372 167 | 8 | 366 567 | Król Demonów (75): wygrana, 37 s |
+| weapon | 75 | D | Pustynny Zawadiaka (68) | 490 | 7 | 0 | 5 954 480 | 457 698 | 0 | 457 698 | Król Demonów (75): wygrana, 23 s |
+| weapon | 90 | A | Podziemny Lod. Człowiek (83) | 14 | 257 | 4 | 128 632 | 15 358 | 0 | 15 358 | Generał Huashin (90): porażka, 263 s |
+| weapon | 90 | B | Podziemny Lod. Człowiek (83) | 69 | 52 | 0 | 633 972 | 78 165 | 59 | 36 865 | Generał Huashin (90): wygrana, 304 s |
+| weapon | 90 | C | Podziemny Lod. Człowiek (83) | 252 | 14 | 0 | 2 315 376 | 280 081 | 0 | 280 081 | Generał Huashin (90): porażka, 132 s |
+| weapon | 90 | D | Podziemny Lod. Człowiek (83) | 341 | 11 | 0 | 3 133 108 | 378 802 | 0 | 378 802 | Generał Huashin (90): wygrana, 161 s |
+| weapon | 105 | A | Gnoll Wojownik (95) | 56 | 64 | 1 | 70 392 | 12 976 | 0 | 12 976 | Główny Gnoll Strażnik (105): porażka, 230 s |
+| weapon | 105 | B | Czerwona Amazonka (95) | 167 | 22 | 1 | 209 919 | 37 649 | 53 | 549 | Główny Gnoll Strażnik (105): porażka, 72 s |
+| weapon | 105 | C | Łowca Setaou (89) | 243 | 15 | 0 | 1 752 516 | 205 916 | 0 | 205 916 | Główny Gnoll Strażnik (105): porażka, 124 s |
+| weapon | 105 | D | Łowca Setaou (89) | 324 | 11 | 0 | 2 336 688 | 272 599 | 0 | 272 599 | Główny Gnoll Strażnik (105): wygrana, 238 s |
+| weapon | 120 | A | Frost Golem (103) | 14 | 257 | 0 | 44 450 | 6887 | 0 | 6887 | — |
+| weapon | 120 | B | Frost Golem (103) | 78 | 46 | 1 | 247 650 | 37 975 | 45 | 6475 | — |
+| weapon | 120 | C | Frost Golem (103) | 264 | 14 | 0 | 838 200 | 126 661 | 0 | 126 661 | — |
+| weapon | 120 | D | Frost Golem (103) | 344 | 10 | 0 | 1 092 200 | 165 406 | 0 | 165 406 | — |
+| black-magic | 30 | A | Bezduszna Eun-Jung (26) | 317 | 11 | 0 | 652 386 | 88 130 | 0 | 88 130 | Skalista Małpa (30): wygrana, 58 s |
+| black-magic | 30 | B | Bezduszna Eun-Jung (26) | 961 | 4 | 0 | 1 977 738 | 269 246 | 55 | 230 746 | Skalista Małpa (30): wygrana, 58 s |
+| black-magic | 30 | C | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 3 704 400 | 500 474 | 0 | 500 474 | Skalista Małpa (30): wygrana, 28 s |
+| black-magic | 30 | D | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 3 704 400 | 503 174 | 0 | 503 174 | Skalista Małpa (30): wygrana, 20 s |
+| black-magic | 50 | A | Bezduszna Jin-Hee (31) | 261 | 14 | 0 | 639 450 | 86 464 | 0 | 86 464 | Wódz Orków (50): wygrana, 96 s |
+| black-magic | 50 | B | Bezduszna Jin-Hee (31) | 939 | 4 | 0 | 1 278 900 | 171 018 | 103 | 98 918 | Wódz Orków (50): wygrana, 96 s |
+| black-magic | 50 | C | Bezduszna Jin-Hee (31) | 1296 | 3 | 0 | 1 278 900 | 170 527 | 37 | 144 627 | Wódz Orków (50): wygrana, 52 s |
+| black-magic | 50 | D | Bezduszna Jin-Hee (31) | 1890 | 2 | 0 | 1 278 900 | 171 178 | 0 | 171 178 | Wódz Orków (50): wygrana, 31 s |
+| black-magic | 75 | A | Best. Człowiek Skorpion (60) | 38 | 95 | 0 | 188 328 | 26 429 | 0 | 26 429 | Król Demonów (75): wygrana, 112 s |
+| black-magic | 75 | B | Best. Człowiek Skorpion (60) | 440 | 8 | 0 | 2 180 640 | 296 523 | 119 | 213 223 | Król Demonów (75): wygrana, 124 s |
+| black-magic | 75 | C | Pustynny Zawadiaka (68) | 447 | 8 | 0 | 5 431 944 | 417 047 | 22 | 401 647 | Król Demonów (75): wygrana, 40 s |
+| black-magic | 75 | D | Pustynny Zawadiaka (68) | 536 | 7 | 0 | 6 513 472 | 500 980 | 0 | 500 980 | Król Demonów (75): wygrana, 29 s |
+| black-magic | 90 | A | Czerwona Driada (77) | 19 | 189 | 0 | 35 226 | 21 414 | 0 | 21 414 | Generał Huashin (90): porażka, 143 s |
+| black-magic | 90 | B | Czerw. Duch Drzewa (74) | 288 | 13 | 0 | 307 872 | 222 096 | 111 | 144 396 | Generał Huashin (90): porażka, 152 s |
+| black-magic | 90 | C | Podziemny Lod. Człowiek (83) | 327 | 11 | 0 | 3 004 476 | 361 888 | 0 | 361 888 | Generał Huashin (90): wygrana, 152 s |
+| black-magic | 90 | D | Podziemny Lod. Człowiek (83) | 424 | 8 | 0 | 3 895 712 | 471 769 | 0 | 471 769 | Generał Huashin (90): wygrana, 161 s |
+| black-magic | 105 | A | Gnoll Wojownik (95) | 31 | 116 | 3 | 38 967 | 7182 | 0 | 7182 | Główny Gnoll Strażnik (105): porażka, 223 s |
+| black-magic | 105 | B | Czerwona Amazonka (95) | 329 | 11 | 0 | 413 553 | 75 186 | 84 | 16 386 | Główny Gnoll Strażnik (105): wygrana, 292 s |
+| black-magic | 105 | C | Łowca Setaou (89) | 325 | 11 | 0 | 2 343 900 | 277 740 | 0 | 277 740 | Główny Gnoll Strażnik (105): wygrana, 228 s |
+| black-magic | 105 | D | Łowca Setaou (89) | 431 | 8 | 0 | 3 108 372 | 361 689 | 0 | 361 689 | Główny Gnoll Strażnik (105): porażka, 167 s |
 | black-magic | 120 | A | Ember Flame Chieftain (107) | 0 | — | 26 | 0 | 0 | 0 | 0 | — |
-| black-magic | 120 | B | Frost Golem (103) | 157 | 23 | 0 | 665 025 | 77 776 | 70 | 28 776 | — |
-| black-magic | 120 | C | Frost Golem (103) | 296 | 12 | 0 | 1 106 350 | 145 580 | 0 | 145 580 | — |
-| black-magic | 120 | D | Frost Golem (103) | 377 | 10 | 0 | 1 911 255 | 188 741 | 0 | 188 741 | — |
-| dragon | 30 | A | Bezduszna Eun-Jung (26) | 659 | 5 | 0 | 2 070 502 | 192 516 | 0 | 192 516 | Skalista Małpa (30): wygrana, 56 s |
-| dragon | 30 | B | Bezduszna Eun-Jung (26) | 1359 | 3 | 0 | 3 511 102 | 387 130 | 82 | 329 730 | Skalista Małpa (30): wygrana, 56 s |
-| dragon | 30 | C | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 4 418 680 | 510 399 | 0 | 510 399 | Skalista Małpa (30): wygrana, 26 s |
-| dragon | 30 | D | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 4 418 680 | 511 574 | 0 | 511 574 | Skalista Małpa (30): wygrana, 18 s |
-| dragon | 50 | A | Bezduszna Jin-Hee (31) | 519 | 7 | 0 | 1 571 780 | 123 128 | 0 | 123 128 | Wódz Orków (50): wygrana, 74 s |
-| dragon | 50 | B | Bezduszna Jin-Hee (31) | 1102 | 3 | 0 | 2 532 110 | 141 686 | 123 | 55 586 | Wódz Orków (50): wygrana, 74 s |
-| dragon | 50 | C | Bezduszna Jin-Hee (31) | 1890 | 2 | 0 | 2 532 110 | 140 945 | 31 | 119 245 | Wódz Orków (50): wygrana, 39 s |
-| dragon | 50 | D | Bezduszna Jin-Hee (31) | 1890 | 2 | 0 | 2 532 110 | 141 162 | 0 | 141 162 | Wódz Orków (50): wygrana, 27 s |
-| dragon | 75 | A | Best. Człowiek Skorpion (60) | 95 | 38 | 0 | 485 240 | 64 087 | 0 | 64 087 | Król Demonów (75): wygrana, 138 s |
-| dragon | 75 | B | Best. Człowiek Skorpion (60) | 432 | 8 | 0 | 2 855 272 | 298 036 | 91 | 234 336 | Król Demonów (75): wygrana, 126 s |
-| dragon | 75 | C | Pustynny Zawadiaka (68) | 417 | 9 | 0 | 5 781 664 | 399 341 | 16 | 388 141 | Król Demonów (75): wygrana, 42 s |
-| dragon | 75 | D | Pustynny Zawadiaka (68) | 527 | 7 | 0 | 7 118 384 | 499 357 | 0 | 499 357 | Król Demonów (75): wygrana, 27 s |
-| dragon | 90 | A | Czerwona Driada (77) | 56 | 64 | 0 | 118 244 | 62 442 | 0 | 62 442 | Generał Huashin (90): porażka, 157 s |
-| dragon | 90 | B | Czerwona Driada (77) | 242 | 15 | 0 | 615 218 | 271 202 | 98 | 202 602 | Generał Huashin (90): wygrana, 304 s |
-| dragon | 90 | C | Podziemny Lod. Człowiek (83) | 303 | 12 | 0 | 2 950 514 | 337 246 | 4 | 334 446 | Generał Huashin (90): wygrana, 161 s |
-| dragon | 90 | D | Podziemny Lod. Człowiek (83) | 387 | 9 | 0 | 4 270 036 | 438 643 | 0 | 438 643 | Generał Huashin (90): wygrana, 161 s |
-| dragon | 105 | A | Gnoll Wojownik (95) | 62 | 58 | 1 | 92 354 | 15 267 | 0 | 15 267 | Główny Gnoll Strażnik (105): porażka, 111 s |
-| dragon | 105 | B | Gnoll Łucznik (96) | 145 | 25 | 0 | 456 525 | 67 262 | 94 | 1462 | Główny Gnoll Strażnik (105): porażka, 88 s |
-| dragon | 105 | C | Łowca Setaou (89) | 322 | 11 | 0 | 2 488 814 | 271 047 | 3 | 268 947 | Główny Gnoll Strażnik (105): porażka, 140 s |
-| dragon | 105 | D | Łowca Setaou (89) | 423 | 9 | 0 | 3 764 956 | 365 530 | 0 | 365 530 | Główny Gnoll Strażnik (105): wygrana, 239 s |
-| dragon | 120 | A | Frost Golem (103) | 17 | 212 | 0 | 57 795 | 8371 | 0 | 8371 | — |
-| dragon | 120 | B | Frost Golem (103) | 148 | 24 | 0 | 484 320 | 72 219 | 82 | 14 819 | — |
-| dragon | 120 | C | Frost Golem (103) | 289 | 12 | 0 | 1 084 125 | 140 023 | 0 | 140 023 | — |
-| dragon | 120 | D | Frost Golem (103) | 366 | 10 | 0 | 1 876 330 | 182 243 | 0 | 182 243 | — |
-| healer | 30 | A | Bezduszna Eun-Jung (26) | 659 | 5 | 0 | 2 070 502 | 191 862 | 0 | 191 862 | Skalista Małpa (30): wygrana, 60 s |
-| healer | 30 | B | Bezduszna Eun-Jung (26) | 1169 | 3 | 0 | 3 120 082 | 333 701 | 59 | 292 401 | Skalista Małpa (30): wygrana, 58 s |
-| healer | 30 | C | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 4 418 680 | 511 335 | 0 | 511 335 | Skalista Małpa (30): wygrana, 24 s |
-| healer | 30 | D | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 4 418 680 | 508 880 | 0 | 508 880 | Skalista Małpa (30): wygrana, 20 s |
-| healer | 50 | A | Bezduszna Jin-Hee (31) | 516 | 7 | 0 | 1 571 780 | 123 055 | 0 | 123 055 | Wódz Orków (50): wygrana, 76 s |
-| healer | 50 | B | Bezduszna Jin-Hee (31) | 1091 | 3 | 0 | 2 532 110 | 142 226 | 108 | 66 626 | Wódz Orków (50): wygrana, 76 s |
-| healer | 50 | C | Bezduszna Jin-Hee (31) | 1890 | 2 | 0 | 2 532 110 | 140 523 | 26 | 122 323 | Wódz Orków (50): wygrana, 50 s |
-| healer | 50 | D | Bezduszna Jin-Hee (31) | 1890 | 2 | 0 | 2 532 110 | 141 302 | 0 | 141 302 | Wódz Orków (50): wygrana, 20 s |
-| healer | 75 | A | Best. Człowiek Skorpion (60) | 93 | 39 | 0 | 475 328 | 62 190 | 0 | 62 190 | Król Demonów (75): wygrana, 124 s |
-| healer | 75 | B | Best. Człowiek Skorpion (60) | 424 | 8 | 0 | 2 815 624 | 290 037 | 77 | 236 137 | Król Demonów (75): wygrana, 122 s |
-| healer | 75 | C | Pustynny Zawadiaka (68) | 412 | 9 | 0 | 5 720 904 | 393 028 | 4 | 390 228 | Król Demonów (75): wygrana, 42 s |
-| healer | 75 | D | Pustynny Zawadiaka (68) | 525 | 7 | 0 | 7 094 080 | 501 004 | 0 | 501 004 | Król Demonów (75): wygrana, 29 s |
-| healer | 90 | A | Podziemny Lod. Człowiek (83) | 17 | 212 | 2 | 160 016 | 19 845 | 0 | 19 845 | Generał Huashin (90): wygrana, 304 s |
-| healer | 90 | B | Podziemny Lod. Człowiek (83) | 157 | 23 | 0 | 1 609 066 | 178 271 | 79 | 122 971 | Generał Huashin (90): wygrana, 304 s |
-| healer | 90 | C | Podziemny Lod. Człowiek (83) | 321 | 11 | 0 | 3 115 898 | 357 140 | 0 | 357 140 | Generał Huashin (90): wygrana, 161 s |
-| healer | 90 | D | Podziemny Lod. Człowiek (83) | 406 | 9 | 0 | 4 444 608 | 460 348 | 0 | 460 348 | Generał Huashin (90): wygrana, 161 s |
-| healer | 105 | A | Gnoll Wojownik (95) | 60 | 60 | 0 | 89 840 | 14 291 | 0 | 14 291 | Główny Gnoll Strażnik (105): wygrana, 322 s |
-| healer | 105 | B | Gnoll Łucznik (96) | 143 | 25 | 0 | 450 427 | 65 578 | 75 | 13 078 | Główny Gnoll Strażnik (105): wygrana, 322 s |
-| healer | 105 | C | Łowca Setaou (89) | 327 | 11 | 0 | 2 524 874 | 276 317 | 2 | 274 917 | Główny Gnoll Strażnik (105): wygrana, 238 s |
-| healer | 105 | D | Łowca Setaou (89) | 431 | 8 | 0 | 3 822 652 | 373 903 | 0 | 373 903 | Główny Gnoll Strażnik (105): wygrana, 238 s |
-| healer | 120 | A | Frost Golem (103) | 17 | 212 | 0 | 57 795 | 8222 | 0 | 8222 | — |
-| healer | 120 | B | Frost Golem (103) | 141 | 26 | 0 | 462 095 | 67 697 | 69 | 19 397 | — |
-| healer | 120 | C | Frost Golem (103) | 302 | 12 | 0 | 1 125 400 | 146 667 | 0 | 146 667 | — |
-| healer | 120 | D | Frost Golem (103) | 379 | 9 | 0 | 1 917 605 | 191 626 | 0 | 191 626 | — |
-| blade | 30 | A | Bezduszna Eun-Jung (26) | 856 | 4 | 48 | 2 475 928 | 247 664 | 0 | 247 664 | Skalista Małpa (30): wygrana, 180 s |
-| blade | 30 | B | Bezduszna Eun-Jung (26) | 1022 | 4 | 38 | 2 817 556 | 294 339 | 49 | 260 039 | Skalista Małpa (30): wygrana, 60 s |
-| blade | 30 | C | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 4 418 680 | 511 335 | 0 | 511 335 | Skalista Małpa (30): wygrana, 20 s |
-| blade | 30 | D | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 4 418 680 | 511 988 | 0 | 511 988 | Skalista Małpa (30): wygrana, 16 s |
-| blade | 50 | A | Bezduszna Jin-Hee (31) | 494 | 7 | 1 | 1 571 780 | 122 880 | 0 | 122 880 | Wódz Orków (50): wygrana, 120 s |
-| blade | 50 | B | Bezduszna Jin-Hee (31) | 873 | 4 | 0 | 2 532 110 | 142 051 | 65 | 96 551 | Wódz Orków (50): wygrana, 78 s |
-| blade | 50 | C | Bezduszna Jin-Hee (31) | 1890 | 2 | 0 | 2 532 110 | 141 444 | 20 | 127 444 | Wódz Orków (50): wygrana, 29 s |
-| blade | 50 | D | Bezduszna Jin-Hee (31) | 1890 | 2 | 0 | 2 532 110 | 141 194 | 0 | 141 194 | Wódz Orków (50): wygrana, 29 s |
-| blade | 75 | A | Best. Człowiek Skorpion (60) | 96 | 38 | 0 | 490 196 | 64 610 | 0 | 64 610 | Król Demonów (75): wygrana, 64 s |
-| blade | 75 | B | Best. Człowiek Skorpion (60) | 439 | 8 | 0 | 2 889 964 | 299 788 | 114 | 219 988 | Król Demonów (75): wygrana, 64 s |
-| blade | 75 | C | Pustynny Zawadiaka (68) | 564 | 6 | 0 | 7 568 008 | 539 367 | 17 | 527 467 | Król Demonów (75): wygrana, 27 s |
-| blade | 75 | D | Pustynny Zawadiaka (68) | 688 | 5 | 0 | 9 074 856 | 647 781 | 0 | 647 781 | Król Demonów (75): wygrana, 21 s |
-| blade | 90 | A | Podziemny Lod. Człowiek (83) | 14 | 257 | 6 | 132 452 | 14 863 | 0 | 14 863 | Generał Huashin (90): wygrana, 198 s |
-| blade | 90 | B | Podziemny Lod. Człowiek (83) | 139 | 26 | 0 | 1 291 552 | 153 193 | 102 | 81 793 | Generał Huashin (90): wygrana, 90 s |
-| blade | 90 | C | Podziemny Lod. Człowiek (83) | 420 | 9 | 0 | 4 573 240 | 473 025 | 12 | 464 625 | Generał Huashin (90): wygrana, 83 s |
-| blade | 90 | D | Podziemny Lod. Człowiek (83) | 528 | 7 | 0 | 5 565 544 | 593 027 | 0 | 593 027 | Generał Huashin (90): wygrana, 136 s |
-| blade | 105 | A | Gnoll Wojownik (95) | 59 | 61 | 4 | 88 583 | 14 093 | 0 | 14 093 | Główny Gnoll Strażnik (105): porażka, 154 s |
-| blade | 105 | B | Czerwona Amazonka (95) | 289 | 12 | 0 | 529 823 | 68 844 | 93 | 3744 | Główny Gnoll Strażnik (105): porażka, 85 s |
-| blade | 105 | C | Łowca Setaou (89) | 437 | 8 | 0 | 3 865 924 | 375 405 | 16 | 364 205 | Główny Gnoll Strażnik (105): wygrana, 163 s |
-| blade | 105 | D | Łowca Setaou (89) | 541 | 7 | 0 | 4 615 972 | 464 589 | 0 | 464 589 | Główny Gnoll Strażnik (105): wygrana, 121 s |
-| blade | 120 | A | Frost Golem (103) | 16 | 225 | 3 | 54 620 | 7980 | 0 | 7980 | — |
-| blade | 120 | B | Frost Golem (103) | 159 | 23 | 0 | 671 375 | 78 924 | 88 | 17 324 | — |
-| blade | 120 | C | Frost Golem (103) | 424 | 8 | 0 | 2 060 480 | 208 881 | 2 | 207 481 | — |
-| blade | 120 | D | Frost Golem (103) | 529 | 7 | 0 | 2 393 855 | 261 391 | 0 | 261 391 | — |
-| archer | 30 | A | Bezduszna Eun-Jung (26) | 862 | 4 | 48 | 2 488 276 | 249 613 | 0 | 249 613 | Skalista Małpa (30): wygrana, 160 s |
-| archer | 30 | B | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 4 418 680 | 511 335 | 43 | 481 235 | Skalista Małpa (30): wygrana, 64 s |
-| archer | 30 | C | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 4 418 680 | 511 335 | 0 | 511 335 | Skalista Małpa (30): wygrana, 26 s |
-| archer | 30 | D | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 4 418 680 | 511 988 | 0 | 511 988 | Skalista Małpa (30): wygrana, 16 s |
-| archer | 50 | A | Bezduszna Jin-Hee (31) | 495 | 7 | 1 | 1 571 780 | 122 637 | 0 | 122 637 | Wódz Orków (50): wygrana, 190 s |
-| archer | 50 | B | Bezduszna Jin-Hee (31) | 1127 | 3 | 0 | 2 532 110 | 141 288 | 61 | 98 588 | Wódz Orków (50): wygrana, 72 s |
-| archer | 50 | C | Bezduszna Jin-Hee (31) | 1890 | 2 | 0 | 2 532 110 | 141 585 | 19 | 128 285 | Wódz Orków (50): wygrana, 25 s |
-| archer | 50 | D | Bezduszna Jin-Hee (31) | 1890 | 2 | 0 | 2 532 110 | 141 213 | 0 | 141 213 | Wódz Orków (50): wygrana, 18 s |
-| archer | 75 | A | Best. Człowiek Skorpion (60) | 97 | 37 | 0 | 495 152 | 65 050 | 0 | 65 050 | Król Demonów (75): wygrana, 182 s |
-| archer | 75 | B | Best. Człowiek Skorpion (60) | 529 | 7 | 0 | 3 336 004 | 361 511 | 78 | 306 911 | Król Demonów (75): wygrana, 70 s |
-| archer | 75 | C | Pustynny Zawadiaka (68) | 613 | 6 | 0 | 8 163 456 | 589 273 | 0 | 589 273 | Król Demonów (75): wygrana, 37 s |
-| archer | 75 | D | Pustynny Zawadiaka (68) | 803 | 4 | 0 | 11 432 666 | 772 755 | 0 | 772 755 | Król Demonów (75): wygrana, 27 s |
-| archer | 90 | A | Podziemny Lod. Człowiek (83) | 13 | 277 | 6 | 123 264 | 15 018 | 0 | 15 018 | Generał Huashin (90): wygrana, 304 s |
-| archer | 90 | B | Podziemny Lod. Człowiek (83) | 205 | 18 | 0 | 2 050 090 | 229 087 | 69 | 180 787 | Generał Huashin (90): porażka, 172 s |
-| archer | 90 | C | Podziemny Lod. Człowiek (83) | 529 | 7 | 0 | 5 574 732 | 594 678 | 0 | 594 678 | Generał Huashin (90): wygrana, 121 s |
-| archer | 90 | D | Łowca Setaou (89) | 845 | 4 | 0 | 7 768 750 | 737 104 | 0 | 737 104 | Generał Huashin (90): wygrana, 159 s |
-| archer | 105 | A | Gnoll Wojownik (95) | 54 | 67 | 4 | 82 298 | 12 736 | 0 | 12 736 | Główny Gnoll Strażnik (105): porażka, 162 s |
-| archer | 105 | B | Łowca Setaou (89) | 276 | 13 | 0 | 2 157 062 | 234 558 | 67 | 187 658 | Główny Gnoll Strażnik (105): wygrana, 176 s |
-| archer | 105 | C | Łowca Setaou (89) | 697 | 5 | 0 | 5 741 044 | 597 665 | 0 | 597 665 | Główny Gnoll Strażnik (105): porażka, 164 s |
-| archer | 105 | D | Łowca Setaou (89) | 850 | 4 | 0 | 7 804 810 | 736 189 | 0 | 736 189 | Główny Gnoll Strażnik (105): wygrana, 193 s |
-| archer | 120 | A | Frost Golem (103) | 12 | 300 | 2 | 41 920 | 5790 | 0 | 5790 | — |
-| archer | 120 | B | Frost Golem (103) | 135 | 27 | 0 | 443 045 | 66 247 | 75 | 13 747 | — |
-| archer | 120 | C | Frost Golem (103) | 360 | 10 | 0 | 1 857 280 | 181 571 | 1 | 180 871 | — |
-| archer | 120 | D | Frost Golem (103) | 439 | 8 | 0 | 2 108 105 | 218 604 | 0 | 218 604 | — |
+| black-magic | 120 | B | Frost Golem (103) | 157 | 23 | 0 | 498 475 | 75 376 | 70 | 26 376 | — |
+| black-magic | 120 | C | Frost Golem (103) | 296 | 12 | 0 | 939 800 | 143 180 | 0 | 143 180 | — |
+| black-magic | 120 | D | Frost Golem (103) | 377 | 10 | 0 | 1 196 975 | 180 341 | 0 | 180 341 | — |
+| dragon | 30 | A | Bezduszna Eun-Jung (26) | 659 | 5 | 0 | 1 356 222 | 183 713 | 0 | 183 713 | Skalista Małpa (30): wygrana, 56 s |
+| dragon | 30 | B | Bezduszna Eun-Jung (26) | 1359 | 3 | 0 | 2 796 822 | 378 730 | 82 | 321 330 | Skalista Małpa (30): wygrana, 56 s |
+| dragon | 30 | C | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 3 704 400 | 501 999 | 0 | 501 999 | Skalista Małpa (30): wygrana, 26 s |
+| dragon | 30 | D | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 3 704 400 | 503 174 | 0 | 503 174 | Skalista Małpa (30): wygrana, 18 s |
+| dragon | 50 | A | Bezduszna Jin-Hee (31) | 519 | 7 | 0 | 1 271 550 | 171 281 | 0 | 171 281 | Wódz Orków (50): wygrana, 74 s |
+| dragon | 50 | B | Bezduszna Jin-Hee (31) | 1111 | 3 | 0 | 1 278 900 | 171 626 | 123 | 85 526 | Wódz Orków (50): wygrana, 74 s |
+| dragon | 50 | C | Bezduszna Jin-Hee (31) | 1890 | 2 | 0 | 1 278 900 | 170 487 | 29 | 150 187 | Wódz Orków (50): wygrana, 39 s |
+| dragon | 50 | D | Bezduszna Jin-Hee (31) | 1890 | 2 | 0 | 1 278 900 | 170 928 | 0 | 170 928 | Wódz Orków (50): wygrana, 27 s |
+| dragon | 75 | A | Best. Człowiek Skorpion (60) | 95 | 38 | 0 | 470 820 | 63 487 | 0 | 63 487 | Król Demonów (75): wygrana, 138 s |
+| dragon | 75 | B | Best. Człowiek Skorpion (60) | 432 | 8 | 0 | 2 140 992 | 289 636 | 91 | 225 936 | Król Demonów (75): wygrana, 126 s |
+| dragon | 75 | C | Pustynny Zawadiaka (68) | 417 | 9 | 0 | 5 067 384 | 390 941 | 16 | 379 741 | Król Demonów (75): wygrana, 42 s |
+| dragon | 75 | D | Pustynny Zawadiaka (68) | 527 | 7 | 0 | 6 404 104 | 490 957 | 0 | 490 957 | Król Demonów (75): wygrana, 27 s |
+| dragon | 90 | A | Czerwona Driada (77) | 56 | 64 | 0 | 103 824 | 61 842 | 0 | 61 842 | Generał Huashin (90): porażka, 157 s |
+| dragon | 90 | B | Czerwona Driada (77) | 242 | 15 | 0 | 448 668 | 268 802 | 98 | 200 202 | Generał Huashin (90): wygrana, 304 s |
+| dragon | 90 | C | Podziemny Lod. Człowiek (83) | 303 | 12 | 0 | 2 783 964 | 334 846 | 4 | 332 046 | Generał Huashin (90): wygrana, 161 s |
+| dragon | 90 | D | Podziemny Lod. Człowiek (83) | 387 | 9 | 0 | 3 555 756 | 430 243 | 0 | 430 243 | Generał Huashin (90): wygrana, 161 s |
+| dragon | 105 | A | Gnoll Wojownik (95) | 62 | 58 | 1 | 77 934 | 14 667 | 0 | 14 667 | Główny Gnoll Strażnik (105): porażka, 111 s |
+| dragon | 105 | B | Gnoll Łucznik (96) | 145 | 25 | 0 | 442 105 | 66 662 | 94 | 862 | Główny Gnoll Strażnik (105): porażka, 88 s |
+| dragon | 105 | C | Łowca Setaou (89) | 322 | 11 | 0 | 2 322 264 | 268 647 | 3 | 266 547 | Główny Gnoll Strażnik (105): porażka, 140 s |
+| dragon | 105 | D | Łowca Setaou (89) | 423 | 9 | 0 | 3 050 676 | 357 130 | 0 | 357 130 | Główny Gnoll Strażnik (105): wygrana, 239 s |
+| dragon | 120 | A | Frost Golem (103) | 17 | 212 | 0 | 53 975 | 8271 | 0 | 8271 | — |
+| dragon | 120 | B | Frost Golem (103) | 148 | 24 | 0 | 469 900 | 71 619 | 82 | 14 219 | — |
+| dragon | 120 | C | Frost Golem (103) | 289 | 12 | 0 | 917 575 | 137 623 | 0 | 137 623 | — |
+| dragon | 120 | D | Frost Golem (103) | 366 | 10 | 0 | 1 162 050 | 173 843 | 0 | 173 843 | — |
+| healer | 30 | A | Bezduszna Eun-Jung (26) | 661 | 5 | 0 | 1 360 338 | 184 615 | 0 | 184 615 | Skalista Małpa (30): wygrana, 60 s |
+| healer | 30 | B | Bezduszna Eun-Jung (26) | 1169 | 3 | 0 | 2 405 802 | 325 301 | 59 | 284 001 | Skalista Małpa (30): wygrana, 58 s |
+| healer | 30 | C | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 3 704 400 | 502 935 | 0 | 502 935 | Skalista Małpa (30): wygrana, 24 s |
+| healer | 30 | D | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 3 704 400 | 500 480 | 0 | 500 480 | Skalista Małpa (30): wygrana, 20 s |
+| healer | 50 | A | Bezduszna Jin-Hee (31) | 514 | 7 | 0 | 1 259 300 | 168 366 | 0 | 168 366 | Wódz Orków (50): wygrana, 76 s |
+| healer | 50 | B | Bezduszna Jin-Hee (31) | 1075 | 3 | 0 | 1 278 900 | 171 738 | 108 | 96 138 | Wódz Orków (50): wygrana, 76 s |
+| healer | 50 | C | Bezduszna Jin-Hee (31) | 1890 | 2 | 0 | 1 278 900 | 169 893 | 18 | 157 293 | Wódz Orków (50): wygrana, 50 s |
+| healer | 50 | D | Bezduszna Jin-Hee (31) | 1890 | 2 | 0 | 1 278 900 | 170 802 | 0 | 170 802 | Wódz Orków (50): wygrana, 20 s |
+| healer | 75 | A | Best. Człowiek Skorpion (60) | 93 | 39 | 0 | 460 908 | 61 590 | 0 | 61 590 | Król Demonów (75): wygrana, 124 s |
+| healer | 75 | B | Best. Człowiek Skorpion (60) | 424 | 8 | 0 | 2 101 344 | 281 637 | 77 | 227 737 | Król Demonów (75): wygrana, 122 s |
+| healer | 75 | C | Pustynny Zawadiaka (68) | 412 | 9 | 0 | 5 006 624 | 384 628 | 4 | 381 828 | Król Demonów (75): wygrana, 42 s |
+| healer | 75 | D | Pustynny Zawadiaka (68) | 525 | 7 | 0 | 6 379 800 | 492 604 | 0 | 492 604 | Król Demonów (75): wygrana, 29 s |
+| healer | 90 | A | Podziemny Lod. Człowiek (83) | 17 | 212 | 2 | 156 196 | 19 745 | 0 | 19 745 | Generał Huashin (90): wygrana, 304 s |
+| healer | 90 | B | Podziemny Lod. Człowiek (83) | 157 | 23 | 0 | 1 442 516 | 175 871 | 79 | 120 571 | Generał Huashin (90): wygrana, 304 s |
+| healer | 90 | C | Podziemny Lod. Człowiek (83) | 321 | 11 | 0 | 2 949 348 | 354 740 | 0 | 354 740 | Generał Huashin (90): wygrana, 161 s |
+| healer | 90 | D | Podziemny Lod. Człowiek (83) | 406 | 9 | 0 | 3 730 328 | 451 948 | 0 | 451 948 | Generał Huashin (90): wygrana, 161 s |
+| healer | 105 | A | Gnoll Wojownik (95) | 60 | 60 | 0 | 75 420 | 13 691 | 0 | 13 691 | Główny Gnoll Strażnik (105): wygrana, 322 s |
+| healer | 105 | B | Gnoll Łucznik (96) | 143 | 25 | 0 | 436 007 | 64 978 | 75 | 12 478 | Główny Gnoll Strażnik (105): wygrana, 322 s |
+| healer | 105 | C | Łowca Setaou (89) | 327 | 11 | 0 | 2 358 324 | 273 917 | 2 | 272 517 | Główny Gnoll Strażnik (105): wygrana, 238 s |
+| healer | 105 | D | Łowca Setaou (89) | 431 | 8 | 0 | 3 108 372 | 365 503 | 0 | 365 503 | Główny Gnoll Strażnik (105): wygrana, 238 s |
+| healer | 120 | A | Frost Golem (103) | 17 | 212 | 0 | 53 975 | 8122 | 0 | 8122 | — |
+| healer | 120 | B | Frost Golem (103) | 141 | 26 | 0 | 447 675 | 67 097 | 69 | 18 797 | — |
+| healer | 120 | C | Frost Golem (103) | 302 | 12 | 0 | 958 850 | 144 267 | 0 | 144 267 | — |
+| healer | 120 | D | Frost Golem (103) | 379 | 9 | 0 | 1 203 325 | 183 226 | 0 | 183 226 | — |
+| blade | 30 | A | Bezduszna Eun-Jung (26) | 862 | 4 | 48 | 1 773 996 | 241 442 | 0 | 241 442 | Skalista Małpa (30): wygrana, 180 s |
+| blade | 30 | B | Bezduszna Eun-Jung (26) | 1018 | 4 | 40 | 2 095 044 | 285 502 | 48 | 251 902 | Skalista Małpa (30): wygrana, 60 s |
+| blade | 30 | C | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 3 704 400 | 502 935 | 0 | 502 935 | Skalista Małpa (30): wygrana, 20 s |
+| blade | 30 | D | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 3 704 400 | 503 588 | 0 | 503 588 | Skalista Małpa (30): wygrana, 16 s |
+| blade | 50 | A | Bezduszna Jin-Hee (31) | 494 | 7 | 1 | 1 210 300 | 162 239 | 0 | 162 239 | Wódz Orków (50): wygrana, 120 s |
+| blade | 50 | B | Bezduszna Jin-Hee (31) | 862 | 4 | 0 | 1 278 900 | 172 588 | 65 | 127 088 | Wódz Orków (50): wygrana, 78 s |
+| blade | 50 | C | Bezduszna Jin-Hee (31) | 1890 | 2 | 0 | 1 278 900 | 171 779 | 23 | 155 679 | Wódz Orków (50): wygrana, 29 s |
+| blade | 50 | D | Bezduszna Jin-Hee (31) | 1890 | 2 | 0 | 1 278 900 | 172 566 | 0 | 172 566 | Wódz Orków (50): wygrana, 29 s |
+| blade | 75 | A | Best. Człowiek Skorpion (60) | 96 | 38 | 0 | 475 776 | 64 010 | 0 | 64 010 | Król Demonów (75): wygrana, 64 s |
+| blade | 75 | B | Best. Człowiek Skorpion (60) | 439 | 8 | 0 | 2 175 684 | 291 388 | 114 | 211 588 | Król Demonów (75): wygrana, 64 s |
+| blade | 75 | C | Pustynny Zawadiaka (68) | 564 | 6 | 0 | 6 853 728 | 530 967 | 17 | 519 067 | Król Demonów (75): wygrana, 27 s |
+| blade | 75 | D | Pustynny Zawadiaka (68) | 688 | 5 | 0 | 8 360 576 | 639 381 | 0 | 639 381 | Król Demonów (75): wygrana, 21 s |
+| blade | 90 | A | Podziemny Lod. Człowiek (83) | 14 | 257 | 6 | 128 632 | 14 763 | 0 | 14 763 | Generał Huashin (90): wygrana, 198 s |
+| blade | 90 | B | Podziemny Lod. Człowiek (83) | 139 | 26 | 0 | 1 277 132 | 152 593 | 102 | 81 193 | Generał Huashin (90): wygrana, 90 s |
+| blade | 90 | C | Podziemny Lod. Człowiek (83) | 420 | 9 | 0 | 3 858 960 | 464 625 | 12 | 456 225 | Generał Huashin (90): wygrana, 83 s |
+| blade | 90 | D | Podziemny Lod. Człowiek (83) | 528 | 7 | 0 | 4 851 264 | 584 627 | 0 | 584 627 | Generał Huashin (90): wygrana, 136 s |
+| blade | 105 | A | Gnoll Wojownik (95) | 59 | 61 | 4 | 74 163 | 13 493 | 0 | 13 493 | Główny Gnoll Strażnik (105): porażka, 154 s |
+| blade | 105 | B | Czerwona Amazonka (95) | 289 | 12 | 0 | 363 273 | 66 444 | 93 | 1344 | Główny Gnoll Strażnik (105): porażka, 85 s |
+| blade | 105 | C | Łowca Setaou (89) | 437 | 8 | 0 | 3 151 644 | 367 005 | 16 | 355 805 | Główny Gnoll Strażnik (105): wygrana, 163 s |
+| blade | 105 | D | Łowca Setaou (89) | 541 | 7 | 0 | 3 901 692 | 456 189 | 0 | 456 189 | Główny Gnoll Strażnik (105): wygrana, 121 s |
+| blade | 120 | A | Frost Golem (103) | 16 | 225 | 3 | 50 800 | 7880 | 0 | 7880 | — |
+| blade | 120 | B | Frost Golem (103) | 159 | 23 | 0 | 504 825 | 76 524 | 88 | 14 924 | — |
+| blade | 120 | C | Frost Golem (103) | 424 | 8 | 0 | 1 346 200 | 200 481 | 2 | 199 081 | — |
+| blade | 120 | D | Frost Golem (103) | 529 | 7 | 0 | 1 679 575 | 252 991 | 0 | 252 991 | — |
+| archer | 30 | A | Bezduszna Eun-Jung (26) | 869 | 4 | 47 | 1 788 402 | 243 498 | 0 | 243 498 | Skalista Małpa (30): wygrana, 160 s |
+| archer | 30 | B | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 3 704 400 | 502 935 | 43 | 472 835 | Skalista Małpa (30): wygrana, 64 s |
+| archer | 30 | C | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 3 704 400 | 502 935 | 0 | 502 935 | Skalista Małpa (30): wygrana, 26 s |
+| archer | 30 | D | Bezduszna Eun-Jung (26) | 1800 | 2 | 0 | 3 704 400 | 503 588 | 0 | 503 588 | Skalista Małpa (30): wygrana, 16 s |
+| archer | 50 | A | Bezduszna Jin-Hee (31) | 493 | 7 | 1 | 1 207 850 | 160 895 | 0 | 160 895 | Wódz Orków (50): wygrana, 190 s |
+| archer | 50 | B | Bezduszna Jin-Hee (31) | 1125 | 3 | 0 | 1 278 900 | 171 156 | 61 | 128 456 | Wódz Orków (50): wygrana, 72 s |
+| archer | 50 | C | Bezduszna Jin-Hee (31) | 1890 | 2 | 0 | 1 278 900 | 171 639 | 18 | 159 039 | Wódz Orków (50): wygrana, 25 s |
+| archer | 50 | D | Bezduszna Jin-Hee (31) | 1890 | 2 | 0 | 1 278 900 | 172 550 | 0 | 172 550 | Wódz Orków (50): wygrana, 18 s |
+| archer | 75 | A | Best. Człowiek Skorpion (60) | 97 | 37 | 0 | 480 732 | 64 450 | 0 | 64 450 | Król Demonów (75): wygrana, 182 s |
+| archer | 75 | B | Best. Człowiek Skorpion (60) | 529 | 7 | 0 | 2 621 724 | 353 111 | 78 | 298 511 | Król Demonów (75): wygrana, 70 s |
+| archer | 75 | C | Pustynny Zawadiaka (68) | 613 | 6 | 0 | 7 449 176 | 580 873 | 0 | 580 873 | Król Demonów (75): wygrana, 37 s |
+| archer | 75 | D | Pustynny Zawadiaka (68) | 803 | 4 | 0 | 9 758 056 | 746 101 | 0 | 746 101 | Król Demonów (75): wygrana, 27 s |
+| archer | 90 | A | Podziemny Lod. Człowiek (83) | 13 | 277 | 6 | 119 444 | 14 918 | 0 | 14 918 | Generał Huashin (90): wygrana, 304 s |
+| archer | 90 | B | Podziemny Lod. Człowiek (83) | 205 | 18 | 0 | 1 883 540 | 226 687 | 69 | 178 387 | Generał Huashin (90): porażka, 172 s |
+| archer | 90 | C | Podziemny Lod. Człowiek (83) | 529 | 7 | 0 | 4 860 452 | 586 278 | 0 | 586 278 | Generał Huashin (90): wygrana, 121 s |
+| archer | 90 | D | Łowca Setaou (89) | 845 | 4 | 0 | 6 094 140 | 710 704 | 0 | 710 704 | Generał Huashin (90): wygrana, 159 s |
+| archer | 105 | A | Gnoll Wojownik (95) | 54 | 67 | 4 | 67 878 | 12 136 | 0 | 12 136 | Główny Gnoll Strażnik (105): porażka, 162 s |
+| archer | 105 | B | Łowca Setaou (89) | 276 | 13 | 0 | 1 990 512 | 232 158 | 67 | 185 258 | Główny Gnoll Strażnik (105): wygrana, 176 s |
+| archer | 105 | C | Łowca Setaou (89) | 697 | 5 | 0 | 5 026 764 | 589 265 | 0 | 589 265 | Główny Gnoll Strażnik (105): porażka, 164 s |
+| archer | 105 | D | Łowca Setaou (89) | 850 | 4 | 0 | 6 130 200 | 709 789 | 0 | 709 789 | Główny Gnoll Strażnik (105): wygrana, 193 s |
+| archer | 120 | A | Frost Golem (103) | 12 | 300 | 2 | 38 100 | 5690 | 0 | 5690 | — |
+| archer | 120 | B | Frost Golem (103) | 135 | 27 | 0 | 428 625 | 65 647 | 75 | 13 147 | — |
+| archer | 120 | C | Frost Golem (103) | 360 | 10 | 0 | 1 143 000 | 173 171 | 1 | 172 471 | — |
+| archer | 120 | D | Frost Golem (103) | 439 | 8 | 0 | 1 393 825 | 210 204 | 0 | 210 204 | — |
 
 ## Załącznik B — dostępność wyposażenia i diagnoza 90+
 
@@ -747,69 +808,79 @@ Bossowie poziomu 75+ (wojownik body, profil D, poziom postaci = poziom bossa):
 | Skouman | 110 | 1 047 156 | wygrana | 238 | 394 915 | 2340 |
 | Wierzbolud | 110 | 1 047 156 | wygrana | 238 | 394 915 | 2340 |
 
-## Załącznik F — pełna progresja 1–120
+## Załącznik F — pełna progresja 1–120 (po korekcie pomiaru, silnik `340f59e`)
 
 - **S1** — Automatyczne polowanie (drop zakładany z opóźnieniem 10 poz., bez ulepszeń i systemów)
 - **S2** — Misje i systemy poboczne (misje, Biolog +10 poz., Boczuś od 40, alchemia Szlifowana od 50 / Rzadka od 80, ulepszenia do +3)
 - **S3** — Farmienie i wyposażenie (opóźnienie 5 poz., +7 od 40 / +9 od 75, kamienie +3 od 50 / +4 od 90, alchemia Rzadka od 60 / Antyczna od 90)
 - **S4** — Wszystkie systemy (S3 + misje, Biolog +5 poz., alchemia od 30 do Legendarnej od 100, Boczuś od 30, Mini Azrael od 90)
+- **R** — Referencja kalibracji: dobry ekwipunek na swój poziom (+4, +7 od 40, +9 od 75), Kamienie Duszy +3 od 50 / +4 od 90, umiejętności, mikstury PE, misje; bez alchemii, Biologa i chowańca
 
 | Scen. | Spec | → 30 | → 50 | → 75 | → 90 | → 105 | → 120 | Wydane Yang (ulepszanie) | Saldo Yang na końcu | Poziomy z ulepszeniem poniżej celu (brak Yang) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| S1 | body | 10 | 19 | 32 | 69 | 151 | 327 | 0 | 17 391 622 | 0 |
-| S1 | mental | 11 | 20 | 36 | 76 | 166 | 358 | 0 | 16 502 180 | 0 |
-| S1 | weapon | 11 | 20 | 44 | 135 | 359 | 746 | 0 | 15 214 554 | 0 |
-| S1 | black-magic | 14 | 24 | 38 | 102 | 302 | 547 | 0 | 37 051 543 | 0 |
-| S1 | dragon | 9.5 | 17 | 31 | 85 | 242 | 510 | 0 | 40 166 938 | 0 |
-| S1 | healer | 10 | 18 | 32 | 87 | 248 | 525 | 0 | 41 539 639 | 0 |
-| S1 | blade | 10 | 19 | 35 | 81 | 205 | 486 | 0 | 17 956 552 | 0 |
-| S1 | archer | 10 | 19 | 32 | 67 | 132 | 358 | 0 | 26 806 236 | 0 |
-| S2 | body | 6.9 | 13 | 18 | 34 | 60 | 115 | 873 497 | 36 281 545 | 17 (1–17) |
-| S2 | mental | 7.3 | 13 | 20 | 36 | 63 | 120 | 867 247 | 35 347 857 | 17 (1–17) |
-| S2 | weapon | 7.3 | 13 | 22 | 50 | 108 | 243 | 873 497 | 42 717 574 | 17 (1–17) |
-| S2 | black-magic | 10 | 17 | 24 | 49 | 93 | 212 | 856 944 | 41 631 245 | 18 (1–18) |
-| S2 | dragon | 6.0 | 11 | 19 | 45 | 92 | 212 | 867 247 | 40 221 837 | 17 (1–17) |
-| S2 | healer | 6.5 | 12 | 20 | 46 | 91 | 208 | 879 747 | 41 409 576 | 17 (1–17) |
-| S2 | blade | 7.0 | 13 | 19 | 37 | 68 | 133 | 873 497 | 35 392 868 | 17 (1–17) |
-| S2 | archer | 6.8 | 13 | 18 | 33 | 58 | 135 | 879 747 | 38 207 996 | 16 (1–16) |
-| S3 | body | 9.6 | 18 | 27 | 42 | 70 | 134 | 20 871 445 | 21 364 278 | 77 (1–98) |
-| S3 | mental | 9.9 | 19 | 29 | 45 | 74 | 140 | 21 255 830 | 20 936 476 | 77 (1–98) |
-| S3 | weapon | 10 | 19 | 32 | 62 | 129 | 291 | 21 473 647 | 26 029 512 | 74 (1–96) |
-| S3 | black-magic | 12 | 21 | 31 | 55 | 107 | 254 | 21 185 473 | 27 324 744 | 75 (1–96) |
-| S3 | dragon | 8.5 | 16 | 27 | 53 | 102 | 231 | 21 427 933 | 26 475 353 | 75 (1–96) |
-| S3 | healer | 9.1 | 17 | 27 | 54 | 103 | 234 | 21 577 774 | 26 606 036 | 73 (1–95) |
-| S3 | blade | 9.7 | 19 | 29 | 47 | 80 | 146 | 21 196 862 | 20 311 860 | 76 (1–97) |
-| S3 | archer | 9.1 | 17 | 25 | 42 | 68 | 171 | 21 212 913 | 24 123 233 | 75 (1–97) |
-| S4 | body | 6.7 | 11 | 16 | 29 | 51 | 93 | 19 892 646 | 21 884 680 | 79 (1–98) |
-| S4 | mental | 7.1 | 12 | 16 | 30 | 52 | 98 | 20 214 516 | 22 416 203 | 79 (1–98) |
-| S4 | weapon | 7.1 | 12 | 18 | 42 | 85 | 181 | 19 844 218 | 25 111 925 | 78 (1–97) |
-| S4 | black-magic | 8.6 | 13 | 20 | 41 | 71 | 137 | 20 368 723 | 20 866 770 | 78 (1–97) |
-| S4 | dragon | 5.9 | 10 | 17 | 38 | 72 | 138 | 19 919 218 | 20 615 421 | 78 (1–97) |
-| S4 | healer | 6.3 | 11 | 17 | 38 | 71 | 136 | 20 386 138 | 20 551 786 | 78 (1–97) |
-| S4 | blade | 6.9 | 11 | 17 | 33 | 57 | 110 | 20 329 337 | 21 730 810 | 79 (1–98) |
-| S4 | archer | 6.5 | 11 | 15 | 30 | 48 | 83 | 20 014 685 | 18 831 095 | 79 (1–98) |
+| S1 | body | 11 | 22 | 41 | 86 | 180 | 401 | 0 | 20 891 550 | 0 |
+| S1 | mental | 12 | 24 | 46 | 95 | 201 | 448 | 0 | 20 020 387 | 0 |
+| S1 | weapon | 12 | 24 | 55 | 154 | 424 | 1128 | 0 | 17 419 656 | 0 |
+| S1 | black-magic | 16 | 29 | 52 | 151 | 436 | 778 | 0 | 54 358 291 | 0 |
+| S1 | dragon | 11 | 20 | 39 | 115 | 326 | 715 | 0 | 55 382 083 | 0 |
+| S1 | healer | 11 | 21 | 40 | 118 | 335 | 734 | 0 | 57 459 207 | 0 |
+| S1 | blade | 11 | 23 | 46 | 102 | 245 | 664 | 0 | 21 550 268 | 0 |
+| S1 | archer | 11 | 23 | 41 | 83 | 153 | 482 | 0 | 31 271 981 | 0 |
+| S2 | body | 7.6 | 15 | 23 | 41 | 72 | 149 | 879 747 | 44 793 019 | 16 (1–16) |
+| S2 | mental | 8.0 | 16 | 24 | 43 | 75 | 156 | 867 247 | 43 900 702 | 17 (1–17) |
+| S2 | weapon | 8.1 | 16 | 27 | 59 | 122 | 283 | 879 747 | 48 744 617 | 16 (1–16) |
+| S2 | black-magic | 11 | 20 | 29 | 59 | 106 | 246 | 856 944 | 47 277 837 | 17 (1–17) |
+| S2 | dragon | 6.7 | 13 | 23 | 53 | 103 | 245 | 873 497 | 45 279 164 | 17 (1–17) |
+| S2 | healer | 7.0 | 14 | 23 | 53 | 101 | 239 | 885 997 | 46 522 286 | 16 (1–16) |
+| S2 | blade | 7.8 | 16 | 24 | 44 | 82 | 181 | 879 747 | 45 190 844 | 16 (1–16) |
+| S2 | archer | 7.5 | 15 | 21 | 39 | 68 | 175 | 879 747 | 46 066 279 | 16 (1–16) |
+| S3 | body | 10 | 21 | 35 | 53 | 86 | 180 | 22 627 616 | 31 576 433 | 73 (1–95) |
+| S3 | mental | 11 | 23 | 37 | 56 | 93 | 190 | 23 389 163 | 31 264 366 | 75 (1–96) |
+| S3 | weapon | 11 | 23 | 41 | 77 | 151 | 352 | 23 370 116 | 33 009 326 | 72 (1–94) |
+| S3 | black-magic | 14 | 25 | 41 | 71 | 127 | 305 | 23 534 877 | 33 875 548 | 71 (1–93) |
+| S3 | dragon | 9.3 | 19 | 34 | 65 | 117 | 271 | 23 409 282 | 31 821 788 | 72 (1–94) |
+| S3 | healer | 9.7 | 20 | 35 | 66 | 118 | 275 | 23 644 977 | 32 074 697 | 71 (1–93) |
+| S3 | blade | 11 | 22 | 37 | 59 | 98 | 201 | 23 596 782 | 30 107 972 | 73 (1–95) |
+| S3 | archer | 9.9 | 20 | 33 | 51 | 82 | 203 | 23 637 477 | 29 472 116 | 74 (1–96) |
+| S4 | body | 7.4 | 13 | 19 | 35 | 59 | 118 | 20 280 538 | 30 315 011 | 76 (1–95) |
+| S4 | mental | 7.9 | 13 | 19 | 36 | 61 | 121 | 20 880 230 | 30 053 714 | 76 (1–95) |
+| S4 | weapon | 7.9 | 13 | 21 | 48 | 94 | 209 | 20 993 276 | 29 428 089 | 76 (1–96) |
+| S4 | black-magic | 9.8 | 15 | 23 | 49 | 85 | 187 | 21 282 765 | 31 133 779 | 75 (1–94) |
+| S4 | dragon | 6.5 | 12 | 19 | 43 | 82 | 186 | 21 002 338 | 29 572 711 | 77 (1–96) |
+| S4 | healer | 7.0 | 12 | 20 | 43 | 81 | 182 | 21 203 746 | 29 609 732 | 76 (1–96) |
+| S4 | blade | 7.6 | 13 | 19 | 37 | 66 | 138 | 21 117 586 | 29 597 600 | 76 (1–96) |
+| S4 | archer | 7.2 | 12 | 18 | 34 | 56 | 105 | 21 204 491 | 25 188 242 | 76 (1–96) |
+| R | body | 7.3 | 15 | 28 | 61 | 123 | 276 | 19 463 937 | 22 414 293 | 77 (1–95) |
+| R | mental | 8.0 | 16 | 30 | 66 | 140 | 314 | 19 928 128 | 20 103 427 | 78 (1–95) |
+| R | weapon | 7.8 | 16 | 36 | 108 | 282 | 709 | 19 946 510 | 28 423 854 | 74 (1–94) |
+| R | black-magic | 9.6 | 18 | 31 | 75 | 175 | 500 | 19 852 890 | 36 093 290 | 73 (1–93) |
+| R | dragon | 6.3 | 13 | 26 | 72 | 171 | 440 | 19 870 950 | 22 859 427 | 74 (1–94) |
+| R | healer | 6.8 | 14 | 27 | 74 | 175 | 451 | 20 167 344 | 26 020 084 | 73 (1–93) |
+| R | blade | 7.5 | 16 | 30 | 73 | 161 | 380 | 20 143 236 | 21 602 951 | 75 (1–95) |
+| R | archer | 7.0 | 13 | 25 | 59 | 113 | 376 | 20 492 319 | 26 144 823 | 74 (1–94) |
 
 Udział EXP z misji i osiągnięć (S2/S4) oraz godziny w przedziałach (mediana 8 specjalizacji):
 
 | Scen. | 1–30 | 30–50 | 50–75 | 75–90 | 90–105 | 105–120 | EXP z misji 1–53 (% kosztu) |
 |---|---|---|---|---|---|---|---|
-| S1 | 10 | 9.0 | 14 | 54 | 157 | 268 | 0.0% |
-| S2 | 7.0 | 6.0 | 7.5 | 25 | 44 | 117 | 36.6% |
-| S3 | 9.7 | 9.0 | 9.8 | 24 | 49 | 129 | 0.0% |
-| S4 | 6.9 | 4.5 | 6.2 | 21 | 30 | 65 | 36.6% |
+| S1 | 11 | 12 | 22 | 76 | 211 | 389 | 0.0% |
+| S2 | 7.8 | 7.8 | 9.3 | 30 | 47 | 137 | 36.6% |
+| S3 | 11 | 12 | 15 | 30 | 52 | 154 | 0.0% |
+| S4 | 7.6 | 5.4 | 7.5 | 23 | 36 | 101 | 36.6% |
+| R | 7.5 | 8.0 | 14 | 44 | 98 | 270 | 36.6% |
 
 Kontrola kalibracji (`--scenarios K0,K1,K2 --specs body,healer`):
 
 | Scen. | Spec | → 30 | → 50 | → 75 | → 90 | → 105 | → 120 | Wydane Yang (ulepszanie) | Saldo Yang na końcu | Poziomy z ulepszeniem poniżej celu (brak Yang) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| K0 | body | 8.4 | 15 | 54 | 194 | 643 | 1589 | 0 | 54 941 507 | 0 |
-| K0 | healer | 8.7 | 16 | 67 | 327 | 1143 | 2546 | 0 | 93 246 168 | 0 |
-| K1 | body | 8.3 | 15 | 48 | 168 | 509 | 1201 | 0 | 54 100 832 | 0 |
-| K1 | healer | 8.4 | 15 | 58 | 251 | 833 | 1913 | 0 | 87 523 722 | 0 |
-| K2 | body | 7.1 | 13 | 24 | 60 | 142 | 317 | 0 | 16 557 213 | 0 |
-| K2 | healer | 6.7 | 12 | 23 | 74 | 235 | 512 | 0 | 35 652 059 | 0 |
+| K0 | body | 9.5 | 19 | 60 | 215 | 672 | 1647 | 0 | 58 124 993 | 0 |
+| K0 | healer | 9.8 | 20 | 74 | 355 | 1239 | 2873 | 0 | 104 174 451 | 0 |
+| K1 | body | 9.4 | 19 | 56 | 189 | 540 | 1283 | 0 | 58 056 880 | 0 |
+| K1 | healer | 9.5 | 19 | 64 | 267 | 890 | 2096 | 0 | 94 049 803 | 0 |
+| K2 | body | 7.8 | 15 | 29 | 72 | 166 | 387 | 0 | 19 276 819 | 0 |
+| K2 | healer | 7.4 | 14 | 29 | 96 | 313 | 711 | 0 | 46 490 796 | 0 |
 
-## Załącznik G — warianty P1 i P2
+## Załącznik G — warianty P1 i P2 (przed wdrożeniem; EXP/h sprzed korekty pomiaru)
 
 | Spec | Poz. | Profil | Obecnie | P1: +atak mag. broni | P2: +szybkość ataku | Atak mag. broni | Szybkość z przedm. |
 |---|---|---|---|---|---|---|---|
@@ -909,3 +980,67 @@ Kontrola kalibracji (`--scenarios K0,K1,K2 --specs body,healer`):
 | archer | 105 | B | 279 · 2 178 698 | — | 310 · 2 402 270 | 30 | +26% |
 | archer | 105 | C | 696 · 5 733 832 | 696 · 5 733 832 | 819 · 7 581 238 | 63 | +34% |
 | archer | 105 | D | 837 · 7 711 054 | — | 987 · 8 792 854 | 90 | +41% |
+
+## Załącznik H — wkład systemów i poziom przedmiotów po P1/P2 (silnik `b6fea0f`)
+
+### Wkład systemów długoterminowych: profil D minus jeden system (zab./h, EXP/h)
+
+| body | poz. 75: zab./h · EXP/h | poz. 90: zab./h · EXP/h | poz. 105: zab./h · EXP/h |
+|---|---|---|---|
+| D (pełny) | 961 · 11 678 072 | 731 · 6 716 428 | 530 · 10 321 220 |
+| bez Kamieni Duszy | 956 · 11 617 312 | 680 · 6 247 840 | 487 · 9 483 838 |
+| bez Smoczej Alchemii | 578 · 7 023 856 | 421 · 3 868 148 | 412 · 2 971 344 |
+| bez Biologa | 990 · 12 030 480 | 634 · 5 825 192 | 644 · 4 644 528 |
+| bez chowańca | 864 · 10 499 328 | 644 · 5 917 072 | 648 · 4 673 376 |
+| bez mikstur PE | 961 · 11 678 072 | 731 · 6 716 428 | 530 · 10 321 220 |
+| bez tarczy | 961 · 11 678 072 | 731 · 6 716 428 | 530 · 10 321 220 |
+
+| healer | poz. 75: zab./h · EXP/h | poz. 90: zab./h · EXP/h | poz. 105: zab./h · EXP/h |
+|---|---|---|---|
+| D (pełny) | 801 · 9 733 752 | 602 · 5 531 176 | 697 · 5 026 764 |
+| bez Kamieni Duszy | 800 · 9 721 600 | 584 · 5 365 792 | 688 · 4 961 856 |
+| bez Smoczej Alchemii | 546 · 6 634 992 | 411 · 3 776 268 | 419 · 3 021 828 |
+| bez Biologa | 797 · 9 685 144 | 558 · 5 126 904 | 612 · 4 413 744 |
+| bez chowańca | 735 · 8 931 720 | 566 · 5 200 408 | 603 · 4 348 836 |
+| bez mikstur PE | 801 · 9 733 752 | 602 · 5 531 176 | 697 · 5 026 764 |
+| bez tarczy | 801 · 9 733 752 | 602 · 5 531 176 | 697 · 5 026 764 |
+
+| archer | poz. 75: zab./h · EXP/h | poz. 90: zab./h · EXP/h | poz. 105: zab./h · EXP/h |
+|---|---|---|---|
+| D (pełny) | 917 · 11 143 384 | 996 · 7 183 152 | 990 · 7 139 880 |
+| bez Kamieni Duszy | 836 · 10 159 072 | 952 · 6 865 824 | 983 · 7 089 396 |
+| bez Smoczej Alchemii | 543 · 6 598 536 | 426 · 3 914 088 | 578 · 4 168 536 |
+| bez Biologa | 814 · 9 891 728 | 799 · 5 762 388 | 835 · 6 022 020 |
+| bez chowańca | 813 · 9 879 576 | 843 · 6 079 716 | 838 · 6 043 656 |
+| bez mikstur PE | 917 · 11 143 384 | 996 · 7 183 152 | 990 · 7 139 880 |
+| bez tarczy | 917 · 11 143 384 | 996 · 7 183 152 | 990 · 7 139 880 |
+
+| black-magic | poz. 75: zab./h · EXP/h | poz. 90: zab./h · EXP/h | poz. 105: zab./h · EXP/h |
+|---|---|---|---|
+| D (pełny) | 775 · 9 417 800 | 604 · 5 549 552 | 638 · 4 601 256 |
+| bez Kamieni Duszy | 724 · 8 798 048 | 547 · 5 025 836 | 562 · 4 053 144 |
+| bez Smoczej Alchemii | 842 · 4 172 952 | 388 · 3 564 944 | 343 · 1 045 807 |
+| bez Biologa | 743 · 9 028 936 | 535 · 4 915 580 | 532 · 3 836 784 |
+| bez chowańca | 690 · 8 384 880 | 517 · 4 750 196 | 527 · 3 800 724 |
+| bez mikstur PE | 775 · 9 417 800 | 604 · 5 549 552 | 638 · 4 601 256 |
+| bez tarczy | 775 · 9 417 800 | 604 · 5 549 552 | 638 · 4 601 256 |
+
+### Czy wyższy poziom przedmiotów daje odczuwalną przewagę? (postać poz. 75, tylko wyposażenie, bez systemów)
+
+| Spec | Przedmioty dla poz. | +0: atak · zab./h · EXP/h | +9: atak · zab./h · EXP/h |
+|---|---|---|---|
+| body | 35 | 351 · 435 · 2 155 860 | 439 · 554 · 2 745 624 |
+| body | 45 | 379 · 455 · 2 254 980 | 449 · 562 · 2 785 272 |
+| body | 55 | 389 · 455 · 2 254 980 | 454 · 564 · 2 795 184 |
+| body | 65 | 429 · 486 · 2 408 616 | 580 · 686 · 3 399 816 |
+| body | 75 | 469 · 586 · 2 904 216 | 573 · 791 · 3 920 196 |
+| healer | 35 | 313 · 526 · 2 606 856 | 387 · 564 · 2 795 184 |
+| healer | 45 | 335 · 555 · 2 750 580 | 411 · 599 · 2 968 644 |
+| healer | 55 | 345 · 573 · 2 839 788 | 421 · 679 · 3 365 124 |
+| healer | 65 | 355 · 573 · 2 839 788 | 445 · 644 · 3 191 664 |
+| healer | 75 | 365 · 544 · 2 696 064 | 502 · 670 · 3 320 520 |
+| archer | 35 | 394 · 434 · 2 150 904 | 480 · 512 · 2 537 472 |
+| archer | 45 | 455 · 488 · 2 418 528 | 530 · 562 · 2 785 272 |
+| archer | 55 | 475 · 511 · 2 532 516 | 549 · 607 · 3 008 292 |
+| archer | 65 | 540 · 572 · 2 834 832 | 632 · 700 · 3 469 200 |
+| archer | 75 | 540 · 574 · 2 844 744 | 632 · 686 · 3 399 816 |

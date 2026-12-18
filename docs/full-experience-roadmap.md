@@ -179,13 +179,14 @@ Wersję można uznać za pełne, spójne doświadczenie single-player Idle RPG, 
 - [x] Audyt progresji 1–120, wyposażenia, Kamieni Duszy, Yang, systemów długoterminowych i bossów (`docs/endgame-progression-audit-2026-12.md`).
 - [x] Naprawy: tarcze, sprzedaż wybranej sztuki, wygasanie przedmiotów czasowych w walce z bossem (PR #31).
 - [x] Narzędzia symulacji profili A–D i pełnej progresji 1–120.
-- [ ] Decyzje E1, P1–P3, G1, T1, B1, Y5, S1-W (sekcja 14 raportu).
+- [x] Decyzje E1, P1, P2 wdrożone (PR #33).
+- [ ] Decyzje P3, G1, T1, B1, Y5, S1-W (sekcja 14 raportu).
 
 ## Stones Chronicles 1.0 — Complete RPG Experience (plan)
 
 Kolejność wynika z audytu Etapu 4: najpierw to, co odblokowuje cele długoterminowe 75–120, potem treść, na końcu stabilizacja.
 
-1. **Kalibracja tempa (po decyzjach E1/P1/P2).** Jedna wspólna kalibracja krzywej EXP z umiejętnościami, miksturami i — jeśli przyjęte — szybkością ataku z przedmiotów oraz atakiem magicznym broni; przeliczenie nagród misji, osiągnięć, Wieży i bossów. Test kalibracji (K2) w CI zamiast obecnej repliki D6.
+1. ✅ **Kalibracja tempa (po decyzjach E1/P1/P2)** — wykonane 18.12.2026 (PR #33): ≈ 150 h do 75 dla dobrego ekwipunku. Jedna wspólna kalibracja krzywej EXP z umiejętnościami, miksturami i — jeśli przyjęte — szybkością ataku z przedmiotów oraz atakiem magicznym broni; przeliczenie nagród misji, osiągnięć, Wieży i bossów. Test kalibracji (K2) w CI zamiast obecnej repliki D6.
 2. **Kompletna zawartość endgame.** Źródła wyposażenia 80–105 (G1) z wiarygodnych danych TMP4/Wiki; bossowie 89–107 z nagrodami przedmiotów; dodatkowe źródło EXP dla 105–120 (T1).
 3. **Rozwój Kamieni Duszy.** Ulepszanie kamieni +0 → +4 w interfejsie osadzania; podgląd bonusu przed osadzeniem; ostrzeżenie przy zastępowaniu przedmiotu z kamieniami.
 4. **Szkatułki Biologa.** Zawartość szkatułek 50109–50115 (wymaga źródła) albo jawna nagroda Idle; zastąpienie nagród szybkości ruchu (zadania 1 i 5) odpowiednikami PvE.

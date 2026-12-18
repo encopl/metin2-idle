@@ -335,3 +335,11 @@ Raport: `docs/endgame-progression-audit-2026-12.md`. Narzędzia: `scripts/endgam
 - [x] Kontrola kalibracji D6: przyczyną szybszego tempa są umiejętności i mikstury PE (D6 liczona bez nich).
 - [ ] Decyzje właściciela: E1 (krzywa 1–74), P1 (atak magiczny broni), P2 (szybkość ataku z przedmiotów), P3, G1 (wyposażenie 80–105), T1, B1, Y5, S1-W — sekcja 14 raportu.
 - [ ] Pomiar na prawdziwym zapisie (eksport zapisu z iPhone’a).
+
+## Etap 5: decyzje P1, P2, E1 — 18.12.2026 (PR #33, `b6fea0f`)
+
+- [x] **P1** — atak magiczny broni z `item_proto` (`values[1..2]` + premia ulepszenia) w ataku magicznym.
+- [x] **P2** — szybkość ataku z broni i bransolet (`APPLY_ATT_SPEED`), razem z Biologiem, limit +100%.
+- [x] **E1** — krzywa EXP: dobry ekwipunek ≈ 150 h do 75 (symulacja: 148 h, mediana 8 specjalizacji); od 75 +1% kosztu na poziom; nagrody misji przeliczone proporcjonalnie. Kalibracja: `scripts/calibrate-exp-curve.ts`.
+- [x] Korekta narzędzi audytu (pomiar kończył rozdziały kampanii) i przeliczenie liczb Etapu 4 — sekcja „Korekta” i 16 w `docs/endgame-progression-audit-2026-12.md`.
+- [ ] Do decyzji: P3, G1 (wyposażenie 80–105), T1 (EXP 105–120), B1, Y5, S1-W.
