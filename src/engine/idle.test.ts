@@ -3,6 +3,7 @@ import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db'
 import { bossCooldownLeft, bossTargetHits, canFightBoss, isBossCombatDataValid, isBossNameUsable, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, startBossFight } from './bosses';
 import { rankHuntTargets, characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, hydrateMobCombatTarget, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, combatChanceAfterResistance, rollDropGroups, rollMobDrops, rollYangReward, addYangReward, addSafeIntegerCount, simulate, startExpedition, elapsedSimulationSeconds, expeditionRewards, applyExpeditionBonusReward, openPetChest, applyDragonSoulSteal, applyDragonSoulKillRecovery, grantExp, expNeededFor, IDLE_BALANCE } from './idle';
 import { EXP_COST_AT_LEVEL_75 } from '../game/expCurve';
+import { SIDE_QUESTS } from '../game/sideQuests';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { emptyBiologistSave } from '../game/biologist';
 import { activeDragonSoulBonuses, emptyAlchemySave, equipDragonSoul, BOSS_COR_DRACONIS_NAME } from '../game/alchemy';
@@ -3468,7 +3469,9 @@ describe('integracja kampanii fabularnej z symulacją walki', () => {
     const result = simulate(fighter, 1, 1000);
     expect(result.kills).toBe(1);
     expect(result.campaign).toEqual({ completedChapterIds: ['prologue'], activeChapterId: null, progress: 0 });
-    expect(result.exp).toBe(25);
+    const expected = grantExp(grantExp(character(), 30, 1000), 120, 1000); // EXP moba + nagroda rozdziału „Prolog” (120)
+    expect(result.level).toBe(expected.level);
+    expect(result.exp).toBe(expected.exp);
     expect(result.yang).toBe(106);
     expect(result.battleLog.some(event => event.text.includes('Ukończono rozdział'))).toBe(true);
   });
@@ -3505,8 +3508,9 @@ describe('integracja zadań pobocznych z symulacją walki', () => {
     const result = simulate(fighter, 1, 1000);
     expect(result.kills).toBe(1);
     expect(result.sideQuests).toEqual({ activeQuestId: null, progress: 0, completedIds: ['side-01'] });
-    expect(result.level).toBeGreaterThan(4);
-    expect(result.exp).toBe(30);
+    const expected = grantExp(grantExp(character({ level: 4 }), 30, 1000), SIDE_QUESTS.find(quest => quest.id === 'side-01')!.rewardExp, 1000);
+    expect(result.level).toBe(expected.level);
+    expect(result.exp).toBe(expected.exp);
     expect(result.yang).toBeGreaterThanOrEqual(180);
     expect(result.battleLog.some(event => event.text.includes('zadanie poboczne'))).toBe(true);
   });

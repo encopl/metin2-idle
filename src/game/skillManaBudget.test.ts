@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SKILLS_BY_SPECIALIZATION } from './classSkills';
-import { grantExp, characterBonuses } from '../engine/idle';
+import { grantExp, characterBonuses, expNeededFor } from '../engine/idle';
 import type { CharacterSave } from '../database/db';
 
 // Kontrola balansu Idle: koszty PE pochodzą z Wiki (dane źródłowe), a maksymalne PE z autorskiego wzoru Idle.
@@ -14,7 +14,7 @@ const baseCharacter = (): CharacterSave => ({
 
 describe('budżet PE umiejętności', () => {
   it('każda umiejętność z kosztem PE mieści się w maksymalnych PE postaci poziomu 60 bez dodatkowych statystyk', () => {
-    let exp = 0; for (let l = 1; l < 60; l++) exp += 80 + l * 45;
+    let exp = 0; for (let l = 1; l < 60; l++) exp += expNeededFor(l);
     const c = grantExp(baseCharacter(), exp, 1000);
     const maxMp = c.maxMp + characterBonuses(c, 1000).maxMp;
     const all = Object.values(SKILLS_BY_SPECIALIZATION).flat().filter(s => s.manaCostWiki > 0);
