@@ -3547,7 +3547,7 @@ describe('krzywa EXP: szybki start do 74, stromo od 75', () => {
   });
 
   it('od poziomu 75 koszt rośnie ×(1 + 0,5·(poziom−74)²) i jest ściśle rosnący', () => {
-    expect(expNeededFor(75)).toBe(Math.floor((80 + 75 * 45) * 2.5));
+    expect(expNeededFor(75)).toBe(Math.floor((80 + 75 * 45) * 1.5));
     expect(expNeededFor(80)).toBe(Math.floor((80 + 80 * 45) * 19));
     expect(expNeededFor(100)).toBe(Math.floor((80 + 100 * 45) * 339));
     for (let level = 74; level < 200; level += 1) expect(expNeededFor(level + 1)).toBeGreaterThan(expNeededFor(level));
