@@ -29,7 +29,7 @@ Zadania i nagrody pochodzą z polskiej Wiki (8 zadań, poziomy 30–90). Logika 
 - Pętla działa: odłamek wypada z 3% zabić, 10 odłamków zamienia się automatycznie w Cor Draconis, Cor daje losowy kamień z prawdziwego zakresu VNUM, boss daje kamień co najmniej klasy 1 (100%). Ulepszanie klasy, kroku i wzmocnienie mają opłaty i są przetestowane.
 - **Naprawiony błąd:** dodatkowe bonusy `HP_REGEN` (Smoczy Jadeit) i `SP_REGEN` (Smoczy Granat) były losowane i pokazywane, ale **nie działały**. To samo dotyczyło 80 przedmiotów z `APPLY_HP_REGEN` i 40 z `APPLY_SP_REGEN` w `item_proto`. Teraz przyspieszają odpowiednio regenerację PŻ i PE o podany procent (polowanie, offline, wyprawa; PE także w walce z bossem), z limitem +400%. Bazowa regeneracja się nie zmieniła (decyzja D1). Funkcja `regenBonusPercent`, testy `src/game/longTermSystems.test.ts`.
 - Bez efektu w PvE (nie błąd kodu, tylko PvP): bonusy Smoczego Szafiru `ATT_BONUS_TO_*` i `RESIST_*` (klasy postaci) oraz `SKILL_DEFEND_BONUS` (Diament; potwory nie używają umiejętności). **Smoczy Szafir daje więc tylko DEX** — najsłabszy kamień. Do rozważenia (decyzja L3).
-- Moc po 75: komplet kamieni legendarnych daje m.in. +50% PŻ (2× MAX_HP_PCT 20%), +300 ataku, odporności żywiołów i bonusy krytyka/przebicia — to realne źródło mocy endgame.
+- Moc po 75: komplet kamieni legendarnych daje m.in. +20% i +3 000 PŻ (Jadeit), +300 ataku (Rubin), odporności żywiołów i bonusy krytyka/przebicia — to realne źródło mocy endgame.
 
 ## 3. Chowańce
 
