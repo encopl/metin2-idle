@@ -1,5 +1,5 @@
 import type { BossFightSave, BossRecord, CharacterSave, MobCombatTarget, MobDropEntry, MobDropGroup } from '../database/db';
-import { addSafeIntegerCount, addYangReward, applyDragonSoulKillRecovery, applyDragonSoulSteal, applyMobWeaponResistance, characterBonuses, combatChanceAfterResistance, equipmentApplyResistance, grantExp, IDLE_BALANCE, isMobNameUsable, metin2CombatChance, mobWeaponResistance, nextSimulationWatermark, POISON_LEVEL_ADJUST, rollDropGroups, selectCombatSkillWithPotion } from './idle';
+import { addSafeIntegerCount, addYangReward, applyDragonSoulKillRecovery, applyDragonSoulSteal, applyMobWeaponResistance, characterBonuses, combatChanceAfterResistance, equipmentApplyResistance, grantExp, IDLE_BALANCE, isMobNameUsable, metin2CombatChance, mobWeaponResistance, nextSimulationWatermark, POISON_LEVEL_ADJUST, regenBonusPercent, rollDropGroups, selectCombatSkillWithPotion } from './idle';
 import { recordLoot } from '../game/lootSession';
 import { activeDragonSoulBonuses, BOSS_COR_DRACONIS_NAME, BOSS_COR_DRACONIS_DROP_CHANCE } from '../game/alchemy';
 import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
@@ -353,9 +353,9 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
     if (!n.activeBossFight) break;
     const effectiveMaxHp = n.maxHp + characterBonuses(n, at).maxHp;
     if (n.hp > effectiveMaxHp) n.hp = effectiveMaxHp;
-    n.combatState.mpRegenClock = (n.combatState.mpRegenClock ?? 0) + 1;
+    n.combatState.mpRegenClock = (n.combatState.mpRegenClock ?? 0) + 1 + regenBonusPercent(n, 'SP_REGEN', at) / 100;
     if (n.combatState.mpRegenClock >= IDLE_BALANCE.mpRegenEvery) {
-      n.combatState.mpRegenClock = 0;
+      n.combatState.mpRegenClock = Math.min(IDLE_BALANCE.mpRegenEvery, n.combatState.mpRegenClock - IDLE_BALANCE.mpRegenEvery);
       n.mp = Math.min(n.maxMp + characterBonuses(n, at).maxMp, n.mp + 1);
     }
     if (n.hp <= 0) { n.hp = n.maxHp + characterBonuses(n, at).maxHp; fight.playerPoisonTicksRemaining = 0; fight.playerStunSeconds = 0; n.activeBossFight = null; endedAt = at; n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Nie udało się pokonać bossa ${boss.name}. Walka zakończona porażką.`, kind: 'death' as const }].slice(-30); break; }

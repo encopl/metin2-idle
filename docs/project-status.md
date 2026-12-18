@@ -302,3 +302,7 @@ Raport: `docs/yang-economy-audit-2026-12.md`, narzędzie: `scripts/yang-audit.ts
 
 D3 (śmierć kończy walkę w Wieży), D4 (minimalne obrażenia na bossa po odjęciu regeneracji), D5 (powolna regeneracja PŻ: 1% co 10 s), Y1 (Niebieskie Mikstury i automatyczne użycie), Y2 (sklep NPC, sprzedaż zawsze tańsza niż kupno, podsumowanie łupów z wyborem sprzedaży), Y3 (ulepszanie +0–+9 według tabeli Idle), Y4 (brak Yang przy przewadze poziomów). D1 i D2 bez zmian. Szczegóły: sekcja 8 w `docs/combat-specialization-audit-2026-12.md` i sekcja 6 w `docs/yang-economy-audit-2026-12.md`. Testy: `src/game/ownerDecisions.test.ts`.
 
+## Audyt systemów długoterminowych — 18.12.2026
+
+Raport: `docs/long-term-systems-audit-2026-12.md`. Naprawiono: premie `HP_REGEN`/`SP_REGEN` (Smocze Kamienie i 120 przedmiotów z item_proto) nie działały — teraz przyspieszają regenerację. Najważniejsze ustalenie: zadania Biologa 3–8 są niewykonalne (przedmioty końcowe 30222–30227 nie mają źródła), a 1–2 wymagają setek wypraw. Decyzje L1–L5 czekają na właściciela.
+

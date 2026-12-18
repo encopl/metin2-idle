@@ -267,6 +267,17 @@ export function equipmentBonuses(c: CharacterSave, at = Date.now()) {
   result.dodge += equippedStatus.dodge - baseStatus.dodge;
   return result;
 }
+/**
+ * Premie APPLY_HP_REGEN / APPLY_SP_REGEN (Smocze Kamienie: Jadeit/Granat, oraz przedmioty z item_proto).
+ * Przyspieszają naliczanie regeneracji o podany procent; limit +400%, aby nie przekroczyć jednego odnowienia na sekundę.
+ */
+export function regenBonusPercent(c: CharacterSave, kind: 'HP_REGEN' | 'SP_REGEN', at = Date.now()): number {
+  const alchemy = activeDragonSoulBonuses(c.alchemy, c.inventory).additionalApplies[kind] ?? 0;
+  const equipment = Object.values(c.equipment ?? {}).reduce((sum, item) => !item || isEquippedItemExpired(item, at) ? sum :
+    sum + (item.applies ?? []).reduce((value, apply) => value + (apply.type === `APPLY_${kind}` && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
+  return Math.max(0, Math.min(400, (Number.isFinite(alchemy) ? Math.max(0, alchemy) : 0) + equipment));
+}
+
 export function clampVitalsToEquipment(c: CharacterSave): Pick<CharacterSave, 'hp' | 'mp'> {
   const bonuses = characterBonuses(c);
   return {
@@ -859,17 +870,17 @@ export function simulate(
     const effectiveMaxHp = c.maxHp + characterBonuses(c, t).maxHp;
     if (c.hp > effectiveMaxHp) c.hp = effectiveMaxHp;
     if (!c.activeBossFight) {
-      state.mpRegenClock = (state.mpRegenClock ?? 0) + 1;
+      state.mpRegenClock = (state.mpRegenClock ?? 0) + 1 + regenBonusPercent(c, 'SP_REGEN', t) / 100;
       if (state.mpRegenClock >= IDLE_BALANCE.mpRegenEvery) {
-        state.mpRegenClock = 0;
+        state.mpRegenClock = Math.min(IDLE_BALANCE.mpRegenEvery, state.mpRegenClock - IDLE_BALANCE.mpRegenEvery);
         c.mp = Math.min(c.maxMp + characterBonuses(c, t).maxMp, c.mp + 1);
       }
       // Decyzja właściciela 18.12.2026: powolna regeneracja PŻ (1% maks. PŻ co 10 s) w zwykłym polowaniu,
       // na wyprawie i przy wyłączonej walce. Nie działa w trakcie odrodzenia, w walce z bossem ani w Wieży Demonów.
       if (!options.disablePlayerRegeneration && c.hp > 0 && (state.respawn ?? 0) <= 0) {
-        state.hpRegenClock = (state.hpRegenClock ?? 0) + 1;
+        state.hpRegenClock = (state.hpRegenClock ?? 0) + 1 + regenBonusPercent(c, 'HP_REGEN', t) / 100;
         if (state.hpRegenClock >= IDLE_BALANCE.hpRegenEvery) {
-          state.hpRegenClock = 0;
+          state.hpRegenClock = Math.min(IDLE_BALANCE.hpRegenEvery, state.hpRegenClock - IDLE_BALANCE.hpRegenEvery);
           const maxHp = c.maxHp + characterBonuses(c, t).maxHp;
           if (c.hp < maxHp) c.hp = Math.min(maxHp, c.hp + Math.max(1, Math.floor(maxHp * IDLE_BALANCE.hpRegenPercent / 100)));
         }
