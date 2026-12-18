@@ -1,7 +1,11 @@
 # Audyt tempa EXP/Yang — grudzień 2026
 
-Status: **decyzja właściciela z 18.12.2026 wdrożona** (opcja 3 + twardszy etap 75+): poziomy 1–74 zostają jako szybki start (`80 + 45·L`), od 75 koszt poziomu = `floor((80 + 45·L) · (2 + d²) / 2)`, gdzie `d = L − 74` (czyli ×(1 + 0,5·d²)). Stała `STEEP_EXP_START_LEVEL` w `src/engine/idle.ts`.
-Szacunek tej samej metodą (postać bez ekwipunku, optymalny cel): 75→80 ≈ 0,3 h, →90 ≈ 3,8 h, →100 ≈ 13 h (wcześniej ≈ 10 min łącznie). Realny rozwój wymaga ekwipunku, alchemii, ulepszeń i bossów, bo bez nich poziomy 95+ nie mają sustainable celów. Współczynnik 0,5 jest autorskim, łatwym do dostrojenia parametrem. Istniejące zapisy nie tracą poziomów ani EXP.
+Status: **decyzja właściciela z 18.12.2026 wdrożona** (druga wersja — zastępuje wcześniejszy „szybki start + stromo od 75").
+
+Cele czasowe auto-polowania: **1→30 ≈ 15 h, 30→50 ≈ 15 h, 50→75 ≈ 30 h, dalej ≈ 40 h na każde 5 poziomów (≈ 8 h na poziom).**
+Wdrożenie: `src/game/expCurve.ts` — tabela kosztów poziomów 1–74 (ściśle rosnąca) wyliczona z tempa postaci referencyjnej oraz koszt od 75 (`EXP_COST_AT_LEVEL_75` + 1% na poziom). Wyliczone czasy dla postaci referencyjnej: 1→30 = 15,1 h, 30→50 = 15,0 h, 50→75 = 30,3 h; 75→80 ≈ 42 h.
+Zastrzeżenia: (a) postać referencyjna jest **bez ekwipunku** i używa mediany 10 najlepszych bezpiecznych celów — realna postać z ekwipunkiem, alchemią i ulepszeniami będzie szybsza; (b) od poziomu 80 postać bez ekwipunku nie ma dobrych celów, więc jej czas na 5 poziomów rośnie do ok. 70–80 h, co jest zamierzonym naciskiem na rozwój wyposażenia; (c) stałe są autorskim parametrem do dostrojenia po testach na prawdziwym zapisie. Istniejące zapisy nie tracą poziomów ani EXP (rosną tylko koszty).
+Nagrody EXP Wieży Demonów i bossów nie zostały zmienione, ale przy droższych poziomach dają mniej awansów.
 
 ## Metoda
 - Silnik: `rankHuntTargets()` z `src/engine/idle.ts`, dane: `public/data/proto_mobs.json` (TMP4), tylko cele zwykłe (ranga inna niż BOSS/KING).
@@ -24,7 +28,7 @@ Szacunek tej samej metodą (postać bez ekwipunku, optymalny cel): 75→80 ≈ 0
 Poniżej poziomu 50 dominuje „Bezduszna Eun-Jung" (poziom 26, 2 058 EXP przy 324 HP — rekord już opisany w `progression-balance-audit.md`). Powyżej ~95 symulowana postać bez ekwipunku nie ma sustainable celów, więc dane dla 100+ są niemiarodajne.
 
 ## Wniosek
-Krzywa `expNeeded(level) = 80 + 45·level` (autorska, `src/engine/idle.ts`) jest o rzędy wielkości niższa niż EXP z `mob_proto`, które pochodzi z serwera o własnej, znacznie stromszej tabeli EXP. Skutek: poziomy 1–100 przechodzi się w ok. pół godziny, a potem EXP z mobów nie ma żadnego znaczenia (nie ma limitu poziomu — `grantExp` nie ma górnej granicy; limity dotyczą tylko punktów umiejętności (119) i statusu (270)).
+Krzywa dawna `expNeeded(level) = 80 + 45·level` (autorska, `src/engine/idle.ts`) jest o rzędy wielkości niższa niż EXP z `mob_proto`, które pochodzi z serwera o własnej, znacznie stromszej tabeli EXP. Skutek: poziomy 1–100 przechodzi się w ok. pół godziny, a potem EXP z mobów nie ma żadnego znaczenia (nie ma limitu poziomu — `grantExp` nie ma górnej granicy; limity dotyczą tylko punktów umiejętności (119) i statusu (270)).
 To jest rozjazd **autorskiej krzywej** z **danymi źródłowymi**, nie błąd techniczny. Dane źródłowe nie powinny być zmieniane.
 
 ## Propozycje (decyzja gameplayowa — nie wdrożono)

@@ -13,6 +13,7 @@ import { isAvailableItemData } from '../game/itemRules';
 import { isEquippedItemExpired, removeExpiredEquipment } from '../game/timedCostumes';
 import { rollDemonMemorialDrop } from '../game/specialMaterialDrops';
 import { addInventoryUnitSafely } from '../game/inventory';
+import { expNeededForLevel } from '../game/expCurve';
 import { rollCompanion, PET_CHEST_TOTAL_DROP_CHANCE } from '../game/companions';
 import { activeDragonSoulBonuses, autoConvertDragonSoulFragments, DRAGON_SOUL_FRAGMENT_DROP_CHANCE, DRAGON_SOUL_FRAGMENT_VNUM, RAW_COR_DRACONIS_VNUM, type AlchemySave } from '../game/alchemy';
 
@@ -621,16 +622,7 @@ export function rollMobDrops(inventory: InventoryEntry[], target: Pick<MobCombat
   return { inventory: nextInventory, dropped, ...(alchemy ? { alchemy } : {}) };
 }
 
-// Autorski balans Idle (decyzja właściciela 18.12.2026): poziomy 1–74 zachowują szybki start,
-// od 75 koszt poziomu rośnie ×(1 + 0,5·(poziom−74)²), by dalszy rozwój wymagał ekwipunku,
-// alchemii, ulepszeń i bossów. Zmiana dotyczy tylko kosztu EXP, nie statystyk źródłowych mobów.
-export const STEEP_EXP_START_LEVEL = 75;
-const expNeeded = (level: number) => {
-  const base = 80 + level * 45;
-  if (level < STEEP_EXP_START_LEVEL) return base;
-  const steps = level - (STEEP_EXP_START_LEVEL - 1);
-  return Math.floor(base * (2 + steps * steps) / 2);
-};
+const expNeeded = expNeededForLevel;
 const addLog = (log: BattleEvent[], text: string, kind: BattleEvent['kind'], at: number) => [...log, { at: new Date(at).toISOString(), text, kind }].slice(-30);
 
 function resolveMobDefeat(
