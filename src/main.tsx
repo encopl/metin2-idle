@@ -3,7 +3,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { ErrorBoundary } from './ErrorBoundary';
-import { loadIconPack } from './game/iconPack';
+import { loadIconPack, loadWikiIcons } from './game/iconPack';
 import './style.css';
 
 if ('serviceWorker' in navigator) {
@@ -12,5 +12,6 @@ if ('serviceWorker' in navigator) {
   });
 }
 void loadIconPack();
+void loadWikiIcons();
 createRoot(document.getElementById('root')!).render(<React.StrictMode><ErrorBoundary><App /></ErrorBoundary></React.StrictMode>);
 (window as unknown as { __m2idleBooted?: boolean }).__m2idleBooted = true;
