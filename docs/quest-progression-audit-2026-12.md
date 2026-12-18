@@ -205,8 +205,8 @@ Właściciel zdecydował tylko, że kamienie mają się dać osadzać w broni i 
 - Gniazda: bronie (`ITEM_WEAPON`) i zbroje (`ARMOR_BODY`), liczba z `item_proto` (0–3). Kamień broni (`WEAR_WEAPON`) tylko do broni, kamień zbroi (`WEAR_BODY`) tylko do zbroi.
 - Osadzenie zawsze się udaje i zużywa 1 kamień. Kamienia nie można wyjąć ani podmienić.
 - Bonus = `applies` kamienia z `item_proto`, działa, gdy przedmiot jest założony. Gniazda przechodzą przez zakładanie, zdejmowanie, ulepszanie (także u Kowala Wieży) i eksport/import.
-- Przedmiotu z kamieniami nie można sprzedać. Osadzenie w sztuce ze stosu tworzy osobny przedmiot.
-- Kamienie bez efektu w grze idle (Wojownika/Ninja/Sury/Szamana, szybkość ruchu i zaklęć, nietypowe bonusy TMP4) są opisane w UI jako „brak efektu”. Czy je usunąć z dropu lub zamienić na premie PvE — nadal do decyzji.
+- Przedmioty z kamieniami można normalnie sprzedawać (decyzja właściciela). Osadzenie w sztuce ze stosu tworzy osobny przedmiot.
+- Rodzaje bez efektu w grze idle (Wojownika/Ninja/Sury/Szamana, Powtórki, Przysp. i cztery nietypowe z TMP4) usunięto z dropu (decyzja właściciela). Z Metinów wypada 7 rodzajów: Penetr., Śmierci, Potwora, Uchylenia, Uniku, Magii, Obrony. Posiadane kamienie usuniętych rodzajów nadal można osadzić.
 
 ### Nowa krzywa EXP — wynik symulacji
 

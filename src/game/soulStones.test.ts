@@ -8,6 +8,7 @@ import { equipmentBonuses } from '../engine/idle';
 import { copyRefinementMetadata } from './refineRecipes';
 import { isSellableEntry } from './shop';
 import { initialStatus } from './status';
+import { rollSoulStoneDrop, SOUL_STONE_DROP_KINDS } from './questItemDrops';
 import { itemSocketKind, socketCapacity, socketSoulStone, soulStoneSocketKind, type SoulStoneProto } from './soulStones';
 
 const protos: SoulStoneProto[] = JSON.parse(readFileSync('public/data/proto_items.json', 'utf8') as string).records;
@@ -99,8 +100,20 @@ describe('zapis i sprzedaż', () => {
     expect(old.inventory[0].sockets).toBeUndefined();
   });
 
-  it('przedmiotu z osadzonymi kamieniami nie można sprzedać', () => {
-    expect(isSellableEntry({}, { ...entry('sword', SWORD.id), sockets: [stone] })).toBe(false);
+  it('przedmiot z osadzonymi kamieniami można normalnie sprzedać', () => {
+    expect(isSellableEntry({}, { ...entry('sword', SWORD.id), sockets: [stone] })).toBe(true);
     expect(isSellableEntry({}, entry('sword', SWORD.id))).toBe(true);
+  });
+});
+
+describe('drop Kamieni Duszy bez rodzajów bez efektu', () => {
+  it('z Metinów wypada tylko 7 rodzajów z działającym bonusem', () => {
+    expect(SOUL_STONE_DROP_KINDS.map(kind => kind.name)).toEqual(['Kamień Duszy Penetr.', 'Kamień Duszy Śmierci', 'Kamień Duszy Potwora', 'Kamień Duszy Uchylenia', 'Kamień Duszy Uniku', 'Kamień Duszy Magii', 'Kamień Duszy Obrony']);
+    const names = new Set<string>();
+    for (let i = 0; i < 70; i++) {
+      const rolls = [0, i / 70, 0.5];
+      names.add(rollSoulStoneDrop({ mobType: 'STONE', level: 30 }, () => rolls.shift()!)!.name.replace(/\+\d$/, ''));
+    }
+    expect([...names].sort()).toEqual(SOUL_STONE_DROP_KINDS.map(kind => kind.name).sort());
   });
 });
