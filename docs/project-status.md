@@ -324,3 +324,14 @@ Raport: `docs/quest-progression-audit-2026-12.md`. Wszystkie 30 misji sagi, 15 z
 
 Misja 29: 5 zwycięstw nad Wodzem Orków. Mini-bossy bez zmian. Biolog 4: Matowy Lód także z Góry Sohan (golem, lód, wieloryb). Biolog 8: Notatka Przywódcy także z Krainy Gigantów. Kamienie Duszy można osadzać w broni i zbrojach (gniazda z item_proto, bez wyjmowania). Krzywa EXP przekalibrowana na postać z ekwipunkiem: 1 → 75 ≈ 60 h w symulacji, nagrody EXP misji przeliczone proporcjonalnie. Szczegóły: sekcja 10 w `docs/quest-progression-audit-2026-12.md`.
 
+
+## Etap 4: audyt endgame i progresji 1–120 — 18.12.2026
+
+Raport: `docs/endgame-progression-audit-2026-12.md`. Narzędzia: `scripts/endgame-audit-lib.ts`, `scripts/endgame-audit.ts`, `scripts/endgame-variants.ts`, `scripts/progression-sim.ts` (deterministyczne, prawdziwy silnik gry; wyniki to symulacje, nie pomiary).
+
+- [x] **PR #31 (`fad7b33`)** — naprawy: tarcze dało się założyć dopiero po wyprowadzeniu slotu z podtypu `ARMOR_SHIELD` (w `item_proto` mają `WEAR_UNIQUE`); przycisk „Sprzedaj” sprzedaje wybraną sztukę (wcześniej mógł sprzedać przedmiot z Kamieniami Duszy); przedmioty czasowe wygasają w walce z bossem. Testy: `src/engine/endgame.audit.test.ts`.
+- [x] Profile A–D dla 8 specjalizacji na poz. 30–120: niskie tempo 90+ bez ekwipunku to efekt braku wyposażenia i mikstur PE, nie błąd skalowania.
+- [x] Pełna symulacja 1–120 w 4 scenariuszach: 17–34 h do 75 (cel D6: ≈ 60 h), 123–498 h do 120 (mediany).
+- [x] Kontrola kalibracji D6: przyczyną szybszego tempa są umiejętności i mikstury PE (D6 liczona bez nich).
+- [ ] Decyzje właściciela: E1 (krzywa 1–74), P1 (atak magiczny broni), P2 (szybkość ataku z przedmiotów), P3, G1 (wyposażenie 80–105), T1, B1, Y5, S1-W — sekcja 14 raportu.
+- [ ] Pomiar na prawdziwym zapisie (eksport zapisu z iPhone’a).
