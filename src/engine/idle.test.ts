@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
 import { bossCooldownLeft, bossTargetHits, canFightBoss, isBossCombatDataValid, isBossNameUsable, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, startBossFight } from './bosses';
 import { rankHuntTargets, characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, hydrateMobCombatTarget, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, combatChanceAfterResistance, rollDropGroups, rollMobDrops, rollYangReward, addYangReward, addSafeIntegerCount, simulate, startExpedition, elapsedSimulationSeconds, expeditionRewards, applyExpeditionBonusReward, openPetChest, applyDragonSoulSteal, applyDragonSoulKillRecovery, grantExp, expNeededFor, IDLE_BALANCE } from './idle';
-import { EXP_COST_AT_LEVEL_75 } from '../game/expCurve';
+import { CURVE_TABLE_LAST_LEVEL, EXP_COST_GROWTH_PER_LEVEL_AFTER_TABLE } from '../game/expCurve';
 import { SIDE_QUESTS } from '../game/sideQuests';
 import { CAMPAIGN_CHAPTERS } from '../game/campaign';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
@@ -1124,7 +1124,7 @@ describe('silnik walki i nagród', () => {
         body: { vnum: 20, name: 'Zbroja', slot: 'body', applies: [{ type: 'APPLY_MAX_HP', value: 50 }, { type: 'APPLY_DEF_GRADE', value: 2 }], values: [0, 4] }
       }
     });
-    expect(equipmentBonuses(c)).toEqual({ attack: 13, defense: 6, maxHp: 50, maxHpPercent: 0, maxMp: 0, maxMpPercent: 0, magicAttack: 0, magicDefense: 0, dodge: 0, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0 });
+    expect(equipmentBonuses(c)).toEqual({ attack: 13, defense: 6, maxHp: 50, maxHpPercent: 0, maxMp: 0, maxMpPercent: 0, magicAttack: 0, magicDefense: 0, dodge: 0, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0, attackSpeedPercent: 0 });
   });
 
   it('stosuje płaskie i procentowe bonusy maksymalnego PŻ oraz PE z wyposażenia', () => {
@@ -3547,16 +3547,19 @@ describe('integracja osiągnięć z symulacją walki', () => {
   });
 });
 
-describe('krzywa EXP: cele czasowe 1–74 i stromy koszt od 75', () => {
-  it('tabela 1–74 jest ściśle rosnąca, a od 75 koszt skacze i dalej rośnie', () => {
-    for (let level = 1; level < 74; level += 1) expect(expNeededFor(level + 1)).toBeGreaterThan(expNeededFor(level));
-    expect(expNeededFor(75)).toBeGreaterThan(expNeededFor(74) * 3);
-    for (let level = 75; level < 300; level += 1) expect(expNeededFor(level + 1)).toBeGreaterThan(expNeededFor(level));
+describe('krzywa EXP (decyzja E1): tabela 1–119 i stały wzrost powyżej', () => {
+  it('koszt poziomu jest ściśle rosnący w tabeli i poza nią', () => {
+    expect(CURVE_TABLE_LAST_LEVEL).toBe(119);
+    for (let level = 1; level < 300; level += 1) expect(expNeededFor(level + 1)).toBeGreaterThan(expNeededFor(level));
   });
 
-  it('od poziomu 75 koszt rośnie o 1% kosztu poziomu 75 na poziom', () => {
-    expect(expNeededFor(75)).toBe(EXP_COST_AT_LEVEL_75);
-    expect(expNeededFor(100)).toBe(Math.floor(EXP_COST_AT_LEVEL_75 * 1.25));
+  it('od poziomu 75 koszt rośnie o 1% kosztu poziomu 74 na poziom', () => {
+    expect(expNeededFor(75)).toBe(Math.floor(expNeededFor(74) * 1.01));
+    expect(expNeededFor(100)).toBe(Math.floor(expNeededFor(74) * 1.26));
+  });
+
+  it('powyżej tabeli koszt rośnie o 1% kosztu ostatniego poziomu tabeli', () => {
+    expect(expNeededFor(130)).toBe(Math.floor(expNeededFor(CURVE_TABLE_LAST_LEVEL) * (1 + EXP_COST_GROWTH_PER_LEVEL_AFTER_TABLE * 11)));
   });
 
   it('nie odbiera poziomów ani EXP istniejącej postaci', () => {

@@ -119,12 +119,14 @@ beforeEach(() => { seed = 20261218; vi.spyOn(Math, 'random').mockImplementation(
 afterEach(() => vi.restoreAllMocks());
 
 describe('deterministyczna symulacja progresji 1 → 75', () => {
-  it('Wojownik z ekwipunkiem +0 przechodzi całą sagę, kampanię i zadania poboczne bez blokad; 1 → 75 ≈ 60 h (decyzja D6)', () => {
-    const run = runProgression(75, 120);
+  it('Wojownik z ekwipunkiem +0 przechodzi całą sagę, kampanię i zadania poboczne bez blokad; wolniej niż referencja E1 (≈ 150 h)', () => {
+    const run = runProgression(75, 1_000);
     expect(run.c.level).toBe(75);
-    // Krzywa EXP kalibrowana na postać z ekwipunkiem: około 60 h do poziomu 75.
-    expect(run.hours).toBeGreaterThan(52);
-    expect(run.hours).toBeLessThan(68);
+    // Decyzja E1 (18.12.2026): krzywa kalibrowana na postać z dobrym ekwipunkiem, umiejętnościami i miksturami PE
+    // (≈ 150 h do 75, scripts/progression-sim.ts, scenariusz R). Ta postać nie ma rozdanych umiejętności ani mikstur
+    // i nosi tylko +0, więc musi być wyraźnie wolniejsza od referencji, ale bez blokady (wynik symulacji: ≈ 322 h).
+    expect(run.hours).toBeGreaterThan(150);
+    expect(run.hours).toBeLessThan(400);
     const story = run.c.storyQuests!;
     // Wszystkie 30 misji sagi (misja 29: 5 pojedynków z Wodzem Orków, decyzja D1).
     expect(story.completedIds).toHaveLength(30);

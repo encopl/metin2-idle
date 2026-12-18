@@ -236,8 +236,11 @@ export function addSafeIntegerCount(currentValue: number, increment = 1): number
 export function addYangReward(currentYang: number, rewardYang: number): number {
   return addSafeIntegerCount(currentYang, rewardYang);
 }
+/** Limit premii szybkości ataku (Biolog + przedmioty): najwyżej 1 cios na sekundę. */
+export const MAX_ATTACK_SPEED_BONUS_PERCENT = 100;
+
 export function equipmentBonuses(c: CharacterSave, at = Date.now()) {
-  const result = { attack: 0, defense: 0, maxHp: 0, maxHpPercent: 0, maxMp: 0, maxMpPercent: 0, magicAttack: 0, magicDefense: 0, dodge: 0, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0 };
+  const result = { attack: 0, defense: 0, maxHp: 0, maxHpPercent: 0, maxMp: 0, maxMpPercent: 0, magicAttack: 0, magicDefense: 0, dodge: 0, blockChance: 0, stunChance: 0, penetrateChance: 0, criticalChance: 0, attackSpeedPercent: 0 };
   const statAdds = { vit: 0, int: 0, str: 0, dex: 0 };
   for (const item of Object.values(c.equipment ?? {})) {
     if (!item || isEquippedItemExpired(item, at)) continue;
@@ -257,6 +260,8 @@ export function equipmentBonuses(c: CharacterSave, at = Date.now()) {
       if (apply.type === 'APPLY_STUN_PCT' && Number.isFinite(apply.value)) result.stunChance += Math.max(0, apply.value);
       if (apply.type === 'APPLY_PENETRATE_PCT' && Number.isFinite(apply.value)) result.penetrateChance += Math.max(0, apply.value);
       if (apply.type === 'APPLY_CRITICAL_PCT' && Number.isFinite(apply.value)) result.criticalChance += Math.max(0, apply.value);
+      // Decyzja P2 (18.12.2026): szybkość ataku z broni i bransolet z item_proto.
+      if (apply.type === 'APPLY_ATT_SPEED' && Number.isFinite(apply.value)) result.attackSpeedPercent += Math.max(0, apply.value);
     }
     // values[5] is the source per-refinement bonus (0 at +0, grows up to +9).
     // Idle adds it once, on top of the base roll / base defence.
@@ -264,6 +269,8 @@ export function equipmentBonuses(c: CharacterSave, at = Date.now()) {
     // Pickaxes and rods use values[3..4] for tool data, not damage.
     if (item.slot === 'weapon' && (item.weaponType === undefined || item.weaponType.startsWith('WEAPON_'))) {
       result.attack += Math.max(0, Math.floor(((item.values?.[3] ?? 0) + (item.values?.[4] ?? 0)) / 2)) + refineBonus;
+      // Decyzja P1 (18.12.2026): values[1..2] to atak magiczny broni (jak w Metin2); premia ulepszenia dotyczy obu.
+      result.magicAttack += Math.max(0, Math.floor(((item.values?.[1] ?? 0) + (item.values?.[2] ?? 0)) / 2)) + refineBonus;
     }
     if (['body', 'head', 'shield', 'boots'].includes(item.slot)) result.defense += Math.max(0, item.values?.[1] ?? 0) + refineBonus;
   }
@@ -331,7 +338,7 @@ export function characterBonuses(c: CharacterSave, at = Date.now()) {
   const maxMpFlat = Math.max(0, additional.MAX_SP ?? 0);
   const maxMpPercent = Math.max(0, additional.MAX_SP_PCT ?? 0) + gear.maxMpPercent;
   const maxMp = maxMpBase + maxMpFlat + Math.floor((c.maxMp + maxMpBase + maxMpFlat) * maxMpPercent / 100);
-  return { attack, defense, maxHp, maxMp, magicAttack: gear.magicAttack + status.magicAttack + (alchemyStatus.magicAttack - status.magicAttack) + (additional.MAGIC_ATT_GRADE ?? 0), magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense + (alchemyStatus.magicDefense - status.magicDefense) + (additional.MAGIC_DEF_GRADE ?? 0), skillDamageBonusPercent: Math.max(0, (additional.SKILL_DAMAGE_BONUS ?? 0) + equippedApply('SKILL_DAMAGE_BONUS')), normalHitDamageBonusPercent: Math.max(0, (additional.NORMAL_HIT_DAMAGE_BONUS ?? 0) + equippedApply('NORMAL_HIT_DAMAGE_BONUS')), normalHitDefendBonusPercent: Math.max(0, (additional.NORMAL_HIT_DEFEND_BONUS ?? 0) + equippedApply('NORMAL_HIT_DEFEND_BONUS')), resistCriticalChance: Math.max(0, additional.RESIST_CRITICAL ?? 0), resistPenetrateChance: Math.max(0, additional.RESIST_PENETRATE ?? 0), reflectMeleePercent: Math.max(0, additional.REFLECT_MELEE ?? 0), dodge: gear.dodge + status.dodge + alchemy.dodge, blockChance: gear.blockChance + alchemy.blockChance, stunChance: gear.stunChance, penetrateChance: gear.penetrateChance + Math.max(0, additional.PENETRATE_PCT ?? 0), criticalChance: gear.criticalChance + Math.max(0, additional.CRITICAL_PCT ?? 0), moveSpeedPercent: biologist.moveSpeedPercent ?? 0, attackSpeedPercent: biologist.attackSpeedPercent ?? 0, monsterDamageReductionPercent: Math.max(0, Math.min(90, (biologist.monsterDamageReductionPercent ?? 0) + Math.max(0, additional.RESIST_MONSTER ?? 0))), playerDamageReductionPercent: biologist.playerDamageReductionPercent ?? 0, playerDamageBonusPercent: biologist.playerDamageBonusPercent ?? 0 };
+  return { attack, defense, maxHp, maxMp, magicAttack: gear.magicAttack + status.magicAttack + (alchemyStatus.magicAttack - status.magicAttack) + (additional.MAGIC_ATT_GRADE ?? 0), magicDefense: gear.magicDefense + status.magicDefense + passive.magicDefense + (alchemyStatus.magicDefense - status.magicDefense) + (additional.MAGIC_DEF_GRADE ?? 0), skillDamageBonusPercent: Math.max(0, (additional.SKILL_DAMAGE_BONUS ?? 0) + equippedApply('SKILL_DAMAGE_BONUS')), normalHitDamageBonusPercent: Math.max(0, (additional.NORMAL_HIT_DAMAGE_BONUS ?? 0) + equippedApply('NORMAL_HIT_DAMAGE_BONUS')), normalHitDefendBonusPercent: Math.max(0, (additional.NORMAL_HIT_DEFEND_BONUS ?? 0) + equippedApply('NORMAL_HIT_DEFEND_BONUS')), resistCriticalChance: Math.max(0, additional.RESIST_CRITICAL ?? 0), resistPenetrateChance: Math.max(0, additional.RESIST_PENETRATE ?? 0), reflectMeleePercent: Math.max(0, additional.REFLECT_MELEE ?? 0), dodge: gear.dodge + status.dodge + alchemy.dodge, blockChance: gear.blockChance + alchemy.blockChance, stunChance: gear.stunChance, penetrateChance: gear.penetrateChance + Math.max(0, additional.PENETRATE_PCT ?? 0), criticalChance: gear.criticalChance + Math.max(0, additional.CRITICAL_PCT ?? 0), moveSpeedPercent: biologist.moveSpeedPercent ?? 0, attackSpeedPercent: Math.min(MAX_ATTACK_SPEED_BONUS_PERCENT, (biologist.attackSpeedPercent ?? 0) + gear.attackSpeedPercent), monsterDamageReductionPercent: Math.max(0, Math.min(90, (biologist.monsterDamageReductionPercent ?? 0) + Math.max(0, additional.RESIST_MONSTER ?? 0))), playerDamageReductionPercent: biologist.playerDamageReductionPercent ?? 0, playerDamageBonusPercent: biologist.playerDamageBonusPercent ?? 0 };
 }
 
 export interface HuntRecommendation {
