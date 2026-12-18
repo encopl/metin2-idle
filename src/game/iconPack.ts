@@ -18,7 +18,7 @@ export function subscribeIconPack(listener: Listener) { listeners.add(listener);
 export function iconPackVersion() { return state.version; }
 export function iconPackSize() { return state.keys.size; }
 
-export function iconUrlForVnum(vnum: number | null | undefined): string | null {
+function packUrl(vnum: number | null | undefined): string | null {
   if (!vnum || !state.keys.size) return null;
   if (cache.has(vnum)) return cache.get(vnum)!;
   const key = resolveIconKey(vnum, state.map, state.keys);
@@ -26,6 +26,31 @@ export function iconUrlForVnum(vnum: number | null | undefined): string | null {
   cache.set(vnum, url);
   return url;
 }
+
+// Oryginalne ikony z oficjalnej Wiki (ścieżki w data/wiki_icons.json, grafiki ładowane z serwera Wiki).
+const WIKI_IMAGES = 'https://pl-wiki.metin2.gameforge.com/images/';
+let wikiIcons: Record<string, string> = {};
+export function wikiIconUrl(name: string | null | undefined): string | null {
+  if (!name) return null;
+  const path = wikiIcons[name.replace(/\s*\+\d+$/, '').trim()];
+  return path ? WIKI_IMAGES + path : null;
+}
+export async function loadWikiIcons(): Promise<void> {
+  try {
+    const response = await fetch('./data/wiki_icons.json');
+    if (!response.ok) return;
+    const data = await response.json() as { icons?: Record<string, string> };
+    wikiIcons = data.icons ?? {};
+    emit();
+  } catch { /* offline bez pamięci podręcznej — zostają ikony zastępcze */ }
+}
+
+/** Kolejność: grafiki wczytane przez gracza → ikona z Wiki → (w komponencie) ikona zastępcza SVG. */
+export function iconUrlForItem(vnum: number | null | undefined, name: string | null | undefined): string | null {
+  return packUrl(vnum) ?? wikiIconUrl(name);
+}
+/** @deprecated użyj iconUrlForItem */
+export function iconUrlForVnum(vnum: number | null | undefined): string | null { return packUrl(vnum); }
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
