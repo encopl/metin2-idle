@@ -312,3 +312,11 @@ Raport: `docs/long-term-systems-audit-2026-12.md`. Naprawiono: premie `HP_REGEN`
 
 Biolog: przedmioty zadań z potworów wg Wiki (2%, Notatka 20% z bossa) bez limitu poziomu, przedmioty końcowe z każdego Metinu (5%); przedmioty misji fabularnych mimo przewagi poziomów; Kamienie Duszy +0–+4 z Metinów (od poz. 45 tylko +3/+4); bonus wyprawy co 30 min; Szafir z bonusami PvE; jeden aktywny chowaniec; Biolog 7–8 z bonusami PvE. Szczegóły: sekcja 6 w `docs/long-term-systems-audit-2026-12.md`.
 
+## Etap 3: rebranding Stones Chronicles — 18.12.2026 (PR #19, `9e902a9`)
+
+Gra nosi nazwę **Stones Chronicles**: tytuł strony, nazwa aplikacji na iOS (`apple-mobile-web-app-title`), manifest PWA (`name`, `short_name`), nowe ikony 192/512, nagłówek i stopka (wersja 0.9.0), README i nagłówki dokumentacji. Cache service workera v5 → v6 odświeża manifest i ikony w zainstalowanych PWA. Bez zmian: adres GitHub Pages, repozytorium, baza IndexedDB `metin2-idle-local`, format eksportu `metin2-idle-save` i zapisy postaci. Test: `src/game/branding.test.ts`. Wdrożenie potwierdzone: strona ma tytuł „Stones Chronicles”, nagłówek „STONES CHRONICLES” i stopkę „WERSJA ROZWOJOWA 0.9.0”.
+
+## Etap 3: audyt misji i prowadzenie gracza — 18.12.2026 (PR #20, `db5b344`)
+
+Raport: `docs/quest-progression-audit-2026-12.md`. Wszystkie 30 misji sagi, 15 zadań pobocznych (13 w jednym przejściu, 15 łącznie przez trzy wybory), 5 rozdziałów kampanii, 8 badań Biologa i zlecenia łowieckie są osiągalne, a nagroda za każdą trafia do gracza tylko raz (testy). Naprawiono: blokadę sagi i zadań pobocznych przez nieznaną lub ukończoną aktywną misję w starym zapisie, pusty identyfikator nagrody Biologa bez wczytanego item_proto oraz ustawianie bossa jako zwykłego celu polowania przy misjach 29 i `side-09`. Nowa karta „Co dalej?” (zakładka Postać) i komunikat o odblokowaniach po awansie. Deterministyczna symulacja 1 → 75: ekwipunek +0 to 19,2 h, bez ekwipunku 58,7 h. Decyzje D1–D7 czekają na właściciela (m.in. 50 zwycięstw nad bossem w misji 29, Matowy Lód tylko z Golema poz. 85, kalibracja krzywej EXP z ekwipunkiem). Projekt Kamieni Duszy: sekcja 7 raportu (niewdrożony). Sprawdzono kartę w Safari-podobnej przeglądarce w chmurze przy szerokości 500 px (narzędzie nie pozwala na węższe okno). Szerokości 320–430 px wymagają ręcznego testu na iPhonie.
+

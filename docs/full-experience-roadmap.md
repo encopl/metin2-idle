@@ -80,7 +80,7 @@ Każdy ekran ma wspierać tę pętlę. Katalog danych bez aktywnej mechaniki nie
 - [ ] Wszystkie przyciski mają stany ładowania, błędu, sukcesu i blokady z wyjaśnieniem.
 - [ ] Ekrany nie wymagają przewijania poziomego; ważne akcje są osiągalne jedną ręką na telefonie.
 - [ ] Dostępność: kontrast, focus, etykiety, obsługa klawiaturą i ograniczenie animacji.
-- [ ] Pierwsza sesja ma jasne cele; gracz zawsze wie, co może zrobić dalej.
+- [x] Pierwsza sesja ma jasne cele; gracz zawsze wie, co może zrobić dalej (karta „Co dalej?”, 18.12.2026).
 - [ ] Telemetria lokalna lub anonimowe zdarzenia diagnostyczne tylko po świadomej decyzji i z poszanowaniem prywatności.
 
 ### H. Multiplayer i usługi online — osobny zakres
@@ -162,5 +162,14 @@ Wersję można uznać za pełne, spójne doświadczenie single-player Idle RPG, 
 - [x] Audyt ekonomii Yang i odpływów waluty (`docs/yang-economy-audit-2026-12.md`); decyzje Y1–Y4 czekają na właściciela.
 - [x] Audyt systemów długoterminowych (`docs/long-term-systems-audit-2026-12.md`); decyzje L1–L5 wdrożone.
 - [ ] System osadzania Kamieni Duszy w ekwipunku (kamienie już wypadają z Metinów).
-- [ ] Następny etap: audyt misji, NPC i prowadzenia gracza przez progresję.
+- [x] Audyt misji, NPC i prowadzenia gracza (`docs/quest-progression-audit-2026-12.md`): poprawki blokad, karta „Co dalej?”, testy pełnych ścieżek i symulacja 1 → 75.
+
+### Stones Chronicles — etap 3 (18.12.2026)
+- [x] Rebranding na Stones Chronicles (tytuł, PWA, iOS, ikony, UI, dokumentacja); techniczne identyfikatory zapisów bez zmian.
+- [x] Pierwsza sesja ma jasne cele: karta „Co dalej?” z misją, postępem, nagrodą, źródłem przedmiotu, ostrzeżeniem o zbyt silnym celu i następnym odblokowaniem.
+- [ ] Decyzje D1–D7 z audytu misji (misja 29, mini-bossy, Biolog 4 i 8, Kamienie Duszy, krzywa EXP, `side-09`).
+- [ ] Osadzanie Kamieni Duszy według projektu z sekcji 7 audytu, po decyzji D5.
+- [ ] Re-kalibracja krzywej EXP na postać z ekwipunkiem (D6).
+- [ ] Treści 55–90: druga saga lub kolejne łańcuchy poboczne.
+- [ ] Ręczny test UX na iPhonie przy 320/375/390/430 px i w trybie PWA.
 
