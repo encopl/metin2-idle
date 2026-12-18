@@ -17,7 +17,7 @@ import { addInventoryUnitSafely } from '../game/inventory';
 import { expNeededForLevel } from '../game/expCurve';
 import { isMobNameUsable } from '../game/mobNames';
 import { drinkMpPotion } from '../game/potions';
-import { recordLoot } from '../game/lootSession';
+import { recordLoot, recordSessionKill, recordSessionPotion } from '../game/lootSession';
 export { isMobNameUsable };
 import { effectiveCompanionId, isTimedBuffEffective, rollCompanion, PET_CHEST_TOTAL_DROP_CHANCE } from '../game/companions';
 import { activeDragonSoulBonuses, autoConvertDragonSoulFragments, DRAGON_SOUL_FRAGMENT_DROP_CHANCE, DRAGON_SOUL_FRAGMENT_VNUM, RAW_COR_DRACONIS_VNUM, type AlchemySave } from '../game/alchemy';
@@ -712,7 +712,7 @@ export function selectCombatSkillWithPotion(c: CharacterSave, skills: readonly C
   if (skill) return { character: c, skill };
   const drunk = drinkMpPotion(c, mpShortfallForReadySkill(c, skills, clocks, effectiveMaxHp), effectiveMaxMp);
   if (!drunk) return { character: c, skill: null };
-  const character = { ...drunk.character, battleLog: addLog(drunk.character.battleLog, `🧪 ${drunk.potion.name}: +${drunk.restored} PE.`, 'heal', at) };
+  const character = { ...drunk.character, battleLog: addLog(drunk.character.battleLog, `🧪 ${drunk.potion.name}: +${drunk.restored} PE.`, 'heal', at), lootSession: recordSessionPotion(drunk.character.lootSession, drunk.potion.vnum, at) };
   return { character, skill: selectCombatSkill(character, skills, clocks, effectiveMaxHp) };
 }
 
@@ -745,6 +745,7 @@ function resolveMobDefeat(
   } else {
     c = grantExp(c, enemy.exp, at);
     c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}: +${enemy.exp} EXP, +${yangReward} Yang.`, 'reward', at);
+    c.lootSession = recordSessionKill(c.lootSession, enemy.exp, yangReward, at);
   }
   let questDrops: InventoryEntry[] = [];
   if (!overleveled && c.targetMob) {
