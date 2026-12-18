@@ -37,3 +37,10 @@ To jest rozjazd **autorskiej krzywej** z **danymi źródłowymi**, nie błąd te
 3. **Zostawić jak jest** jako świadomy „idle" z szybkim startem — wtedy trzeba przesunąć ciężar progresji na ekwipunek, ulepszanie, bossy i Wieżę.
 
 Do czasu decyzji nie zmieniano `expNeeded`, `grantExp` ani żadnych danych.
+
+## Nagrody EXP za misje (decyzja właściciela 18.12.2026)
+Nagrody EXP misji fabularnych (30), pobocznych (15) i rozdziałów kampanii (5) zostały przeliczone względem nowej krzywej: **25–50% kosztu poziomu wymaganego poniżej 50. poziomu, 50–75% od 50.** (wartości zaokrąglone do 3 cyfr znaczących; kolejność nagród w obrębie katalogu zachowana). Żadna misja nie daje więcej niż jednego poziomu. Test `questExpRewards.test.ts` pilnuje widełek, więc po dostrojeniu `expCurve.ts` trzeba przeliczyć nagrody.
+Wpływ na tempo: ukończenie wszystkich 50 misji skraca drogę do poziomu 75 o ok. 13 h z ok. 60 h (szacunek, przy założeniu ukończenia na poziomie wymaganym).
+**Nie zmieniono (świadomie):**
+- Zleceń łowieckich — są powtarzalne (każdy potwór, co 10 poziomów); przy nagrodzie rzędu 25–75% poziomu za 10 zabójstw obchodziłyby cele czasowe.
+- Nagród EXP osiągnięć, Wieży Demonów i bossów — czekają na osobną decyzję.
