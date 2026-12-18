@@ -192,5 +192,5 @@ Kolejność wynika z audytu Etapu 4: najpierw to, co odblokowuje cele długoterm
 4. **Szkatułki Biologa.** Zawartość szkatułek 50109–50115 (wymaga źródła) albo jawna nagroda Idle; zastąpienie nagród szybkości ruchu (zadania 1 i 5) odpowiednikami PvE.
 5. **Bossowie i nagrody.** Walka zależna od wyposażenia (B1), widoczne szanse dropu, cele „pokonaj bossa X” jako długoterminowe osiągnięcia 75–120.
 6. **Nowe cele długoterminowe.** Druga saga 53–90 i łańcuchy poboczne 90–120; osiągnięcia za ulepszenia, alchemię i kolekcje Kamieni Duszy.
-7. **Pełna pętla progresji.** Podsumowanie sesji z bilansem Yang/h netto (mikstury), mikstury PŻ (Y5), odpływy Yang dla graczy, którzy nie ulepszają.
+7. 🟡 **Pełna pętla progresji** (bilans sesji z kosztem mikstur — wykonane 18.12.2026, PR #35). Podsumowanie sesji z bilansem Yang/h netto (mikstury), mikstury PŻ (Y5), odpływy Yang dla graczy, którzy nie ulepszają.
 8. **Finalna stabilizacja.** Pomiar na prawdziwym zapisie, testy iOS/PWA (320–430 px, offline), przegląd wydajności 8 h offline, zamrożenie formatu zapisu 1.0.
