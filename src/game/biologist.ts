@@ -90,7 +90,9 @@ function grantRewardItems(
     const stackable = protoItem ? isStackableItem(protoItem.antiFlag, protoItem.type, protoItem.wear) : false;
     const item = { id: '', name: reward.name, quantity: 1, source: 'server-proto' as const, vnum: reward.vnum };
     if (!stackable) {
-      next = addInventoryItem(next, { ...item, quantity: reward.quantity }, { stackable: false });
+      // Pierwsza jednostka dostaje własny identyfikator: pusty `id` psuł kolejne oddania u Biologa
+      // (walidacja plecaka) i eksport/import zapisu, gdy dane item_proto nie były jeszcze wczytane.
+      next = addInventoryItem(next, { ...item, id: crypto.randomUUID(), quantity: reward.quantity }, { stackable: false });
     } else {
       // Unit-safe insertion avoids failing the entire quest when an old stack is at MAX_SAFE_INTEGER.
       for (let unit = 0; unit < reward.quantity; unit += 1) {

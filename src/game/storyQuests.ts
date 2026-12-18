@@ -119,8 +119,21 @@ export function chooseStoryDecision(
   };
 }
 
-export function currentStoryQuest(save: StoryQuestSave | null | undefined, level: number): StoryQuest | null {
+/**
+ * Naprawa starych lub uszkodzonych zapisów: aktywna misja, której nie ma w katalogu albo która
+ * jest już ukończona, blokowałaby sagę na zawsze (nie da się jej ukończyć ani przyjąć kolejnej).
+ * Taki wpis jest zwalniany bez przyznawania nagrody. Ukończone misje pozostają nietknięte.
+ */
+export function repairStoryQuestSave(save: StoryQuestSave | null | undefined): StoryQuestSave {
   const state = save ?? emptyStoryQuestSave();
+  if (state.activeQuestId === null || state.activeQuestId === undefined) return state;
+  const known = STORY_QUESTS.some(quest => quest.id === state.activeQuestId);
+  const completed = Array.isArray(state.completedIds) && state.completedIds.includes(state.activeQuestId);
+  return known && !completed ? state : { ...state, activeQuestId: null, progress: 0 };
+}
+
+export function currentStoryQuest(save: StoryQuestSave | null | undefined, level: number): StoryQuest | null {
+  const state = repairStoryQuestSave(save);
   if (!Number.isSafeInteger(level) || level < 1 || state.pendingDecisionId ||
       !Array.isArray(state.completedIds) || !state.completedIds.every(id => typeof id === 'string') ||
       !Number.isSafeInteger(state.progress) || state.progress < 0 ||
@@ -135,7 +148,7 @@ export function acceptStoryQuest(
   questId: string,
   level: number
 ): StoryQuestSave | null {
-  const state = save ?? emptyStoryQuestSave();
+  const state = repairStoryQuestSave(save);
   const available = currentStoryQuest(state, level);
   if (!available || available.id !== questId || state.activeQuestId || state.completedIds.includes(questId)) return null;
   return { ...state, activeQuestId: questId, progress: 0 };

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { classes } from './game/classes';
 import { formatBossDropChance } from './game/bossDropChance';
 import { expiryForEquip, isEquippedItemExpired } from './game/timedCostumes';
@@ -29,6 +29,8 @@ import { abandonHuntContract as abandonHuntContractSave, acceptHuntContract as a
 import { CAMPAIGN_CHAPTERS, currentCampaignChapter, emptyCampaignSave } from './game/campaign';
 import { findNpcQuestGiver, npcDestinationFor } from './game/npcInteractions';
 import { APP_VERSION } from './game/branding';
+import { isBossRankMob, unlocksBetween, type GuidanceMob, type GuidanceTab } from './game/playerGuidance';
+import { PlayerGuidancePanel } from './PlayerGuidancePanel';
 import { acceptStoryQuest as acceptStoryQuestSave, chooseStoryDecision, currentStoryQuest, emptyStoryQuestSave, endingForDecision, STORY_DECISIONS, STORY_QUESTS } from './game/storyQuests';
 import { acceptSideQuest as acceptSideQuestSave, currentSideQuest, emptySideQuestSave, SIDE_QUESTS } from './game/sideQuests';
 import { ACHIEVEMENTS, achievementProgress, achievementWeaponChoices, claimAchievementReward as claimAchievementRewardSave, claimAllAchievementRewards as claimAllAchievementRewardsSave, emptyAchievementSave } from './game/achievements';
@@ -278,6 +280,23 @@ export default function App() {
     if (!file) return;
     try { await importSave(file); const next = await updateCharacter(current => ({ ...current, lastSimulatedAt: Date.now() })); if (next) setCharacter(next); setMessage('Zapis został zaimportowany.'); }
     catch (e) { setMessage(e instanceof Error ? e.message : 'Błąd importu zapisu.'); }
+  }
+  const guidanceMobs = useMemo(() => new Map<number, GuidanceMob>(protoMobs.map(mob => [mob.id, mob])), [protoMobs]);
+  const lastLevelRef = useRef<number | null>(null);
+  useEffect(() => {
+    // Powiadomienie o nowych możliwościach po awansie (bez popupu: zwykły komunikat u dołu ekranu).
+    const level = character?.level ?? null;
+    const previous = lastLevelRef.current;
+    lastLevelRef.current = level;
+    if (level === null || previous === null || level <= previous) return;
+    const unlocked = unlocksBetween(previous, level);
+    if (unlocked.length) setMessage(`Poziom ${level}! Nowe możliwości: ${unlocked.map(unlock => unlock.name).join(', ')}. Szczegóły w karcie „Co dalej?”.`);
+  }, [character?.level]);
+  function huntFromGuidance(mobId: number) {
+    const mob = protoMobs.find(row => row.id === mobId);
+    if (!mob) { setMessage('Nie znaleziono danych tego potwora.'); return; }
+    if (isBossRankMob(mob)) { setTab('wyprawy'); return; }
+    void chooseHuntTarget(mob);
   }
   async function chooseHuntTarget(mob: ProtoMob) {
     if (mob.type !== 'MONSTER' && mob.type !== 'STONE') { setMessage('Można wybrać wyłącznie potwora lub kamień Metin.'); return; }
@@ -681,7 +700,8 @@ export default function App() {
     const quest = STORY_QUESTS.find(row => row.id === questId);
     if (!quest) return;
     let questTarget: MobCombatTarget | null = null;
-    if (quest.targetMobId !== undefined) {
+    const questBossTarget = quest.targetMobId !== undefined && isBossRankMob(protoMobs.find(row => row.id === quest.targetMobId));
+    if (quest.targetMobId !== undefined && !questBossTarget) {
       const mob = protoMobs.find(row => row.id === quest.targetMobId);
       if (!mob || mob.type !== 'MONSTER' || mob.hp === null || mob.damageMin === null || mob.damageMax === null || mob.defense === null || mob.exp === null || mob.goldMin === null || mob.goldMax === null) {
         setMessage(`Nie można rozpocząć zadania: brak kompletnych danych potwora ${quest.targetMobName ?? quest.targetMobId}.`);
@@ -709,7 +729,7 @@ export default function App() {
       };
     });
     if (next) setCharacter(next);
-    if (accepted) setMessage(`Przyjęto zadanie „${quest.title}”. ${questTarget ? `Cel polowania ustawiono na ${questTarget.name}.` : 'Ruszaj w drogę!'}`);
+    if (accepted) setMessage(`Przyjęto zadanie „${quest.title}”. ${questTarget ? `Cel polowania ustawiono na ${questTarget.name}.` : questBossTarget ? `${quest.targetMobName ?? 'Cel'} to boss: postęp zdobywasz w pojedynkach (Wyprawy → Polowania na bossów). Cel polowania pozostaje bez zmian.` : 'Ruszaj w drogę!'}`);
   }
   async function claimAchievementReward(achievementId: string, choiceId?: string) {
     if (!character) return;
@@ -779,6 +799,7 @@ export default function App() {
     const quest = SIDE_QUESTS.find(row => row.id === questId);
     if (!quest) return;
     const mob = protoMobs.find(row => row.id === quest.targetMobId);
+    const sideBossTarget = isBossRankMob(mob);
     if (!mob || mob.hp === null || mob.damageMin === null || mob.damageMax === null || mob.defense === null || mob.exp === null || mob.goldMin === null || mob.goldMax === null) {
       setMessage(`Nie można rozpocząć zadania pobocznego: brak kompletnych danych potwora ${quest.targetMobName}.`);
       return;
@@ -793,6 +814,8 @@ export default function App() {
       const sideQuests = acceptSideQuestSave(current.sideQuests, questId, current.level, current.storyQuests?.decisions ?? {});
       if (!sideQuests) return current;
       accepted = true;
+      // Boss (ranga BOSS/KING) nie jest celem zwykłego polowania: postęp liczy się w pojedynku z bossem.
+      if (sideBossTarget) return { ...current, sideQuests, lastSimulatedAt: Date.now() };
       return {
         ...current,
         sideQuests,
@@ -802,7 +825,7 @@ export default function App() {
       };
     });
     if (next) setCharacter(next);
-    if (accepted) setMessage(`Przyjęto zadanie poboczne „${quest.title}”. Cel polowania ustawiono na ${questTarget.name}.`);
+    if (accepted) setMessage(sideBossTarget ? `Przyjęto zadanie poboczne „${quest.title}”. ${questTarget.name} to boss: pokonaj go w zakładce Wyprawy → Polowania na bossów.` : `Przyjęto zadanie poboczne „${quest.title}”. Cel polowania ustawiono na ${questTarget.name}.`);
   }
   async function chooseStoryDecisionFromJournal(decisionId: string, choiceId: string) {
     if (!character) return;
@@ -1071,6 +1094,7 @@ export default function App() {
       {!lootSummaryOpen && character.lootSession?.items.length ? <div className="notice loot-session-bar"><b>🎒 Łupy z sesji walki: {character.lootSession.items.reduce((sum, item) => sum + item.quantity, 0)} szt.</b> <button className="secondary-button" onClick={() => setLootSummaryOpen(true)}>Podsumowanie i sprzedaż</button></div> : null}
       {tab==='wieza' && <DemonTowerPanel character={character} protoMobs={protoMobs} protoItems={protoItems} onSaved={setCharacter} onMessage={setMessage} />}
       {tab==='postac' && <>
+        <PlayerGuidancePanel character={character} mobsById={guidanceMobs} onHuntTarget={huntFromGuidance} onOpenTab={(next: GuidanceTab)=>setTab(next)} />
         <section className="panel"><div className="panel-heading"><div><div className="section-kicker">KARTA POSTACI</div><h2>{character.name}</h2></div><span className="status-pill live">AUTO {character.autoCombat?'ON':'OFF'}</span></div>
           <div className="stat-grid"><div><small>ZDROWIE</small><strong>{fmt(character.hp)} / {fmt(character.maxHp + characterBonuses(character).maxHp)}</strong><div className="mini-track"><i style={{width:`${Math.max(0,Math.min(100,character.hp/effectiveMaxHp*100))}%`}}/></div></div><div><small>ATAK</small><strong>{fmt(character.attack + characterBonuses(character).attack)}</strong></div><div><small>OBRONA</small><strong>{fmt(character.defense + characterBonuses(character).defense)}</strong></div><div><small>ATAK MAGICZNY</small><strong>{fmt(character.magicAttack + characterBonuses(character).magicAttack)}</strong></div><div><small>OBRONA MAGICZNA</small><strong>{fmt(character.magicDefense + characterBonuses(character).magicDefense)}</strong></div><div><small>UNIKI</small><strong>{fmt(characterBonuses(character).dodge)}</strong></div><div><small>YANG</small><strong>{fmt(character.yang)}</strong></div></div>{(() => { const buffs = (character.timedExpeditionBuffs ?? []).filter(buff => !companionForId(buff.id) && Number.isFinite(buff.expiresAt) && buff.expiresAt > now); return buffs.length ? <div className="notice"><div className="section-kicker">AKTYWNE BONUSY CZASOWE · {buffs.length}</div>{buffs.map(buff => <div key={buff.id}><b>✦ {buff.name}</b><p className="muted tiny">Pozostały czas: {formatDuration(Math.ceil((buff.expiresAt-now)/1000))}</p><span className="tiny">+{buff.maxHp.toLocaleString('pl-PL')} maks. PŻ · +{buff.monsterDamagePercent}% obrażeń przeciwko potworom</span></div>)}</div> : null; })()} {(() => { const pets = (character.timedExpeditionBuffs ?? []).filter(buff => companionForId(buff.id) && buff.expiresAt > now); return pets.length ? <div className="notice pet-companion-card"><div className="section-kicker">KOMPANI · {pets.length} · DZIAŁA JEDEN NARAZ</div>{pets.map(pet => { const definition = companionForId(pet.id)!; const active = effectiveCompanionId(character, now) === pet.id; return <div key={pet.id}><b>{definition.emoji} {definition.name}{active ? ' · AKTYWNY' : ''}</b><p className="muted tiny">Pozostały czas: {formatDuration(Math.ceil((pet.expiresAt-now)/1000))}</p><span className="tiny">{definition.description}</span>{!active && <div><button className="secondary-button" onClick={() => void chooseActiveCompanion(pet.id)}>Ustaw jako aktywnego</button></div>}</div>; })}</div> : <div className="notice pet-companion-card"><div className="section-kicker">KOMPANI</div><b>🐾 Brak aktywnego kompana</b><p className="muted tiny">Skrzynie Zwierzaka można zdobyć jako dodatkową nagrodę z wypraw. Łączna szansa na dowolnego kompana wynosi {(PET_CHEST_TOTAL_DROP_CHANCE*100).toLocaleString('pl-PL')}% na skrzynię.</p>{COMPANIONS.map(pet => <small key={pet.id} className="muted tiny">{pet.emoji} {pet.name}: {(pet.dropChance*100).toLocaleString('pl-PL')}% · {pet.description}</small>)}</div>; })()}<div className="notice"><b>ENERGIA (PE): {fmt(character.mp)} / {fmt(effectiveMaxMp)}</b><div className="mini-track"><i style={{width:`${Math.max(0,Math.min(100,character.mp/effectiveMaxMp*100))}%`}}/></div><span className="muted tiny">Regeneracja: 1 PE co 5 sekund · +5 maks. PE za poziom · +20 maks. PE za punkt INT.</span></div><div className="section-kicker spaced">STATYSTYKI POSTACI · {character.statusPoints} PUNKTÓW DO ROZDANIA</div><div className="boss-list">{([{key:"vit",label:"WIT · Witalność",detail:"+40 PŻ za punkt; +3 obrony co 4 WIT; +1 obrony magicznej co 3 WIT."},{key:"int",label:"INT · Inteligencja",detail:"+20 PE, +2 ataku magicznego i +1 obrony magicznej za punkt."},{key:"str",label:"SIŁ · Siła",detail:"Wzmacnia atak zależnie od klasy."},{key:"dex",label:"ZRĘ · Zręczność",detail:"Wzmacnia atak zależnie od klasy oraz uniki: 1/2 pkt do 10, 1/3 do 20, 1/4 do 30."}] as {key:StatusKey;label:string;detail:string}[]).map(stat=><div className="boss-row" key={stat.key}><div><strong>{stat.label}: {character.status[stat.key]} / {STATUS_LIMIT}</strong><small>{stat.detail}</small></div><button className="secondary-button" disabled={character.statusPoints<=0||character.status[stat.key]>=STATUS_LIMIT} onClick={()=>void allocateStatus(stat.key)}>+1</button></div>)}</div><div className="notice skill-list"><b>UMIEJĘTNOŚCI · {currentSkills.length} / 6</b><p className="muted tiny">Każda umiejętność rozwija się niezależnie. Punkty umiejętności są wspólne dla całej profesji. Umiejętności atakujące używają się automatycznie po odblokowaniu; pasywne dają premie do statystyk.</p>{currentSkills.map(skill=>{const progress=skillProgressFor(character,skill);const masteryLabel=progress.mastery==='basic'?'Podstawowa '+progress.basicPoints+'/17':progress.mastery==='master'?masteryFromBookSuccesses(progress.bookSuccesses).label:progress.mastery==='grand-master'?masteryFromSpiritStoneSuccesses(progress.stoneSuccesses).label:'P';const waiting=progress.nextAttemptAt>now;return <div className="boss-row skill-row" key={skill.id}><span className={'skill-icon ' + skill.role}>{skill.icon}</span><div><strong>{skill.name} · {masteryLabel}</strong><small>{skill.effect} · {skill.role==='passive'?'premia pasywna Idle':skill.role==='heal'?'leczenie · '+skill.manaCostWiki+' PE · '+skill.cooldownSeconds+' s':'atak · '+skill.manaCostWiki+' PE · '+skill.cooldownSeconds+' s'}</small>{progress.mastery==='basic'?<small>Rozdane punkty: {progress.basicPoints}/17</small>:progress.mastery==='master'?<small>Księgi: {progress.bookSuccesses}/55 udanych odczytów</small>:progress.mastery==='grand-master'?<small>Kamienie Duchowe: {progress.stoneSuccesses}/10 udanych prób</small>:<small>Umiejętność osiągnęła Perfekcyjnego Mistrza.</small>}{waiting&&<small>Próba dostępna za: {formatDuration(Math.ceil((progress.nextAttemptAt-now)/1000))}</small>}</div><div className="skill-actions">{progress.mastery==='basic'?<button className="secondary-button" disabled={character.level<5||character.skillPoints<=0||progress.basicPoints>=BASIC_SKILL_POINT_CAP} onClick={()=>void allocateSkillPoint(skill.id)}>+1</button>:progress.mastery==='master'?<button className="secondary-button" disabled={waiting||!(character.inventory.find(item=>item.vnum===SKILL_BOOK_VNUM)?.quantity)} onClick={()=>void readSkillBook(skill.id)}>Księga</button>:progress.mastery==='grand-master'?<button className="secondary-button" disabled={waiting||!(character.inventory.find(item=>item.vnum===SPIRIT_STONE_VNUM)?.quantity)} onClick={()=>void readSpiritStone(skill.id)}>Kamień</button>:<span className="muted tiny">MAX</span>}</div></div>})}<small className="muted tiny">Wolne punkty: {character.skillPoints} · Księgi: 60% szans, cooldown 24 h po sukcesie / 6 h po porażce · Kamienie: 60%, cooldown 24 h / 6 h.</small></div>
           <div className={`enemy-card theme-${specializationTheme} ${character.activeBossFight ? 'boss-enemy' : ''}`} aria-label="Aktualny przeciwnik">
@@ -1144,7 +1168,7 @@ export default function App() {
         <section className="panel story-journal">
           <div className="section-kicker">GŁÓWNA SAGA · 30 AUTORSKICH ZADAŃ · 6 ROZDZIAŁÓW</div>
           <h2>Kroniki Trzech Imperiów</h2>
-          <p className="muted">Długa opowieść o tajemniczych znakach, zaginionych ekspedycjach i pieczęci, która łączy losy trzech imperiów. Każde zadanie ma własną historię, zleceniodawcę, cel i nagrodę. To autorska fabuła Metin2 Idle, niezależna od archiwalnych wpisów Wiki.</p>
+          <p className="muted">Długa opowieść o tajemniczych znakach, zaginionych ekspedycjach i pieczęci, która łączy losy trzech imperiów. Każde zadanie ma własną historię, zleceniodawcę, cel i nagrodę. To autorska fabuła Stones Chronicles, niezależna od archiwalnych wpisów Wiki.</p>
           {(() => {
             const save = character.storyQuests ?? emptyStoryQuestSave();
             const active = STORY_QUESTS.find(row => row.id === save.activeQuestId);
