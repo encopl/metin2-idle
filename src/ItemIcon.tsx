@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { iconPackVersion, iconUrlForItem, subscribeIconPack } from './game/iconPack';
+import { iconPackVersion, iconUrlsForItem, subscribeIconPack } from './game/iconPack';
 import { itemArtKind, itemArtPalette, itemRarity, itemTooltipFacts, type ItemArtKind, type ItemArtProto } from './game/itemArt';
 
 /** Autorska grafika przedmiotu (SVG 64×64). */
@@ -67,9 +67,9 @@ const OPEN_EVENT = 'item-icon-open';
 /** Ikona przedmiotu: grafika, „+N”, liczba sztuk; po dotknięciu (lub najechaniu) okienko z nazwą i akcjami. */
 export function ItemIcon({ name, proto, quantity, refineLevel = 0, details = [], actions, selected, dimmed, size = 'md', artKind, vnum }: IconProps) {
   useSyncExternalStore(subscribeIconPack, iconPackVersion, iconPackVersion);
-  const candidateUrl = artKind ? null : iconUrlForItem(vnum ?? proto?.id, proto?.name ?? name);
-  const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const iconUrl = candidateUrl && candidateUrl !== failedUrl ? candidateUrl : null;
+  const candidateUrls = artKind ? [] : iconUrlsForItem(vnum ?? proto?.id, proto?.name ?? name, proto?.type);
+  const [failedUrls, setFailedUrls] = useState<ReadonlySet<string>>(() => new Set());
+  const iconUrl = candidateUrls.find(url => !failedUrls.has(url)) ?? null;
   const id = useId();
   const [open, setOpen] = useState(false);
   const [hover, setHover] = useState(false);
@@ -127,7 +127,7 @@ export function ItemIcon({ name, proto, quantity, refineLevel = 0, details = [],
       onPointerEnter={event => { if (event.pointerType === 'mouse') setHover(true); }}
       onPointerLeave={event => { if (event.pointerType === 'mouse') setHover(false); }}
     >
-      {iconUrl ? <img className="item-tile-img" src={iconUrl} alt="" draggable={false} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailedUrl(iconUrl)} /> : <ItemArt kind={kind} main={palette.main} accent={palette.accent} />}
+      {iconUrl ? <img className="item-tile-img" src={iconUrl} alt="" draggable={false} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailedUrls(prev => new Set(prev).add(iconUrl))} /> : <ItemArt kind={kind} main={palette.main} accent={palette.accent} />}
       {refineLevel > 0 && <span className="item-tile-refine">+{refineLevel}</span>}
       {quantity !== undefined && quantity > 1 && <span className="item-tile-qty">{quantity > 999 ? `${Math.floor(quantity / 1000)}k` : quantity}</span>}
       {selected && <span className="item-tile-check" aria-hidden="true">✓</span>}

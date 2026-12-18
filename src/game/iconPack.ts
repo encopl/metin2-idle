@@ -45,9 +45,25 @@ export async function loadWikiIcons(): Promise<void> {
   } catch { /* offline bez pamięci podręcznej — zostają ikony zastępcze */ }
 }
 
-/** Kolejność: grafiki wczytane przez gracza → ikona z Wiki → (w komponencie) ikona zastępcza SVG. */
+// Oryginalne ikony z M2 IconDB (https://m2icondb.com): https://img.m2icondb.com/<ID ikony>.png,
+// gdzie ID to nazwa pliku ikony klienta (np. 00010). Ulepszenia +1…+9 broni/zbroi dzielą ikonę z +0.
+const M2ICONDB = 'https://img.m2icondb.com/';
+const SHARED_REFINE_TYPES = new Set(['ITEM_WEAPON', 'ITEM_ARMOR']);
+export function m2IconDbUrls(vnum: number | null | undefined, type?: string | null): string[] {
+  if (!vnum || vnum <= 0) return [];
+  const pad = (value: number) => String(value).padStart(5, '0');
+  const base = vnum - (vnum % 10);
+  const ids = type && SHARED_REFINE_TYPES.has(type) ? [pad(base), pad(vnum)] : [pad(vnum), pad(base)];
+  return [...new Set(ids)].map(id => `${M2ICONDB}${id}.png`);
+}
+
+/** Kolejność: grafiki wczytane przez gracza → M2 IconDB → Wiki → (w komponencie) ikona zastępcza SVG. */
+export function iconUrlsForItem(vnum: number | null | undefined, name: string | null | undefined, type?: string | null): string[] {
+  const urls = [packUrl(vnum), ...m2IconDbUrls(vnum, type), wikiIconUrl(name)].filter((url): url is string => Boolean(url));
+  return [...new Set(urls)];
+}
 export function iconUrlForItem(vnum: number | null | undefined, name: string | null | undefined): string | null {
-  return packUrl(vnum) ?? wikiIconUrl(name);
+  return iconUrlsForItem(vnum, name)[0] ?? null;
 }
 /** @deprecated użyj iconUrlForItem */
 export function iconUrlForVnum(vnum: number | null | undefined): string | null { return packUrl(vnum); }
