@@ -28,6 +28,7 @@ import { BIOLOGIST_ITEM_SOURCES } from './game/questItemDrops';
 import { abandonHuntContract as abandonHuntContractSave, acceptHuntContract as acceptHuntContractSave, buildHuntContracts, type HuntContract } from './game/huntQuests';
 import { CAMPAIGN_CHAPTERS, currentCampaignChapter, emptyCampaignSave } from './game/campaign';
 import { findNpcQuestGiver, npcDestinationFor } from './game/npcInteractions';
+import { APP_VERSION } from './game/branding';
 import { acceptStoryQuest as acceptStoryQuestSave, chooseStoryDecision, currentStoryQuest, emptyStoryQuestSave, endingForDecision, STORY_DECISIONS, STORY_QUESTS } from './game/storyQuests';
 import { acceptSideQuest as acceptSideQuestSave, currentSideQuest, emptySideQuestSave, SIDE_QUESTS } from './game/sideQuests';
 import { ACHIEVEMENTS, achievementProgress, achievementWeaponChoices, claimAchievementReward as claimAchievementRewardSave, claimAllAchievementRewards as claimAllAchievementRewardsSave, emptyAchievementSave } from './game/achievements';
@@ -1057,7 +1058,7 @@ export default function App() {
     return !q || row.name.toLocaleLowerCase('pl-PL').includes(q) || row.id.toLowerCase().includes(q);
   }).slice(0, 60), [wikiCatalog.weapons, wikiCatalog.armors, catalogQuery]);
   return <main className="app-shell">
-    <header className="topbar"><div className="brand-mark">M2</div><div><div className="brand-title">METIN2 <span>IDLE</span></div><div className="brand-sub">KRONIKI ŚWIATA</div></div><div className={`connection ${online?'online':'offline'}`}>{online?'ONLINE':'OFFLINE'}</div></header>
+    <header className="topbar"><div className="brand-mark" aria-hidden="true">SC</div><div><div className="brand-title">STONES <span>CHRONICLES</span></div><div className="brand-sub">IDLE MMORPG</div></div><div className={`connection ${online?'online':'offline'}`}>{online?'ONLINE':'OFFLINE'}</div></header>
     <section className="hero compact-hero"><div className="eyebrow">JEDNOOSOBOWE IDLE MMORPG</div><h1>Twoja legenda<br/><em>zaczyna się tutaj.</em></h1><p>Automatyczna walka, wyprawy i postęp offline. Twój świat pozostaje z Tobą.</p></section>
     {!character ? <section className="panel create-panel"><div className="section-kicker">PIERWSZE KROKI</div><h2>Stwórz bohatera</h2><label className="field-label" htmlFor="hero-name">Nazwa postaci</label><input id="hero-name" value={name} onChange={e=>setName(e.target.value)} maxLength={18} placeholder="Wpisz nazwę..." />
       <div className="section-kicker spaced">WYBIERZ KLASĘ</div><div className="class-grid">{classes.map(c=><button key={c.id} className={`class-card ${classId===c.id?'selected':''}`} onClick={()=>setClassId(c.id)}><span className="class-icon">{c.icon}</span><strong>{c.name}</strong><small>{c.description}</small></button>)}</div>
@@ -1305,6 +1306,6 @@ export default function App() {
       {tab==='ustawienia' && <section className="panel"><div className="section-kicker">DANE I ZAPIS</div><h2>Ustawienia</h2><button className="secondary-button" onClick={()=>void exportSave()}>Eksportuj zapis postaci</button><label className="secondary-button file-button">Importuj zapis<input type="file" accept="application/json" onChange={e=>void handleImport(e.target.files?.[0])}/></label><div className="data-status"><strong>Lokalna baza gry</strong><span>Rekordy załadowane z paczek JSON</span>{Object.entries(dataCounts).map(([k,v])=><div key={k}><span>{k}.json</span><b>{v.toLocaleString('pl-PL')}</b></div>)}</div><p className="muted tiny">Katalog Wiki: {wikiManifest.imported_at ? new Date(wikiManifest.imported_at).toLocaleString('pl-PL') : 'oczekuje na dane'} · źródło: Metin2 Wiki PL.</p><p className="muted tiny">Zera oznaczają brak rekordów w danym pliku. Proto TMP4 2023 i dane polskiej Wiki są osobnymi źródłami; nie należy ich traktować jako tej samej wersji serwera.</p></section>}
     </>}
     {message && <div className="toast" role="status">{message}<button onClick={()=>setMessage('')}>×</button></div>}
-    <footer>METIN2 IDLE <span>·</span> WERSJA ROZWOJOWA 0.4.0</footer>
+    <footer>STONES CHRONICLES <span>·</span> WERSJA ROZWOJOWA {APP_VERSION}</footer>
   </main>;
 }

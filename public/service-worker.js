@@ -1,4 +1,4 @@
-const CACHE = 'metin2-idle-shell-v5';
+const CACHE = 'metin2-idle-shell-v6';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './data/items.json', './data/weapons.json', './data/armors.json', './data/monsters.json', './data/maps.json', './data/quests.json', './data/skills.json', './data/npcs.json', './data/drop_tables.json', './data/bosses.json', './data/monster_import_report.json'];
 
 self.addEventListener('install', event => {

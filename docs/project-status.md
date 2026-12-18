@@ -1,4 +1,6 @@
-# Metin2 Idle — status projektu
+# Stones Chronicles — status projektu
+
+> Gra nosiła wcześniej roboczą nazwę „Metin2 Idle”. Starsze wpisy poniżej zachowują dawną nazwę jako zapis historyczny.
 
 Stan na: 2026-12-18
 
