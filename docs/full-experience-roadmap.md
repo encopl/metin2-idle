@@ -161,15 +161,16 @@ Wersję można uznać za pełne, spójne doświadczenie single-player Idle RPG, 
 - [x] Decyzje właściciela D1–D5 i Y1–Y4 wdrożone 18.12.2026 (D1, D2 bez zmian).
 - [x] Audyt ekonomii Yang i odpływów waluty (`docs/yang-economy-audit-2026-12.md`); decyzje Y1–Y4 czekają na właściciela.
 - [x] Audyt systemów długoterminowych (`docs/long-term-systems-audit-2026-12.md`); decyzje L1–L5 wdrożone.
-- [ ] System osadzania Kamieni Duszy w ekwipunku (kamienie już wypadają z Metinów).
+- [x] System osadzania Kamieni Duszy w ekwipunku (18.12.2026).
 - [x] Audyt misji, NPC i prowadzenia gracza (`docs/quest-progression-audit-2026-12.md`): poprawki blokad, karta „Co dalej?”, testy pełnych ścieżek i symulacja 1 → 75.
 
 ### Stones Chronicles — etap 3 (18.12.2026)
 - [x] Rebranding na Stones Chronicles (tytuł, PWA, iOS, ikony, UI, dokumentacja); techniczne identyfikatory zapisów bez zmian.
 - [x] Pierwsza sesja ma jasne cele: karta „Co dalej?” z misją, postępem, nagrodą, źródłem przedmiotu, ostrzeżeniem o zbyt silnym celu i następnym odblokowaniem.
-- [ ] Decyzje D1–D7 z audytu misji (misja 29, mini-bossy, Biolog 4 i 8, Kamienie Duszy, krzywa EXP, `side-09`).
-- [ ] Osadzanie Kamieni Duszy według projektu z sekcji 7 audytu, po decyzji D5.
-- [ ] Re-kalibracja krzywej EXP na postać z ekwipunkiem (D6).
+- [x] Decyzje D1–D6 z audytu misji wdrożone 18.12.2026.
+- [ ] D7 (`side-09` wstrzymuje `side-12`) i rodzaje Kamieni Duszy bez efektu w PvE — do decyzji.
+- [x] Osadzanie Kamieni Duszy w broni i zbrojach.
+- [x] Re-kalibracja krzywej EXP na postać z ekwipunkiem (≈ 60 h do 75).
 - [ ] Treści 55–90: druga saga lub kolejne łańcuchy poboczne.
 - [ ] Ręczny test UX na iPhonie przy 320/375/390/430 px i w trybie PWA.
 

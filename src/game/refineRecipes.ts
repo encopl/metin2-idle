@@ -158,9 +158,12 @@ export function hasUniqueInventoryIds(inventory: unknown): inventory is { id: st
 export function copyRefinementMetadata<T extends {
   expiresAt?: number;
   dragonSoulAdditionalApplies?: { type: string; value: number }[];
+  sockets?: { vnum: number; name: string; applies: { type: string; value: number }[] }[];
 }>(source: T) {
   return {
     ...(source.expiresAt !== undefined ? { expiresAt: source.expiresAt } : {}),
+    // Osadzone Kamienie Duszy przechodzą na ulepszony przedmiot (decyzja D5).
+    ...(source.sockets?.length ? { sockets: source.sockets.map(stone => ({ ...stone, applies: stone.applies.map(apply => ({ ...apply })) })) } : {}),
     ...(source.dragonSoulAdditionalApplies?.length
       ? { dragonSoulAdditionalApplies: source.dragonSoulAdditionalApplies.map(apply => ({ ...apply })) }
       : {})

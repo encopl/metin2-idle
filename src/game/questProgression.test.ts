@@ -10,7 +10,7 @@ import { acceptSideQuest, currentSideQuest, emptySideQuestSave, recordSideQuestK
 import { CAMPAIGN_CHAPTERS, currentCampaignChapter, emptyCampaignSave, recordCampaignKill } from './campaign';
 import { BIOLOGIST_TASKS } from './biologistTasks';
 import { emptyBiologistSave, turnInBiologistItem, type BiologistSave } from './biologist';
-import { activeBiologistTask, BIOLOGIST_ITEM_SOURCES } from './questItemDrops';
+import { activeBiologistTask, BIOLOGIST_ITEM_SOURCES, rollBiologistQuestDrops } from './questItemDrops';
 import { acceptHuntContract, buildHuntContracts, emptyHuntQuestSave, recordHuntQuestKill } from './huntQuests';
 
 type ProtoMobRow = { id: number; name: string | null; rank: string; type: string; level: number | null; hp: number | null; damageMin: number | null; damageMax: number | null; defense: number | null; exp: number | null; goldMin: number | null; goldMax: number | null };
@@ -312,5 +312,20 @@ describe('nagrody Biologa bez wczytanego item_proto', () => {
     const next = BIOLOGIST_TASKS[1];
     const attempt = turnInBiologistItem({ level: next.levelRequired, inventory: [...result.inventory, { id: 'book', name: next.itemName, quantity: 1, source: 'server-proto', vnum: next.itemVnum }], progress, task: next, now: 2, random: () => 0 });
     expect(attempt.ok).toBe(true);
+  });
+});
+
+describe('decyzje D3 i D4: nowe źródła przedmiotów Biologa', () => {
+  const save = (done: number) => ({ ...emptyBiologistSave(), completedTaskIds: BIOLOGIST_TASKS.slice(0, done).map(task => task.id) });
+  it('Matowy Lód wypada też na Górze Sohan: Lodowy Golem, Zaczarowany Lód, Wredny Zaczarowany Lód, Lodowy Wieloryb', () => {
+    expect(BIOLOGIST_ITEM_SOURCES[30050]).toEqual([1137, 1107, 1101, 1171, 1102]);
+    for (const id of [1107, 1101, 1171, 1102]) expect(rollBiologistQuestDrops(save(3), { id, mobType: 'MONSTER' }, () => 0.01)).toEqual([{ vnum: 30050, name: 'Matowy Lód', quantity: 1 }]);
+  });
+  it('Notatka Przywódcy wypada z potworów Krainy Gigantów (2%), a z bossów nadal 20%', () => {
+    for (const id of [1401, 1402, 1403, 1601, 1602, 1603]) {
+      expect(rollBiologistQuestDrops(save(7), { id, mobType: 'MONSTER' }, () => 0.01)).toHaveLength(1);
+      expect(rollBiologistQuestDrops(save(7), { id, mobType: 'MONSTER' }, () => 0.05)).toEqual([]);
+    }
+    expect(rollBiologistQuestDrops(save(7), { id: 1901, mobType: 'MONSTER' }, () => 0.15)).toEqual([{ vnum: 30168, name: 'Notatka Przywódcy', quantity: 1 }]);
   });
 });

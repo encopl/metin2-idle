@@ -186,3 +186,28 @@ Decyzje z handoffu 18.12 (nagrody EXP osiągnięć, Wieży i bossów, próg 20 d
 3. Re-kalibracja krzywej EXP (D6) z użyciem `progression.simulation.test.ts` jako wzorca.
 4. Endgame 75–120: brakuje nowych celów między 50 a 75. Propozycja: druga saga albo kolejne łańcuchy poboczne dla 55–90 (treść autorska).
 5. Audyt UX Safari/iOS całej aplikacji (karta „Co dalej?” sprawdzona na 320–430 px, patrz `project-status.md`).
+
+## 10. Wdrożone decyzje właściciela — 18.12.2026 (D1–D6)
+
+| # | Decyzja | Wdrożenie |
+|---|---|---|
+| D1 | Misja 29: 5 zwycięstw zamiast 50 | `requiredKills: 5`, opis celu wskazuje pojedynki z bossem |
+| D2 | Mini-bossy z regeneracją zostają | Bez zmian, karta „Co dalej?” ostrzega |
+| D3 | Matowy Lód także z Góry Sohan | Źródła: Golem z Wiki (1137) + Lodowy Golem (1107), Zaczarowany Lód (1101), Wredny Zaczarowany Lód (1171), Lodowy Wieloryb Zab. (1102); szansa 2% |
+| D4 | Notatka Przywódcy także z Krainy Gigantów | Niszczyciel, Wojownik z Toporem, Tysięczny Wojownik, Ogr Wojownik / Rzeźnik / Szaleniec (2%); bossowie nadal 20% |
+| D5 | Kamienie Duszy do osadzania w broni i zbrojach | `src/game/soulStones.ts`, `src/SoulStonePanel.tsx` (zakładka Ekwipunek) |
+| D6 | Krzywa EXP z ekwipunkiem ≈ 60 h do 75 | `src/game/expCurve.ts` przekalibrowany, nagrody EXP misji przeliczone proporcjonalnie |
+
+### Osadzanie Kamieni Duszy — przyjęte zasady
+
+Właściciel zdecydował tylko, że kamienie mają się dać osadzać w broni i zbrojach. Pozostałe zasady przyjęto najprostsze i najbezpieczniejsze (do zmiany na życzenie):
+
+- Gniazda: bronie (`ITEM_WEAPON`) i zbroje (`ARMOR_BODY`), liczba z `item_proto` (0–3). Kamień broni (`WEAR_WEAPON`) tylko do broni, kamień zbroi (`WEAR_BODY`) tylko do zbroi.
+- Osadzenie zawsze się udaje i zużywa 1 kamień. Kamienia nie można wyjąć ani podmienić.
+- Bonus = `applies` kamienia z `item_proto`, działa, gdy przedmiot jest założony. Gniazda przechodzą przez zakładanie, zdejmowanie, ulepszanie (także u Kowala Wieży) i eksport/import.
+- Przedmiotu z kamieniami nie można sprzedać. Osadzenie w sztuce ze stosu tworzy osobny przedmiot.
+- Kamienie bez efektu w grze idle (Wojownika/Ninja/Sury/Szamana, szybkość ruchu i zaklęć, nietypowe bonusy TMP4) są opisane w UI jako „brak efektu”. Czy je usunąć z dropu lub zamienić na premie PvE — nadal do decyzji.
+
+### Nowa krzywa EXP — wynik symulacji
+
+Deterministyczna symulacja (Wojownik, najlepszy ekwipunek +0 na poziom, najlepszy cel, misje prowadzone automatycznie): **1 → 75 ≈ 60 h** (1→30 ≈ 10 h, 30→50 ≈ 11 h, 50→75 ≈ 39 h), od 75 ≈ 8 h na poziom. Podziału 15/15/30 nie da się uzyskać przy ściśle rosnącej krzywej, bo z ekwipunkiem EXP/h na poz. 30–50 jest wyższy niż na 50–60. Postać bez ekwipunku awansuje wyraźnie wolniej. Test `progression.simulation.test.ts` pilnuje przedziału 52–68 h.

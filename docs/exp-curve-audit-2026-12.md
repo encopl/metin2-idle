@@ -1,5 +1,7 @@
 # Audyt tempa EXP/Yang — grudzień 2026
 
+> **Aktualizacja 18.12.2026 (decyzja D6):** krzywa została przekalibrowana na postać z ekwipunkiem +0 (≈ 60 h do poziomu 75). Opis poniżej dotyczy poprzedniej kalibracji bez ekwipunku. Aktualny opis: sekcja 10 w `quest-progression-audit-2026-12.md`.
+
 Status: **decyzja właściciela z 18.12.2026 wdrożona** (druga wersja — zastępuje wcześniejszy „szybki start + stromo od 75").
 
 Cele czasowe auto-polowania: **1→30 ≈ 15 h, 30→50 ≈ 15 h, 50→75 ≈ 30 h, dalej ≈ 40 h na każde 5 poziomów (≈ 8 h na poziom).**
