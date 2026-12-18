@@ -1,6 +1,6 @@
 # Metin2 Idle — status projektu
 
-Stan na: 2026-12-14
+Stan na: 2026-12-18
 
 Repozytorium: https://github.com/encopl/metin2-idle
 
@@ -285,3 +285,12 @@ Ręczny pełny run Wieży na rzeczywistych danych w przeglądarce i na iOS. Po p
 - Dodano autorską grafikę wektorową (SVG generowany z palety i motywu) dla wszystkich 14 nakładek z `src/game/weaponSkins.ts`: `src/game/weaponSkinArt.ts` (dane) i `src/WeaponSkinArt.tsx` (komponent). Nie używa żadnych zasobów z Metin2 ani z innych gier; to ogólny miecz z poświatą i motywem (płomień, błyskawica, korona, łuska, zaćmienie, topór, szron, sieć, jad, żar, liście).
 - Grafika pojawia się w slocie „Nakładka na broń” i na liście nakładek. Nakładki nadal zmieniają wyłącznie wygląd (bez APPLY). Testy: `src/game/weaponSkinArt.test.ts`.
 - Własne rysunki per broń (np. osobny model dla każdego typu broni) pozostają opcją na przyszłość.
+
+## Audyt walki i 8 specjalizacji — 18.12.2026
+
+Pełny raport: `docs/combat-specialization-audit-2026-12.md`. Narzędzie symulacji: `scripts/combat-audit.ts`.
+
+- Naprawiono: premia szybkości ataku poniżej +100% nie działała (zegar ataku zerowany); Leczenie szamana nie rzucało się nigdy w długiej sesji; śmierć gracza była darmowym leczeniem (przeciwnik zachowywał utracone PŻ — poza Wieżą teraz odnawia się w pełni); walka z bossem bez rozstrzygnięcia blokowała postać na zawsze (nowy przycisk „Wycofaj się”); po zwycięstwie nad bossem offline przepadał pozostały czas sesji; tick online gubił niepełną sekundę; przedmioty czasowe wygasały na początku okna offline; mylące „Przebicie” przy magii; rekordy „????”/„NoNAme” w poleceniach polowania i zleceniach; `simulateBossFight` modyfikował przekazany zapis.
+- Testy: `src/engine/combat.audit.test.ts` (32 testy, każda z 8 specjalizacji: online = offline, cooldowny, koszty PE).
+- Decyzje dla właściciela (D1–D5): regeneracja PE (rekomendacja: 1 + poziom/10 co 5 s), limit czasu walki z bossem, śmierć gracza w Wieży, bossowie z regeneracją szybszą niż minimalne obrażenia solo, regeneracja PŻ poza walką.
+

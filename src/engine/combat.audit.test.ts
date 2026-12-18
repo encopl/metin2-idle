@@ -277,6 +277,19 @@ describe('przebicie przy umiejętnościach magicznych', () => {
   });
 });
 
+describe('zgodność starych zapisów', () => {
+  it('stary zapis z dużym zegarem ataku i bez zegarów umiejętności nie daje serii ciosów', () => {
+    const target = mob();
+    const legacy = character({ targetMob: target, combatState: { enemyHp: target.hp, playerClock: 57, enemyClock: 0, skillClock: 3, respawn: 0 } });
+    const perHit = target.hp - simulate(character({ targetMob: target, combatState: { enemyHp: target.hp, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } }), 2, 2000).combatState.enemyHp;
+    const after = simulate(legacy, 10, 10_000);
+    // Najwyżej jeden cios na sekundę na początku, potem normalny rytm co 2 s.
+    expect(target.hp - after.combatState.enemyHp).toBeLessThanOrEqual(7 * perHit);
+    expect(after.combatState.playerClock).toBeLessThan(4);
+    expect(after.combatState.skillClocks).toBeDefined();
+  });
+});
+
 describe('cele z nazwami-zaślepkami', () => {
   it('„????” i „NoNAme” nie trafiają do polecanych celów ani zleceń łowieckich', () => {
     expect(isMobNameUsable('????')).toBe(false);
