@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, EquippedItem, InventoryEntry } from '../database/db';
 import { bossRaceDamageBonus, simulateBossFight, startBossFight } from './bosses';
-import { activeEquippedItems, characterBonuses, mobRaceDamageBonus } from './idle';
+import { MAX_ATTACK_SPEED_BONUS_PERCENT, activeEquippedItems, characterBonuses, equipmentBonuses, mobRaceDamageBonus } from './idle';
 import { canEquipItemData, equipmentSlotForItem, effectiveWearFlags } from '../game/itemRules';
 import { demonTowerSmithForItem } from '../game/demonTower';
 import { sellItems, type ShopProto } from '../game/shop';
@@ -117,5 +117,49 @@ describe('przedmioty czasowe w walce z bossem', () => {
     expect(characterBonuses(c, 5_000).skillDamageBonusPercent).toBe(15);
     expect(characterBonuses(c, 10_000).skillDamageBonusPercent).toBe(0);
     expect(mobRaceDamageBonus(c, { raceBonus: 'APPLY_ATTBONUS_DEVIL' }, 10_000)).toBe(0);
+  });
+});
+
+describe('decyzje P1 i P2 (18.12.2026): statystyki broni z item_proto', () => {
+  const bell = (refine: number): EquippedItem => ({
+    vnum: 5000 + refine, name: `Dzwon+${refine}`, slot: 'weapon', weaponType: 'WEAPON_BELL', refineLevel: refine,
+    applies: [{ type: 'APPLY_ATT_SPEED', value: 17 + refine }], values: [0, 70, 80, 20, 24, refine * 15]
+  });
+
+  it('P1: atak magiczny broni = średnia values[1..2] + premia ulepszenia; atak fizyczny bez zmian', () => {
+    expect(equipmentBonuses(character({ equipment: { weapon: bell(0) } }))).toMatchObject({ magicAttack: 75, attack: 22 });
+    expect(equipmentBonuses(character({ equipment: { weapon: bell(9) } }))).toMatchObject({ magicAttack: 75 + 135, attack: 22 + 135 });
+    const c = character({ equipment: { weapon: bell(9) } });
+    expect(characterBonuses(c, 0).magicAttack).toBe(characterBonuses({ ...c, equipment: {} }, 0).magicAttack + 210);
+  });
+
+  it('P1: kilof i wędka (values[3..4] to dane narzędzia) nie dają ataku magicznego', () => {
+    const pick: EquippedItem = { vnum: 29101, name: 'Kilof', slot: 'weapon', weaponType: 'PICK', applies: [], values: [0, 50, 50, 50, 50, 0] };
+    expect(equipmentBonuses(character({ equipment: { weapon: pick } }))).toMatchObject({ magicAttack: 0, attack: 0 });
+  });
+
+  it('P2: APPLY_ATT_SPEED z broni i bransolety sumuje się z Biologiem, z limitem 100%', () => {
+    const bracelet: EquippedItem = { vnum: 14000, name: 'Bransoleta', slot: 'bracelet', applies: [{ type: 'APPLY_ATT_SPEED', value: 5 }], values: [] };
+    const c = character({ equipment: { weapon: bell(4), bracelet } });
+    expect(characterBonuses(c, 0).attackSpeedPercent).toBe(26);
+    const fast = character({ equipment: { weapon: { ...bell(0), applies: [{ type: 'APPLY_ATT_SPEED', value: 150 }] } } });
+    expect(characterBonuses(fast, 0).attackSpeedPercent).toBe(MAX_ATTACK_SPEED_BONUS_PERCENT);
+  });
+
+  it('P2: zdjęcie lub wygaśnięcie przedmiotu usuwa szybkość ataku', () => {
+    const timed: EquippedItem = { ...bell(0), expiresAt: 10_000 };
+    const c = character({ equipment: { weapon: timed } });
+    expect(characterBonuses(c, 5_000).attackSpeedPercent).toBe(17);
+    expect(characterBonuses(c, 10_000).attackSpeedPercent).toBe(0);
+  });
+
+  it('P2: szybszy atak daje więcej ciosów w walce z bossem', () => {
+    const boss: BossRecord = {
+      id: '9102', name: 'Boss wolny', mobType: 'MONSTER', level: 30, hp: 900_000_000, attack_min: 0, attack_max: 0,
+      defense: 0, exp: 1, yang: 1, battleType: 'SPECIAL', source: { url: 'test', page_id: null }
+    };
+    const slow = simulateBossFight(startBossFight(character(), boss, 0), boss, 100, 100_000);
+    const fast = simulateBossFight(startBossFight(character({ equipment: { weapon: { ...bell(0), applies: [{ type: 'APPLY_ATT_SPEED', value: 100 }] } } }), boss, 0), boss, 100, 100_000);
+    expect(fast.activeBossFight!.bossHp).toBeLessThan(slow.activeBossFight!.bossHp);
   });
 });

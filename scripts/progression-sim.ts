@@ -58,6 +58,10 @@ const CALIBRATION: Scenario[] = [
   { id: 'K2', label: 'K1 + automatyczne mikstury PE (zakupione za Yang)', quests: true, skills: true, potions: true,
     gearLag: 0, refineTarget: () => 0, stoneGrade: () => null, alchemyGrade: () => null, biologistLag: null, companion: () => null }
 ];
+/** Referencja kalibracji krzywej (decyzja E1, 18.12.2026: „dobry ekwipunek” ≈ 150 h do poziomu 75). */
+const REFERENCE: Scenario = { id: 'R', label: 'Referencja kalibracji: dobry ekwipunek na swój poziom (+4, +7 od 40, +9 od 75), Kamienie Duszy +3 od 50 / +4 od 90, umiejętności, mikstury PE, misje; bez alchemii, Biologa i chowańca', quests: true,
+  gearLag: 0, refineTarget: l => l >= 75 ? 9 : l >= 40 ? 7 : 4, stoneGrade: l => l >= 90 ? 4 : l >= 50 ? 3 : null, alchemyGrade: () => null, biologistLag: null, companion: () => null };
+CALIBRATION.push(REFERENCE);
 const scenarioFilter = argValue('--scenarios')?.split(',');
 const ACTIVE = [...SCENARIOS, ...CALIBRATION].filter(s => scenarioFilter ? scenarioFilter.includes(s.id) : !s.id.startsWith('K'));
 

@@ -1,5 +1,7 @@
 /**
  * Warianty do decyzji właściciela (narzędzie dokumentacyjne, nie część buildu; silnik gry NIE jest zmieniany).
+ * HISTORYCZNE: P1 i P2 zostały zatwierdzone i wdrożone w silniku 18.12.2026 — skrypt działa tylko na kodzie sprzed
+ * wdrożenia (commit 340f59e) i przerywa pracę, jeśli silnik już liczy te statystyki (uniknięcie podwójnego naliczenia).
  * Uruchomienie: `npx tsx scripts/endgame-variants.ts`
  *
  * P1 — atak magiczny broni: item_proto ma dla broni values[1..2] (atak magiczny min/maks), a silnik liczy tylko
@@ -14,9 +16,15 @@
 import type { CharacterSave } from '../src/database/db';
 import { classes } from '../src/game/classes';
 import { emptyBiologistSave } from '../src/game/biologist';
-import { characterBonuses } from '../src/engine/idle';
+import { characterBonuses, equipmentBonuses } from '../src/engine/idle';
 import { measure, profileCharacter, type ProfileId } from './endgame-audit-lib';
 
+{
+  const base = profileCharacter('shaman', 'healer', 50, 'A');
+  const probe = { ...base, equipment: { weapon: { vnum: 1, name: 'sonda', slot: 'weapon' as const, weaponType: 'WEAPON_BELL', applies: [], values: [0, 100, 100, 0, 0, 0] } } };
+  if (equipmentBonuses(probe, 0).magicAttack > 0)
+    throw new Error('P1/P2 są już wdrożone w silniku — warianty liczyłyby je podwójnie. Uruchom na commicie 340f59e.');
+}
 const SPECS = classes.flatMap(k => k.specs.map(s => ({ classId: k.id as CharacterSave['classId'], spec: s.id as string })));
 const fmt = (n: number) => Math.round(n).toLocaleString('pl-PL');
 

@@ -27,6 +27,9 @@ import { DRAGON_SOUL_TYPES as DS_TYPES } from '../src/game/dragonSoulAlchemy';
 import { emptyAlchemySave } from '../src/game/alchemy';
 import { completeDragonSoulAdditionalApplies, rollDragonSoulAdditionalApplies } from '../src/game/dragonSoulApplies';
 import { MP_POTIONS } from '../src/game/potions';
+import { STORY_QUESTS } from '../src/game/storyQuests';
+import { SIDE_QUESTS } from '../src/game/sideQuests';
+import { CAMPAIGN_CHAPTERS } from '../src/game/campaign';
 import { characterBonuses, isMobNameUsable, rankHuntTargets } from '../src/engine/idle';
 import { bosses, mulberry32, protoMobs, referenceCharacter, runHunt, targetFrom } from './combat-audit-lib';
 
@@ -182,6 +185,11 @@ export function equipmentFor(classId: CharacterSave['classId'], specializationId
 
 export function buildCharacter(classId: CharacterSave['classId'], specializationId: string, level: number, o: BuildOptions): CharacterSave {
   const c = referenceCharacter(classId, specializationId, level, o.skills ?? true);
+  // Pomiar mierzy samo polowanie: saga, zadania poboczne i kampania są oznaczone jako ukończone, inaczej świeża postać
+  // kończyłaby je w trakcie godziny pomiaru i ich nagrody EXP zawyżałyby tempo (EXP z misji dolicza progression-sim).
+  c.story = { activeQuestId: null, progress: 0, completedIds: STORY_QUESTS.map(q => q.id), pendingDecisionId: null, decisions: {} };
+  c.sideQuests = { activeQuestId: null, progress: 0, completedIds: SIDE_QUESTS.map(q => q.id) };
+  c.campaign = { completedChapterIds: CAMPAIGN_CHAPTERS.map(q => q.id), activeChapterId: null, progress: 0 };
   c.equipment = equipmentFor(classId, specializationId, o);
   const inventory: InventoryEntry[] = [];
   if (o.potions) inventory.push({ id: 'audit-mp', name: MP_POTIONS[2].name, quantity: POTION_STOCK, source: 'server-proto', vnum: MP_POTIONS[2].vnum });
