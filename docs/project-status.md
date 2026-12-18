@@ -356,3 +356,11 @@ Raport: `docs/endgame-progression-audit-2026-12.md`. Narzędzia: `scripts/endgam
 - [x] **T1** — mapa Przylądek Smoczego Ognia (poz. 90+, 15 potworów, 5 bossów, 2 Metiny wg Wiki); EXP i łupy do poz. 120 mimo różnicy 20 poziomów — tylko na tej mapie.
 - [x] **Saga II „Smocze Ognie”** — 22 autorskie misje (rozdziały 7–11, poz. 59–116), cele z `mob_proto`, dwa pojedynki z bossami (Gnoll Lord, Martyaxwar ×5). Krzywa EXP ponownie skalibrowana (×1,22 od 50), by saga nie skróciła drogi do 75: R = 148,5 h (mediana), → 120 ≈ 490 h.
 - [x] Decyzja: tempo 105–120 bez zmian (wariant c, ≈ 15 h/poziom w R) — celowo długi endgame (`docs/endgame-progression-audit-2026-12.md`, sekcja 17).
+
+## Etap 8: decyzje P3, Y5, B1 — 18.12.2026
+
+- [x] **P3** — szansa na podwójny EXP z przedmiotów (`APPLY_EXP_DOUBLE_BONUS`), także z bossów.
+- [x] **Y5** — automatyczne Czerwone Mikstury z progiem ustawianym suwakiem (domyślnie 30%), sklep NPC, bilans sesji.
+- [x] **B1** — bossowie zależni od wyposażenia: skalibrowana moc ataku, bez limitu % PŻ; +7 na poziomie bossa wygrywa na styk (87% walk), +4 — 47%, +9 — 95%. Narzędzie: `scripts/boss-gear-audit.ts`.
+- [x] **S1-W** — bez zmian (decyzja właściciela).
+- [ ] Do ewentualnej decyzji: Szaman Healer prawie odporny na bossów dzięki leczeniu (sekcja 18 raportu endgame).

@@ -181,7 +181,7 @@ Wersję można uznać za pełne, spójne doświadczenie single-player Idle RPG, 
 - [x] Narzędzia symulacji profili A–D i pełnej progresji 1–120.
 - [x] Decyzje E1, P1, P2 wdrożone (PR #33).
 - [x] G1 — przerabianie przedmiotów +9 na następny model +0 (PR #37) i T1 — mapa Przylądek Smoczego Ognia 90–120 (PR #38).
-- [ ] Decyzje P3, B1, Y5, S1-W (sekcja 14 raportu) (tempo 105–120 rozstrzygnięte: bez zmian).
+- [x] Decyzje P3, B1, Y5 wdrożone; S1-W bez zmian (Etap 8). Tempo 105–120 bez zmian.
 
 ### Etap 7 — przerabianie, Przylądek, Saga II (18.12.2026)
 - [x] G1: Seon-Pyeong / Jae-Seon Kim / Alchemik (Odłamek Energii), łańcuchy z `item_proto` (`refine` +9 → +0).

@@ -56,7 +56,7 @@ export interface CharacterSave {
   level: number; exp: number; skillPoints: number; skillLevel: number; skillMastery: 'basic' | 'master' | 'grand-master' | 'perfect'; skillBookSuccesses: number; skillStoneSuccesses: number; skillNextBookAt: number; skillProgress?: Record<string, SkillProgressSave>; createdAt: string; updatedAt: string;
   hp: number; maxHp: number; mp: number; maxMp: number; status: CharacterStatus; statusPoints: number; attack: number; defense: number; magicAttack: number; magicDefense: number; yang: number; kills: number;
   lastSimulatedAt: number; totalOfflineSeconds: number; battleLog: BattleEvent[];
-  inventory: InventoryEntry[]; equipment?: EquipmentSave; weaponSkinId?: string | null; bossVictories?: Record<string, number>; expedition: ExpeditionSave | null; autoCombat: boolean; combatState: CombatState; autoMpPotions?: boolean; lootSession?: LootSessionSave | null; activeCompanionId?: string | null;
+  inventory: InventoryEntry[]; equipment?: EquipmentSave; weaponSkinId?: string | null; bossVictories?: Record<string, number>; expedition: ExpeditionSave | null; autoCombat: boolean; combatState: CombatState; autoMpPotions?: boolean; /** Y5: próg automatycznych mikstur PŻ w % maks. PŻ (0 = wyłączone, brak = 30). */ autoHpPotionPercent?: number; lootSession?: LootSessionSave | null; activeCompanionId?: string | null;
   bossCooldowns?: Record<string, number>; activeBossFight?: BossFightSave | null; targetMob?: MobCombatTarget | null; timedExpeditionBuffs?: TimedExpeditionBuff[];
 }
 class GameDatabase extends Dexie {

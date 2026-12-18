@@ -6,12 +6,13 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, EquippedItem, EquipmentSlot, MobDropGroup } from '../database/db';
 import { normalizeCharacter } from '../database/save';
-import { hydrateMobCombatTarget, rankHuntTargets, simulate, type MobProtoHydrationData } from './idle';
+import { expNeededFor, grantExp, hydrateMobCombatTarget, rankHuntTargets, simulate, type MobProtoHydrationData } from './idle';
 import { canFightBoss, enrichBossesWithProto, retreatFromBossFight, simulateBossFight, startBossFight } from './bosses';
 import { acceptStoryQuest, chooseStoryDecision, currentStoryQuest, emptyStoryQuestSave, STORY_QUESTS } from '../game/storyQuests';
 import { acceptSideQuest, currentSideQuest, emptySideQuestSave, SIDE_QUESTS } from '../game/sideQuests';
 import { emptyCampaignSave } from '../game/campaign';
 import { initialStatus } from '../game/status';
+import { skillsForSpecialization } from '../game/classSkills';
 
 type Mob = MobProtoHydrationData & { rank: string; type: string };
 type Item = { id: number; name: string; type: string; subtype: string; wear: string; antiFlag: string | null; limits: { type: string; value: number }[]; applies: { type: string; value: number }[]; values: number[] };
@@ -41,6 +42,41 @@ function plusZeroGear(level: number): Partial<Record<EquipmentSlot, EquippedItem
     vnum: item!.id, name: item!.name, slot: slot as EquipmentSlot, weaponType: item!.type === 'ITEM_WEAPON' ? item!.subtype : undefined,
     refineLevel: 0, applies: item!.applies.filter(apply => apply.type !== 'APPLY_NONE'), values: item!.values
   }]));
+}
+
+const itemById = new Map(items.map(item => [item.id, item]));
+/** Ten sam zestaw co plusZeroGear, ulepszony do +refine (VNUM bazy + refine z item_proto). */
+function refinedGear(level: number, refine: number): Partial<Record<EquipmentSlot, EquippedItem>> {
+  return Object.fromEntries(Object.entries(plusZeroGear(level)).map(([slot, item]) => {
+    const refined = itemById.get(item!.vnum! + refine);
+    if (!refined || !refined.name.endsWith(`+${refine}`)) return [slot, item];
+    return [slot, { ...item!, vnum: refined.id, name: refined.name, refineLevel: refine, applies: refined.applies.filter(apply => apply.type !== 'APPLY_NONE'), values: refined.values }];
+  }));
+}
+
+/** Postać doprowadzona do poziomu zwykłym awansem (PŻ/PE jak w grze), statusy jak w runProgression. */
+function leveledCharacter(level: number, now: number): CharacterSave {
+  let c = newCharacter(now);
+  while (c.level < level) c = grantExp(c, expNeededFor(c.level) - c.exp, now);
+  while (c.statusPoints > 0) {
+    const key = c.status.vit * 2 <= c.status.str ? 'vit' : 'str';
+    if (c.status[key] >= 90) break;
+    c = { ...c, status: { ...c.status, [key]: c.status[key] + 1 }, statusPoints: c.statusPoints - 1 };
+  }
+  return c;
+}
+
+/** Jak w grze: punkty umiejętności rozdane po kolei (po 17), najpierw aktywne, potem pasywne; mikstury PE w plecaku. */
+function withSkills(c: CharacterSave): CharacterSave {
+  const skills = skillsForSpecialization(c.specializationId);
+  let points = c.skillPoints;
+  const skillProgress: CharacterSave['skillProgress'] = {};
+  for (const skill of [...skills.filter(s => s.role !== 'passive'), ...skills.filter(s => s.role === 'passive')]) {
+    const basicPoints = Math.min(17, points);
+    points -= basicPoints;
+    skillProgress[skill.id] = { basicPoints, mastery: 'basic', bookSuccesses: 0, stoneSuccesses: 0, nextAttemptAt: 0 };
+  }
+  return { ...c, skillProgress, skillPoints: points, inventory: [{ id: 'mp', name: 'Niebieska Mikstura(D)', quantity: 1000, source: 'server-proto', vnum: 27006 }] };
 }
 
 function newCharacter(now: number): CharacterSave {
@@ -148,18 +184,24 @@ describe('deterministyczna symulacja progresji 1 → 75', () => {
   it('misja z celem-bossem (Wódz Orków) da się ukończyć pojedynkami: 5 zwycięstw (decyzja D1)', () => {
     const boss = bosses.find(row => row.id === '691')!;
     let now = 1_700_000_000_000;
-    let c: CharacterSave = { ...newCharacter(now), level: 55, status: { vit: 40, int: 3, str: 90, dex: 3 }, hp: 5000, equipment: plusZeroGear(55),
+    // Postać awansowana zwykłą ścieżką do poziomu misji 29 (PŻ jak w grze), zwykłe wyposażenie +0 na poziom.
+    // B1 (18.12.2026): boss na swoim poziomie jest do pokonania „na styk” przy +7 — postać z rozdanymi umiejętnościami
+    // i miksturami PE, wyposażenie +7.
+    let c: CharacterSave = { ...withSkills(leveledCharacter(50, now)), hp: 100_000 /* przycinane do maks. PŻ */, equipment: refinedGear(50, 7),
       storyQuests: { ...emptyStoryQuestSave(), activeQuestId: 'chronicles-29', progress: 0, completedIds: STORY_QUESTS.slice(0, 28).map(quest => quest.id) },
       sideQuests: { activeQuestId: 'side-09', progress: 0, completedIds: SIDE_QUESTS.slice(0, 8).map(quest => quest.id) } };
     let fights = 0;
-    while (c.storyQuests!.activeQuestId === 'chronicles-29' && fights < 60) {
+    while (c.storyQuests!.activeQuestId === 'chronicles-29' && fights < 40) {
       now += 61 * 60 * 1000;
       expect(canFightBoss(c, boss, now)).toBe(true);
       c = simulateBossFight(startBossFight(c, boss, now), boss, 1800, now + 1_800_000);
       expect(c.activeBossFight).toBeNull();
       fights++;
     }
-    expect(fights).toBe(5);
+    expect(c.bossVictories?.[boss.id]).toBe(5);
+    // Tylko 4 sloty (bez tarczy i biżuterii) — słabiej niż referencja B1, więc część pojedynków kończy się porażką;
+    // porażka nie daje cooldownu i nie cofa postępu misji.
+    expect(fights).toBeLessThan(40);
     expect(c.storyQuests!.completedIds).toContain('chronicles-29');
     expect(c.sideQuests!.completedIds).toContain('side-09');
   });

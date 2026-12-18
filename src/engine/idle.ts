@@ -16,7 +16,7 @@ import { rollDemonMemorialDrop } from '../game/specialMaterialDrops';
 import { addInventoryUnitSafely } from '../game/inventory';
 import { expNeededForLevel } from '../game/expCurve';
 import { isMobNameUsable } from '../game/mobNames';
-import { drinkMpPotion } from '../game/potions';
+import { drinkHpPotion, drinkMpPotion } from '../game/potions';
 import { recordLoot, recordSessionKill, recordSessionPotion } from '../game/lootSession';
 import { mapGrantsRewardsDespiteLevelGap } from '../game/huntMaps';
 export { isMobNameUsable };
@@ -309,6 +309,24 @@ export function clampVitalsToEquipment(c: CharacterSave): Pick<CharacterSave, 'h
     mp: Math.min(c.mp, Math.max(1, c.maxMp + bonuses.maxMp))
   };
 }
+/**
+ * Decyzja P3 (18.12.2026): `APPLY_EXP_DOUBLE_BONUS` z założonych przedmiotów (oraz premie dodatkowe Smoczych Kamieni)
+ * to szansa w % na podwójny EXP z pokonanego potwora — jak w Metin2. Limit 100%.
+ */
+export function expDoubleChance(c: CharacterSave, at = Date.now()): number {
+  const equipped = activeEquippedItems(c, at).reduce((sum, item) =>
+    sum + (item.applies ?? []).reduce((value, apply) => value + (apply.type === 'APPLY_EXP_DOUBLE_BONUS' && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
+  const alchemy = Math.max(0, activeDragonSoulBonuses(c.alchemy, c.inventory).additionalApplies.EXP_DOUBLE_BONUS ?? 0);
+  return Math.min(100, equipped + alchemy);
+}
+
+/** Zwraca EXP z potwora po rzucie na P3 (podwójny EXP). */
+export function rollMonsterExp(c: CharacterSave, baseExp: number, at: number, random = Math.random): { exp: number; doubled: boolean } {
+  const chance = expDoubleChance(c, at);
+  const doubled = chance > 0 && baseExp > 0 && random() * 100 < chance;
+  return { exp: doubled ? Math.min(Number.MAX_SAFE_INTEGER, baseExp * 2) : baseExp, doubled };
+}
+
 export function characterBonuses(c: CharacterSave, at = Date.now()) {
   const gear = equipmentBonuses(c, at);
   const spec = specializationBonuses(c);
@@ -717,6 +735,13 @@ export function selectCombatSkillWithPotion(c: CharacterSave, skills: readonly C
   return { character, skill: selectCombatSkill(character, skills, clocks, effectiveMaxHp) };
 }
 
+/** Y5: wypija Czerwoną Miksturę, gdy PŻ spadły poniżej progu z suwaka; zapis w logu i bilansie sesji. */
+export function autoDrinkHpPotion(c: CharacterSave, effectiveMaxHp: number, at: number): CharacterSave {
+  const drunk = drinkHpPotion(c, effectiveMaxHp);
+  if (!drunk) return c;
+  return { ...drunk.character, battleLog: addLog(drunk.character.battleLog, `🧪 ${drunk.potion.name}: +${drunk.restored} PŻ.`, 'heal', at), lootSession: recordSessionPotion(drunk.character.lootSession, drunk.potion.vnum, at) };
+}
+
 /** Earliest finite expiry among equipped items (Infinity when nothing is timed). */
 function nextEquipmentExpiry(c: CharacterSave): number {
   return Object.values(c.equipment ?? {}).reduce((earliest, item) =>
@@ -747,9 +772,10 @@ function resolveMobDefeat(
   if (overleveled) {
     c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}. Różnica poziomów wynosi ${levelGap}; zgodnie z zasadą ${overlevelGap} poziomów nie przyznano EXP, Yang ani dropu.`, 'info', at);
   } else {
-    c = grantExp(c, enemy.exp, at);
-    c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}: +${enemy.exp} EXP, +${yangReward} Yang.`, 'reward', at);
-    c.lootSession = recordSessionKill(c.lootSession, enemy.exp, yangReward, at);
+    const reward = rollMonsterExp(c, enemy.exp, at);
+    c = grantExp(c, reward.exp, at);
+    c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}: +${reward.exp} EXP${reward.doubled ? ' (podwójny EXP!)' : ''}, +${yangReward} Yang.`, 'reward', at);
+    c.lootSession = recordSessionKill(c.lootSession, reward.exp, yangReward, at);
   }
   let questDrops: InventoryEntry[] = [];
   if (!overleveled && c.targetMob) {
@@ -978,6 +1004,7 @@ export function simulate(
           defeatPlayer('Postać została pokonana przez truciznę. Odzyskuje siły i wraca do treningu.', t);
           continue;
         }
+        c = autoDrinkHpPotion(c, c.maxHp + characterBonuses(c, t).maxHp, t);
       }
     }
     const enemy = enemyFor(c.level, c.targetMob); const gear = characterBonuses(c, t); state.enemyHp = Math.min(state.enemyHp, enemy.hp);
@@ -1144,6 +1171,7 @@ export function simulate(
         c.battleLog = addLog(c.battleLog, `🩸 ${enemy.name} zadaje Ci ${damage} obrażeń.`, 'hit', t);
       }
       if (c.hp <= 0) defeatPlayer('Postać została pokonana. Odzyskuje siły i wraca do treningu.', t);
+      else c = autoDrinkHpPotion(c, c.maxHp + characterBonuses(c, t).maxHp, t);
     }
   }
   c.combatState = state;

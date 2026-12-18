@@ -1951,7 +1951,8 @@ describe('walki z bossami', () => {
     const baseline = simulateBossFight(makeFighter(false), targetBoss, 4, now + 4000);
     const defended = simulateBossFight(makeFighter(true), targetBoss, 4, now + 4000);
     expect(characterBonuses(makeFighter(true)).normalHitDefendBonusPercent).toBe(15);
-    expect(defended.hp - baseline.hp).toBe(3);
+    // B1: cios = moc 100 − obrona postaci; Rubin −15% obrażeń.
+    expect(defended.hp - baseline.hp).toBe(14);
   });
 
   it('wykonuje ostatni tick trucizny i podpalenia przed wygaśnięciem efektów na mobie', () => {
@@ -2153,7 +2154,8 @@ describe('walki z bossami', () => {
     const result = simulateBossFight(started, magicBoss, 4, 5000);
     expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss przebija Twoją obronę'))).toBe(true);
     expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss zadaje cios krytyczny'))).toBe(true);
-    expect(result.hp).toBe(99800);
+    // B1: przebicie — pełna moc 200 mimo obrony, krytyk ×2.
+    expect(result.hp).toBe(99600);
   });
 
   it('stosuje krytyki i przebicia enchantów również przy atakach melee i dystansowych bossów', () => {
@@ -2201,11 +2203,13 @@ describe('walki z bossami', () => {
 
   it('kończy walkę po śmierci od trucizny bossa i przywraca PŻ postaci', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
-    const poisonousBoss = { ...boss, hp: 18000, attack_min: 0, attack_max: 0, level: 1, enchant: { poison: 100 } };
+    // B1: trucizna = 20% mocy ataku bossa na tick (50 → 10 PŻ); cios przy wysokiej obronie = 15% mocy (8 PŻ).
+    const poisonousBoss = { ...boss, hp: 18000, attack_min: 50, attack_max: 50, level: 1, enchant: { poison: 100 } };
     const started = startBossFight(character({
-      hp: 5, maxHp: 100, defense: 0, attack: 1, status: { vit: 0, int: 0, str: 0, dex: 0 }
+      hp: 15, maxHp: 100, defense: 500, attack: 1, status: { vit: 0, int: 0, str: 0, dex: 0 }
     }), poisonousBoss, 1000);
     const result = simulateBossFight(started, poisonousBoss, 5, 6000);
+    expect(result.battleLog.some(event => event.text.includes('Trucizna odbiera Ci 10 PŻ'))).toBe(true);
     expect(result.hp).toBe(100);
     expect(result.activeBossFight).toBeNull();
     expect(result.battleLog.some(event => event.text.includes('Walka zakończona porażką'))).toBe(true);
@@ -2218,7 +2222,8 @@ describe('walki z bossami', () => {
     const result = simulateBossFight(started, enchantedBoss, 5, 6000);
     expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss zatruwa Cię'))).toBe(true);
     expect(result.battleLog.some(event => event.text.includes('Boss Testowy boss ogłusza Cię'))).toBe(true);
-    expect(result.hp).toBe(938);
+    // B1: cios 200 (obrona 0) + tick trucizny 40 (20% mocy).
+    expect(result.hp).toBe(760);
     expect(result.activeBossFight?.playerPoisonTicksRemaining).toBe(9);
     expect(result.activeBossFight?.playerStunSeconds).toBe(1);
   });
@@ -2236,8 +2241,10 @@ describe('walki z bossami', () => {
     const plainResult = simulateBossFight(plain, target, 4, 5000);
     const gearedResult = simulateBossFight(geared, target, 4, 5000);
     const incomingText = (result: CharacterSave) => result.battleLog.map(event => event.text).find(text => text.includes('zadaje Ci'));
-    expect(incomingText(plainResult)).toContain('14 obrażeń');
-    expect(incomingText(gearedResult)).toContain('7 obrażeń');
+    const plainHit = Number(/(\d+) obrażeń/.exec(incomingText(plainResult) ?? '')?.[1]);
+    const gearedHit = Number(/(\d+) obrażeń/.exec(incomingText(gearedResult) ?? '')?.[1]);
+    expect(plainHit).toBeGreaterThan(100);
+    expect(gearedHit).toBe(Math.floor(plainHit / 2));
   });
 
   it('zapewnia postęp obrażeń przeciw bossom o dużym HP, a lepszy atak skraca walkę', () => {
@@ -2247,11 +2254,13 @@ describe('walki z bossami', () => {
     expect(soloBossDamage(20, 0, 1)).toBe(20);
   });
 
-  it('ogranicza pojedynczy cios bossa i nagradza obronę z ekwipunku', () => {
-    expect(soloBossIncomingDamage(200, 0, 1000)).toBe(12);
-    expect(soloBossIncomingDamage(200, 160, 1000)).toBe(10);
-    expect(soloBossIncomingDamage(200, 196, 1000)).toBe(1);
-    expect(soloBossIncomingDamage(0, 0, 1000)).toBe(0);
+  it('B1: cios bossa = moc − obrona (min. 15% mocy), przebicie ignoruje obronę, krytyk ×2, bez limitu % PŻ', () => {
+    expect(soloBossIncomingDamage(200, 0)).toBe(200);
+    expect(soloBossIncomingDamage(200, 160)).toBe(40);
+    expect(soloBossIncomingDamage(200, 196)).toBe(30);
+    expect(soloBossIncomingDamage(200, 160, 160)).toBe(200);
+    expect(soloBossIncomingDamage(200, 160, 0, 2)).toBe(80);
+    expect(soloBossIncomingDamage(0, 0)).toBe(0);
   });
   it('boss bez bazowego ataku nie zadaje sztucznego minimalnego obrażenia', () => {
     const harmlessBoss = { ...boss, hp: 10_000, attack_min: 0, attack_max: 0 };
@@ -2263,12 +2272,13 @@ describe('walki z bossami', () => {
 
   it('pozwala pokonać silnego bossa solo z odpowiednim pancerzem, ale karze brak wyposażenia', () => {
     const hardBoss = { ...boss, hp: 18000, attack_min: 200, attack_max: 200, defense: 999 };
-    const unarmored = startBossFight(character({ hp: 1000, maxHp: 1000, attack: 1 }), hardBoss, 1000);
+    // B1: bez limitu % PŻ o wyniku decydują obrona i PŻ; walka trwa ok. 180 ciosów (360 s).
+    const unarmored = startBossFight(character({ hp: 3000, maxHp: 3000, attack: 1 }), hardBoss, 1000);
     const unarmoredResult = simulateBossFight(unarmored, hardBoss, 360, 361000);
     expect(unarmoredResult.kills).toBe(0);
     expect(unarmoredResult.activeBossFight).toBeNull();
     const armored = startBossFight(character({
-      hp: 1000, maxHp: 1000, attack: 1,
+      hp: 3000, maxHp: 3000, attack: 1,
       equipment: { body: { vnum: 900, name: 'Pancerz na poziom', slot: 'body', applies: [], values: [0, 196] } }
     }), hardBoss, 1000);
     const armoredResult = simulateBossFight(armored, hardBoss, 360, 361000);

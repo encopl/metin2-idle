@@ -1,8 +1,8 @@
 import type { CharacterSave, InventoryEntry } from '../database/db';
 import { addInventoryItem } from './inventory';
 import { addYangReward } from '../engine/idle';
-import { MP_POTIONS } from './potions';
-export { MP_POTIONS };
+import { HP_POTIONS, MP_POTIONS } from './potions';
+export { HP_POTIONS, MP_POTIONS };
 
 /**
  * Sklep NPC Idle (decyzja właściciela 18.12.2026).
@@ -13,7 +13,7 @@ export { MP_POTIONS };
  */
 export type ShopProto = { id: number; name: string | null; type: string; shopBuy?: number | null; shopSell?: number | null };
 
-export const SHOP_ITEM_VNUMS: readonly number[] = MP_POTIONS.map(potion => potion.vnum);
+export const SHOP_ITEM_VNUMS: readonly number[] = [...MP_POTIONS.map(potion => potion.vnum), ...HP_POTIONS.map(potion => potion.vnum)];
 export const SHOP_MAX_PURCHASE = 1000;
 
 const positiveInt = (value: unknown): number => Number.isSafeInteger(value) && (value as number) > 0 ? value as number : 0;
