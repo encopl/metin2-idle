@@ -324,7 +324,7 @@ Alternatywa E1-0: zostawić krzywę — gra jest wtedy ≈ 2,5× szybsza do 75 n
 
 ## 14. Decyzje wymagające zatwierdzenia właściciela
 
-**Status 18.12.2026:** P1 i P2 zatwierdzone i wdrożone; E1 zatwierdzone z celem ≈ 150 h do 75, wdrożone (PR #33). Pozostałe — bez decyzji.
+**Status 18.12.2026:** P1 i P2 zatwierdzone i wdrożone; E1 zatwierdzone z celem ≈ 150 h do 75, wdrożone (PR #33). G1, T1 wdrożone (Etap 7); P3, Y5, B1 wdrożone, S1-W — bez zmian (Etap 8, sekcja 18).
 
 | # | Pytanie | Rekomendacja |
 |---|---|---|
@@ -424,6 +424,23 @@ Wnioski:
 Godziny w przedziałach (mediana): 50–75 96 h, 75–90 49 h, 90–105 88 h, **105–120 228 h (≈ 15 h/poziom)**. Test `progression.simulation.test.ts` (+0, bez umiejętności) nadal przechodzi wszystkie misje poniżej 75.
 
 **Decyzja właściciela (18.12.2026): wariant (c)** — tempo 105–120 bez zmian (≈ 15 h/poziom w R); 105–120 to celowo długi endgame. Odrzucone: (a) mnożnik EXP Przylądka, (b) niższy koszt poziomów 105–120.
+
+## 18. Etap 8 — decyzje P3, Y5, B1; S1-W bez zmian (18.12.2026)
+
+- **P3** — `APPLY_EXP_DOUBLE_BONUS` z założonych przedmiotów (i premii Smoczych Kamieni) = szansa % na podwójny EXP z potwora i bossa, limit 100% **[Metin2 → silnik]**. Źródła w `item_proto`: Łuk Niebieskiego Smoka (2–20%), Jadeitowe Buty (1–5%), Pas Mądrości (1–5%), Maska Kifwebe (50%).
+- **Y5** — automatyczne Czerwone Mikstury (M/Ś/D: 300/800/1200 PŻ z `values[0]`), w sklepie NPC po cenach `shopBuy`. Próg ustawiany suwakiem (0–90%, domyślnie 30%, 0 = wyłączone) w panelu bossów przed walką i w sklepie; działają w polowaniu, offline i z bossem; koszt w bilansie sesji **[Idle]**.
+- **B1** — cios bossa = moc ataku − obrona postaci (min. 15% mocy); moc = średni atak z `mob_proto` × mnożnik bossa (`src/game/bossPower.ts`); przebicie ignoruje obronę, krytyk ×2; trucizna = 20% mocy na tick. Usunięto limit 1,2% maks. PŻ na cios i truciznę 5% maks. PŻ (reguły z sekcji 10 i audytu walki są nieaktualne). Gwarancja minimalnych obrażeń gracza (D4) bez zmian **[Idle]**.
+- **Kalibracja B1 [Symulacja]** (`scripts/boss-gear-audit.ts --calibrate --write`): dla każdego z 83 bossów najwyższy mnożnik, przy którym najsłabsza z 8 specjalizacji na poziomie bossa z wyposażeniem +7 (umiejętności, mikstury PE; bez Kamieni Duszy, alchemii, Biologa, chowańca i mikstur PŻ) wygrywa 2 z 3 walk. Mediana mnożnika ≈ 2,5. Beran-Setaou (walka na 900 ciosów) kalibrowany na pełny endgame (profil D).
+
+| Ulepszenie | Wygrane (8 spec. × 83 bossów × 3 próby) | Śr. PŻ po wygranej |
+|---|---|---|
+| przed B1, +0 / +9 | 89% / 91% | 89% / 90% |
+| po B1, +0 | 30% | 41% |
+| po B1, +4 | 47% | 35% |
+| po B1, +7 | 87% | 35% |
+| po B1, +9 | 95% | 46% |
+
+Najsłabiej przy +7: Sura Weapon (71% walk; S1-W bez zmian z decyzji właściciela). Szaman Healer wygrywa ≈ 99% nawet na +0 — leczenie przewyższa obrażenia bossów; do ewentualnej decyzji. Mikstury PŻ dają dodatkowy zapas ponad kalibrację.
 
 ## Załącznik A — profile A–D, 8 specjalizacji (pełna tabela, po korekcie pomiaru, silnik `340f59e`)
 

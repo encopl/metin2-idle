@@ -1,7 +1,8 @@
 import type { BossFightSave, BossRecord, CharacterSave, MobCombatTarget, MobDropEntry, MobDropGroup } from '../database/db';
-import { activeEquippedItems, addSafeIntegerCount, addYangReward, applyDragonSoulKillRecovery, applyDragonSoulSteal, applyMobWeaponResistance, characterBonuses, combatChanceAfterResistance, equipmentApplyResistance, grantExp, IDLE_BALANCE, isMobNameUsable, metin2CombatChance, mobWeaponResistance, nextSimulationWatermark, POISON_LEVEL_ADJUST, pveMonsterDamageBonus, regenBonusPercent, rollDropGroups, selectCombatSkillWithPotion } from './idle';
+import { activeEquippedItems, addSafeIntegerCount, addYangReward, applyDragonSoulKillRecovery, autoDrinkHpPotion, applyDragonSoulSteal, applyMobWeaponResistance, characterBonuses, combatChanceAfterResistance, equipmentApplyResistance, grantExp, IDLE_BALANCE, isMobNameUsable, metin2CombatChance, mobWeaponResistance, nextSimulationWatermark, POISON_LEVEL_ADJUST, pveMonsterDamageBonus, regenBonusPercent, rollDropGroups, rollMonsterExp, selectCombatSkillWithPotion } from './idle';
 import { recordLoot } from '../game/lootSession';
 import { rollBiologistQuestDrops } from '../game/questItemDrops';
+import { bossPowerMultiplier } from '../game/bossPower';
 import { activeDragonSoulBonuses, BOSS_COR_DRACONIS_NAME, BOSS_COR_DRACONIS_DROP_CHANCE } from '../game/alchemy';
 import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
@@ -183,7 +184,6 @@ export const BOSS_TARGET_HITS = 180;
 export const BOSS_TARGET_HITS_BY_ID: Readonly<Record<string, number>> = { '2493': 900 };
 export const BOSS_ATTACK_EVERY = 4;
 export const BOSS_SLOW_ATTACK_EVERY = 6;
-export const BOSS_MAX_HIT_HP_RATIO = 0.012;
 
 export function bossTargetHits(boss: Pick<BossRecord, 'id'>): number {
   const configured = BOSS_TARGET_HITS_BY_ID[boss.id];
@@ -211,12 +211,32 @@ export function soloBossDamage(playerAttack: number, bossDefense: number, bossHp
   return Math.max(soloProgressFloor, Math.floor(attackDamage));
 }
 
-export function soloBossIncomingDamage(bossAttack: number, playerDefense: number, effectiveMaxHp: number, penetrationBonus = 0, criticalMultiplier = 1): number {
-  if (!Number.isFinite(bossAttack) || bossAttack <= 0) return 0;
-  const netAttack = Math.max(0, bossAttack - playerDefense);
-  const hpBasedCap = Math.max(1, Math.ceil(Math.max(1, effectiveMaxHp) * BOSS_MAX_HIT_HP_RATIO));
-  const rawDamage = (Math.max(1, Math.ceil(netAttack * 0.25)) + Math.max(0, penetrationBonus)) * Math.max(1, criticalMultiplier);
-  return Math.min(hpBasedCap, rawDamage);
+/** B1: minimalny cios bossa jako ułamek jego mocy ataku — wysoka obrona zmniejsza, ale nie zeruje obrażeń. */
+export const BOSS_MIN_HIT_RATIO = 0.15;
+
+/** B1: moc ataku bossa = średni atak z mob_proto × skalibrowany mnożnik (src/game/bossPower.ts). */
+export function bossPowerAttack(boss: Pick<BossRecord, 'id' | 'attack_min' | 'attack_max'>): number {
+  const min = Number.isFinite(boss.attack_min) ? Math.max(0, boss.attack_min!) : 0;
+  const max = Number.isFinite(boss.attack_max) ? Math.max(0, boss.attack_max!) : 0;
+  return Math.floor((min + max) / 2 * bossPowerMultiplier(boss.id));
+}
+
+/**
+ * Obrażenia ciosu bossa (decyzja B1, 18.12.2026): moc ataku − obrona gracza, co najmniej 15% mocy; przebicie ignoruje
+ * obronę (cios w pełnej mocy), krytyk ×2. Bez limitu % maks. PŻ — PŻ i obrona z wyposażenia decydują o przeżyciu.
+ */
+export function soloBossIncomingDamage(bossPower: number, playerDefense: number, penetrationBonus = 0, criticalMultiplier = 1): number {
+  if (!Number.isFinite(bossPower) || bossPower <= 0) return 0;
+  const defense = Number.isFinite(playerDefense) ? Math.max(0, playerDefense) : 0;
+  // Przebicie: cios ignoruje obronę (penetrationBonus = obrona gracza), nigdy nie przekracza pełnej mocy.
+  const effectiveDefense = Math.max(0, defense - Math.max(0, Number.isFinite(penetrationBonus) ? penetrationBonus : 0));
+  const net = Math.max(Math.ceil(bossPower * BOSS_MIN_HIT_RATIO), bossPower - effectiveDefense);
+  return Math.max(1, Math.floor(net * Math.max(1, criticalMultiplier)));
+}
+
+/** B1: tick trucizny bossa = 20% mocy ataku przy bazowej sile 50 (odporność na truciznę ją zmniejsza). */
+export function bossPoisonTick(bossPower: number, poisonRate: number): number {
+  return Math.max(0, Math.floor(Math.max(0, bossPower) * Math.max(0, poisonRate) / 250));
 }
 export function bossCooldownLeft(c: CharacterSave, bossId: string, now = Date.now()) {
   return Math.max(0, (c.bossCooldowns?.[bossId] ?? 0) - now);
@@ -286,7 +306,8 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
     n.bossVictories = bossVictories;
     n = applyDragonSoulKillRecovery(n, at);
     n.yang = addYangReward(n.yang, boss.yang!);
-    n = grantBossExp(n, boss.exp!, at);
+    const bossReward = rollMonsterExp(n, boss.exp!, at);
+    n = grantBossExp(n, bossReward.exp, at);
     n.bossCooldowns![boss.id] = at + BOSS_RESPAWN_MS;
     n.activeBossFight = null;
     endedAt = at;
@@ -307,7 +328,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
       sourceLevel: boss.level
     }, Math.random() * 100, Math.random());
     n.inventory = scrollLoot.inventory;
-    n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Pokonano bossa ${boss.name}: +${boss.exp} EXP, +${boss.yang} Yang. Respawn za 30 minut.`, kind: 'reward' as const }].slice(-30);
+    n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Pokonano bossa ${boss.name}: +${bossReward.exp} EXP${bossReward.doubled ? ' (podwójny EXP!)' : ''}, +${boss.yang} Yang. Respawn za 30 minut.`, kind: 'reward' as const }].slice(-30);
     if (loot.dropped.length) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🎁 Zdobyto: ${loot.dropped.map(item => `${item.name} ×${item.quantity}`).join(', ')}.`, kind: 'loot' as const }].slice(-30);
     if (scrollLoot.dropped.length) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `📜 Zdobyto: ${scrollLoot.dropped[0].name} ×1.`, kind: 'loot' as const }].slice(-30);
     // Decyzja L1: przedmiot zadania Biologa (np. Notatka Przywódcy) może wypaść także z bossa.
@@ -386,7 +407,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
         fight.playerPoisonClock = 0;
         fight.playerPoisonTicksRemaining = Math.max(0, fight.playerPoisonTicksRemaining! - 1);
         const poisonRate = Math.max(0, 50 - equipmentApplyResistance(n, 'APPLY_POISON_REDUCE'));
-        const poisonDamage = Math.floor((n.maxHp + characterBonuses(n, at).maxHp) * poisonRate / 1000);
+        const poisonDamage = bossPoisonTick(bossPowerAttack(boss), poisonRate);
         if (poisonDamage > 0) {
           n.hp = Math.max(0, n.hp - poisonDamage);
           n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `☠️ Trucizna odbiera Ci ${poisonDamage} PŻ.`, kind: 'hit' as const }].slice(-30);
@@ -396,6 +417,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
           n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Nie udało się pokonać bossa ${boss.name}. Walka zakończona porażką.`, kind: 'death' as const }].slice(-30);
           break;
         }
+        n = autoDrinkHpPotion(n, n.maxHp + characterBonuses(n, at).maxHp, at);
       }
     }
     if (fight.bossHp < boss.hp! && (fight.poisonSeconds ?? 0) <= 0) {
@@ -531,7 +553,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
             n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `💥 Boss ${boss.name} zadaje cios krytyczny!`, kind: 'critical' as const }].slice(-30);
           }
         }
-        const rawIncoming = soloBossIncomingDamage(Math.floor((boss.attack_min! + boss.attack_max!) / 2), incomingDefense, n.maxHp + gear.maxHp, penetrationBonus, criticalMultiplier);
+        const rawIncoming = soloBossIncomingDamage(bossPowerAttack(boss), incomingDefense, penetrationBonus, criticalMultiplier);
         const attackResistance = magicBoss
           ? equipmentApplyResistance(n, 'APPLY_RESIST_MAGIC')
           : rangedBoss ? equipmentApplyResistance(n, 'APPLY_RESIST_BOW') : 0;
@@ -540,6 +562,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
         const totalDamageReduction = Math.min(90, gear.monsterDamageReductionPercent + gear.normalHitDefendBonusPercent);
         const incoming = elementalIncoming <= 0 ? 0 : Math.max(1, Math.floor(elementalIncoming * (1 - totalDamageReduction / 100)));
         n.hp = Math.max(0, n.hp - incoming);
+        if (n.hp > 0) n = autoDrinkHpPotion(n, n.maxHp + gear.maxHp, at);
         if (!magicBoss && !rangedBoss && !specialBoss && incoming > 0 && gear.reflectMeleePercent > 0) {
           const reflected = Math.floor(incoming * gear.reflectMeleePercent / 100);
           if (reflected > 0) {

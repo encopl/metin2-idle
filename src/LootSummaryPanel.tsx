@@ -51,13 +51,13 @@ export function LootSummaryPanel({ session, character, protoItemById, onSell, on
   </div>;
 }
 
-/** Bilans sesji: nagrody z potworów i koszt zużytych mikstur PE (ceny zakupu ze sklepu). */
+/** Bilans sesji: nagrody z potworów i koszt zużytych mikstur PE i PŻ (ceny zakupu ze sklepu). */
 export function SessionBalance({ stats, potionYang }: { stats: NonNullable<LootSessionSave['stats']>; potionYang: number }) {
   const potions = stats.mpPotions.reduce((sum, row) => sum + row.count, 0);
   const net = stats.yang - potionYang;
   return <div className="loot-session-balance" aria-label="Bilans sesji">
     <p className="loot-summary-line">Zabicia: <b>{fmt(stats.kills)}</b> · EXP: <b>{fmt(stats.exp)}</b> · Yang z potworów: <b>{fmt(stats.yang)}</b></p>
-    {potions > 0 && <p className="loot-summary-line">Mikstury PE: <b>{fmt(potions)}</b> szt. · koszt ≈ <b>{fmt(potionYang)}</b> Yang · bilans: <b>{net >= 0 ? '+' : '−'}{fmt(Math.abs(net))}</b> Yang (bez sprzedaży łupów)</p>}
-    {potions > 0 && net < 0 && <p className="notice tiny">⚠️ Mikstury PE kosztowały więcej, niż dało polowanie. Rozważ lepszy ekwipunek, ulepszenia lub łatwiejszy cel — albo wyłącz automatyczne mikstury.</p>}
+    {potions > 0 && <p className="loot-summary-line">Mikstury: <b>{fmt(potions)}</b> szt. · koszt ≈ <b>{fmt(potionYang)}</b> Yang · bilans: <b>{net >= 0 ? '+' : '−'}{fmt(Math.abs(net))}</b> Yang (bez sprzedaży łupów)</p>}
+    {potions > 0 && net < 0 && <p className="notice tiny">⚠️ Mikstury kosztowały więcej, niż dało polowanie. Rozważ lepszy ekwipunek, ulepszenia lub łatwiejszy cel — albo wyłącz automatyczne mikstury.</p>}
   </div>;
 }

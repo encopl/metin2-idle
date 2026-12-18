@@ -1,0 +1,102 @@
+// Autorski balans Idle — NIE są to dane z Metin2.
+// Decyzja właściciela B1 (18.12.2026): boss ma być do pokonania „na styk” przy wyposażeniu +7 na swoim poziomie.
+// Moc ataku bossa = średni atak z mob_proto × mnożnik z tej tabeli. Mnożnik to najwyższa wartość, przy której postać
+// na poziomie bossa z najlepszym dostępnym wyposażeniem +7 (umiejętności, mikstury PE; bez Kamieni Duszy, alchemii,
+// Biologa, chowańca i mikstur PŻ) — w najsłabszej z 8 specjalizacji — wygrywa co najmniej 2 z 3 walk. Tabelę generuje
+// `npx tsx scripts/boss-gear-audit.ts --calibrate --write`. Wyjątek: Beran-Setaou (walka na 900 ciosów) jest kalibrowany
+// na pełny endgame (+9, Kamienie Duszy +4, Legendarna alchemia, Biolog, Mini Azrael), zgodnie z jego założeniem.
+
+/** Mnożnik mocy ataku według ID bossa (generowane). */
+export const BOSS_POWER: Readonly<Record<string, number>> = {
+  '591': 3.62,
+  '691': 3.97,
+  '692': 3.89,
+  '693': 2.06,
+  '791': 3.57,
+  '792': 3.78,
+  '793': 3.35,
+  '794': 3.52,
+  '795': 2.4,
+  '796': 2.15,
+  '993': 3.33,
+  '1091': 4,
+  '1092': 3.4,
+  '1093': 3.26,
+  '1094': 2.21,
+  '1095': 2.4,
+  '1191': 2.8,
+  '1192': 1.73,
+  '1304': 3.35,
+  '1306': 2.65,
+  '1307': 1.99,
+  '1334': 2.82,
+  '1901': 3.31,
+  '1902': 2.8,
+  '1903': 1.87,
+  '2091': 1.24,
+  '2092': 1.33,
+  '2093': 2.09,
+  '2094': 3.22,
+  '2191': 3.38,
+  '2192': 2.21,
+  '2206': 3.15,
+  '2207': 2.98,
+  '2291': 3.04,
+  '2306': 3.19,
+  '2307': 2.63,
+  '2492': 2.72,
+  '2493': 9.57,
+  '2495': 2.8,
+  '2591': 1.9,
+  '2592': 1.9,
+  '2593': 1.95,
+  '2594': 1.89,
+  '2595': 1.97,
+  '2596': 2.06,
+  '2597': 1.64,
+  '2598': 1.36,
+  '3090': 2.63,
+  '3091': 1.74,
+  '3190': 2.3,
+  '3191': 1.93,
+  '3290': 2.66,
+  '3291': 1.69,
+  '3390': 2.63,
+  '3391': 1.52,
+  '3490': 2.63,
+  '3491': 1.88,
+  '3590': 2.5,
+  '3591': 1.74,
+  '3595': 2.19,
+  '3596': 1.41,
+  '3690': 2.66,
+  '3691': 1.43,
+  '3790': 2.5,
+  '3791': 1.43,
+  '3890': 2.61,
+  '3891': 1.38,
+  '3901': 1.58,
+  '3902': 1.49,
+  '3903': 1.51,
+  '3905': 1.72,
+  '3906': 1.49,
+  '3910': 2.72,
+  '3911': 2.63,
+  '3912': 2.52,
+  '3913': 2.65,
+  '5002': 3.26,
+  '5161': 2.16,
+  '5162': 2.63,
+  '5163': 3,
+  '6091': 0.99,
+  '6151': 2.7,
+  '6191': 1.46
+};
+
+/** Bossowie spoza tabeli (np. nowe dane): mnożnik 1 — atak z mob_proto bez zmian. */
+export const DEFAULT_BOSS_POWER = 1;
+
+export function bossPowerMultiplier(bossId: string): number {
+  const value = BOSS_POWER[bossId];
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : DEFAULT_BOSS_POWER;
+}

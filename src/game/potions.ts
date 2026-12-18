@@ -7,6 +7,25 @@ export const MP_POTIONS = [
   { vnum: 27006, name: 'Niebieska Mikstura(D)', mp: 400 }
 ] as const;
 
+/**
+ * Mikstury PŻ (decyzja Y5, 18.12.2026): VNUM i ilość PŻ (`values[0]`) z item_proto; ceny w sklepie z `shopBuy`.
+ */
+export const HP_POTIONS = [
+  { vnum: 27001, name: 'Czerwona Mikstura(M)', hp: 300 },
+  { vnum: 27002, name: 'Czerwona Mikstura(Ś)', hp: 800 },
+  { vnum: 27003, name: 'Czerwona Mikstura(D)', hp: 1200 }
+] as const;
+
+/** Domyślny próg automatycznych mikstur PŻ (% maks. PŻ); 0 wyłącza mechanikę. */
+export const DEFAULT_HP_POTION_THRESHOLD = 30;
+export const MAX_HP_POTION_THRESHOLD = 90;
+
+export function hpPotionThreshold(c: Pick<CharacterSave, 'autoHpPotionPercent'>): number {
+  const value = c.autoHpPotionPercent;
+  if (typeof value !== 'number' || !Number.isFinite(value)) return DEFAULT_HP_POTION_THRESHOLD;
+  return Math.max(0, Math.min(MAX_HP_POTION_THRESHOLD, Math.round(value)));
+}
+
 const usablePotionEntry = (entry: InventoryEntry, vnum: number) =>
   entry.vnum === vnum && entry.source === 'server-proto' && Number.isSafeInteger(entry.quantity) && entry.quantity > 0 &&
   entry.expiresAt === undefined && (entry.refineLevel ?? 0) === 0 && !entry.dragonSoulAdditionalApplies?.length;
@@ -33,4 +52,26 @@ export function drinkMpPotion(c: CharacterSave, missingMp: number, effectiveMaxM
   }).filter(entry => entry.quantity > 0);
   const mp = Math.min(effectiveMaxMp, c.mp + potion.mp);
   return { character: { ...c, inventory, mp }, potion, restored: mp - c.mp };
+}
+
+/**
+ * Automatyczne użycie Czerwonej Mikstury (decyzja Y5, 18.12.2026): gdy PŻ spadną poniżej progu ustawionego suwakiem
+ * (`autoHpPotionPercent`, domyślnie 30%, 0 = wyłączone). Wybiera najmniejszą miksturę pokrywającą brak do pełnych PŻ,
+ * a jeśli żadna nie wystarcza — największą. Jedna mikstura na wywołanie (po każdym otrzymanym ciosie lub ticku trucizny).
+ */
+export function drinkHpPotion(c: CharacterSave, effectiveMaxHp: number): { character: CharacterSave; potion: (typeof HP_POTIONS)[number]; restored: number } | null {
+  const threshold = hpPotionThreshold(c);
+  if (threshold <= 0 || !(c.hp > 0) || !(effectiveMaxHp > 0) || c.hp >= effectiveMaxHp * threshold / 100) return null;
+  const owned = HP_POTIONS.filter(potion => mpPotionCount(c.inventory, potion.vnum) > 0);
+  if (!owned.length) return null;
+  const missing = effectiveMaxHp - c.hp;
+  const potion = owned.find(candidate => candidate.hp >= missing) ?? owned[owned.length - 1];
+  let consumed = false;
+  const inventory = c.inventory.map(entry => {
+    if (consumed || !usablePotionEntry(entry, potion.vnum)) return entry;
+    consumed = true;
+    return { ...entry, quantity: entry.quantity - 1 };
+  }).filter(entry => entry.quantity > 0);
+  const hp = Math.min(effectiveMaxHp, c.hp + potion.hp);
+  return { character: { ...c, inventory, hp }, potion, restored: hp - c.hp };
 }
