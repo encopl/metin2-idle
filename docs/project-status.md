@@ -343,3 +343,9 @@ Raport: `docs/endgame-progression-audit-2026-12.md`. Narzędzia: `scripts/endgam
 - [x] **E1** — krzywa EXP: dobry ekwipunek ≈ 150 h do 75 (symulacja: 148 h, mediana 8 specjalizacji); od 75 +1% kosztu na poziom; nagrody misji przeliczone proporcjonalnie. Kalibracja: `scripts/calibrate-exp-curve.ts`.
 - [x] Korekta narzędzi audytu (pomiar kończył rozdziały kampanii) i przeliczenie liczb Etapu 4 — sekcja „Korekta” i 16 w `docs/endgame-progression-audit-2026-12.md`.
 - [ ] Do decyzji: P3, G1 (wyposażenie 80–105), T1 (EXP 105–120), B1, Y5, S1-W.
+
+## Etap 6: bilans sesji i ochrona Kamieni Duszy — 18.12.2026 (PR #35, `dafad80`)
+
+- [x] Podsumowanie łupów pokazuje bilans sesji: zabicia, EXP, Yang z potworów, zużyte mikstury PE, ich koszt (ceny sklepu) i bilans Yang; ostrzeżenie, gdy mikstury kosztują więcej, niż daje polowanie.
+- [x] Potwierdzenie przed sprzedażą przedmiotu z osadzonymi Kamieniami Duszy.
+- [ ] Następne (plan 1.0): treści 53+ (druga saga), G1/T1 po decyzji właściciela, ulepszanie Kamieni Duszy (nowa mechanika — do decyzji), pomiar na prawdziwym zapisie, testy iOS/PWA.
