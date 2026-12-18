@@ -1,11 +1,13 @@
+// @ts-ignore -- node:fs bez @types/node; testy uruchamia Vitest w Node.
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { acceptStoryQuest, chooseStoryDecision, currentStoryQuest, emptyStoryQuestSave, endingForDecision, recordStoryQuestKill, STORY_QUESTS } from './storyQuests';
 
 describe('long-form story quest chain', () => {
-  it('ships a substantial six-chapter story with thirty authored quests', () => {
-    expect(STORY_QUESTS).toHaveLength(30);
-    expect(new Set(STORY_QUESTS.map(quest => quest.id)).size).toBe(30);
-    expect(new Set(STORY_QUESTS.map(quest => quest.chapter))).toEqual(new Set([1, 2, 3, 4, 5, 6]));
+  it('ships two sagas: eleven chapters with fifty-two authored quests', () => {
+    expect(STORY_QUESTS).toHaveLength(52);
+    expect(new Set(STORY_QUESTS.map(quest => quest.id)).size).toBe(52);
+    expect(new Set(STORY_QUESTS.map(quest => quest.chapter))).toEqual(new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]));
     expect(STORY_QUESTS.every(quest => quest.introduction.length > 80 && quest.conclusion.length > 30)).toBe(true);
   });
 
@@ -106,5 +108,34 @@ describe('long-form story quest chain', () => {
   it('rejects malformed or unknown active quest state without awarding rewards', () => {
     expect(recordStoryQuestKill({ activeQuestId: 'missing', progress: 0, completedIds: [] }, 1).completed).toBeNull();
     expect(recordStoryQuestKill({ activeQuestId: 'chronicles-01', progress: -1, completedIds: [] }, 1).completed).toBeNull();
+  });
+});
+
+describe('Saga II „Smocze Ognie” (poz. 59–116)', () => {
+  const raw = JSON.parse(readFileSync('public/data/proto_mobs.json', 'utf8'));
+  const mobs = new Map<number, { name: string | null; level: number | null; rank: string }>((raw.records ?? raw).map((m: { id: number }) => [m.id, m]));
+  const saga = STORY_QUESTS.filter(quest => quest.chapter >= 7);
+
+  it('ma 22 misje w kolejności poziomów, od 59 do 116', () => {
+    expect(saga).toHaveLength(22);
+    expect(saga[0].levelRequired).toBe(59);
+    expect(saga[saga.length - 1].levelRequired).toBe(116);
+    for (let i = 1; i < saga.length; i++) expect(saga[i].levelRequired).toBeGreaterThan(saga[i - 1].levelRequired);
+  });
+
+  it('każdy cel istnieje w mob_proto pod tą nazwą i jest 2–15 poziomów poniżej progu misji', () => {
+    for (const quest of saga) {
+      const mob = mobs.get(quest.targetMobId!);
+      expect(mob?.name, quest.id).toBe(quest.targetMobName);
+      const gap = quest.levelRequired - (mob!.level ?? 0);
+      expect(gap, quest.id).toBeGreaterThanOrEqual(2);
+      expect(gap, quest.id).toBeLessThanOrEqual(15);
+    }
+  });
+
+  it('pojedynki z bossami (Gnoll Lord, Martyaxwar) wymagają 5 zwycięstw jak misja 29', () => {
+    const duels = saga.filter(quest => ['BOSS', 'KING'].includes(mobs.get(quest.targetMobId!)!.rank));
+    expect(duels.map(quest => quest.targetMobName)).toEqual(['Gnoll Lord', 'Martyaxwar']);
+    expect(duels.every(quest => quest.requiredKills === 5)).toBe(true);
   });
 });

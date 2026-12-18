@@ -171,7 +171,7 @@ Wersję można uznać za pełne, spójne doświadczenie single-player Idle RPG, 
 - [ ] D7 (`side-09` wstrzymuje `side-12`) i rodzaje Kamieni Duszy bez efektu w PvE — do decyzji.
 - [x] Osadzanie Kamieni Duszy w broni i zbrojach.
 - [x] Re-kalibracja krzywej EXP na postać z ekwipunkiem (≈ 60 h do 75).
-- [ ] Treści 55–90: druga saga lub kolejne łańcuchy poboczne.
+- [x] Treści 55–116: Saga II „Smocze Ognie” (22 misje, rozdziały 7–11) — Etap 7.
 - [ ] Ręczny test UX na iPhonie przy 320/375/390/430 px i w trybie PWA.
 
 
@@ -180,14 +180,21 @@ Wersję można uznać za pełne, spójne doświadczenie single-player Idle RPG, 
 - [x] Naprawy: tarcze, sprzedaż wybranej sztuki, wygasanie przedmiotów czasowych w walce z bossem (PR #31).
 - [x] Narzędzia symulacji profili A–D i pełnej progresji 1–120.
 - [x] Decyzje E1, P1, P2 wdrożone (PR #33).
-- [ ] Decyzje P3, G1, T1, B1, Y5, S1-W (sekcja 14 raportu).
+- [x] G1 — przerabianie przedmiotów +9 na następny model +0 (PR #37) i T1 — mapa Przylądek Smoczego Ognia 90–120 (PR #38).
+- [ ] Decyzje P3, B1, Y5, S1-W (sekcja 14 raportu) oraz tempo 105–120 (sekcja 17).
+
+### Etap 7 — przerabianie, Przylądek, Saga II (18.12.2026)
+- [x] G1: Seon-Pyeong / Jae-Seon Kim / Alchemik (Odłamek Energii), łańcuchy z `item_proto` (`refine` +9 → +0).
+- [x] T1: mapa Przylądek Smoczego Ognia (Wiki), nagrody mimo różnicy poziomów 20 tylko tam.
+- [x] Saga II: 22 misje 59–116 + ponowna kalibracja krzywej (≈ 150 h do 75 zachowane).
+- [ ] Do decyzji: tempo 105–120 (≈ 15 h/poziom w R).
 
 ## Stones Chronicles 1.0 — Complete RPG Experience (plan)
 
 Kolejność wynika z audytu Etapu 4: najpierw to, co odblokowuje cele długoterminowe 75–120, potem treść, na końcu stabilizacja.
 
 1. ✅ **Kalibracja tempa (po decyzjach E1/P1/P2)** — wykonane 18.12.2026 (PR #33): ≈ 150 h do 75 dla dobrego ekwipunku. Jedna wspólna kalibracja krzywej EXP z umiejętnościami, miksturami i — jeśli przyjęte — szybkością ataku z przedmiotów oraz atakiem magicznym broni; przeliczenie nagród misji, osiągnięć, Wieży i bossów. Test kalibracji (K2) w CI zamiast obecnej repliki D6.
-2. **Kompletna zawartość endgame.** Źródła wyposażenia 80–105 (G1) z wiarygodnych danych TMP4/Wiki; bossowie 89–107 z nagrodami przedmiotów; dodatkowe źródło EXP dla 105–120 (T1).
+2. **Kompletna zawartość endgame.** (Częściowo wykonane w Etapie 7: G1, T1, Saga II.) Źródła wyposażenia 80–105 (G1) z wiarygodnych danych TMP4/Wiki; bossowie 89–107 z nagrodami przedmiotów; dodatkowe źródło EXP dla 105–120 (T1).
 3. **Rozwój Kamieni Duszy.** Ulepszanie kamieni +0 → +4 w interfejsie osadzania; podgląd bonusu przed osadzeniem; ostrzeżenie przy zastępowaniu przedmiotu z kamieniami.
 4. **Szkatułki Biologa.** Zawartość szkatułek 50109–50115 (wymaga źródła) albo jawna nagroda Idle; zastąpienie nagród szybkości ruchu (zadania 1 i 5) odpowiednikami PvE.
 5. **Bossowie i nagrody.** Walka zależna od wyposażenia (B1), widoczne szanse dropu, cele „pokonaj bossa X” jako długoterminowe osiągnięcia 75–120.

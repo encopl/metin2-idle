@@ -349,3 +349,10 @@ Raport: `docs/endgame-progression-audit-2026-12.md`. Narzędzia: `scripts/endgam
 - [x] Podsumowanie łupów pokazuje bilans sesji: zabicia, EXP, Yang z potworów, zużyte mikstury PE, ich koszt (ceny sklepu) i bilans Yang; ostrzeżenie, gdy mikstury kosztują więcej, niż daje polowanie.
 - [x] Potwierdzenie przed sprzedażą przedmiotu z osadzonymi Kamieniami Duszy.
 - [ ] Następne (plan 1.0): treści 53+ (druga saga), G1/T1 po decyzji właściciela, ulepszanie Kamieni Duszy (nowa mechanika — do decyzji), pomiar na prawdziwym zapisie, testy iOS/PWA.
+
+## Etap 7: przerabianie, Przylądek Smoczego Ognia, Saga II — 18.12.2026 (PR #37 `20cf9ce`, PR #38 `ae597c3`, PR sagi II)
+
+- [x] **G1** — przerabianie przedmiotu +9 na następny model +0 u Seon-Pyeonga (przepis 501), Jae-Seon Kima na Przylądku (610, od poz. 90) i zbroi/butów (530); łańcuchy z pola `refine` w `item_proto`; Kamienie Duszy przechodzą na nowy przedmiot. Reguła właściciela: Zatruty miecz +9 → Runiczny Miecz +0. Odłamki Energii u Alchemika (formuła Idle). Mieczy Cyjanitowych i „Smoka Mroku” nie ma w `item_proto` — łańcuch kończy się na poz. 87.
+- [x] **T1** — mapa Przylądek Smoczego Ognia (poz. 90+, 15 potworów, 5 bossów, 2 Metiny wg Wiki); EXP i łupy do poz. 120 mimo różnicy 20 poziomów — tylko na tej mapie.
+- [x] **Saga II „Smocze Ognie”** — 22 autorskie misje (rozdziały 7–11, poz. 59–116), cele z `mob_proto`, dwa pojedynki z bossami (Gnoll Lord, Martyaxwar ×5). Krzywa EXP ponownie skalibrowana (×1,22 od 50), by saga nie skróciła drogi do 75: R = 148,5 h (mediana), → 120 ≈ 490 h.
+- [ ] Do decyzji: tempo 105–120 (≈ 15 h/poziom w R) — mnożnik EXP Przylądka lub obniżenie kosztu 105–120 (`docs/endgame-progression-audit-2026-12.md`, sekcja 17).
