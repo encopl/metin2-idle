@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossRecord, CharacterSave, MobCombatTarget } from '../database/db';
 import { bossCooldownLeft, bossTargetHits, canFightBoss, isBossCombatDataValid, isBossNameUsable, simulateBossFight, soloBossDamage, soloBossIncomingDamage, bossRaceDamageBonus, bossElementResistance, applyBossElementResistance, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, startBossFight } from './bosses';
 import { rankHuntTargets, characterBonuses, clampVitalsToEquipment, equipmentBonuses, classifyMobRaceFlags, hydrateMobCombatTarget, mobRaceDamageBonus, mobElementResistance, mobWeaponResistance, applyMobWeaponResistance, equipmentApplyResistance, applyMobElementResistance, metin2CombatChance, combatChanceAfterResistance, rollDropGroups, rollMobDrops, rollYangReward, addYangReward, addSafeIntegerCount, simulate, startExpedition, elapsedSimulationSeconds, expeditionRewards, applyExpeditionBonusReward, openPetChest, applyDragonSoulSteal, applyDragonSoulKillRecovery, grantExp, expNeededFor, IDLE_BALANCE } from './idle';
+import { EXP_COST_AT_LEVEL_75 } from '../game/expCurve';
+import { SIDE_QUESTS } from '../game/sideQuests';
 import { skillDamageRatio, skillForSpecialization, skillsForSpecialization } from '../game/classSkills';
 import { emptyBiologistSave } from '../game/biologist';
 import { activeDragonSoulBonuses, emptyAlchemySave, equipDragonSoul, BOSS_COR_DRACONIS_NAME } from '../game/alchemy';
@@ -784,7 +786,7 @@ describe('umiejętności klasowe', () => {
   });
 
   it('zwiększa maksymalną energię i przywraca 5 PE przy awansie', () => {
-    const target = mob({ hp: 1, exp: 125, damageMin: 0, damageMax: 0, drops: [] });
+    const target = mob({ hp: 1, exp: expNeededFor(1), damageMin: 0, damageMax: 0, drops: [] });
     const result = simulate(character({ mp: 0, targetMob: target }), 2, 2000);
     expect(result.level).toBe(2);
     expect(result.maxMp + characterBonuses(result).maxMp).toBe(165);
@@ -1362,7 +1364,7 @@ describe('silnik walki i nagród', () => {
   it('automatycznie zamienia zgromadzone odłamki dokładnie przy awansie na poziom 30', () => {
     const now = 60_000;
     const fragments = [{ id: 'stored-fragments', name: 'Odłamek Smocz. Kamienia', quantity: 25, source: 'server-proto' as const, vnum: 30270 }];
-    const level29 = character({ level: 29, exp: 80 + 29 * 45 - 1, inventory: fragments });
+    const level29 = character({ level: 29, exp: expNeededFor(29) - 1, inventory: fragments });
     const result = grantExp(level29, 1, now);
     expect(result.level).toBe(30);
     expect(result.inventory.filter(item => item.vnum === 30270)).toHaveLength(1);
@@ -2337,7 +2339,7 @@ describe('walki z bossami', () => {
   });
 
   it('uses the exact same level-up progression for boss and mob experience', () => {
-    const target = { ...boss, hp: 1, exp: 125, yang: 0 };
+    const target = { ...boss, hp: 1, exp: expNeededFor(1), yang: 0 };
     const base = character({ mp: 0 });
     const direct = grantExp(base, target.exp!, 3000);
     const started = startBossFight(base, target, 1000);
@@ -3467,7 +3469,9 @@ describe('integracja kampanii fabularnej z symulacją walki', () => {
     const result = simulate(fighter, 1, 1000);
     expect(result.kills).toBe(1);
     expect(result.campaign).toEqual({ completedChapterIds: ['prologue'], activeChapterId: null, progress: 0 });
-    expect(result.exp).toBe(25);
+    const expected = grantExp(grantExp(character(), 30, 1000), 120, 1000); // EXP moba + nagroda rozdziału „Prolog” (120)
+    expect(result.level).toBe(expected.level);
+    expect(result.exp).toBe(expected.exp);
     expect(result.yang).toBe(106);
     expect(result.battleLog.some(event => event.text.includes('Ukończono rozdział'))).toBe(true);
   });
@@ -3504,8 +3508,9 @@ describe('integracja zadań pobocznych z symulacją walki', () => {
     const result = simulate(fighter, 1, 1000);
     expect(result.kills).toBe(1);
     expect(result.sideQuests).toEqual({ activeQuestId: null, progress: 0, completedIds: ['side-01'] });
-    expect(result.level).toBeGreaterThan(4);
-    expect(result.exp).toBe(30);
+    const expected = grantExp(grantExp(character({ level: 4 }), 30, 1000), SIDE_QUESTS.find(quest => quest.id === 'side-01')!.rewardExp, 1000);
+    expect(result.level).toBe(expected.level);
+    expect(result.exp).toBe(expected.exp);
     expect(result.yang).toBeGreaterThanOrEqual(180);
     expect(result.battleLog.some(event => event.text.includes('zadanie poboczne'))).toBe(true);
   });
@@ -3541,29 +3546,30 @@ describe('integracja osiągnięć z symulacją walki', () => {
   });
 });
 
-describe('krzywa EXP: szybki start do 74, stromo od 75', () => {
-  it('zachowuje dotychczasowy koszt poziomów 1–74', () => {
-    for (const level of [1, 2, 30, 50, 74]) expect(expNeededFor(level)).toBe(80 + level * 45);
+describe('krzywa EXP: cele czasowe 1–74 i stromy koszt od 75', () => {
+  it('tabela 1–74 jest ściśle rosnąca, a od 75 koszt skacze i dalej rośnie', () => {
+    for (let level = 1; level < 74; level += 1) expect(expNeededFor(level + 1)).toBeGreaterThan(expNeededFor(level));
+    expect(expNeededFor(75)).toBeGreaterThan(expNeededFor(74) * 3);
+    for (let level = 75; level < 300; level += 1) expect(expNeededFor(level + 1)).toBeGreaterThan(expNeededFor(level));
   });
 
-  it('od poziomu 75 koszt rośnie ×(1 + 0,5·(poziom−74)²) i jest ściśle rosnący', () => {
-    expect(expNeededFor(75)).toBe(Math.floor((80 + 75 * 45) * 1.5));
-    expect(expNeededFor(80)).toBe(Math.floor((80 + 80 * 45) * 19));
-    expect(expNeededFor(100)).toBe(Math.floor((80 + 100 * 45) * 339));
-    for (let level = 74; level < 200; level += 1) expect(expNeededFor(level + 1)).toBeGreaterThan(expNeededFor(level));
+  it('od poziomu 75 koszt rośnie o 1% kosztu poziomu 75 na poziom', () => {
+    expect(expNeededFor(75)).toBe(EXP_COST_AT_LEVEL_75);
+    expect(expNeededFor(100)).toBe(Math.floor(EXP_COST_AT_LEVEL_75 * 1.25));
   });
 
-  it('nie odbiera poziomów ani nie psuje zapisu postaci powyżej 75 (EXP ponad nowy koszt tylko się liczy)', () => {
+  it('nie odbiera poziomów ani EXP istniejącej postaci', () => {
     const veteran = character({ level: 80, exp: 3000 });
     const result = grantExp(veteran, 0, 1000);
     expect(result.level).toBe(80);
     expect(result.exp).toBe(3000);
+    const old = grantExp(character({ level: 40, exp: 5000 }), 0, 1000);
+    expect(old.level).toBe(40);
+    expect(old.exp).toBe(5000);
   });
 
   it('awansuje wielokrotnie w jednym przyznaniu EXP na przejściu 74→75→76', () => {
-    const need74 = expNeededFor(74);
-    const need75 = expNeededFor(75);
-    const result = grantExp(character({ level: 74, exp: 0 }), need74 + need75 + 5, 1000);
+    const result = grantExp(character({ level: 74, exp: 0 }), expNeededFor(74) + expNeededFor(75) + 5, 1000);
     expect(result.level).toBe(76);
     expect(result.exp).toBe(5);
   });
