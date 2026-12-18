@@ -2977,7 +2977,7 @@ describe('hunt target advisor', () => {
     const recommendations = rankHuntTargets(player, [
       { id: 1, name: 'Bezpieczny', level: 30, hp: 300, damageMin: 15, damageMax: 25, defense: 5, exp: 120, goldMin: 10, goldMax: 20, regenCycle: null, regenPercent: null, type: 'MONSTER' },
       { id: 2, name: 'Zabójczy', level: 30, hp: 1000, damageMin: 900, damageMax: 1000, defense: 0, exp: 500, goldMin: 20, goldMax: 30, regenCycle: null, regenPercent: null, type: 'MONSTER' },
-      { id: 3, name: 'Za niski poziom', level: 14, hp: 20, damageMin: 1, damageMax: 1, defense: 0, exp: 9999, goldMin: 1, goldMax: 1, regenCycle: null, regenPercent: null, type: 'MONSTER' },
+      { id: 3, name: 'Za niski poziom', level: 10, hp: 20, damageMin: 1, damageMax: 1, defense: 0, exp: 9999, goldMin: 1, goldMax: 1, regenCycle: null, regenPercent: null, type: 'MONSTER' },
       { id: 4, name: 'Niekompletny', level: 30, hp: null, damageMin: 1, damageMax: 1, defense: 0, exp: 1, goldMin: 1, goldMax: 1, regenCycle: null, regenPercent: null, type: 'MONSTER' }
     ]);
     expect(recommendations.map(row => row.mob.id)).toEqual([1, 2]);
