@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Metin2 Idle MMORPG",
-  "short_name": "Metin2 Idle",
-  "description": "Jednoosobowe Idle MMORPG działające offline.",
+  "name": "Stones Chronicles",
+  "short_name": "Stones Chronicles",
+  "description": "Stones Chronicles — jednoosobowe idle MMORPG działające offline.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

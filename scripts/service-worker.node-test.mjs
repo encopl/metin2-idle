@@ -21,7 +21,7 @@ function createWorker({ fetchImpl = async () => new Response('network', { status
   };
   const caches = {
     async open() { return cache; },
-    async keys() { return ['old-cache', 'metin2-idle-shell-v5']; },
+    async keys() { return ['old-cache', 'metin2-idle-shell-v6']; },
     async delete(key) { return key === 'old-cache'; },
     async match(request) { return cache.match(request); }
   };

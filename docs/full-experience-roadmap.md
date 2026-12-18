@@ -1,4 +1,6 @@
-# Metin2 Idle — roadmap do pełnego doświadczenia
+# Stones Chronicles — roadmap do pełnego doświadczenia
+
+> Dawniej „Metin2 Idle”. Nazwa zmieniona 18.12.2026; adres gry i repozytorium bez zmian.
 
 Ten dokument ustala docelowy zakres produktu. Celem nie jest wyłącznie uruchamialny MVP ani katalog mechanik. Celem jest spójna, długa rozgrywka RPG inspirowana pętlą progresji Metin2, z własnym balansem Idle i jasno oznaczonym pochodzeniem danych.
 

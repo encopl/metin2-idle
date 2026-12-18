@@ -1,8 +1,10 @@
-# Metin2 Idle MMORPG – PWA prototype 0.8.0
+# Stones Chronicles – idle MMORPG (PWA) 0.9.0
+
+> Dawniej „Metin2 Idle”. Od 18.12.2026 gra nosi nazwę **Stones Chronicles**. Mechaniki i dane nadal są inspirowane Metin2, ale nazwa i branding są samodzielne. Adres gry, repozytorium oraz techniczne identyfikatory zapisów (`metin2-idle-local`, `metin2-idle-save`) pozostały bez zmian, więc istniejące postacie działają dalej.
 
 ## Aktualny stan projektu
 
-**Wersja online:** [Uruchom Metin2 Idle](https://encopl.github.io/metin2-idle/)
+**Wersja online:** [Uruchom Stones Chronicles](https://encopl.github.io/metin2-idle/)
 
 Aplikacja jest publikowana automatycznie z gałęzi `main` przez GitHub Actions i GitHub Pages. Ostatnie potwierdzone wdrożenie: 14.12.2026, commit `6f6fd535`. Po otwarciu na iPhonie użyj Safari → Udostępnij → Dodaj do ekranu początkowego.
 
