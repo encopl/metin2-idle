@@ -45,7 +45,7 @@ Silnik gry wykorzystuje neutralną interpretację formuł źródłowych bez mody
 - `Type=limit`: wpis jest losowany tylko wtedy, gdy poziom postaci osiąga próg z `drop_level_limits.json`; prawdopodobieństwo wynosi `chanceRaw / 100`.
 - Grupy łączone są wyłącznie po dokładnym VNUM potwora; brak dopasowania nie jest uzupełniany na podstawie nazwy.
 - Typ `null`, grupy bez VNUM potwora i grupy z nieznanym VNUM-em pozostają nieaktywne. Wpisy bez istniejącego VNUM przedmiotu nie mogą być bezpiecznie przyznane.
-- Drop nie jest przyznawany za zwykłego potwora, gdy różnica poziomów wynosi co najmniej 16.
+- Drop nie jest przyznawany za zwykłego potwora, gdy różnica poziomów wynosi co najmniej 20 (autorski próg Idle; Wieża Demonów zachowuje 16).
 
 ### Stan aktualnego importu
 

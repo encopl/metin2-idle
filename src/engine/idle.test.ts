@@ -1223,14 +1223,30 @@ describe('silnik walki i nagród', () => {
     expect(rollYangReward(0, Number.MAX_SAFE_INTEGER, () => 0.5)).toBe(0);
   });
 
-  it('nie przyznaje EXP ani dropu przy różnicy co najmniej 16 poziomów, ale przyznaje Yang', () => {
+  it('nie przyznaje EXP ani dropu przy różnicy co najmniej 20 poziomów, ale przyznaje Yang', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
-    const c = character({ level: 17, targetMob: mob({ level: 1 }) });
+    const c = character({ level: 21, targetMob: mob({ level: 1 }) });
     const result = simulate(c, 2, 2000);
     expect(result.kills).toBe(1);
     expect(result.exp).toBe(0);
     expect(result.yang).toBe(4);
     expect(result.inventory).toHaveLength(0);
+  });
+
+  it('przy różnicy 16–19 poziomów nadal przyznaje EXP (próg globalny to 20)', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const result = simulate(character({ level: 17, targetMob: mob({ level: 1, exp: 50 }) }), 2, 2000);
+    expect(result.kills).toBe(1);
+    expect(result.exp).toBe(50);
+    expect(result.battleLog.some(event => event.text.includes('nie przyznano EXP'))).toBe(false);
+  });
+
+  it('opcja overlevelGap zachowuje próg 16 dla izolowanej Wieży Demonów', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const result = simulate(character({ level: 17, targetMob: mob({ level: 1, exp: 50 }) }), 2, 2000, { overlevelGap: 16 });
+    expect(result.kills).toBe(1);
+    expect(result.exp).toBe(0);
+    expect(result.battleLog.some(event => event.text.includes('zasadą 16 poziomów'))).toBe(true);
   });
 
   it('stosuje obronę magiczną i fizyczną, nie traktując uniku jako dodatkowej obrony wręcz', () => {
@@ -2961,7 +2977,7 @@ describe('hunt target advisor', () => {
     const recommendations = rankHuntTargets(player, [
       { id: 1, name: 'Bezpieczny', level: 30, hp: 300, damageMin: 15, damageMax: 25, defense: 5, exp: 120, goldMin: 10, goldMax: 20, regenCycle: null, regenPercent: null, type: 'MONSTER' },
       { id: 2, name: 'Zabójczy', level: 30, hp: 1000, damageMin: 900, damageMax: 1000, defense: 0, exp: 500, goldMin: 20, goldMax: 30, regenCycle: null, regenPercent: null, type: 'MONSTER' },
-      { id: 3, name: 'Za niski poziom', level: 14, hp: 20, damageMin: 1, damageMax: 1, defense: 0, exp: 9999, goldMin: 1, goldMax: 1, regenCycle: null, regenPercent: null, type: 'MONSTER' },
+      { id: 3, name: 'Za niski poziom', level: 10, hp: 20, damageMin: 1, damageMax: 1, defense: 0, exp: 9999, goldMin: 1, goldMax: 1, regenCycle: null, regenPercent: null, type: 'MONSTER' },
       { id: 4, name: 'Niekompletny', level: 30, hp: null, damageMin: 1, damageMax: 1, defense: 0, exp: 1, goldMin: 1, goldMax: 1, regenCycle: null, regenPercent: null, type: 'MONSTER' }
     ]);
     expect(recommendations.map(row => row.mob.id)).toEqual([1, 2]);

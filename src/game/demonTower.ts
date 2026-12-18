@@ -52,6 +52,8 @@ export interface DemonTowerStage {
 }
 
 export const DEMON_TOWER_ENTRY_LEVEL = 40;
+/** Zatwierdzony balans Wieży (17.12.2026) zakłada próg 16 poziomów; globalny próg Idle wynosi 20. */
+export const DEMON_TOWER_OVERLEVEL_GAP = 16;
 export const DEMON_TOWER_RUN_COOLDOWN_MS = 30 * 60 * 1000;
 
 export function demonTowerCooldownRemaining(save: DemonTowerSave | null | undefined, now = Date.now()): number {
@@ -442,7 +444,7 @@ export function simulateDemonTowerFight(
   for (let second = 1; second <= maxFightSeconds; second++) {
     // Every tick uses the real wall clock. Advancing into the future would expire
     // timed items early and freeze idle training until the clock caught up.
-    fighter = simulate(fighter, 1, now, { disableEnemyRegeneration: true });
+    fighter = simulate(fighter, 1, now, { disableEnemyRegeneration: true, overlevelGap: DEMON_TOWER_OVERLEVEL_GAP });
     if (fighter.kills > startingKills) {
       const reaperChestDropped = countReaperChests(fighter.inventory) > startingReaperChests;
       const result = completeDemonTowerStage(fighter, mobs, now, random, true, reaperChestDropped);
