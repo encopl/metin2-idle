@@ -145,7 +145,8 @@
 .app-shell{overflow-x:clip}
 .brand-sub,.eyebrow,.section-kicker,.connection,.level,.status-pill,.stat-grid small,.exp-line span,.effect,.enemy-hp-label,.enemy-hp-foot,.story-chapter .log-entry small,footer{font-size:10px}
 .tabs{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:4px}
-.tabs button{font-size:10px;min-height:52px;line-height:1.15;overflow-wrap:anywhere;text-align:center}
+.tabs{column-gap:0}
+.tabs button{font-size:10px;min-height:52px;line-height:1.15;overflow-wrap:normal;word-break:normal;letter-spacing:-.2px;padding-left:0;padding-right:0;text-align:center}
 input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{font-size:16px!important}
 select{min-height:40px;max-width:100%;padding:8px 10px;background:#111218;border:1px solid #44414a;border-radius:8px;color:#fff}
 input[type=checkbox],input[type=radio]{width:22px;height:22px;min-width:22px}
