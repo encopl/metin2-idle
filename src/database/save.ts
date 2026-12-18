@@ -4,6 +4,8 @@ import { isAvailableItemData, isUnavailableItemVnum } from '../game/itemRules';
 import { emptyAlchemySave, normalizeAlchemySave, type AlchemySave, type DragonSoulType } from '../game/alchemy';
 import { dragonSoulStoneForVnum } from '../game/dragonSoulAlchemy';
 import { emptyBiologistSave, type BiologistSave } from '../game/biologist';
+import { repairStoryQuestSave } from '../game/storyQuests';
+import { repairSideQuestSave } from '../game/sideQuests';
 import { companionForId } from '../game/companions';
 import { isWeaponSkinUnlocked } from '../game/weaponSkins';
 
@@ -451,8 +453,8 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     biologist: readBiologist(raw.biologist),
     huntQuests: readHuntQuests(raw.huntQuests),
     campaign: readCampaign(raw.campaign),
-    storyQuests: readStoryQuests(raw.storyQuests),
-    sideQuests: readSideQuests(raw.sideQuests),
+    storyQuests: repairStoryQuestSave(readStoryQuests(raw.storyQuests)),
+    sideQuests: repairSideQuestSave(readSideQuests(raw.sideQuests)),
     achievements: readAchievements(raw.achievements),
     demonTower: readDemonTower(raw.demonTower),
     equipment,

@@ -492,7 +492,7 @@ describe('import zapisu – progresja zadań i osiągnięć', () => {
         decisions: { 'three-oaths': 'reveal' }
       },
       sideQuests: {
-        activeQuestId: 'side-13', progress: 6,
+        activeQuestId: 'side-12', progress: 6,
         completedIds: ['side-01', 'side-02', 'side-secret-reveal']
       },
       campaign: {
@@ -521,7 +521,7 @@ describe('import zapisu – progresja zadań i osiągnięć', () => {
       decisions: { 'three-oaths': 'reveal' }
     });
     expect(character.sideQuests).toEqual({
-      activeQuestId: 'side-13', progress: 6,
+      activeQuestId: 'side-12', progress: 6,
       completedIds: ['side-01', 'side-02', 'side-secret-reveal']
     });
     expect(character.campaign).toEqual({

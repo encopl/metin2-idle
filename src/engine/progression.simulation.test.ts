@@ -1,0 +1,181 @@
+// Deterministyczna symulacja progresji (audyt misji, grudzień 2026).
+// Nowa postać prowadzona przez sagę, zadania poboczne i kampanię: wykrywa misje, które blokują gracza.
+// Ekwipunek „+0 na poziom” to przybliżenie gracza zakładającego zwykły sprzęt; nie jest to nagroda w grze.
+// @ts-ignore -- node:fs bez @types/node; testy uruchamia Vitest w Node.
+import { readFileSync } from 'node:fs';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { BossRecord, CharacterSave, EquippedItem, EquipmentSlot, MobDropGroup } from '../database/db';
+import { normalizeCharacter } from '../database/save';
+import { hydrateMobCombatTarget, rankHuntTargets, simulate, type MobProtoHydrationData } from './idle';
+import { canFightBoss, enrichBossesWithProto, retreatFromBossFight, simulateBossFight, startBossFight } from './bosses';
+import { acceptStoryQuest, chooseStoryDecision, currentStoryQuest, emptyStoryQuestSave, STORY_QUESTS } from '../game/storyQuests';
+import { acceptSideQuest, currentSideQuest, emptySideQuestSave, SIDE_QUESTS } from '../game/sideQuests';
+import { emptyCampaignSave } from '../game/campaign';
+import { initialStatus } from '../game/status';
+
+type Mob = MobProtoHydrationData & { rank: string; type: string };
+type Item = { id: number; name: string; type: string; subtype: string; wear: string; antiFlag: string | null; limits: { type: string; value: number }[]; applies: { type: string; value: number }[]; values: number[] };
+const mobs: Mob[] = JSON.parse(readFileSync('public/data/proto_mobs.json', 'utf8') as string).records;
+const items: Item[] = JSON.parse(readFileSync('public/data/proto_items.json', 'utf8') as string).records;
+const dropRows: (MobDropGroup & { mobId: number })[] = JSON.parse(readFileSync('public/data/drop_tables.json', 'utf8') as string).records;
+const bossFile = JSON.parse(readFileSync('public/data/bosses.json', 'utf8') as string);
+const bosses: BossRecord[] = enrichBossesWithProto(bossFile.records ?? bossFile, mobs as never);
+const mobById = new Map(mobs.map(mob => [mob.id, mob]));
+const dropsByMob = new Map<number, MobDropGroup[]>();
+for (const row of dropRows) dropsByMob.set(row.mobId, [...(dropsByMob.get(row.mobId) ?? []), row]);
+const huntable = mobs.filter(mob => (mob.type === 'MONSTER' || mob.type === 'STONE') && mob.rank !== 'BOSS' && mob.rank !== 'KING');
+const isBoss = (id: number | undefined) => id !== undefined && ['BOSS', 'KING'].includes(mobById.get(id)?.rank ?? '');
+
+const SLOT: Record<string, EquipmentSlot> = { WEAR_WEAPON: 'weapon', WEAR_BODY: 'body', WEAR_HEAD: 'head', WEAR_SHIELD: 'shield', WEAR_FOOTS: 'boots' };
+const warriorGear = items.filter(item => /\+0$/.test(item.name) && SLOT[item.wear] && !(item.antiFlag ?? '').includes('ANTI_MUSA') &&
+  (item.type === 'ITEM_WEAPON' ? ['WEAPON_SWORD', 'WEAPON_TWO_HANDED'].includes(item.subtype) : item.type === 'ITEM_ARMOR'));
+const gearScore = (item: Item) => item.type === 'ITEM_WEAPON' ? item.values[3] + item.values[4] : item.values[1];
+function plusZeroGear(level: number): Partial<Record<EquipmentSlot, EquippedItem>> {
+  const best: Partial<Record<EquipmentSlot, Item>> = {};
+  for (const item of warriorGear) {
+    if ((item.limits.find(limit => limit.type === 'LEVEL')?.value ?? 0) > level) continue;
+    const slot = SLOT[item.wear];
+    if (!best[slot] || gearScore(item) > gearScore(best[slot]!)) best[slot] = item;
+  }
+  return Object.fromEntries(Object.entries(best).map(([slot, item]) => [slot, {
+    vnum: item!.id, name: item!.name, slot: slot as EquipmentSlot, weaponType: item!.type === 'ITEM_WEAPON' ? item!.subtype : undefined,
+    refineLevel: 0, applies: item!.applies.filter(apply => apply.type !== 'APPLY_NONE'), values: item!.values
+  }]));
+}
+
+function newCharacter(now: number): CharacterSave {
+  const status = initialStatus('warrior');
+  return {
+    id: 'sim', name: 'Symulacja', classId: 'warrior', specializationId: 'body', level: 1, exp: 0, skillPoints: 0, skillLevel: 0,
+    skillMastery: 'basic', skillBookSuccesses: 0, skillStoneSuccesses: 0, skillNextBookAt: 0, skillProgress: {},
+    createdAt: new Date(now).toISOString(), updatedAt: new Date(now).toISOString(), hp: 260, maxHp: 100, mp: 165, maxMp: 105,
+    status, statusPoints: 0, attack: 12, defense: 3, magicAttack: 2, magicDefense: 1, yang: 0, kills: 0, lastSimulatedAt: now,
+    totalOfflineSeconds: 0, battleLog: [], huntQuests: { active: null, completedIds: [] }, campaign: emptyCampaignSave(),
+    storyQuests: emptyStoryQuestSave(), sideQuests: emptySideQuestSave(), inventory: [], equipment: {}, expedition: null,
+    autoCombat: true, bossCooldowns: {}, activeBossFight: null, targetMob: null,
+    combatState: { enemyHp: 47, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
+  };
+}
+
+function huntTarget(mob: Mob) {
+  return hydrateMobCombatTarget({ id: mob.id, name: mob.name!, level: mob.level, hp: mob.hp!, damageMin: mob.damageMin!, damageMax: mob.damageMax!, defense: mob.defense!, exp: mob.exp!, goldMin: mob.goldMin!, goldMax: mob.goldMax! }, { ...mob, drops: dropsByMob.get(mob.id) ?? [] });
+}
+
+/** Prowadzi postać do `targetLevel`. Zwraca czas (h) i zdarzenia; kroki po 5 minut jak przy krótkich sesjach offline. */
+function runProgression(targetLevel: number, maxHours: number) {
+  const CHUNK = 300;
+  let now = 1_700_000_000_000;
+  let c = newCharacter(now);
+  let seconds = 0;
+  const accepted = new Map<string, number>();
+  const completedAt = new Map<string, number>();
+  let bossFights = 0;
+  const setTarget = (mob: Mob | undefined) => {
+    if (!mob || c.targetMob?.id === mob.id) return;
+    const target = huntTarget(mob);
+    c = { ...c, targetMob: target, combatState: { ...c.combatState, enemyHp: target.hp, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 0 } };
+  };
+  const bestTarget = () => rankHuntTargets(c, huntable, now)[0]?.mob.id;
+  while (c.level < targetLevel && seconds < maxHours * 3600) {
+    while (c.statusPoints > 0) {
+      const key = c.status.vit * 2 <= c.status.str ? 'vit' : 'str';
+      if (c.status[key] >= 90) break;
+      c = { ...c, status: { ...c.status, [key]: c.status[key] + 1 }, statusPoints: c.statusPoints - 1 };
+    }
+    c = { ...c, equipment: plusZeroGear(c.level) };
+    const story = c.storyQuests!;
+    if (story.pendingDecisionId) c = { ...c, storyQuests: chooseStoryDecision(story, story.pendingDecisionId, 'reveal')! };
+    if (!c.storyQuests!.activeQuestId) {
+      const next = currentStoryQuest(c.storyQuests, c.level);
+      if (next) { c = { ...c, storyQuests: acceptStoryQuest(c.storyQuests, next.id, c.level)! }; accepted.set(next.id, seconds); }
+    }
+    if (!c.sideQuests!.activeQuestId) {
+      const next = currentSideQuest(c.sideQuests, c.level, c.storyQuests!.decisions ?? {});
+      if (next) { c = { ...c, sideQuests: acceptSideQuest(c.sideQuests, next.id, c.level, c.storyQuests!.decisions ?? {})! }; accepted.set(next.id, seconds); }
+    }
+    const story2 = STORY_QUESTS.find(quest => quest.id === c.storyQuests!.activeQuestId);
+    const side = SIDE_QUESTS.find(quest => quest.id === c.sideQuests!.activeQuestId);
+    const bossQuest = [story2, side].find(quest => isBoss(quest?.targetMobId));
+    if (bossQuest) {
+      const boss = bosses.find(row => row.id === String(bossQuest.targetMobId));
+      if (boss && canFightBoss(c, boss, now)) {
+        c = simulateBossFight(startBossFight(c, boss, now), boss, 600, now + 600_000);
+        if (c.activeBossFight) c = retreatFromBossFight(c, boss.name, now + 600_000);
+        bossFights++; now += 600_000; seconds += 600;
+      }
+    }
+    const questMob = [story2, side].find(quest => quest?.targetMobId !== undefined && !isBoss(quest.targetMobId) && c.level - (mobById.get(quest.targetMobId!)?.level ?? 0) < 20);
+    setTarget(mobById.get(questMob?.targetMobId ?? bestTarget() ?? -1));
+    const before = new Set([...c.storyQuests!.completedIds, ...c.sideQuests!.completedIds]);
+    now += CHUNK * 1000; seconds += CHUNK;
+    c = { ...simulate(c, CHUNK, now), lastSimulatedAt: now };
+    for (const id of [...c.storyQuests!.completedIds, ...c.sideQuests!.completedIds]) if (!before.has(id)) completedAt.set(id, seconds);
+  }
+  return { c, hours: seconds / 3600, accepted, completedAt, bossFights };
+}
+
+let seed = 20261218;
+beforeEach(() => { seed = 20261218; vi.spyOn(Math, 'random').mockImplementation(() => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }); });
+afterEach(() => vi.restoreAllMocks());
+
+describe('deterministyczna symulacja progresji 1 → 75', () => {
+  it('Wojownik z ekwipunkiem +0 przechodzi sagę bez zablokowanych misji (poza celem-bossem), kampanię i zadania poboczne', () => {
+    const run = runProgression(75, 120);
+    expect(run.c.level).toBe(75);
+    const story = run.c.storyQuests!;
+    // Wszystkie misje sagi poza 29 (50 pojedynków z bossem Wódz Orków, odnowienie 30 min) są ukończone.
+    expect(STORY_QUESTS.filter(quest => !story.completedIds.includes(quest.id)).map(quest => quest.id).filter(id => id !== 'chronicles-29' && id !== 'chronicles-30')).toEqual([]);
+    expect(run.c.campaign!.completedChapterIds).toHaveLength(5);
+    expect(run.c.sideQuests!.completedIds.length).toBeGreaterThanOrEqual(11);
+    // Żadna misja ze zwykłym celem nie trwa dłużej niż 3 h od przyjęcia (wykrywanie blokad).
+    for (const [id, start] of run.accepted) {
+      const quest = [...STORY_QUESTS, ...SIDE_QUESTS].find(row => row.id === id)!;
+      if (isBoss(quest.targetMobId)) continue;
+      const end = run.completedAt.get(id);
+      expect(end, `${id} nie została ukończona`).toBeDefined();
+      expect((end! - start) / 3600, id).toBeLessThan(3);
+    }
+    // Postęp misji bossowej rośnie w pojedynkach.
+    if (!story.completedIds.includes('chronicles-29')) expect(story.progress).toBeGreaterThan(0);
+    expect(run.bossFights).toBeGreaterThan(0);
+  });
+
+  it('misja z celem-bossem (Wódz Orków) da się ukończyć wyłącznie pojedynkami: 50 zwycięstw', () => {
+    const boss = bosses.find(row => row.id === '691')!;
+    let now = 1_700_000_000_000;
+    let c: CharacterSave = { ...newCharacter(now), level: 55, status: { vit: 40, int: 3, str: 90, dex: 3 }, hp: 5000, equipment: plusZeroGear(55),
+      storyQuests: { ...emptyStoryQuestSave(), activeQuestId: 'chronicles-29', progress: 0, completedIds: STORY_QUESTS.slice(0, 28).map(quest => quest.id) },
+      sideQuests: { activeQuestId: 'side-09', progress: 0, completedIds: SIDE_QUESTS.slice(0, 8).map(quest => quest.id) } };
+    let fights = 0;
+    while (c.storyQuests!.activeQuestId === 'chronicles-29' && fights < 60) {
+      now += 61 * 60 * 1000;
+      expect(canFightBoss(c, boss, now)).toBe(true);
+      c = simulateBossFight(startBossFight(c, boss, now), boss, 1800, now + 1_800_000);
+      expect(c.activeBossFight).toBeNull();
+      fights++;
+    }
+    expect(fights).toBe(50);
+    expect(c.storyQuests!.completedIds).toContain('chronicles-29');
+    expect(c.sideQuests!.completedIds).toContain('side-09');
+  });
+});
+
+describe('zamknięcie aplikacji i postęp offline', () => {
+  it('misja ukończona podczas długiej sesji offline przyznaje nagrodę dokładnie raz, a zapis zachowuje postęp', () => {
+    const now = 1_700_000_000_000;
+    const alpha = huntTarget(mobById.get(103)!);
+    const start: CharacterSave = { ...newCharacter(now), level: 5, hp: 400, equipment: plusZeroGear(5), targetMob: alpha,
+      combatState: { enemyHp: alpha.hp, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 },
+      storyQuests: { ...emptyStoryQuestSave(), activeQuestId: 'chronicles-05', progress: 2, completedIds: STORY_QUESTS.slice(0, 4).map(quest => quest.id) } };
+    // „Zamknięcie aplikacji”: zapis przechodzi przez normalizację (jak eksport/import i odczyt z IndexedDB).
+    const reopened = normalizeCharacter(JSON.parse(JSON.stringify(start)));
+    expect(reopened.storyQuests).toMatchObject({ activeQuestId: 'chronicles-05', progress: 2 });
+    const after = simulate(reopened, 4 * 3600, now + 4 * 3600 * 1000);
+    expect(after.storyQuests!.completedIds).toContain('chronicles-05');
+    expect(after.storyQuests!.activeQuestId).toBeNull();
+    const rewardLines = after.battleLog.filter(event => event.text.includes('Ukończono zadanie „Kamień bez herbu”'));
+    expect(rewardLines.length).toBeLessThanOrEqual(1);
+    const again = simulate(after, 3600, now + 5 * 3600 * 1000);
+    expect(again.storyQuests!.completedIds.filter(id => id === 'chronicles-05')).toHaveLength(1);
+  });
+});

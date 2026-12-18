@@ -136,8 +136,17 @@ export function emptySideQuestSave(): SideQuestSave {
   return { activeQuestId: null, progress: 0, completedIds: [] };
 }
 
-export function currentSideQuest(save: SideQuestSave | null | undefined, level: number, storyDecisions: Record<string, string> = {}): SideQuest | null {
+/** Zwalnia aktywne zadanie poboczne nieobecne w katalogu lub już ukończone (stare/uszkodzone zapisy), bez nagrody. */
+export function repairSideQuestSave(save: SideQuestSave | null | undefined): SideQuestSave {
   const state = save ?? emptySideQuestSave();
+  if (state.activeQuestId === null || state.activeQuestId === undefined) return state;
+  const known = SIDE_QUESTS.some(quest => quest.id === state.activeQuestId);
+  const completed = Array.isArray(state.completedIds) && state.completedIds.includes(state.activeQuestId);
+  return known && !completed ? state : { ...state, activeQuestId: null, progress: 0 };
+}
+
+export function currentSideQuest(save: SideQuestSave | null | undefined, level: number, storyDecisions: Record<string, string> = {}): SideQuest | null {
+  const state = repairSideQuestSave(save);
   if (!Number.isSafeInteger(level) || level < 1 || state.activeQuestId ||
       !Number.isSafeInteger(state.progress) || state.progress < 0 ||
       !Array.isArray(state.completedIds) || !state.completedIds.every(id => typeof id === 'string')) return null;
@@ -155,7 +164,7 @@ export function acceptSideQuest(
   level: number,
   storyDecisions: Record<string, string> = {}
 ): SideQuestSave | null {
-  const state = save ?? emptySideQuestSave();
+  const state = repairSideQuestSave(save);
   const available = currentSideQuest(state, level, storyDecisions);
   if (!available || available.id !== questId) return null;
   return { ...state, activeQuestId: questId, progress: 0 };
