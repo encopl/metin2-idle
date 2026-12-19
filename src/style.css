@@ -587,3 +587,50 @@ input[type=checkbox],input[type=radio]{width:22px;height:22px;min-width:22px}
 .group-member-main{display:grid;gap:4px;min-width:0}.group-member-main strong{font-size:13px;font-weight:600;overflow-wrap:break-word}.group-member-main em{font-style:normal;color:#e0b85f;font-weight:400}
 .group-hp{display:block;height:6px;border-radius:4px;background:#0b0b0e;overflow:hidden}.group-hp i{display:block;height:100%;background:linear-gradient(90deg,#9e2a24,#d9514a)}
 .group-member>small{color:#b5ab9c;font-size:11px;font-variant-numeric:tabular-nums}
+/* ===== Stage 15 — spójny wygląd całej gry (dark fantasy, złote ramki; mobile-first) ===== */
+.app-shell.has-nav{padding-top:calc(env(safe-area-inset-top) + 4px);padding-left:10px;padding-right:10px}
+/* Pasek postaci: kompaktowy, jak w mobilnych MMORPG; zębatka = Ustawienia i zapis */
+.status-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center;margin:6px 0 8px;padding:8px 10px;border-radius:4px;border:1px solid #6e5634;background:linear-gradient(180deg,#221c15f7,#141317f7);box-shadow:inset 0 0 0 2px #141317,inset 0 0 0 3px #3d3122,0 8px 22px #0009}
+.status-bar>.status-bars,.status-bar>.status-bar-foot{grid-column:1/-1}
+.status-bar .avatar{width:44px;height:44px;border-radius:4px;border-color:#b8935a}
+.status-bar-id strong{font-size:15px;color:#f0dfc4}
+.status-bar .level{font-size:11px;color:#c9bfae}.status-bar .level b{font:700 18px Cinzel,serif;color:#f0d29a}
+.status-settings{width:44px;height:44px;display:grid;place-items:center;background:linear-gradient(180deg,#1d1812,#0f0d0a);border:1.5px solid #8a6c3a;border-radius:3px;color:#e8d3a7;padding:0}
+.status-bar-foot{font-size:11px}
+/* Zakładki sekcji i zakładki wewnętrzne: podkreślona aktywna (jak w zakładce Walka) */
+.subtabs,.inner-tabs{display:flex;gap:0;overflow-x:auto;margin:0 0 10px;padding:0;border-bottom:1px solid #3d3122;background:#151418;border-radius:4px 4px 0 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.subtabs::-webkit-scrollbar,.inner-tabs::-webkit-scrollbar{display:none}
+.subtabs button,.inner-tabs button{position:relative;flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:8px 14px;border:0;border-radius:0;background:none;color:#a89f92;font:600 13px Inter,system-ui,sans-serif;white-space:nowrap}
+.subtabs button+button,.inner-tabs button+button{border-left:1px solid #2c2620}
+.subtabs button.active,.inner-tabs button.active{background:none;color:#f0d29a;border-color:#2c2620}
+.subtabs button.active::after,.inner-tabs button.active::after{content:'';position:absolute;left:14%;right:14%;bottom:0;height:3px;background:linear-gradient(90deg,transparent,#d6aa5f,transparent)}
+.inner-tabs{margin:2px 0 12px}
+/* Panele: ciemne karty w złotej ramce */
+.panel{background:#131216;border:1px solid #6e5634;border-radius:6px;box-shadow:inset 0 0 0 3px #131216,inset 0 0 0 4px #33291d,0 12px 30px #0005}
+.panel:not(.combat-hub){padding:16px 14px}
+.panel h2{font-family:Cinzel,serif;font-size:20px;line-height:1.25;color:#f0dfc4;margin:4px 0 10px}
+.section-kicker{color:#c9a35c}
+.boss-row{border-radius:6px;border-color:#2f2a24;background:#17161a}
+.notice{border-radius:4px}
+/* Przyciski: złote ramki, duże pola dotyku */
+.primary-button{min-height:48px;border:1.5px solid #c9a35c;border-radius:3px;background:linear-gradient(180deg,#5a4122,#2a1f12);color:#ffe2a8;box-shadow:inset 0 0 0 2px #1a140c,inset 0 0 0 3px #6e5634;font-weight:700;letter-spacing:.2px}
+.primary-button:disabled{opacity:.45}
+.secondary-button{min-height:44px;border:1.5px solid #8a6c3a;border-radius:3px;background:linear-gradient(180deg,#1d1812,#0f0d0a);color:#f0d29a;box-shadow:inset 0 0 0 2px #0f0d0a,inset 0 0 0 3px #3a2f20;font-weight:600}
+.secondary-button:disabled{opacity:.45}
+.more-button{margin-top:12px}.more-line{margin:10px 0 0;color:#8f877b;font-size:12px;text-align:center}
+/* Pulpit: najpierw to, co wymaga działania */
+.dashboard{display:flex;flex-direction:column}
+.dashboard .dash-alerts{order:-3}.dashboard .dash-activity{order:-2}
+@media (min-width:900px){.dashboard{display:grid}.dashboard .dash-alerts,.dashboard .dash-activity{order:0}}
+/* Handlarz: przyciski ilości w jednym rzędzie */
+.shop-row{flex-wrap:wrap}.shop-row>.skill-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:1 1 100%}
+.shop-row>.skill-actions .secondary-button{margin:0;min-height:40px;padding:8px 4px}
+.item-tile-lock svg{display:block}
+/* Szczegóły w wierszu listy (np. boss): zwinięte, rozwijane dotknięciem */
+.row-more{display:grid;gap:5px;min-width:0}
+.row-more>summary{list-style:none;cursor:pointer;min-height:36px;display:flex;align-items:center;color:#d9b676;font-size:12px;font-weight:600}
+.row-more>summary::-webkit-details-marker{display:none}
+.row-more>summary::after{content:'';width:7px;height:7px;margin-left:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px)}
+.row-more[open]>summary::after{transform:rotate(-135deg) translateY(-2px)}
+.row-more>small{color:var(--muted,#aaa);font-size:11px}
+.row-more>*:not(summary){display:block;margin-top:5px}.row-more>.item-grid{display:grid}

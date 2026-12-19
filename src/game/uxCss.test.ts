@@ -28,3 +28,16 @@ describe('regresja: łamanie tekstu w kartach', () => {
     expect(css).toContain('.boss-row,.story-card,.guidance-item,.notice{overflow-wrap:break-word}');
   });
 });
+
+describe('Stage 15: okna i zakładki', () => {
+  it('okno: treść przewijana w środku, stopka z przyciskami zawsze widoczna', () => {
+    expect(css).toMatch(/\.sheet\{display:flex;flex-direction:column;[^}]*max-height:100%/);
+    expect(css).toMatch(/\.sheet-body\{flex:1 1 auto;min-height:0;overflow-y:auto/);
+    expect(css).toMatch(/\.sheet-foot\{[^}]*flex:0 0 auto/);
+  });
+  it('zakładki i przyciski mają pola dotyku ≥ 44 px', () => {
+    expect(css).toMatch(/\.inner-tabs button\{[^}]*min-height:46px/);
+    expect(css).toMatch(/\.secondary-button\{min-height:44px/);
+    expect(css).toMatch(/\.primary-button\{min-height:48px/);
+  });
+});

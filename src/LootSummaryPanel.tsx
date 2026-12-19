@@ -3,6 +3,7 @@ import type { CharacterSave, LootSessionSave } from './database/db';
 import { sellableQuantity, shopBuyPrice, shopSellPrice, type SellRequest, type ShopProto } from './game/shop';
 import type { ItemArtProto } from './game/itemArt';
 import { ItemGrid, ItemIcon } from './ItemIcon';
+import { Sheet } from './AppNavigation';
 
 type Props = {
   session: LootSessionSave;
@@ -29,9 +30,11 @@ export function LootSummaryPanel({ session, character, protoItemById, onSell, on
   const stats = session.stats;
   const potionYang = (stats?.mpPotions ?? []).reduce((sum, row) => sum + row.count * shopBuyPrice(protoItemById.get(row.vnum)), 0);
   const since = new Date(session.since).toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-  return <div className="loot-overlay" role="dialog" aria-modal="true" aria-label="Podsumowanie łupów">
-    <section className="panel loot-panel">
-      <div className="panel-heading"><div><div className="section-kicker">PODSUMOWANIE SESJI WALKI · OD {since}</div><h2>Zdobyte łupy</h2></div><button className="secondary-button icon-button" onClick={onHide} aria-label="Zamknij">✕</button></div>
+  return <Sheet title="Zdobyte łupy" onClose={onHide} footer={<>
+        <button className="primary-button" disabled={busy || total <= 0} onClick={() => { setBusy(true); onSell(sellable.filter(row => selected[row.vnum]).map(row => ({ vnum: row.vnum, quantity: row.available }))); }}>Sprzedaj zaznaczone · +{fmt(total)} Yang</button>
+        <button className="secondary-button" disabled={busy} onClick={() => { setBusy(true); onKeepAll(); }}>Zachowaj wszystko</button>
+    </>}>
+      <div className="section-kicker">PODSUMOWANIE SESJI WALKI · OD {since}</div>
       {stats && <SessionBalance stats={stats} potionYang={potionYang} />}
       <p className="muted tiny">Dotknij przedmiotu, aby zobaczyć nazwę i zaznaczyć go do sprzedaży. Niezaznaczone zostają w plecaku. Przyciemnione nie są skupowane (fabularne, czasowe, założone, z bonusami alchemii).</p>
       {sellable.length > 1 && <div className="skill-actions"><button className="secondary-button" onClick={() => setSelected(Object.fromEntries(sellable.map(row => [row.vnum, true])))}>Zaznacz wszystko</button><button className="secondary-button" onClick={() => setSelected({})}>Odznacz</button></div>}
@@ -43,12 +46,7 @@ export function LootSummaryPanel({ session, character, protoItemById, onSell, on
           actions={canSell ? <button className={selected[row.vnum] ? 'secondary-button' : 'primary-button'} onClick={() => setSelected(prev => ({ ...prev, [row.vnum]: !prev[row.vnum] }))}>{selected[row.vnum] ? 'Zostaw w plecaku' : 'Zaznacz do sprzedaży'}</button> : undefined} />;
       })}</ItemGrid>
       <p className="loot-summary-line">Zaznaczone: {sellable.filter(row => selected[row.vnum]).length} z {sellable.length} możliwych do sprzedaży.</p>
-      <div className="skill-actions loot-actions">
-        <button className="primary-button" disabled={busy || total <= 0} onClick={() => { setBusy(true); onSell(sellable.filter(row => selected[row.vnum]).map(row => ({ vnum: row.vnum, quantity: row.available }))); }}>Sprzedaj zaznaczone · +{fmt(total)} Yang</button>
-        <button className="secondary-button" disabled={busy} onClick={() => { setBusy(true); onKeepAll(); }}>Zachowaj wszystko</button>
-      </div>
-    </section>
-  </div>;
+  </Sheet>;
 }
 
 /** Bilans sesji: nagrody z potworów i koszt zużytych mikstur PE i PŻ (ceny zakupu ze sklepu). */
