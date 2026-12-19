@@ -48,8 +48,21 @@ export const EVOLUTION_RECIPES: Readonly<Record<number, EvolutionRecipe>> = {
     id: 10_601, npc: 'Admirał Angmur', npcPlace: 'Przylądek Smoczego Ognia', minCharacterLevel: 90,
     materials: [{ ...BLESSING, quantity: 2 }, { ...SWORDSMANSHIP, quantity: 3 }, { ...ENERGY_SHARD, quantity: 100 }],
     yangCost: 5_000_000, successChance: 100, source: 'Wiki: Wytwarzanie Zbroi — Admirał Angmur, zbroje 90–105 (G2)'
+  },
+  10_602: {
+    id: 10_602, npc: 'Admirał Angmur', npcPlace: 'Przylądek Smoczego Ognia', minCharacterLevel: 90,
+    materials: [{ ...BLESSING, quantity: 2 }, { ...SWORDSMANSHIP, quantity: 3 }, { ...ENERGY_SHARD, quantity: 100 }],
+    yangCost: 5_000_000, successChance: 100, source: 'Reguła właściciela D-10-3 (19.12.2026): biżuteria +9 → następna biżuteria +0; koszt jak u Angmura'
   }
 };
+
+/**
+ * D-10-3 (decyzja właściciela 19.12.2026): biżuteria 85–100 (Rubinowa → Granatowa → Szmaragdowa → Szafirowa) nie ma
+ * źródła w danych ani na Wiki. Właściciel zdecydował: przerabiamy biżuterię Z Niebiańskich Łez (poz. 54, drop) +9 na
+ * lepszą — tak jak broń/zbroję (+9 → następny model +0). Receptura to jawna reguła Idle przy Admirale Angmurze; materiały
+ * i koszt jak w jego recepturze zbroi (wyłącznie istniejące przedmioty z item_proto), nie oficjalna receptura Gameforge.
+ */
+export const OWNER_JEWELRY_RECIPE_ID = 10_602;
 
 /**
  * G2 (decyzja właściciela 19.12.2026): Admirał Angmur na Przylądku Smoczego Ognia przerabia zbroję 70+9 na zbroję 90–105
@@ -68,8 +81,19 @@ export const WIKI_EVOLUTIONS: readonly { from: number; to: number; recipeId: num
 ];
 
 /** Przejścia spoza item_proto/Wiki ustalone przez właściciela (jawna reguła Idle). */
+/** D-10-3: łańcuch biżuterii (bazy +0): Z Niebiańskich Łez (54) → Rubinowa (85) → Granatowa (90) → Szmaragdowa (95) → Szafirowa (100). */
+export const OWNER_JEWELRY_CHAINS: readonly { slot: string; bases: readonly number[] }[] = [
+  { slot: 'bransoleta', bases: [14200, 14500, 14520, 14540, 14560] },
+  { slot: 'naszyjnik', bases: [16200, 16500, 16520, 16540, 16560] },
+  { slot: 'kolczyki', bases: [17200, 17500, 17520, 17540, 17560] }
+];
+
 export const OWNER_EVOLUTIONS: readonly { from: number; to: number; recipeId: number; note: string }[] = [
-  { from: 189, to: 460, recipeId: 610, note: 'Zatruty Miecz+9 → Runiczny Miecz+0 — decyzja właściciela 18.12.2026 (brak w Wiki)' }
+  { from: 189, to: 460, recipeId: 610, note: 'Zatruty Miecz+9 → Runiczny Miecz+0 — decyzja właściciela 18.12.2026 (brak w Wiki)' },
+  ...OWNER_JEWELRY_CHAINS.flatMap(chain => chain.bases.slice(0, -1).map((base, index) => ({
+    from: base + 9, to: chain.bases[index + 1], recipeId: OWNER_JEWELRY_RECIPE_ID,
+    note: `Biżuteria (${chain.slot}) +9 → następny model +0 — decyzja właściciela D-10-3 (19.12.2026), brak źródła w Wiki`
+  })))
 ];
 
 const isGear = (p: EvolutionProto) => (p.type === 'ITEM_WEAPON' && p.subtype !== 'WEAPON_ARROW' && p.subtype !== 'WEAPON_MOUNT_SPEAR') || p.type === 'ITEM_ARMOR';

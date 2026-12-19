@@ -14,7 +14,7 @@ import { initialStatus, type StatusKey, STATUS_LIMIT } from './game/status';
 import { companionForId, COMPANIONS, effectiveCompanionId, PET_CHEST_TOTAL_DROP_CHANCE } from './game/companions';
 import { hasRefinePath, refineStep, resolveRefineRecipe } from './game/refinement';
 import { buyShopItem, HP_POTIONS, isSellableEntry, MP_POTIONS, sellItems, shopBuyPrice, shopSellPrice, type SellRequest } from './game/shop';
-import { DEFAULT_HP_POTION_THRESHOLD, hpPotionThreshold, MAX_HP_POTION_THRESHOLD, mpPotionCount } from './game/potions';
+import { bossHpThresholdQuestion, DEFAULT_HP_POTION_THRESHOLD, hpPotionThreshold, MAX_HP_POTION_THRESHOLD, mpPotionCount, shouldAskForBossHpThreshold } from './game/potions';
 import { removeFromLootSession } from './game/lootSession';
 import { expRewardText, isAtLevelCap, MAX_CHARACTER_LEVEL } from './game/expCurve';
 import { bossYangReward, ENDGAME_BOSS_YANG_MULTIPLIER, isEndgameRewardBoss } from './game/bossRewards';
@@ -281,6 +281,7 @@ export default function App() {
   const soulStoneProtoById = useMemo(() => new Map(protoItems.map(proto => [proto.id, proto])), [protoItems]);
   const guidanceMobs = useMemo(() => new Map<number, GuidanceMob>(protoMobs.map(mob => [mob.id, mob])), [protoMobs]);
   const lastLevelRef = useRef<number | null>(null);
+  const bossThresholdAskedRef = useRef(false);
   useEffect(() => {
     // Powiadomienie o nowych możliwościach po awansie (bez popupu: zwykły komunikat u dołu ekranu).
     const level = character?.level ?? null;
@@ -541,12 +542,18 @@ export default function App() {
   }
   async function beginBossFight(boss: BossRecord) {
     if (!character) return;
+    // D-10-0: raz na sesję zapytaj o próg kalibracji 90%, jeśli gracz ma niższy.
+    let raiseThreshold = false;
+    if (shouldAskForBossHpThreshold(character, bossThresholdAskedRef.current)) {
+      bossThresholdAskedRef.current = true;
+      raiseThreshold = typeof window !== 'undefined' && typeof window.confirm === 'function' && window.confirm(bossHpThresholdQuestion(character));
+    }
     let started = false;
     const nowMs = Date.now();
     const next = await updateCharacter(current => {
-      if (!canFightBoss(current, boss, nowMs)) return current;
+      if (!canFightBoss(current, boss, nowMs)) return raiseThreshold ? { ...current, autoHpPotionPercent: MAX_HP_POTION_THRESHOLD } : current;
       started = true;
-      return startBossFight(current, boss, nowMs);
+      return startBossFight(raiseThreshold ? { ...current, autoHpPotionPercent: MAX_HP_POTION_THRESHOLD } : current, boss, nowMs);
     });
     if (next) setCharacter(next);
     if (started) setMessage(`Rozpoczęto walkę z bossem ${boss.name}.`);
@@ -1224,7 +1231,7 @@ export default function App() {
           return <div className="notice hunt-map">
             <strong>MAPA ŁOWIECKA · {map.name.toUpperCase()} · OD POZ. {map.minLevel}</strong>
             <small>{map.groups.map(g => `${g.name} (${g.element}: ${g.bonuses})`).join(' · ')}</small>
-            <small>Potwory poz. 95–101, bossowie 103–105 (zakładka Bossowie), Metiny Mroku i Żaru. Na tej mapie potwory dają EXP, Yang i łupy aż do poziomu {map.rewardMaxLevel} — także przy różnicy ponad 20 poziomów (reguła Idle).</small>
+            <small>Potwory poz. 95–101, bossowie 103–105 (zakładka Bossowie), Metiny Mroku i Żaru. Na tej mapie potwory dają EXP, Yang i łupy aż do poziomu {map.rewardMaxLevel} — także przy różnicy ponad 20 poziomów (reguła Idle). Postacie z zapisów powyżej poziomu {map.rewardMaxLevel} dostają tu Yang i łupy.</small>
             <small>NPC: {map.npcs.join(' · ')}.</small>
             {locked ? <small><b>Wejście od poziomu {map.minLevel}.</b></small> : <div className="boss-list">{ranked.map(row => <div className="boss-row" key={row.mob.id}><div><strong>{row.sustainable ? '✓' : '⚠'} {row.mob.name} · poz. {row.mob.level}</strong><small>{map.mobs.find(m => m.id === row.mob.id)?.group} · {isAtLevelCap(character.level) ? 'EXP: poziom maksymalny' : `EXP/min: ${Math.floor(row.expPerMinute).toLocaleString('pl-PL')}`} · Yang/min: {Math.floor(row.yangPerMinute).toLocaleString('pl-PL')}</small><small>Pokonanie ≈ {Math.ceil(row.estimatedKillSeconds)} s · {row.sustainable ? 'szacunkowo bezpieczny' : 'ryzyko śmierci'}</small></div><button className="secondary-button" onClick={() => void chooseHuntTarget(row.mob as ProtoMob)}>Wybierz cel</button></div>)}</div>}
             <a href={map.source} target="_blank" rel="noreferrer">Przylądek Smoczego Ognia na Wiki ↗</a>
@@ -1357,7 +1364,7 @@ export default function App() {
                       const target = row.rule.kind === 'sideQuest' ? 1 : row.rule.value;
                       return <div className={`achievement-card ${done?'is-unlocked':''}`} key={row.id}>
                         <div className="achievement-icon">{done?'🏆':row.secret?'❔':'◇'}</div>
-                        <div className="achievement-copy"><strong>{row.secret && !done ? 'Sekretne osiągnięcie' : row.title}</strong><p>{row.secret && !done ? 'Odkryj ukryty epilog jednej z głównych decyzji.' : row.description}</p><small>{done?(claimed.has(row.id)&&claimedItems.has(row.id)?'NAGRODA ODEBRANA':claimed.has(row.id)?'PRZEDMIOTY DO ODBIORU':'ODKRYTO'): `${fmt(Math.min(progress,target))} / ${fmt(target)}`} · nagroda: {expRewardText(character.level, row.rewardExp, fmt)} · +{fmt(row.rewardYang)} Yang</small>{row.rewardItems?.length ? <div className="item-grid compact" role="list" aria-label="Przedmioty w nagrodzie">{row.rewardItems.map(item=><ItemIcon key={item.vnum} size="sm" name={item.name} proto={protoItemById.get(item.vnum)} vnum={item.vnum} quantity={item.quantity} details={['Nagroda za osiągnięcie']} />)}</div> : null}{row.weaponChoice && !(done && (!claimed.has(row.id)||!claimedItems.has(row.id))) ? <div className="item-grid compact" role="list" aria-label="Broń do wyboru">{achievementWeaponChoices(row.id,character.classId).map(option=><ItemIcon key={option.id} size="sm" name={option.name} proto={protoItemById.get(option.vnum)} vnum={option.vnum} details={['Broń do wyboru — jedna z kilku']} />)}</div> : null}{!done ? <div className="mini-track"><i style={{width:`${Math.min(100,progress/target*100)}%`}} /></div> : (!claimed.has(row.id)||!claimedItems.has(row.id)) ? row.weaponChoice ? <><small className="achievement-item-preview">Wybierz broń — dotknij ikony:</small><div className="item-grid compact" role="list" aria-label="Wybór broni">{achievementWeaponChoices(row.id,character.classId).map(option=><ItemIcon key={option.id} size="sm" name={option.name} proto={protoItemById.get(option.vnum)} vnum={option.vnum} actions={<button className="primary-button" onClick={()=>void claimAchievementReward(row.id,option.id)}>Wybierz tę broń</button>} />)}</div></> : <button className="primary-button achievement-claim" onClick={()=>void claimAchievementReward(row.id)}>{claimed.has(row.id)?'Odbierz przedmioty':'Odbierz nagrodę'}</button> : null}</div>
+                        <div className="achievement-copy"><strong>{row.secret && !done ? 'Sekretne osiągnięcie' : row.title}</strong><p>{row.secret && !done ? 'Odkryj ukryty epilog jednej z głównych decyzji.' : row.description}</p><small>{done?(claimed.has(row.id)&&claimedItems.has(row.id)?'NAGRODA ODEBRANA':claimed.has(row.id)?'PRZEDMIOTY DO ODBIORU':'ODKRYTO'): `${fmt(Math.min(progress,target))} / ${fmt(target)}`} · nagroda: {row.rewardExp > 0 ? `${expRewardText(character.level, row.rewardExp, fmt)} · ` : ''}+{fmt(row.rewardYang)} Yang</small>{row.rewardItems?.length ? <div className="item-grid compact" role="list" aria-label="Przedmioty w nagrodzie">{row.rewardItems.map(item=><ItemIcon key={item.vnum} size="sm" name={item.name} proto={protoItemById.get(item.vnum)} vnum={item.vnum} quantity={item.quantity} details={['Nagroda za osiągnięcie']} />)}</div> : null}{row.weaponChoice && !(done && (!claimed.has(row.id)||!claimedItems.has(row.id))) ? <div className="item-grid compact" role="list" aria-label="Broń do wyboru">{achievementWeaponChoices(row.id,character.classId).map(option=><ItemIcon key={option.id} size="sm" name={option.name} proto={protoItemById.get(option.vnum)} vnum={option.vnum} details={['Broń do wyboru — jedna z kilku']} />)}</div> : null}{!done ? <div className="mini-track"><i style={{width:`${Math.min(100,progress/target*100)}%`}} /></div> : (!claimed.has(row.id)||!claimedItems.has(row.id)) ? row.weaponChoice ? <><small className="achievement-item-preview">Wybierz broń — dotknij ikony:</small><div className="item-grid compact" role="list" aria-label="Wybór broni">{achievementWeaponChoices(row.id,character.classId).map(option=><ItemIcon key={option.id} size="sm" name={option.name} proto={protoItemById.get(option.vnum)} vnum={option.vnum} actions={<button className="primary-button" onClick={()=>void claimAchievementReward(row.id,option.id)}>Wybierz tę broń</button>} />)}</div></> : <button className="primary-button achievement-claim" onClick={()=>void claimAchievementReward(row.id)}>{claimed.has(row.id)?'Odbierz przedmioty':'Odbierz nagrodę'}</button> : null}</div>
                       </div>;
                     })}
                   </div>

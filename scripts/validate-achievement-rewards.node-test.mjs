@@ -11,6 +11,8 @@ const unavailableMatch = itemRules.match(/UNAVAILABLE_ITEM_VNUMS\s*=\s*new Set<n
 assert.ok(unavailableMatch, 'nie można odczytać listy wyłączonych VNUM-ów');
 const unavailableVnums = new Set([...unavailableMatch[1].matchAll(/\d+/g)].map(match => Number(match[0])));
 
+const CRAFTING_MATERIALS = new Set([51001, 70031]);
+
 test('wszystkie przedmiotowe nagrody osiągnięć mają poprawny VNUM, nazwę i ilość w item_proto', () => {
   const rewardBlocks = [...source.matchAll(/rewardItems:\s*\[([^\]]*)\]/g)];
   assert.ok(rewardBlocks.length >= 10, 'nie znaleziono oczekiwanych bloków nagród osiągnięć');
@@ -25,7 +27,9 @@ test('wszystkie przedmiotowe nagrody osiągnięć mają poprawny VNUM, nazwę i 
       assert.ok(item, 'Brak item_proto dla nagrody osiągnięcia VNUM ' + vnum);
       assert.equal(item.name, expectedName, 'Nazwa nagrody osiągnięcia nie zgadza się dla VNUM ' + vnum);
       assert.ok(Number.isSafeInteger(quantity) && quantity > 0, 'Nieprawidłowa ilość nagrody VNUM ' + vnum);
-      assert.equal(item.type, 'ITEM_USE', 'Nagroda VNUM ' + vnum + ' musi być przedmiotem użytkowym');
+      // D-10-2: materiały przerabiania u Angmura (Odłamek Energii, Broszura Szermierki) mają w item_proto typ ITEM_NONE.
+      if (CRAFTING_MATERIALS.has(vnum)) assert.equal(item.type, 'ITEM_NONE', 'Materiał VNUM ' + vnum + ' ma nieoczekiwany typ');
+      else assert.equal(item.type, 'ITEM_USE', 'Nagroda VNUM ' + vnum + ' musi być przedmiotem użytkowym');
       assert.ok(!unavailableVnums.has(vnum), 'Wyłączony VNUM ' + vnum + ' nie może być nagrodą osiągnięcia');
       assert.notEqual(item.type, 'ITEM_SKILLFORGET', 'Przedmiot cofania umiejętności nie może być nagrodą');
       assert.ok(!/^(ksi[eę]ga|opaska) zapomnienia$/i.test(item.name.trim()), 'Przedmiot Zapomnienia nie może być nagrodą');

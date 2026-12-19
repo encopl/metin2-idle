@@ -209,5 +209,6 @@ Kolejność wynika z audytu Etapu 4: najpierw to, co odblokowuje cele długoterm
 - [x] Audyt ekwipunku 90–115: broń 87 i zbroja 90 na maksimum danych; biżuteria 85–100 bez źródła (decyzja D-10-3).
 - [x] Audyt bossów po kalibracji Stage 9 przy progu 90% i domyślnym 50% (decyzja D-10-0).
 - [x] Regresja 1–120: bez zmian względem Stage 9.
-- [ ] Decyzje D-10-0 … D-10-3 i ręczna checklista iPhone (`docs/stage-10-endgame-integrity-2026-12.md`, sekcje 9 i 11).
+- [x] Decyzje D-10-0 … D-10-3 wdrożone (biżuteria 85–100, osiągnięcia końca sag, pytanie o próg mikstur, zapisy 121+).
+- [ ] Decyzja D-10-4 (kalibracja bossów 103–110) i ręczna checklista iPhone (`docs/stage-10-endgame-integrity-2026-12.md`, sekcje 9 i 11).
 

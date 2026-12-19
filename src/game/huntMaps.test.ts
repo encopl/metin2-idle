@@ -42,11 +42,13 @@ describe('T1: Przylądek Smoczego Ognia', () => {
 
   it('reguła mapy: nagrody do poz. 120 mimo różnicy ponad 20 poziomów; inne mapy bez zmian', () => {
     expect(mapGrantsRewardsDespiteLevelGap(120, 3001)).toBe(true);
-    expect(mapGrantsRewardsDespiteLevelGap(121, 3001)).toBe(false);
+    // D-10-1: stare zapisy powyżej limitu 120 też dostają nagrody (Yang/drop) na mapie.
+    expect(mapGrantsRewardsDespiteLevelGap(121, 3001)).toBe(true);
+    expect(mapGrantsRewardsDespiteLevelGap(130, 3001)).toBe(true);
     expect(mapGrantsRewardsDespiteLevelGap(120, 101)).toBe(false);
   });
 
-  it('postać 119 dostaje EXP, postać 120 Yang (bez EXP — limit poziomu D-C1) za Gnolla Wojownika (95); postać 121 — nic; zwykły potwór przy różnicy 24 — nie', () => {
+  it('postać 119 dostaje EXP, postać 120 Yang (bez EXP — limit poziomu D-C1) za Gnolla Wojownika (95); postać 121 (stary zapis, D-10-1) — Yang bez EXP; zwykły potwór przy różnicy 24 — nie', () => {
     const at119 = simulate(character(119, { targetMob: target(3001, 95) }), 5, 5_000);
     expect(at119.exp > 0 || at119.level > 119).toBe(true);
     const at120 = simulate(character(120, { targetMob: target(3001, 95) }), 5, 5_000);
@@ -56,7 +58,9 @@ describe('T1: Przylądek Smoczego Ognia', () => {
     expect(at120.yang).toBeGreaterThan(0);
     const at121 = simulate(character(121, { targetMob: target(3001, 95) }), 5, 5_000);
     expect(at121.kills).toBeGreaterThan(0);
-    expect(at121.yang).toBe(0);
+    expect(at121.yang).toBeGreaterThan(0);
+    expect(at121.level).toBe(121);
+    expect(at121.exp).toBe(0);
     const other = simulate(character(119, { targetMob: target(101, 95) }), 5, 5_000);
     expect(other.kills).toBeGreaterThan(0);
     expect(other.yang).toBe(0);
@@ -66,6 +70,7 @@ describe('T1: Przylądek Smoczego Ognia', () => {
     const records = mobs.filter(m => CAPE_OF_DRAGON_FIRE.mobs.some(row => row.id === m.id)) as unknown as MobProtoHydrationData[];
     const ids = rankHuntTargets(character(119), records).map(row => row.mob.id);
     expect(ids).toContain(3001);
-    expect(rankHuntTargets(character(121), records)).toHaveLength(0);
+    expect(rankHuntTargets(character(121), records).map(row => row.mob.id)).toContain(3001);
+    expect(rankHuntTargets(character(121), [{ ...records[0], id: 101 }])).toHaveLength(0);
   });
 });

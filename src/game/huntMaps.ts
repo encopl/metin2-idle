@@ -9,6 +9,8 @@
  * poziomów przekracza ogólną granicę 20 poziomów (najwyższe zwykłe potwory mapy mają poz. 95–101, więc bez tej
  * reguły nagrody kończyłyby się na poz. 114–120). Statystyki potworów pozostają źródłowe.
  */
+import { isAtLevelCap } from './expCurve';
+
 export interface HuntMapMob { id: number; name: string; group: string }
 export interface HuntMap {
   id: string; name: string; minLevel: number; rewardMaxLevel: number; source: string;
@@ -62,5 +64,7 @@ export function huntMapForMob(mobId: number | null | undefined): HuntMap | null 
 /** Czy reguła mapy przyznaje nagrody mimo ogólnej granicy różnicy poziomów. */
 export function mapGrantsRewardsDespiteLevelGap(characterLevel: number, mobId: number | null | undefined): boolean {
   const map = huntMapForMob(mobId);
-  return map !== null && characterLevel <= map.rewardMaxLevel;
+  // D-10-1 (decyzja właściciela 19.12.2026): stare zapisy z poziomem powyżej limitu 120 (D-C1) też dostają tu Yang i drop
+  // (EXP i tak nie jest naliczany na poziomie maksymalnym).
+  return map !== null && (characterLevel <= map.rewardMaxLevel || isAtLevelCap(characterLevel));
 }

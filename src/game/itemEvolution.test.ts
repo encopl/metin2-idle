@@ -36,7 +36,8 @@ describe('G1: łańcuchy przerabiania z item_proto i receptury z Wiki', () => {
 
   it('każda receptura z łańcuchów ma znane materiały istniejące w item_proto', () => {
     const used = new Set(protos.map(p => evolutionFor(p, byId)?.recipe.id).filter(Boolean));
-    expect([...used].sort()).toEqual([501, 530, 610]);
+    // 10602 — reguła właściciela D-10-3 (biżuteria Z Niebiańskich Łez → 85–100).
+    expect([...used].sort((a, b) => Number(a) - Number(b))).toEqual([501, 530, 610, 10_602]);
     for (const recipe of Object.values(EVOLUTION_RECIPES)) for (const m of recipe.materials) expect(byId.get(m.vnum)?.name).toBe(m.name);
   });
 

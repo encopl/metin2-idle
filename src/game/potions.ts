@@ -26,6 +26,17 @@ export function hpPotionThreshold(c: Pick<CharacterSave, 'autoHpPotionPercent'>)
   return Math.max(0, Math.min(MAX_HP_POTION_THRESHOLD, Math.round(value)));
 }
 
+/**
+ * D-10-0 (decyzja właściciela 19.12.2026): domyślny próg pozostaje 50%, ale przed pierwszą walką z bossem w sesji, gdy próg
+ * jest niższy niż próg kalibracji bossów (90%), gra pyta, czy ustawić 90%. Odpowiedź „nie” zostawia ustawienie gracza.
+ */
+export function shouldAskForBossHpThreshold(c: Pick<CharacterSave, 'autoHpPotionPercent'>, alreadyAskedThisSession: boolean): boolean {
+  return !alreadyAskedThisSession && hpPotionThreshold(c) < MAX_HP_POTION_THRESHOLD;
+}
+export function bossHpThresholdQuestion(c: Pick<CharacterSave, 'autoHpPotionPercent'>): string {
+  return `Próg automatycznych mikstur PŻ wynosi ${hpPotionThreshold(c)}%. Bossowie są skalibrowani „na styk” przy progu ${MAX_HP_POTION_THRESHOLD}%.\n\nOK — ustaw ${MAX_HP_POTION_THRESHOLD}% i rozpocznij walkę.\nAnuluj — walcz z obecnym progiem.\n\nPytanie pojawia się raz na sesję.`;
+}
+
 const usablePotionEntry = (entry: InventoryEntry, vnum: number) =>
   entry.vnum === vnum && entry.source === 'server-proto' && Number.isSafeInteger(entry.quantity) && entry.quantity > 0 &&
   entry.expiresAt === undefined && (entry.refineLevel ?? 0) === 0 && !entry.dragonSoulAdditionalApplies?.length;
