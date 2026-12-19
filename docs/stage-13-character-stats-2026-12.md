@@ -127,3 +127,15 @@ Do zrobienia w kolejnych krokach (nadal emoji): ekran tworzenia postaci (klasy),
 
 Braki źródeł (zostaje pusta ramka lub nazwa): 30 ze 153 bossów (głównie warianty „Wielkanocny Metin”, część Metinów i
 przeciwników z nazwą-skrótem z mob_proto), chowaniec Fenek, ok. 780 przedmiotów spoza dropu (kostiumy, Smocze Kamienie, questowe).
+
+## 9. Plecak 10 stron, Smocze Kamienie, Skrzynia Zwierzaka, koło alchemii (19.12.2026)
+
+- Plecak ma zawsze 10 stron (I–X, po 45 pól); przy większej liczbie przedmiotów dochodzą kolejne.
+- Ikony Smoczych Kamieni: wszystkie 30 (6 rodzajów × 5 klas, od Surowego do Legendarnego) — `public/icons/dragonsoul`,
+  dobierane po VNUM-ie kamienia (110000–164999). Skrzynia Zwierzaka (przedmiot bez VNUM-u) — ikona z Wiki
+  (`public/icons/named`), Cor Draconis z bossa — ikona Cor Draconis (szlif.). Mapa: `public/data/extra_icons.json`.
+- Smocza Alchemia: graficzne koło (oryginalne okno „Alchemia Smoczych Kamieni” z Metin2), w kolorowych gniazdach założone kamienie:
+  biały — Diament, czerwony — Rubin, zielony — Jadeit, niebieski — Szafir, pomarańczowy — Granat, czarny — Onyks.
+  Fioletowe gniazdo (Ametyst) jest nieaktywne — tego kamienia nie ma w tej wersji gry. Dotknięcie gniazda: bonusy i „Zdejmij”.
+  Lista bonusów gniazd przeniesiona do zwijanej sekcji.
+- Ikony przekazywane po VNUM-ie we wszystkich listach (plecak, wyposażenie, dropy, podsumowanie łupów).

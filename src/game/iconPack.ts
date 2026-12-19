@@ -1,3 +1,5 @@
+import { dragonSoulStoneForVnum } from './dragonSoulAlchemy';
+import { BOSS_COR_DRACONIS_NAME } from './alchemy';
 import { decodeTga, iconKey, isIconImageName, parseItemList, readZipEntries, resolveIconKey, vnumFromIconKey } from './iconPackParse';
 
 /**
@@ -61,8 +63,25 @@ export function m2IconDbUrls(vnum: number | null | undefined, type?: string | nu
 // pobrane z M2 IconDB i oficjalnej Wiki przez scripts/fetch-original-icons.mjs. Działają offline (PWA).
 let localItemIcons: Record<string, string> = {};
 let localSkillIcons: Record<string, string> = {};
+let extraIcons: { dragonSoul?: Record<string, string>; named?: Record<string, string> } = {};
+/** Smocze Kamienie (ITEM_DS 110000–164999): ikona według rodzaju i klasy kamienia. */
+export function dragonSoulIconUrl(vnum: number | null | undefined): string | null {
+  const stone = dragonSoulStoneForVnum(vnum ?? undefined);
+  const path = stone ? extraIcons.dragonSoul?.[`${stone.type}-${stone.grade}`] : undefined;
+  return path ? `./${path}` : null;
+}
+/** Przedmioty bez VNUM-u (nagrody Idle) — ikona po nazwie. */
+export function namedIconUrl(name: string | null | undefined): string | null {
+  if (!name) return null;
+  if (name === BOSS_COR_DRACONIS_NAME) return localItemIconUrl(50256);
+  const path = extraIcons.named?.[name];
+  return path ? `./${path}` : null;
+}
 export function localItemIconUrl(vnum: number | null | undefined): string | null {
-  return vnum ? (localItemIcons[String(vnum)] ? `./${localItemIcons[String(vnum)]}` : null) : null;
+  if (!vnum) return null;
+  const ds = dragonSoulIconUrl(vnum);
+  if (ds) return ds;
+  return localItemIcons[String(vnum)] ? `./${localItemIcons[String(vnum)]}` : null;
 }
 /** Oryginalna ikona umiejętności (po nazwie z Wiki); `null`, gdy grafika nie została jeszcze pobrana. */
 export function skillIconUrl(skill: { id?: string; name?: string | null } | null | undefined): string | null {
@@ -100,12 +119,13 @@ export async function loadLocalIcons(): Promise<void> {
     try { const response = await fetch(file); return response.ok ? ((await response.json()) as { icons?: Record<string, string> }).icons ?? {} : {}; } catch { return {}; }
   };
   [localItemIcons, localSkillIcons] = await Promise.all([load('./data/item_icons.json'), load('./data/skill_icons.json')]);
+  try { const response = await fetch('./data/extra_icons.json'); if (response.ok) extraIcons = await response.json(); } catch { /* brak */ }
   emit();
 }
 
 /** Kolejność: grafiki wczytane przez gracza → oryginalne ikony w grze → M2 IconDB → Wiki → (w komponencie) zapas. */
 export function iconUrlsForItem(vnum: number | null | undefined, name: string | null | undefined, type?: string | null): string[] {
-  const urls = [packUrl(vnum), localItemIconUrl(vnum), ...m2IconDbUrls(vnum, type), wikiIconUrl(name)].filter((url): url is string => Boolean(url));
+  const urls = [packUrl(vnum), localItemIconUrl(vnum), vnum ? null : namedIconUrl(name), ...m2IconDbUrls(vnum, type), wikiIconUrl(name)].filter((url): url is string => Boolean(url));
   return [...new Set(urls)];
 }
 export function iconUrlForItem(vnum: number | null | undefined, name: string | null | undefined): string | null {

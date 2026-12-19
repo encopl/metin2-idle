@@ -13,14 +13,15 @@ describe('Ekwipunek — układ i strony', () => {
     expect(PAPERDOLL_LAYOUT.filter(cell => cell.tall).map(cell => cell.slot)).toEqual(['weapon', 'body']);
   });
 
-  it('dzieli plecak na strony po 45 pól', () => {
+  it('dzieli plecak na co najmniej 10 stron po 45 pól', () => {
     expect(INVENTORY_PAGE_SIZE).toBe(45);
-    expect(pageCount(0)).toBe(1);
-    expect(pageCount(45)).toBe(1);
-    expect(pageCount(46)).toBe(2);
+    expect(pageCount(0)).toBe(10);
+    expect(pageCount(46)).toBe(10);
+    expect(pageCount(451)).toBe(11);
     const items = Array.from({ length: 50 }, (_, i) => i);
     expect(pageSlice(items, 1)).toEqual([45, 46, 47, 48, 49]);
-    expect(pageSlice(items, 9)).toEqual([45, 46, 47, 48, 49]);
+    expect(pageSlice(items, 9)).toEqual([]);
+    expect(pageLabel(9)).toBe('X');
     expect(pageLabel(0)).toBe('I');
     expect(pageLabel(5)).toBe('VI');
   });
