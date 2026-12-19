@@ -33,8 +33,17 @@ export function hpPotionThreshold(c: Pick<CharacterSave, 'autoHpPotionPercent'>)
 export function shouldAskForBossHpThreshold(c: Pick<CharacterSave, 'autoHpPotionPercent'>, alreadyAskedThisSession: boolean): boolean {
   return !alreadyAskedThisSession && hpPotionThreshold(c) < MAX_HP_POTION_THRESHOLD;
 }
-export function bossHpThresholdQuestion(c: Pick<CharacterSave, 'autoHpPotionPercent'>): string {
-  return `Próg automatycznych mikstur PŻ wynosi ${hpPotionThreshold(c)}%. Bossowie są skalibrowani „na styk” przy progu ${MAX_HP_POTION_THRESHOLD}%.\n\nOK — ustaw ${MAX_HP_POTION_THRESHOLD}% i rozpocznij walkę.\nAnuluj — walcz z obecnym progiem.\n\nPytanie pojawia się raz na sesję.`;
+export function bossHpThresholdQuestion(c: Pick<CharacterSave, 'autoHpPotionPercent'>, hpPotionsOwned?: number): string {
+  // Stage 11F: bez Czerwonych Mikstur próg nic nie zmienia — gracz dowiaduje się o tym przed walką, a nie z dziennika po porażce.
+  const stockNote = hpPotionsOwned === undefined ? '' : hpPotionsOwned > 0
+    ? `\nMasz ${hpPotionsOwned} Czerwonych Mikstur (bossowie 103–110 zużywają ich zwykle 20–40 na walkę).`
+    : '\nNie masz Czerwonych Mikstur — próg nie zadziała. Kup je w zakładce Ekwipunek → Sklep NPC.';
+  return `Próg automatycznych mikstur PŻ wynosi ${hpPotionThreshold(c)}%. Bossowie są skalibrowani „na styk” przy progu ${MAX_HP_POTION_THRESHOLD}%.${stockNote}\n\nOK — ustaw ${MAX_HP_POTION_THRESHOLD}% i rozpocznij walkę.\nAnuluj — walcz z obecnym progiem.\n\nPytanie pojawia się raz na sesję.`;
+}
+
+/** Łączna liczba Czerwonych Mikstur, których automat może użyć (Stage 11F). */
+export function hpPotionStock(inventory: readonly InventoryEntry[]): number {
+  return HP_POTIONS.reduce((sum, potion) => sum + mpPotionCount(inventory, potion.vnum), 0);
 }
 
 const usablePotionEntry = (entry: InventoryEntry, vnum: number) =>

@@ -2,9 +2,20 @@
 
 > Gra nosiła wcześniej roboczą nazwę „Metin2 Idle”. Starsze wpisy poniżej zachowują dawną nazwę jako zapis historyczny.
 
-Stan na: 2026-12-19 (Stage 10)
+Stan na: 2026-12-19 (Stage 11)
 
 Repozytorium: https://github.com/encopl/metin2-idle
+
+## Stage 11 — Endgame Validation & Player Experience (19.12.2026)
+
+Raport: `docs/stage-11-endgame-validation-2026-12.md`, symulacje: `docs/sim/stage11-endgame-validation.md`, narzędzie: `scripts/stage11-audit.ts`.
+
+- Naprawione: osiągnięcia ze spełnionym warunkiem w starym zapisie (poziom 120, 52/60 misji) są od razu do odebrania;
+  komunikat odbioru podaje faktyczne nagrody; pytanie o próg 90% tylko przed faktyczną walką i z zapasem mikstur;
+  przerabianie odporne na uszkodzone saldo; „Co dalej?” przypomina o nagrodach osiągnięć i wskazuje kowali Przylądka.
+- Audyt (SYMULACJA): bossowie +7 @90% 84%, +9 96% (103–110: 83% / 99%); domyślne 50%: 41% / 82%. Ekonomia 120 spójna
+  (pełny gear ≈ 105 mln Yang). Ekwipunek zamknięty audytem. Osiągnięcia jednorazowe.
+- Testy: 880 → 901 (61 plików). Otwarte: D-11-1 (osiągnięcia poziomowe 90/105, opcjonalne), checklista iPhone.
 
 ## Stage 10 — Endgame Polish & Progression Integrity (19.12.2026)
 

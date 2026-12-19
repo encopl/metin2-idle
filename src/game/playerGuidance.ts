@@ -8,6 +8,8 @@ import { currentStoryQuest, emptyStoryQuestSave, STORY_DECISIONS, STORY_QUESTS }
 import { DEMON_TOWER_ENTRY_LEVEL } from './demonTower';
 import { EXPEDITION_DIFFICULTIES } from '../engine/idle';
 import { expRewardText, isAtLevelCap, MAX_CHARACTER_LEVEL } from './expCurve';
+import { ACHIEVEMENTS, syncedAchievementSave } from './achievements';
+import { EVOLUTION_RECIPES, ANGMUR_ARMOR_RECIPE_ID } from './itemEvolution';
 
 /**
  * Prowadzenie gracza („Co dalej?”). Czysta logika bez efektów ubocznych: nie zmienia zapisu,
@@ -21,7 +23,7 @@ export type GuidanceMob = MobProtoHydrationData & { rank?: string | null };
 
 export interface GuidanceObjective {
   id: string;
-  kind: 'decision' | 'story' | 'side' | 'campaign' | 'hunt' | 'biologist';
+  kind: 'decision' | 'story' | 'side' | 'campaign' | 'hunt' | 'biologist' | 'achievement';
   title: string;
   detail: string;
   progress?: { current: number; required: number };
@@ -63,7 +65,9 @@ export const SYSTEM_UNLOCKS: readonly SystemUnlock[] = [
   { id: 'expeditions-hard', name: 'Trudne wyprawy', level: EXPEDITION_DIFFICULTIES.hard.minLevel, tab: 'wyprawy', description: 'Wyprawy z mnożnikiem nagród ×1,25.' },
   { id: 'biologist', name: 'Biolog', level: BIOLOGIST_TASKS[0]?.levelRequired ?? 30, tab: 'biolog', description: 'Badania Biologa dają stałe premie postaci.' },
   { id: 'demon-tower', name: 'Wieża Demonów', level: DEMON_TOWER_ENTRY_LEVEL, tab: 'wieza', description: 'Piętra z Metinami i bossami, cooldown 30 minut po ukończeniu.' },
-  { id: 'expeditions-elite', name: 'Elitarne wyprawy', level: EXPEDITION_DIFFICULTIES.elite.minLevel, tab: 'wyprawy', description: 'Wyprawy z mnożnikiem nagród ×1,5.' }
+  { id: 'expeditions-elite', name: 'Elitarne wyprawy', level: EXPEDITION_DIFFICULTIES.elite.minLevel, tab: 'wyprawy', description: 'Wyprawy z mnożnikiem nagród ×1,5.' },
+  // Stage 11F: przerabianie +9 → następny model u NPC Przylądka Smoczego Ognia (minCharacterLevel receptur 610 i 10 601/10 602).
+  { id: 'cape-smiths', name: 'Kowale Przylądka Smoczego Ognia', level: EVOLUTION_RECIPES[ANGMUR_ARMOR_RECIPE_ID].minCharacterLevel, tab: 'ekwipunek', description: 'Jae-Seon Kim przerabia broń +9 (do poz. 87), Admirał Angmur — zbroję 70+9 (poz. 90) i biżuterię Z Niebiańskich Łez +9 (do Szafirowej, poz. 100). Przycisk „Przerób u …” w szczegółach przedmiotu +9 w Ekwipunku.' }
 ];
 
 /** Systemy odblokowane przy przejściu z poziomu `fromLevel` na `toLevel` (do powiadomienia po awansie). */
@@ -210,12 +214,29 @@ export function buildGuidance(character: CharacterSave, ctx: GuidanceContext): {
     });
   }
 
+  // 6. Nagrody osiągnięć do odebrania (Stage 11F) — także te, których warunek spełnił stary zapis.
+  const achievementSave = syncedAchievementSave(character);
+  const claimed = new Set(achievementSave.claimedIds ?? []);
+  const claimedItems = new Set(achievementSave.claimedItemIds ?? []);
+  const pending = ACHIEVEMENTS.filter(row => achievementSave.unlockedIds.includes(row.id) && (!claimed.has(row.id) || !claimedItems.has(row.id)));
+  if (pending.length) {
+    const yang = pending.filter(row => !claimed.has(row.id)).reduce((sum, row) => sum + row.rewardYang, 0);
+    objectives.push({
+      id: 'achievement-rewards', kind: 'achievement', title: `Nagrody za osiągnięcia do odebrania: ${pending.length}`,
+      // Najcenniejsze najpierw, żeby nagrody endgame nie ginęły za drobnymi osiągnięciami z wczesnej gry.
+      detail: `${[...pending].sort((a, b) => b.rewardYang - a.rewardYang).slice(0, 3).map(row => `„${row.title}”`).join(', ')}${pending.length > 3 ? ` i ${pending.length - 3} innych` : ''}. Odbierz je w zakładce Questy → Dokonania.`,
+      ...(yang > 0 ? { reward: `+${fmt(yang)} Yang i przedmioty` } : {}),
+      hint: pending.some(row => row.weaponChoice) ? 'Nagrodę z wyborem broni odbierasz osobno — dotknij ikony broni.' : undefined,
+      tab: 'questy'
+    });
+  }
+
   const availableUnlocks = SYSTEM_UNLOCKS.filter(unlock => unlock.level <= level);
   const nextUnlock = nextSystemUnlock(level);
   const longTermGoal = level < 30 ? 'Cel długoterminowy: poziom 30 — Biolog, rozdział III kampanii i świątynia sagi.'
     : level < 50 ? 'Cel długoterminowy: poziom 50 — finał pierwszej sagi i rozdział IV kampanii.'
       : level < 75 ? 'Cel długoterminowy: poziom 75 — od tego progu potrzebny jest rozwinięty ekwipunek, alchemia i ulepszenia.'
-        : !isAtLevelCap(level) ? 'Endgame: ulepszaj wyposażenie, Smocze Kamienie i premie Biologa, pokonuj bossów i Wieżę Demonów.'
+        : !isAtLevelCap(level) ? `Endgame: ulepszaj wyposażenie, Smocze Kamienie i premie Biologa, pokonuj bossów i Wieżę Demonów.${level >= EVOLUTION_RECIPES[ANGMUR_ARMOR_RECIPE_ID].minCharacterLevel ? ' Przedmioty +9 przerabiaj u kowali Przylądka (Jae-Seon Kim, Admirał Angmur).' : ''}`
           : endgameGoalAtCap(story.completedIds.length >= STORY_QUESTS.length);
   return { objectives, availableUnlocks, nextUnlock, longTermGoal };
 }
@@ -227,6 +248,6 @@ export function buildGuidance(character: CharacterSave, ctx: GuidanceContext): {
  */
 export function endgameGoalAtCap(allSagasDone: boolean): string {
   return `Poziom maksymalny (${MAX_CHARACTER_LEVEL}) — EXP nie jest już naliczany. ` + (allSagasDone
-    ? 'Wszystkie trzy sagi ukończone. Dalszy postęp: bossowie 103–110 (zwiększony Yang), ulepszanie do +9, Smocze Kamienie, Biolog, osiągnięcia bossowe i Wieża Demonów.'
-    : 'Dokończ Sagę III, a potem rozwijaj postać przez bossów 103–110 (zwiększony Yang), ulepszanie do +9, Smocze Kamienie, Biologa i osiągnięcia bossowe.');
+    ? 'Wszystkie trzy sagi ukończone. Dalszy postęp: bossowie 103–110 (zwiększony Yang), ulepszanie do +9, biżuteria do Szafirowej (100) u Admirała Angmura, Smocze Kamienie, Biolog, osiągnięcia bossowe i Wieża Demonów.'
+    : 'Dokończ Sagę III, a potem rozwijaj postać przez bossów 103–110 (zwiększony Yang), ulepszanie do +9, biżuterię do Szafirowej (100) u Admirała Angmura, Smocze Kamienie, Biologa i osiągnięcia bossowe.');
 }

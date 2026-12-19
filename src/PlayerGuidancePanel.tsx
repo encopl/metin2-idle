@@ -9,7 +9,7 @@ type Props = {
   onOpenTab: (tab: GuidanceTab) => void;
 };
 
-const KIND_ICON = { decision: '⚖', story: '📖', side: '📜', campaign: '🗺', hunt: '🎯', biologist: '🧪' } as const;
+const KIND_ICON = { decision: '⚖', story: '📖', side: '📜', campaign: '🗺', hunt: '🎯', biologist: '🧪', achievement: '🏆' } as const;
 const TAB_LABEL: Record<GuidanceTab, string> = { postac: 'Postać', wyprawy: 'Wyprawy', wieza: 'Wieża', ekwipunek: 'Ekwipunek', alchemia: 'Alchemia', bestiariusz: 'Bestiariusz', questy: 'Questy', biolog: 'Biolog' };
 
 /** Karta „Co dalej?” — zwięzłe prowadzenie gracza bez popupów i bez zmiany mechanik. */

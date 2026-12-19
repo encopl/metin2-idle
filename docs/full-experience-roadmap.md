@@ -213,3 +213,15 @@ Kolejność wynika z audytu Etapu 4: najpierw to, co odblokowuje cele długoterm
 - [x] Decyzja D-10-4: kalibracja bossów 103–110.
 - [ ] Ręczna checklista iPhone (`docs/stage-10-endgame-integrity-2026-12.md`, sekcje 9 i 11).
 
+
+### Stage 11 — Endgame Validation & Player Experience (19.12.2026)
+
+Raport: `docs/stage-11-endgame-validation-2026-12.md`.
+
+- [x] Regresja Stage 10 (D-10-0…D-10-4) — naprawione: osiągnięcia ze starych zapisów bez przycisku odbioru, zawyżony komunikat odbioru, pytanie o próg zużywane na bossie w cooldownie.
+- [x] Audyt ekonomii 120: pełny gear ≈ 105 mln Yang, polowanie 0,15–0,39 mln/h, bossowie 103–110 opłacalni — bez zmian balansu.
+- [x] Audyt ekwipunku 8 specjalizacji: każdy slot na maksimum `item_proto`, brak niepotwierdzonych źródeł — temat zamknięty.
+- [x] Bossowie po D-10-4: progi 30/50/90%, +0…+9 — +9 wyraźnie lepsze od +7 (84% → 96%), brak bossów niemożliwych poza Beranem bez systemów.
+- [x] Osiągnięcia: jednorazowość i stare zapisy pokryte testami; propozycja D-11-1 (osiągnięcia poziomowe 90/105).
+- [x] „Co dalej?”: nagrody osiągnięć do odebrania, kowale Przylądka od 90, biżuteria do 100 na 120.
+- [ ] Ręczna checklista iPhone/PWA (`docs/stage-11-endgame-validation-2026-12.md`, sekcja 12).
