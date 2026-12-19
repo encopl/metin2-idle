@@ -1,5 +1,9 @@
 # Audyt bossów i trudności (Stage 9, 19.12.2026)
 
+> **Aktualizacja 19.12.2026:** po decyzjach D-B1/D-B2/D-B4/D-B5 bossowie zostali przekalibrowani z miksturami PŻ (próg 90%),
+> Razador na +9, bossowie 103–110 dają Yang ×20. Aktualne wyniki: `docs/sim/stage9c-bosses.md`. Poniższe sekcje opisują stan
+> sprzed tych decyzji.
+
 > **SYMULACJA**, nie pomiar z gry. `scripts/boss-gear-audit.ts --specs (8) --refines 0,4,7,9` (83 bossów × 8 specjalizacji ×
 > 3 próby, postać na poziomie bossa, bez mikstur PŻ, Kamieni Duszy, alchemii, Biologa i chowańca) oraz `scripts/stage9-audit.ts
 > bosses beran classes`. Surowe dane: `docs/sim/stage9-bosses.md`. Mnożniki bossów (`bossPower.ts`) — bez zmian.

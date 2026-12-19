@@ -3,6 +3,7 @@ import { activeEquippedItems, addSafeIntegerCount, addYangReward, applyDragonSou
 import { recordLoot } from '../game/lootSession';
 import { rollBiologistQuestDrops } from '../game/questItemDrops';
 import { bossPowerMultiplier } from '../game/bossPower';
+import { bossYangReward } from '../game/bossRewards';
 import { activeDragonSoulBonuses, BOSS_COR_DRACONIS_NAME, BOSS_COR_DRACONIS_DROP_CHANCE } from '../game/alchemy';
 import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
@@ -317,7 +318,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
     bossVictories[boss.id] = addSafeIntegerCount(bossVictories[boss.id] ?? 0, 1);
     n.bossVictories = bossVictories;
     n = applyDragonSoulKillRecovery(n, at);
-    n.yang = addYangReward(n.yang, boss.yang!);
+    n.yang = addYangReward(n.yang, bossYangReward(boss));
     const bossReward = rollMonsterExp(n, boss.exp!, at);
     n = grantBossExp(n, bossReward.exp, at);
     n.bossCooldowns![boss.id] = at + BOSS_RESPAWN_MS;
@@ -340,7 +341,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
       sourceLevel: boss.level
     }, Math.random() * 100, Math.random());
     n.inventory = scrollLoot.inventory;
-    n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Pokonano bossa ${boss.name}: +${bossReward.exp} EXP${bossReward.doubled ? ' (podwójny EXP!)' : ''}, +${boss.yang} Yang. Respawn za 30 minut.`, kind: 'reward' as const }].slice(-30);
+    n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Pokonano bossa ${boss.name}: +${bossReward.exp} EXP${bossReward.doubled ? ' (podwójny EXP!)' : ''}, +${bossYangReward(boss)} Yang. Respawn za 30 minut.`, kind: 'reward' as const }].slice(-30);
     if (loot.dropped.length) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🎁 Zdobyto: ${loot.dropped.map(item => `${item.name} ×${item.quantity}`).join(', ')}.`, kind: 'loot' as const }].slice(-30);
     if (scrollLoot.dropped.length) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `📜 Zdobyto: ${scrollLoot.dropped[0].name} ×1.`, kind: 'loot' as const }].slice(-30);
     // Decyzja L1: przedmiot zadania Biologa (np. Notatka Przywódcy) może wypaść także z bossa.
