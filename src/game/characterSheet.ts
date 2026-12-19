@@ -236,7 +236,7 @@ export function skillAttributeMultiplierPercent(c: CharacterSave): number {
   return Math.round((skillAttributeDamageMultiplier(c) - 1) * 1000) / 10;
 }
 
-export interface TimedBonusRow { id: string; icon: string; name: string; description: string; source: string; expiresAt: number; active: boolean }
+export interface TimedBonusRow { id: string; art: { kind: 'pet'; name: string } | { kind: 'item'; vnum: number }; name: string; description: string; source: string; expiresAt: number; active: boolean }
 
 /** Aktywne bonusy czasowe: wzmocnienia z wypraw, chowańce i założone przedmioty z limitem czasu. */
 export function activeTimedBonuses(c: CharacterSave, now = Date.now()): TimedBonusRow[] {
@@ -246,16 +246,16 @@ export function activeTimedBonuses(c: CharacterSave, now = Date.now()): TimedBon
     if (!Number.isFinite(buff.expiresAt) || buff.expiresAt <= now) continue;
     const companion = companionForId(buff.id);
     if (companion) {
-      rows.push({ id: buff.id, icon: companion.emoji, name: companion.name, description: companion.description,
+      rows.push({ id: buff.id, art: { kind: 'pet', name: companion.name }, name: companion.name, description: companion.description,
         source: activeCompanion === buff.id ? 'Chowaniec · aktywny' : 'Chowaniec · nieaktywny (działa jeden naraz)', expiresAt: buff.expiresAt, active: activeCompanion === buff.id });
     } else {
       const parts = [buff.maxHp > 0 ? `+${buff.maxHp.toLocaleString('pl-PL')} maks. PŻ` : '', buff.monsterDamagePercent > 0 ? `+${buff.monsterDamagePercent}% obrażeń przeciwko potworom` : ''].filter(Boolean);
-      rows.push({ id: buff.id, icon: '✦', name: buff.name, description: parts.join(' · ') || 'Wzmocnienie czasowe', source: 'Nagroda z wyprawy', expiresAt: buff.expiresAt, active: true });
+      rows.push({ id: buff.id, art: { kind: 'item', vnum: 25040 }, name: buff.name, description: parts.join(' · ') || 'Wzmocnienie czasowe', source: 'Nagroda z wyprawy', expiresAt: buff.expiresAt, active: true });
     }
   }
   for (const item of Object.values(c.equipment ?? {})) {
     if (!item || item.expiresAt === undefined || !Number.isFinite(item.expiresAt) || item.expiresAt <= now) continue;
-    rows.push({ id: `item-${item.slot}-${item.vnum}`, icon: '⏳', name: item.name, description: `${item.applies.length} bonus(y) przedmiotu`, source: 'Założony przedmiot czasowy', expiresAt: item.expiresAt, active: true });
+    rows.push({ id: `item-${item.slot}-${item.vnum}`, art: { kind: 'item', vnum: item.vnum }, name: item.name, description: `${item.applies.length} bonus(y) przedmiotu`, source: 'Założony przedmiot czasowy', expiresAt: item.expiresAt, active: true });
   }
   return rows.sort((a, b) => a.expiresAt - b.expiresAt);
 }

@@ -249,7 +249,7 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
         const current = Math.min(goal, achievementProgress(row, character));
         const unlocked = character.achievements?.unlockedIds.includes(row.id) ?? false;
         return <div className="boss-row" key={row.id}>
-          <div><strong>{unlocked ? '🏆 ' : ''}{row.title}</strong><small>{row.description}</small>
+          <div><strong>{unlocked ? '✓ ' : ''}{row.title}</strong><small>{row.description}</small>
             <small>Nagroda: {expRewardText(character.level, row.rewardExp, number)} · +{number(row.rewardYang)} Yang</small>
             <div className="mini-track"><i style={{ width: `${current / goal * 100}%` }} /></div></div>
           <span>{current}/{goal}</span>

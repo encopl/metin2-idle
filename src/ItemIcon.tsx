@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { iconPackVersion, iconUrlsForItem, subscribeIconPack } from './game/iconPack';
-import { itemArtKind, itemArtPalette, itemRarity, itemTooltipFacts, type ItemArtKind, type ItemArtProto } from './game/itemArt';
+import { itemRarity, itemTooltipFacts, type ItemArtKind, type ItemArtProto } from './game/itemArt';
 
 /** Autorska grafika przedmiotu (SVG 64×64). */
 export function ItemArt({ kind, main, accent }: { kind: ItemArtKind; main: string; accent: string }) {
@@ -70,9 +70,10 @@ type IconProps = {
 const OPEN_EVENT = 'item-icon-open';
 
 /** Ikona przedmiotu: grafika, „+N”, liczba sztuk; po dotknięciu (lub najechaniu) okienko z nazwą i akcjami. */
-export function ItemIcon({ name, proto, quantity, refineLevel = 0, details = [], actions, selected, dimmed, size = 'md', artKind, vnum, onTap, locked, blank }: IconProps) {
+export function ItemIcon({ name, proto, quantity, refineLevel = 0, details = [], actions, selected, dimmed, size = 'md', artKind: _artKind, vnum, onTap, locked, blank }: IconProps) {
   useSyncExternalStore(subscribeIconPack, iconPackVersion, iconPackVersion);
-  const candidateUrls = artKind ? [] : iconUrlsForItem(vnum ?? proto?.id, proto?.name ?? name, proto?.type);
+  // Stage 13: zawsze oryginalna ikona (bez rysunków zastępczych); `artKind` służy już tylko do opisu slotu.
+  const candidateUrls = iconUrlsForItem(vnum ?? proto?.id, proto?.name ?? name, proto?.type);
   const [failedUrls, setFailedUrls] = useState<ReadonlySet<string>>(() => new Set());
   const iconUrl = candidateUrls.find(url => !failedUrls.has(url)) ?? null;
   const id = useId();
@@ -82,8 +83,6 @@ export function ItemIcon({ name, proto, quantity, refineLevel = 0, details = [],
   const popRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number; above: boolean } | null>(null);
   const visible = open || hover;
-  const kind = artKind ?? itemArtKind(proto, name);
-  const palette = itemArtPalette(proto, name);
   const rarity = itemRarity(proto, refineLevel);
 
   useEffect(() => {
@@ -133,7 +132,7 @@ export function ItemIcon({ name, proto, quantity, refineLevel = 0, details = [],
       onPointerEnter={event => { if (event.pointerType === 'mouse' && !onTap) setHover(true); }}
       onPointerLeave={event => { if (event.pointerType === 'mouse') setHover(false); }}
     >
-      {blank ? null : iconUrl ? <img className="item-tile-img" src={iconUrl} alt="" draggable={false} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailedUrls(prev => new Set(prev).add(iconUrl))} /> : <ItemArt kind={kind} main={palette.main} accent={palette.accent} />}
+      {blank ? null : iconUrl ? <img className="item-tile-img" src={iconUrl} alt="" draggable={false} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailedUrls(prev => new Set(prev).add(iconUrl))} /> : <span className="item-tile-name">{name.replace(/\s*\+\d+$/, '')}</span>}
       {refineLevel > 0 && <span className="item-tile-refine">+{refineLevel}</span>}
       {quantity !== undefined && quantity > 1 && <span className="item-tile-qty">{quantity > 999 ? `${Math.floor(quantity / 1000)}k` : quantity}</span>}
       {selected && <span className="item-tile-check" aria-hidden="true">✓</span>}

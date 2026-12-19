@@ -9,6 +9,7 @@ import {
 import { STATUS_LIMIT, type StatusKey } from './game/status';
 import { formatDuration } from './engine/idle';
 import { SkillIcon } from './SkillIcon';
+import { ArtPic, ItemPic } from './GameArt';
 import { iconUrlsForItem } from './game/iconPack';
 
 const int = (n: number) => Math.floor(n).toLocaleString('pl-PL');
@@ -145,7 +146,7 @@ export function CharacterStatsPanel({ character: c, now, avatar, className, spec
 
     <Card kicker="WZMOCNIENIA" title="Bonusy czasowe" aside={<span className="cs-pill">{timed.length}</span>}>
       {timed.length ? timed.map(bonus => <div className={`cs-timed${bonus.active ? '' : ' inactive'}`} key={bonus.id}>
-        <span className="cs-timed-icon" aria-hidden="true">{bonus.icon}</span>
+        <span className="cs-timed-icon" aria-hidden="true">{bonus.art.kind === 'pet' ? <ArtPic kind="pets" name={bonus.art.name} size={36} /> : <ItemPic vnum={bonus.art.vnum} size={32} />}</span>
         <div><strong>{bonus.name}</strong><small>{bonus.description}</small><small className="muted">{bonus.source}</small></div>
         <b className="cs-timed-left">{formatDuration(Math.max(0, Math.ceil((bonus.expiresAt - now) / 1000)))}</b>
       </div>) : <p className="muted tiny">Brak aktywnych bonusów czasowych. Wzmocnienia i chowańce zdobywasz na wyprawach.</p>}

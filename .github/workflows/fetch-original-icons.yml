@@ -8,6 +8,7 @@ on:
     paths:
       - 'scripts/fetch-original-icons.mjs'
       - 'scripts/fetch-original-art.mjs'
+      - 'scripts/compress-art.mjs'
       - '.github/workflows/fetch-original-icons.yml'
 
 permissions:
@@ -30,6 +31,8 @@ jobs:
         run: node scripts/fetch-original-icons.mjs
       - name: Download monster, NPC, map, pet and class art
         run: node scripts/fetch-original-art.mjs
+      - name: Compress art to WebP
+        run: node scripts/compress-art.mjs
       - name: Commit icons
         run: |
           git config user.name "github-actions[bot]"

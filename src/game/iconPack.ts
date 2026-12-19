@@ -72,7 +72,30 @@ export function skillIconUrl(skill: { id?: string; name?: string | null } | null
   const path = skill.name ? localSkillIcons[skill.name] : undefined;
   return path ? `./${path}` : null;
 }
+// Oryginalne grafiki z Wiki (potwory, bossowie, NPC, mapy, chowańce) — public/data/art.json → public/art/…
+export type ArtKind = 'mobs' | 'npcs' | 'maps' | 'pets' | 'classes';
+let localArt: Partial<Record<ArtKind, Record<string, string>>> = {};
+const artNorm = (text: string) => text.toLocaleLowerCase('pl').replace(/\s+/g, ' ').trim();
+let artIndex: Partial<Record<ArtKind, Map<string, string>>> = {};
+export function artUrl(kind: ArtKind, name: string | null | undefined): string | null {
+  if (!name) return null;
+  const direct = localArt[kind]?.[name];
+  if (direct) return `./${direct}`;
+  const found = artIndex[kind]?.get(artNorm(name));
+  return found ? `./${found}` : null;
+}
+/** Oryginalna ikona przedmiotu zapisana w grze (bez sięgania do zewnętrznych serwerów). */
+export function itemPicUrl(vnum: number): string | null { return localItemIconUrl(vnum); }
+
 export async function loadLocalIcons(): Promise<void> {
+  try {
+    const response = await fetch('./data/art.json');
+    if (response.ok) {
+      const data = await response.json() as Partial<Record<ArtKind, Record<string, string>>>;
+      localArt = data;
+      artIndex = Object.fromEntries((['mobs', 'npcs', 'maps', 'pets', 'classes'] as ArtKind[]).map(kind => [kind, new Map(Object.entries(data[kind] ?? {}).map(([name, path]) => [artNorm(name), path]))]));
+    }
+  } catch { /* brak mapy grafik */ }
   const load = async (file: string) => {
     try { const response = await fetch(file); return response.ok ? ((await response.json()) as { icons?: Record<string, string> }).icons ?? {} : {}; } catch { return {}; }
   };

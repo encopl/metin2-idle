@@ -61,11 +61,24 @@ async function fetchKind(kind, list, concurrency = 6) {
   mkdirSync(new URL(`public/art/${kind}/`, root), { recursive: true });
   await pool(list, concurrency, async ({ name, title }) => {
     if (art[kind][name]) return;
+    const existing = ['webp', 'png', 'jpg', 'gif'].map(ext => `public/art/${kind}/${slug(name)}.${ext}`).find(path => existsSync(new URL(path, root)));
+    if (existing) { art[kind][name] = existing.replace('public/', ''); return; }
     const found = await pageArt(title, name);
     if (found) {
       const ext = /\.jpe?g($|\?)/i.test(found.url) ? 'jpg' : /\.gif($|\?)/i.test(found.url) ? 'gif' : 'png';
       const target = `public/art/${kind}/${slug(name)}.${ext}`;
       if (await download(found.url, target)) { art[kind][name] = target.replace('public/', ''); return; }
+    }
+    // Tytuł strony różny od nazwy (np. skróty z mob_proto): wyszukiwarka stron, potem wyszukiwarka plików.
+    const pageHit = (await api({ action: 'query', list: 'search', srsearch: name, srlimit: '5' }))?.query?.search?.find(row => norm(row.title).includes(norm(name)) || norm(name).includes(norm(row.title)));
+    const viaPage = pageHit && pageHit.title !== title ? await pageArt(pageHit.title, name) : null;
+    const fileHit = viaPage ? null : (await api({ action: 'query', list: 'search', srsearch: name, srnamespace: '6', srlimit: '10' }))?.query?.search?.find(row => norm(row.title.replace(/^[^:]+:/, '').replace(/\.(png|jpe?g|gif)$/i, '')) === norm(name));
+    const viaFile = fileHit ? (await api({ action: 'query', prop: 'imageinfo', iiprop: 'url', titles: fileHit.title }))?.query?.pages?.[0]?.imageinfo?.[0]?.url : null;
+    const url = viaPage?.url ?? viaFile;
+    if (url) {
+      const ext = /\.jpe?g($|\?)/i.test(url) ? 'jpg' : /\.gif($|\?)/i.test(url) ? 'gif' : 'png';
+      const target = `public/art/${kind}/${slug(name)}.${ext}`;
+      if (await download(url, target)) { art[kind][name] = target.replace('public/', ''); return; }
     }
     report.missing[kind].push(name);
     await sleep(60);
@@ -81,7 +94,13 @@ for (const row of protoMobs) if (row.name && !mobList.has(row.name) && ['MONSTER
 await fetchKind('mobs', [...mobList.values()]);
 await fetchKind('npcs', rows('public/data/wiki/npcs.json').map(row => ({ name: row.name, title: titleOf(row) })));
 await fetchKind('maps', rows('public/data/wiki/maps.json').map(row => ({ name: row.name, title: titleOf(row) })));
-await fetchKind('pets', ['Boczuś', 'Fenek', 'Mini Azrael'].map(name => ({ name, title: name })), 2);
+// Chowańce: tytuł strony bywa inny niż nazwa — najpierw wyszukiwarka Wiki.
+const petTitles = [];
+for (const name of ['Boczuś', 'Fenek', 'Mini Azrael']) {
+  const hit = (await api({ action: 'query', list: 'search', srsearch: name, srlimit: '5' }))?.query?.search?.find(row => norm(row.title).includes(norm(name)));
+  petTitles.push({ name, title: hit?.title ?? name });
+}
+await fetchKind('pets', petTitles, 2);
 
 // Klasy: kandydaci (pobierani do docs/icons/candidates/classes do ręcznego wyboru portretów).
 mkdirSync(new URL('docs/icons/candidates/classes/', root), { recursive: true });
