@@ -226,3 +226,41 @@ describe('Stage 11F: „Co dalej?” na endgame', () => {
     expect(JSON.stringify(c)).toBe(snapshot);
   });
 });
+
+describe('D-11-1: osiągnięcia poziomowe 90 i 105', () => {
+  const byIdA = new Map(ACHIEVEMENTS.map(a => [a.id, a]));
+  const l90 = byIdA.get('level-90')!;
+  const l105 = byIdA.get('level-105')!;
+
+  it('istnieją z progami 90 i 105, w kategorii Postęp, bez wyboru broni', () => {
+    expect(l90.rule).toEqual({ kind: 'level', value: 90 });
+    expect(l105.rule).toEqual({ kind: 'level', value: 105 });
+    expect([l90.category, l105.category]).toEqual(['Postęp', 'Postęp']);
+    expect(l90.weaponChoice ?? l105.weaponChoice).toBeUndefined();
+  });
+
+  it('nagrody: EXP symboliczny (< 0,5% poziomu), Yang ≤ 1% kosztu pełnego gearu, materiały na dokładnie jedno przerobienie biżuterii', () => {
+    expect(grantExp(character({ level: 90, exp: 0 }), l90.rewardExp, 0).level).toBe(90);
+    expect(grantExp(character({ level: 105, exp: 0 }), l105.rewardExp, 0).level).toBe(105);
+    expect(l90.rewardExp + l105.rewardExp).toBeLessThan(100_000);
+    expect(l90.rewardYang + l105.rewardYang).toBeLessThanOrEqual(1_000_000);
+    const total = (vnum: number) => [l90, l105].flatMap(a => a.rewardItems ?? []).filter(i => i.vnum === vnum).reduce((s, i) => s + i.quantity, 0);
+    const evolutions = Math.min(...EVOLUTION_RECIPES[OWNER_JEWELRY_RECIPE_ID].materials.map(m => Math.floor(total(m.vnum) / m.quantity)));
+    expect(evolutions).toBe(1);
+  });
+
+  it('odblokowanie dokładnie na progu, także ze starego zapisu, i jednorazowy odbiór', () => {
+    expect(syncedAchievementSave(character({ level: 89, achievements: undefined })).unlockedIds).not.toContain('level-90');
+    const at105 = syncedAchievementSave(character({ level: 105, achievements: undefined }));
+    expect(at105.unlockedIds).toEqual(expect.arrayContaining(['level-90', 'level-105']));
+    expect(at105.unlockedIds).not.toContain('max-level');
+    const old = syncedAchievementSave(normalizeCharacter(character({ level: 123, achievements: { unlockedIds: ['max-level'], claimedIds: ['max-level'], claimedItemIds: ['max-level'] } })));
+    expect(old.unlockedIds).toEqual(expect.arrayContaining(['level-90', 'level-105']));
+    const first = claimAchievementReward(old, 'level-105', 'warrior')!;
+    expect(first.grantBaseReward).toBe(true);
+    expect(claimAchievementReward(first.save, 'level-105', 'warrior')).toBeNull();
+    const all = claimAllAchievementRewards(first.save)!;
+    expect(all.achievements.map(a => a.id)).toContain('level-90');
+    expect(all.achievements.map(a => a.id)).not.toContain('level-105');
+  });
+});

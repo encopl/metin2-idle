@@ -232,7 +232,7 @@ Razem 72 osiągnięcia, 46,7 mln Yang; osiągnięcia D-10-2 to 23 mln (49% sumy)
 
 | ID | Temat | Symulacja / fakty | Korzyści | Ryzyka | Rekomendacja |
 |---|---|---|---|---|---|
-| D-11-1 | Osiągnięcia poziomowe 90 i 105 (przerwa 75 → 120 to ≈ 300–600 h) | Obecnie po 75 następny cel poziomowy to 120 | Krótsze cele w najdłuższym odcinku gry | Więcej Yang/materiałów w obiegu (wymaga ustalenia kwot przez właściciela) | Opcjonalne. Jeśli tak — nagrody materiałowe (Zwoje, Kamienie Kowala), bez dużego Yang; EXP symboliczny, żeby nie skracać tempa 105–120 |
+| D-11-1 | Osiągnięcia poziomowe 90 i 105 | **Zatwierdzone i wdrożone 19.12.2026** — sekcja 15 | — | — | — |
 | D-11-2 | Domyślny próg mikstur 50% | +7: 41% wygranych przy 50% vs 84% przy 90% | — | — | **Bez zmian** (D-10-0 działa; pytanie przed walką teraz pokazuje zapas mikstur) |
 | D-11-3 | Razador (108) | +7 @90%: 17–29%, +9: 79–88% | — | — | **Bez zmian** — zgodne z decyzją „Razador musi być silniejszy” |
 
@@ -244,3 +244,18 @@ Bez zmian (wcześniejsze decyzje): krzywa EXP, balans klas, mnożniki bossów (D
 poprawki tego, co wyjdzie na urządzeniu; (2) decyzja D-11-1; (3) refaktoryzacja techniczna o niskim ryzyku — wspólna
 funkcja przyznawania nagród misji/kampanii/zadań pobocznych (dziś powielona w `engine/idle.ts` i `engine/bosses.ts`) oraz
 wspólne dodawanie przedmiotów nagród osiągnięć w `App.tsx`, każda z testem równoważności zachowania.
+
+## 15. D-11-1 — wdrożone osiągnięcia poziomowe 90 i 105 (19.12.2026)
+
+Decyzja właściciela: „Ok dodaj osiągnięcia” (propozycja z sekcji 13). Kategoria Postęp, bez wyboru broni:
+
+| ID | Tytuł | Próg | EXP | Yang | Przedmioty |
+|---|---|---|---|---|---|
+| `level-90` | Weteran Przylądka | 90 | 20 000 | 250 000 | 4× Zwój Błogosławieństwa, 2× Kamień Kowala, 1× Magiczny Kamień, 50× Odłamek Energii |
+| `level-105` | Pogromca smoczych ziem | 105 | 30 000 | 500 000 | 4× Zwój Błogosławieństwa, 3× Kamień Kowala, 2× Magiczny Kamień, 50× Odłamek Energii, 3× Broszura Szermierki |
+
+- EXP ≈ 0,1% potrzebnego na poziom (19,6 mln na 90, 22,2 mln na 105) — tempo 90–120 bez zmian.
+- Yang razem 0,75 mln ≈ 0,7% kosztu pełnego gearu endgame (≈ 105 mln); około 2–4 h polowania na 120.
+- Materiały razem wystarczają na dokładnie jedno przerobienie biżuterii u Angmura (2 Zwoje, 3 Broszury, 100 Odłamków) plus Kamienie Kowala do ulepszania.
+- Wszystkie przedmioty istnieją w `item_proto` pod tymi nazwami (test). Stare zapisy (np. 120 / 123) dostają oba osiągnięcia od razu do odebrania (`syncedAchievementSave`), odbiór jednorazowy.
+- Osiągnięcia: 72 → 74, suma nagród Yang 46,7 → 47,4 mln. Testy: 901 → 904.
