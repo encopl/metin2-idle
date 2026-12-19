@@ -44,6 +44,20 @@ async function pool(items, size, worker) {
   }));
 }
 
+/** Uzupełnia brakujące ikony grafiką innego wariantu tego samego przedmiotu (różnice tylko w „+N”). */
+export function applyFamilyIcons(rows, map, missingRows) {
+  const family = name => name.replace(/\s*\+\d*$/, '').trim().toLocaleLowerCase('pl');
+  const byFamily = new Map();
+  for (const row of rows) if (map[row.id] && !byFamily.has(family(row.name))) byFamily.set(family(row.name), map[row.id]);
+  const book = rows.find(row => row.type === 'ITEM_SKILLBOOK' && map[row.id]);
+  const left = [];
+  for (const row of missingRows) {
+    const icon = byFamily.get(family(row.name)) ?? (row.type === 'ITEM_SKILLBOOK' && book ? map[book.id] : null);
+    if (icon) map[row.vnum] = icon; else left.push(row);
+  }
+  missingRows.length = 0; missingRows.push(...left);
+}
+
 // ---------- Przedmioty ----------
 mkdirSync(new URL('public/icons/items/', root), { recursive: true });
 const records = read('public/data/proto_items.json').records.filter(row => row?.name && row.name !== 'By TMP4');
@@ -130,6 +144,9 @@ for (const row of missing) {
   await sleep(80);
 }
 missing.length = 0; missing.push(...stillMissing);
+
+// ---------- Ta sama rodzina przedmiotu (np. „Kamień Witalności+4” → ikona +0, księgi umiejętności → ikona księgi) ----------
+applyFamilyIcons(records, itemMap, missing);
 
 // ---------- Klasy (raport grafik do portretów) ----------
 const classReport = {};

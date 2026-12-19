@@ -176,23 +176,8 @@
    "type": "ITEM_USE"
   },
   {
-   "vnum": 28100,
-   "name": "Kamień Duszy Masakry+1",
-   "type": "ITEM_METIN"
-  },
-  {
    "vnum": 28041,
    "name": "Kamień Witalności+0",
-   "type": "ITEM_METIN"
-  },
-  {
-   "vnum": 28104,
-   "name": "Kamień Duszy Paranoi+1",
-   "type": "ITEM_METIN"
-  },
-  {
-   "vnum": 28108,
-   "name": "Kamień Duszy Traumy+1",
    "type": "ITEM_METIN"
   },
   {
@@ -201,43 +186,8 @@
    "type": "ITEM_METIN"
   },
   {
-   "vnum": 28204,
-   "name": "Kamień Duszy Paranoi+2",
-   "type": "ITEM_METIN"
-  },
-  {
-   "vnum": 28200,
-   "name": "Kamień Duszy Masakry+2",
-   "type": "ITEM_METIN"
-  },
-  {
-   "vnum": 28208,
-   "name": "Kamień Duszy Traumy+2",
-   "type": "ITEM_METIN"
-  },
-  {
-   "vnum": 28300,
-   "name": "Kamień Duszy Masakry+3",
-   "type": "ITEM_METIN"
-  },
-  {
    "vnum": 28241,
    "name": "Kamień Witalności+2",
-   "type": "ITEM_METIN"
-  },
-  {
-   "vnum": 28304,
-   "name": "Kamień Duszy Paranoi+3",
-   "type": "ITEM_METIN"
-  },
-  {
-   "vnum": 28308,
-   "name": "Kamień Duszy Traumy+3",
-   "type": "ITEM_METIN"
-  },
-  {
-   "vnum": 28404,
-   "name": "Kamień Duszy Paranoi+4",
    "type": "ITEM_METIN"
   },
   {
@@ -246,33 +196,8 @@
    "type": "ITEM_METIN"
   },
   {
-   "vnum": 28400,
-   "name": "Kamień Duszy Masakry+4",
-   "type": "ITEM_METIN"
-  },
-  {
-   "vnum": 28408,
-   "name": "Kamień Duszy Traumy+4",
-   "type": "ITEM_METIN"
-  },
-  {
-   "vnum": 28500,
-   "name": "Kamień Duszy Masakry+5",
-   "type": "ITEM_METIN"
-  },
-  {
    "vnum": 28441,
    "name": "Kamień Witalności+4",
-   "type": "ITEM_METIN"
-  },
-  {
-   "vnum": 28504,
-   "name": "Kamień Duszy Paranoi+5",
-   "type": "ITEM_METIN"
-  },
-  {
-   "vnum": 28508,
-   "name": "Kamień Duszy Traumy+5",
    "type": "ITEM_METIN"
   },
   {
@@ -651,11 +576,6 @@
    "type": "ITEM_NONE"
   },
   {
-   "vnum": 30090,
-   "name": "Matowy Lód+",
-   "type": "ITEM_MATERIAL"
-  },
-  {
    "vnum": 29015,
    "name": "Ciemno-Ziel. Ręka Boga",
    "type": "ITEM_NONE"
@@ -666,23 +586,8 @@
    "type": "ITEM_NONE"
   },
   {
-   "vnum": 30098,
-   "name": "Torba Szczęścia",
-   "type": "ITEM_GIFTBOX"
-  },
-  {
    "vnum": 30097,
    "name": "Sakwa Szczęścia",
-   "type": "ITEM_GIFTBOX"
-  },
-  {
-   "vnum": 30099,
-   "name": "Torba Szczęścia",
-   "type": "ITEM_GIFTBOX"
-  },
-  {
-   "vnum": 30100,
-   "name": "Torba Szczęścia",
    "type": "ITEM_GIFTBOX"
   },
   {
@@ -756,21 +661,6 @@
    "type": "ITEM_MATERIAL"
   },
   {
-   "vnum": 31011,
-   "name": "NoNAme",
-   "type": "ITEM_MATERIAL"
-  },
-  {
-   "vnum": 31014,
-   "name": "NoNAme",
-   "type": "ITEM_MATERIAL"
-  },
-  {
-   "vnum": 31060,
-   "name": "NoNAme",
-   "type": "ITEM_MATERIAL"
-  },
-  {
    "vnum": 38002,
    "name": "Tombola_ticket_today",
    "type": "ITEM_NONE"
@@ -826,16 +716,6 @@
    "type": "ITEM_QUEST"
   },
   {
-   "vnum": 39021,
-   "name": "Wsparcie Boga Smoków",
-   "type": "ITEM_USE"
-  },
-  {
-   "vnum": 39009,
-   "name": "Zwój Powrotu Umiejętn.",
-   "type": "ITEM_QUEST"
-  },
-  {
    "vnum": 40005,
    "name": "Dźwiękowy Dzwon",
    "type": "ITEM_NONE"
@@ -866,238 +746,13 @@
    "type": "ITEM_COSTUME"
   },
   {
-   "vnum": 41033,
-   "name": "Strój Szermi. GER (m)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41034,
-   "name": "Strój Szermi. GER (k)",
-   "type": "ITEM_COSTUME"
-  },
-  {
    "vnum": 41035,
    "name": "Strój Szermierza TUR (m)",
    "type": "ITEM_COSTUME"
   },
   {
-   "vnum": 41036,
-   "name": "Strój Szermi. TUR (k)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41039,
-   "name": "Kosz. Futbol. Olympia(m)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41037,
-   "name": "Strój Szermi. BRA (m)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41038,
-   "name": "Strój Szermi. BRA (k)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41040,
-   "name": "Kosz. Futbol. Olympia(k)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41042,
-   "name": "Kosz. Futbol. GER (k)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41041,
-   "name": "Kosz. Futbol. GER (m)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41043,
-   "name": "Kosz. Futbol. TUR (m)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41044,
-   "name": "Kosz. Futbol. TUR (k)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41046,
-   "name": "Kosz. Futbol. BRA (k)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41045,
-   "name": "Kosz. Futbol. BRA (m)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41047,
-   "name": "Strój Boksera Olympia(m)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41048,
-   "name": "Strój Boksera Olympia(k)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41049,
-   "name": "Strój Boksera GER (m)",
-   "type": "ITEM_COSTUME"
-  },
-  {
    "vnum": 41050,
    "name": "Strój Boksera GER (k)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41051,
-   "name": "Strój Boksera TUR (m)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41052,
-   "name": "Strój Boksera TUR (k)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41054,
-   "name": "Strój Boksera BRA (k)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41053,
-   "name": "Strój Boksera BRA (m)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41090,
-   "name": "Strój Szermierza POL (k)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41091,
-   "name": "Strój Szermierza ROU (m)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41092,
-   "name": "Strój Szermierza ROU (k)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41093,
-   "name": "Strój Szermierza ESP (m)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41094,
-   "name": "Strój Szermierza ESP (k)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41095,
-   "name": "Koszulka Futbol. FRA (m)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41096,
-   "name": "Koszulka Futbol. FRA (k)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41097,
-   "name": "Koszulka Futbol. ITA (m)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41098,
-   "name": "Koszulka Futbol. ITA (k)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41099,
-   "name": "Koszulka Futbol. POL (m)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41101,
-   "name": "Koszulka Futbol. ROU (m)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41100,
-   "name": "Koszulka Futbol. POL (k)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41102,
-   "name": "Koszulka Futbol. ROU (k)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41103,
-   "name": "Koszulka Futbol. ESP (m)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41105,
-   "name": "Strój Boksera FRA (m)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41104,
-   "name": "Koszulka Futbol. ESP (k)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41106,
-   "name": "Strój Boksera FRA (k)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41107,
-   "name": "Strój Boksera ITA (m)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41108,
-   "name": "Strój Boksera ITA (k)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41109,
-   "name": "Strój Boksera POL (m)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41110,
-   "name": "Strój Boksera POL (k)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41113,
-   "name": "Strój Boksera ESP (m)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41111,
-   "name": "Strój Boksera ROU (m)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41112,
-   "name": "Strój Boksera ROU (k)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41114,
-   "name": "Strój Boksera ESP (k)",
    "type": "ITEM_COSTUME"
   },
   {
@@ -1238,11 +893,6 @@
   {
    "vnum": 41245,
    "name": "1. FC Lodowa Ziemia+ (m)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 41246,
-   "name": "1. FC Lodowa Ziemia (k)",
    "type": "ITEM_COSTUME"
   },
   {
@@ -1461,26 +1111,6 @@
    "type": "ITEM_COSTUME"
   },
   {
-   "vnum": 45020,
-   "name": "Fryzura Boksera BRA (k)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 45021,
-   "name": "Fryz. Boks. Olympia (k)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 45022,
-   "name": "Fryzura Boksera FRA (k)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 45023,
-   "name": "Fryzura Boksera ITA (k)",
-   "type": "ITEM_COSTUME"
-  },
-  {
    "vnum": 45024,
    "name": "Fryzura Boksera POL (k)",
    "type": "ITEM_COSTUME"
@@ -1518,11 +1148,6 @@
   {
    "vnum": 45074,
    "name": "Dyniowa Maska (bonus)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 45100,
-   "name": "Bandana+ (czarna)",
    "type": "ITEM_COSTUME"
   },
   {
@@ -1634,251 +1259,6 @@
    "vnum": 50090,
    "name": "Szkat. Lisa o 9 Ogonach",
    "type": "ITEM_GIFTBOX"
-  },
-  {
-   "vnum": 50199,
-   "name": "NoNAme",
-   "type": "ITEM_GIFTBOX"
-  },
-  {
-   "vnum": 50401,
-   "name": "Instr. Trzystr. Cięcie",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50402,
-   "name": "Instr. Wir Miecza",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50403,
-   "name": "Instr. Berserk",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50405,
-   "name": "Instr. Szarża",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50404,
-   "name": "Instr. Aura Miecza",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50416,
-   "name": "Instr. Duchowe Uderzenie",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50417,
-   "name": "Instr. Walnięcie",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50418,
-   "name": "Instr. Tąpnięcie",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50419,
-   "name": "Instr. Silne Ciało",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50420,
-   "name": "Instr. Uderzenie Miecza",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50431,
-   "name": "Instr. Zasadzka",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50432,
-   "name": "Instr. Szybki Atak",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50433,
-   "name": "Instr. Wirujący Sztylet",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50434,
-   "name": "Instr. Krycie Się",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50435,
-   "name": "Instr. Trująca Chmura",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50446,
-   "name": "Instr. Powtarz. Strzał",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50447,
-   "name": "Instr. Deszcz Strzał",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50448,
-   "name": "Instr. Ognista Strzała",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50449,
-   "name": "Instr. Bezszelest. Chód",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50450,
-   "name": "Instr. Trująca Strzała",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50461,
-   "name": "Instr. Uderzenie Palcem",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50462,
-   "name": "Instr. Smoczy Wir",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50463,
-   "name": "Instr. Czarowane Ostrze",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50464,
-   "name": "Instr. Strach",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50466,
-   "name": "Instr. Rozprosz. Magii",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50465,
-   "name": "Instr. Czarowana Zbroja",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50476,
-   "name": "Instr. Mrocz. Uderzenie",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50477,
-   "name": "Instr. Ognist. Uderzenie",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50478,
-   "name": "Instr. Ognisty Duch",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50479,
-   "name": "Instr. Mroczna Ochrona",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50480,
-   "name": "Instr. Duchowy Cios",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50481,
-   "name": "Instr. Mroczna Sfera",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50491,
-   "name": "Instr. Latający Talizman",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50492,
-   "name": "Instr. Strzelający Smok",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50493,
-   "name": "Instr. Smoczy Skowyt",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50494,
-   "name": "Instr. Błogosławieństwo",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50495,
-   "name": "Instr. Odbicie",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50496,
-   "name": "Instr. Pomoc Smoka",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50506,
-   "name": "Instr. Błyskawiczny Rzut",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50507,
-   "name": "Instr. Przywoł. Błysk.",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50509,
-   "name": "Instr. Leczenie",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50508,
-   "name": "Instr. Burzowy Szpon",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50510,
-   "name": "Instr. Zwinność",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50511,
-   "name": "Instr. Podwyż. Ataku",
-   "type": "ITEM_SKILLBOOK"
-  },
-  {
-   "vnum": 50729,
-   "name": "Mniszek Lekarski",
-   "type": "ITEM_MATERIAL"
-  },
-  {
-   "vnum": 50730,
-   "name": "Oset",
-   "type": "ITEM_MATERIAL"
-  },
-  {
-   "vnum": 50731,
-   "name": "Daktyl",
-   "type": "ITEM_MATERIAL"
-  },
-  {
-   "vnum": 50732,
-   "name": "Roślina Sam-Zi",
-   "type": "ITEM_MATERIAL"
   },
   {
    "vnum": 50806,
@@ -2906,11 +2286,6 @@
    "type": "ITEM_GIFTBOX"
   },
   {
-   "vnum": 53504,
-   "name": "NoNAme",
-   "type": "ITEM_GIFTBOX"
-  },
-  {
    "vnum": 53505,
    "name": "Skrzynia Azraelusia",
    "type": "ITEM_GIFTBOX"
@@ -3061,11 +2436,6 @@
    "type": "ITEM_SPECIAL"
   },
   {
-   "vnum": 71012,
-   "name": "Książka Lidera",
-   "type": "ITEM_UNIQUE"
-  },
-  {
    "vnum": 71058,
    "name": "Zwój Przyw. - Ż. Miedzi",
    "type": "ITEM_GIFTBOX"
@@ -3126,11 +2496,6 @@
    "type": "ITEM_USE"
   },
   {
-   "vnum": 71093,
-   "name": "Marmur Polimorfii",
-   "type": "ITEM_POLYMORPH"
-  },
-  {
    "vnum": 71120,
    "name": "Pieczęć Lwa (żółta)",
    "type": "ITEM_QUEST"
@@ -3146,93 +2511,8 @@
    "type": "ITEM_UNIQUE"
   },
   {
-   "vnum": 72043,
-   "name": "Książka Lidera",
-   "type": "ITEM_UNIQUE"
-  },
-  {
-   "vnum": 72044,
-   "name": "Książka Lidera",
-   "type": "ITEM_UNIQUE"
-  },
-  {
-   "vnum": 72045,
-   "name": "Książka Lidera",
-   "type": "ITEM_UNIQUE"
-  },
-  {
-   "vnum": 72302,
-   "name": "NoNAme",
-   "type": "ITEM_UNIQUE"
-  },
-  {
-   "vnum": 72303,
-   "name": "NoNAme",
-   "type": "ITEM_UNIQUE"
-  },
-  {
-   "vnum": 72304,
-   "name": "NoNAme",
-   "type": "ITEM_USE"
-  },
-  {
-   "vnum": 72305,
-   "name": "NoNAme",
-   "type": "ITEM_USE"
-  },
-  {
-   "vnum": 72306,
-   "name": "NoNAme",
-   "type": "ITEM_USE"
-  },
-  {
-   "vnum": 72307,
-   "name": "NoNAme",
-   "type": "ITEM_USE"
-  },
-  {
-   "vnum": 72309,
-   "name": "NoNAme",
-   "type": "ITEM_USE"
-  },
-  {
-   "vnum": 72310,
-   "name": "NoNAme",
-   "type": "ITEM_USE"
-  },
-  {
-   "vnum": 72312,
-   "name": "NoNAme",
-   "type": "ITEM_USE"
-  },
-  {
-   "vnum": 72311,
-   "name": "NoNAme",
-   "type": "ITEM_USE"
-  },
-  {
-   "vnum": 72313,
-   "name": "NoNAme",
-   "type": "ITEM_USE"
-  },
-  {
-   "vnum": 72314,
-   "name": "NoNAme",
-   "type": "ITEM_USE"
-  },
-  {
    "vnum": 72702,
    "name": "Buty Wiatru+ (do handlu)",
-   "type": "ITEM_UNIQUE"
-  },
-  {
-   "vnum": 72710,
-   "name": "Kolczyk z kości smoka",
-   "type": "ITEM_UNIQUE"
-  },
-  {
-   "vnum": 72712,
-   "name": "Brans. z kości smoka",
    "type": "ITEM_UNIQUE"
   },
   {
@@ -3368,16 +2648,6 @@
   {
    "vnum": 74254,
    "name": "Kucyk (kremowy)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 74256,
-   "name": "Krótkie włosy (brąz.)",
-   "type": "ITEM_COSTUME"
-  },
-  {
-   "vnum": 74255,
-   "name": "Krótkie włosy (czerw.)",
    "type": "ITEM_COSTUME"
   },
   {

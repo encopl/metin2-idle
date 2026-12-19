@@ -13,6 +13,11 @@ let wikiSkillCache: Promise<WikiSkill[]> | null = null;
 const loadWikiSkills = () => wikiSkillCache ??= fetch('./data/wiki/skills.json').then(r => r.ok ? r.json() : []).then(d => (Array.isArray(d) ? d : d.records ?? []) as WikiSkill[]).catch(() => []);
 
 const clock = (ms: number) => { const total = Math.max(0, Math.ceil(ms / 1000)); const h = Math.floor(total / 3600), m = Math.floor(total % 3600 / 60), s = total % 60; return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; };
+/** Tekst z Wiki bez znaczników MediaWiki ([[a|b]], '''…''', „* ”). */
+export function cleanWikiText(text: string | undefined | null): string {
+  return (text ?? '').replace(/\[\[([^\]|]*\|)?([^\]]*)\]\]/g, '$2').replace(/'{2,}/g, '').replace(/(^|\s)\*\s+/g, '$1').replace(/\s+/g, ' ').trim();
+}
+const usable = (text: string) => text.length > 2 && !/^(-|brak|—)$/i.test(text);
 const ROLE: Record<ClassSkill['role'], string> = { attack: 'Atak', heal: 'Leczenie', passive: 'Premia pasywna' };
 
 export interface SkillStage { label: string; detail: string; current: number; max: number }
@@ -69,8 +74,8 @@ export function SkillsPanel({ character: c, now, specName, onPoint, onBook, onSt
         <div className="sk-progress"><span>Postęp rozwoju</span><b>{percent}%</b></div>
         <div className="cs-track exp sk-track"><i style={{ width: `${percent}%` }} /></div>
         <div className="sk-desc">
-          <p>{ROLE[skill.role]}{skill.role !== 'passive' && skill.cooldownSeconds !== null ? ` · ${skill.manaCostWiki} PE · odnowienie ${skill.cooldownSeconds} s` : ''}. {wikiRow?.normalized?.effect ?? skill.effect}</p>
-          {wikiRow?.normalized?.enhancement ? <p className="muted">Wiki: {wikiRow.normalized.enhancement}</p> : null}
+          <p>{ROLE[skill.role]}{skill.role !== 'passive' && skill.cooldownSeconds !== null ? ` · ${skill.manaCostWiki} PE · odnowienie ${skill.cooldownSeconds} s` : ''}. {usable(cleanWikiText(wikiRow?.normalized?.effect)) ? cleanWikiText(wikiRow?.normalized?.effect) : skill.effect}</p>
+          {usable(cleanWikiText(wikiRow?.normalized?.enhancement)) ? <p className="muted">Wiki: {cleanWikiText(wikiRow?.normalized?.enhancement)}</p> : null}
           {skill.role === 'passive' ? <p className="muted">W grze: premia rośnie z punktami umiejętności (nie z atrybutami).</p>
             : scaleText ? <p className="muted">W grze: {skill.role === 'heal' ? 'leczenie' : 'obrażenia'} {scaleText}.</p>
             : progress.basicPoints === 0 ? <p className="muted">Nieodblokowana — pierwszy punkt aktywuje umiejętność.</p> : null}

@@ -393,3 +393,7 @@ input[type=checkbox],input[type=radio]{width:22px;height:22px;min-width:22px}
 .sk-card.locked .sk-card-id h3,.sk-card.locked .skill-frame{opacity:.6}
 .sk-stack{display:flex;flex-direction:column;min-width:0}
 @media(min-width:900px){.sk-stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:13px}.sk-stack>.sk-head,.sk-stack>.sk-points,.sk-stack>.sk-title{grid-column:1/-1}}
+.tabs.bottom-nav .nav-icon .nav-art{width:30px;height:30px;object-fit:contain;display:block;margin:0 auto;filter:drop-shadow(0 1px 2px #000)}
+.tabs.bottom-nav button:not(.active) .nav-art{opacity:.8;filter:saturate(.75) drop-shadow(0 1px 2px #000)}
+.yang-line{display:inline-flex;align-items:center;gap:5px}.yang-icon{width:16px;height:16px;object-fit:contain}
+.status-bar .avatar .skill-frame,.cs-avatar .skill-frame{width:100%;height:100%;border:0;background:none;box-shadow:none;padding:2px}

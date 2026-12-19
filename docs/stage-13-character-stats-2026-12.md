@@ -87,3 +87,27 @@ blokada pierwszego, zaznaczenie 4 (zablokowany pominięty) → sprzedaż 3 pozyc
 (blokada i sortowanie zachowane). `npm run build`: 64 pliki, 932 testy.
 
 Ograniczenie: blokada nie chroni przed sprzedażą w „Podsumowaniu łupów” po walce (ono sprzedaje po VNUM-ie, nie po pozycji).
+
+## 7. Umiejętności i oryginalne grafiki (dodane 19.12.2026)
+
+**Postać → Umiejętności** (`src/SkillsPanel.tsx`): nagłówek ścieżki, karta „Punkty umiejętności” (licznik punktów,
+księgi i Kamienie Duchowe w plecaku), karty umiejętności: oryginalna ikona, nazwa, etap (Poziom / Mistrz Mx / Wielki Mistrz Gx /
+Perfekcyjny), licznik do następnej próby, „Postęp rozwoju” etapu, opis (rodzaj, PE, odnowienie, efekt z Wiki bez znaczników,
+skalowanie z Wiki oraz rzeczywiste skalowanie z silnika) i jeden przycisk akcji (+1 punkt / Czytaj księgę / Kamień Duchowy) —
+te same funkcje co wcześniej.
+
+**Oryginalne grafiki w samej grze.** `scripts/fetch-original-icons.mjs` + workflow `fetch-original-icons.yml` (GitHub Actions)
+pobierają grafiki z M2 IconDB i oficjalnej polskiej Wiki i zapisują je w `public/icons/items` i `public/icons/skills`
+(mapy: `public/data/item_icons.json`, `public/data/skill_icons.json`, raport braków: `docs/icons/fetch-report.json`).
+Gra używa ich w pierwszej kolejności — działają offline (PWA) i nie zależą od zewnętrznych serwerów.
+
+- Umiejętności: 70/74 stron Wiki, **wszystkie 48 umiejętności 8 ścieżek** mają oryginalną ikonę.
+- Przedmioty: 4 958 z 5 742 VNUM-ów (warianty „+N” dzielą ikonę). Z przedmiotów wypadających z potworów brak tylko:
+  Kamień Witalności+4 i Szkat. Dziewięciu Ogonów. Pozostałe braki to głównie kostiumy, Smocze Kamienie i przedmioty questowe
+  spoza dropu — dla nich zostaje rysunek zastępczy, dopóki źródło nie da grafiki.
+- Puste sloty wyposażenia: sama ramka z nazwą (bez rysunków zastępczych).
+- Dolny pasek nawigacji, Yang i avatar postaci: oryginalne ikony Metin2 (zwój, hełm, torba, miecz, kilof, mapa; Yang z Wiki;
+  avatar = ikona pierwszej umiejętności ścieżki).
+
+Do zrobienia w kolejnych krokach (nadal emoji): ekran tworzenia postaci (klasy), skróty Pulpitu, karty bossów/potworów
+(grafiki potworów nie są jeszcze pobierane), NPC i część etykiet w zakładkach Walka/NPC/Więcej.

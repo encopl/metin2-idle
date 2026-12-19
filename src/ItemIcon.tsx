@@ -63,12 +63,14 @@ type IconProps = {
   /** Tryb zaznaczania/blokowania: dotknięcie wywołuje akcję zamiast otwierać okienko. */
   onTap?: () => void;
   locked?: boolean;
+  /** Pusty slot: sama ramka, bez rysunku. */
+  blank?: boolean;
 };
 
 const OPEN_EVENT = 'item-icon-open';
 
 /** Ikona przedmiotu: grafika, „+N”, liczba sztuk; po dotknięciu (lub najechaniu) okienko z nazwą i akcjami. */
-export function ItemIcon({ name, proto, quantity, refineLevel = 0, details = [], actions, selected, dimmed, size = 'md', artKind, vnum, onTap, locked }: IconProps) {
+export function ItemIcon({ name, proto, quantity, refineLevel = 0, details = [], actions, selected, dimmed, size = 'md', artKind, vnum, onTap, locked, blank }: IconProps) {
   useSyncExternalStore(subscribeIconPack, iconPackVersion, iconPackVersion);
   const candidateUrls = artKind ? [] : iconUrlsForItem(vnum ?? proto?.id, proto?.name ?? name, proto?.type);
   const [failedUrls, setFailedUrls] = useState<ReadonlySet<string>>(() => new Set());
@@ -131,7 +133,7 @@ export function ItemIcon({ name, proto, quantity, refineLevel = 0, details = [],
       onPointerEnter={event => { if (event.pointerType === 'mouse' && !onTap) setHover(true); }}
       onPointerLeave={event => { if (event.pointerType === 'mouse') setHover(false); }}
     >
-      {iconUrl ? <img className="item-tile-img" src={iconUrl} alt="" draggable={false} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailedUrls(prev => new Set(prev).add(iconUrl))} /> : <ItemArt kind={kind} main={palette.main} accent={palette.accent} />}
+      {blank ? null : iconUrl ? <img className="item-tile-img" src={iconUrl} alt="" draggable={false} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailedUrls(prev => new Set(prev).add(iconUrl))} /> : <ItemArt kind={kind} main={palette.main} accent={palette.accent} />}
       {refineLevel > 0 && <span className="item-tile-refine">+{refineLevel}</span>}
       {quantity !== undefined && quantity > 1 && <span className="item-tile-qty">{quantity > 999 ? `${Math.floor(quantity / 1000)}k` : quantity}</span>}
       {selected && <span className="item-tile-check" aria-hidden="true">✓</span>}
