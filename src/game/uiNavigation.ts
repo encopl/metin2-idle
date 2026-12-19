@@ -26,7 +26,7 @@ export const MAIN_TABS: readonly { id: MainTab; label: string; icon: string }[] 
 export const SUB_VIEWS: Record<MainTab, readonly { id: View; label: string }[]> = {
   pulpit: [{ id: 'pulpit', label: 'Pulpit' }],
   postac: [
-    { id: 'karta', label: 'Karta postaci' },
+    { id: 'karta', label: 'Statystyki' },
     { id: 'umiejetnosci', label: 'Umiejętności' },
     { id: 'kompani', label: 'Kompani i bonusy' },
     { id: 'osiagniecia', label: 'Osiągnięcia' }
