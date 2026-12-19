@@ -222,6 +222,6 @@ Raport: `docs/stage-11-endgame-validation-2026-12.md`.
 - [x] Audyt ekonomii 120: pełny gear ≈ 105 mln Yang, polowanie 0,15–0,39 mln/h, bossowie 103–110 opłacalni — bez zmian balansu.
 - [x] Audyt ekwipunku 8 specjalizacji: każdy slot na maksimum `item_proto`, brak niepotwierdzonych źródeł — temat zamknięty.
 - [x] Bossowie po D-10-4: progi 30/50/90%, +0…+9 — +9 wyraźnie lepsze od +7 (84% → 96%), brak bossów niemożliwych poza Beranem bez systemów.
-- [x] Osiągnięcia: jednorazowość i stare zapisy pokryte testami; propozycja D-11-1 (osiągnięcia poziomowe 90/105).
+- [x] Osiągnięcia: jednorazowość i stare zapisy pokryte testami; D-11-1 wdrożone — osiągnięcia poziomowe 90 i 105.
 - [x] „Co dalej?”: nagrody osiągnięć do odebrania, kowale Przylądka od 90, biżuteria do 100 na 120.
 - [ ] Ręczna checklista iPhone/PWA (`docs/stage-11-endgame-validation-2026-12.md`, sekcja 12).

@@ -15,7 +15,10 @@ Raport: `docs/stage-11-endgame-validation-2026-12.md`, symulacje: `docs/sim/stag
   przerabianie odporne na uszkodzone saldo; „Co dalej?” przypomina o nagrodach osiągnięć i wskazuje kowali Przylądka.
 - Audyt (SYMULACJA): bossowie +7 @90% 84%, +9 96% (103–110: 83% / 99%); domyślne 50%: 41% / 82%. Ekonomia 120 spójna
   (pełny gear ≈ 105 mln Yang). Ekwipunek zamknięty audytem. Osiągnięcia jednorazowe.
-- Testy: 880 → 901 (61 plików). Otwarte: D-11-1 (osiągnięcia poziomowe 90/105, opcjonalne), checklista iPhone.
+- Testy: 880 → 901 (61 plików).
+- D-11-1 (decyzja właściciela, wdrożone): osiągnięcia „Weteran Przylądka” (poz. 90) i „Pogromca smoczych ziem” (poz. 105)
+  z nagrodami głównie materiałowymi (razem 0,75 mln Yang, materiały na jedno przerobienie biżuterii). Testy: 904.
+  Otwarte: checklista iPhone.
 
 ## Stage 10 — Endgame Polish & Progression Integrity (19.12.2026)
 
