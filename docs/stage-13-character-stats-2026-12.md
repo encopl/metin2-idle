@@ -61,3 +61,29 @@ Desktop (≥ 900 px): karta postaci na całą szerokość, statystyki pochodne w
 - Szacunek dotyczy zwykłego polowania; walka z bossem i Wieża mają osobne wzory i nie są tu pokazywane.
 - „Silny przeciwko” zawiera wspólną premię przeciwko potworom (chowaniec, Biolog, alchemia) — tak liczy ją silnik.
 - Wkład ekwipunku dla PŻ/PE nie obejmuje premii procentowych (silnik nie rozdziela tych źródeł).
+
+## 6. Ekwipunek → Wyposażenie i plecak (dodane 19.12.2026, druga referencja M2idle)
+
+`src/game/inventoryView.ts` (czysta logika) + zmiany w `App.tsx`, `ItemIcon.tsx`, `style.css`.
+
+- **Wyposażenie w układzie postaci** (siatka 4 kolumny): hełm, fryzura i kostium u góry; broń i zbroja jako wysokie sloty;
+  tarcza, kolczyki, bransoleta, naszyjnik obok; pas i buty pod zbroją. Puste sloty z nazwą i przerywaną ramką.
+  Akcje slotów (załóż/zdejmij) bez zmian.
+- **Plecak ze stronami** I, II, III… po 45 pól (5 × 9), puste pola dopełniają stronę jak w klasycznym ekwipunku.
+- **Sortuj** — przełącza kolejność wyświetlania: wg zdobycia / wg rodzaju (broń, zbroja, kostiumy, użytkowe…).
+  Zapis postaci i kolejność w nim się nie zmieniają; wybór pamięta urządzenie.
+- **Zaznacz** — tryb zaznaczania do sprzedaży: dotknięcie zaznacza przedmiot, pasek pokazuje liczbę sztuk i Yang,
+  „Sprzedaj” używa istniejącej funkcji sprzedaży (`sellItems`, po `entryId`), z potwierdzeniem i ostrzeżeniem o Kamieniach Duszy.
+  Niesprzedawalne i zablokowane są przygaszone.
+- **Zablokuj** — tryb blokowania: dotknięcie blokuje/odblokowuje przedmiot (🔒). Zablokowanego nie sprzedasz w plecaku
+  (ani pojedynczo, ani zbiorczo). Blokady są ustawieniem urządzenia (`localStorage`, per postać) — **nie trafiają do zapisu Dexie
+  ani do eksportu**, zgodnie z zakazem zmiany formatu zapisu.
+
+Pominięte, bo gra tego nie ma: „Zestaw główny / Zestaw PvP” (brak zestawów i PvP), „Zablokowane w walce” (silnik pozwala
+zmieniać wyposażenie w walce).
+
+Testy: `inventoryView.test.ts` (+6). Chromium 320/390/1280 px: brak przewijania poziomego; scenariusz: 54 przedmioty → 2 strony,
+blokada pierwszego, zaznaczenie 4 (zablokowany pominięty) → sprzedaż 3 pozycji, sortowanie, strona II, odświeżenie
+(blokada i sortowanie zachowane). `npm run build`: 64 pliki, 932 testy.
+
+Ograniczenie: blokada nie chroni przed sprzedażą w „Podsumowaniu łupów” po walce (ono sprzedaje po VNUM-ie, nie po pozycji).
