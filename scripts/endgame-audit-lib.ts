@@ -201,7 +201,7 @@ export function buildCharacter(classId: CharacterSave['classId'], specialization
   const c = referenceCharacter(classId, specializationId, level, o.skills ?? true);
   // Pomiar mierzy samo polowanie: saga, zadania poboczne i kampania są oznaczone jako ukończone, inaczej świeża postać
   // kończyłaby je w trakcie godziny pomiaru i ich nagrody EXP zawyżałyby tempo (EXP z misji dolicza progression-sim).
-  c.story = { activeQuestId: null, progress: 0, completedIds: STORY_QUESTS.map(q => q.id), pendingDecisionId: null, decisions: {} };
+  c.storyQuests = { activeQuestId: null, progress: 0, completedIds: STORY_QUESTS.map(q => q.id), pendingDecisionId: null, decisions: {} };
   c.sideQuests = { activeQuestId: null, progress: 0, completedIds: SIDE_QUESTS.map(q => q.id) };
   c.campaign = { completedChapterIds: CAMPAIGN_CHAPTERS.map(q => q.id), activeChapterId: null, progress: 0 };
   c.equipment = equipmentFor(classId, specializationId, o);

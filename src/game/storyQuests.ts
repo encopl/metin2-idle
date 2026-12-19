@@ -32,7 +32,13 @@ const chapterTitles = [
   'Płonące szlaki',
   'Ogień pod ziemią',
   'Wygnańcy Setaou',
-  'Przylądek Smoczego Ognia'
+  'Przylądek Smoczego Ognia',
+  // Saga III „Smocze Przebudzenie” (Stage 9, 19.12.2026) — autorska fabuła Idle; mapy i spawny bossów z polskiej Wiki
+  // (Góry Grzmotu, Zbocze Gautama, Nefrytowa Zatoka, Strażnica Nemere, Twierdza Czerwonego Smoka), cele z mob_proto.
+  // Wszystkie misje od poz. 120, aby nie skracać zatwierdzonego tempa 105–120 (decyzja właściciela, opcja c z etapu 7).
+  'Góry Grzmotu',
+  'Zbocze Gautama i Nefrytowa Zatoka',
+  'Dwa przebudzone smoki'
 ] as const;
 
 const chapters: Omit<StoryQuest, 'chapterTitle'>[][] = [
@@ -109,6 +115,20 @@ const chapters: Omit<StoryQuest, 'chapterTitle'>[][] = [
     { id:'chronicles-50', chapter:11, title:'Władca gnolli', giver:'Admirał Angmur', levelRequired:110, requiredKills:5, targetMobId:3090, targetMobName:'Gnoll Lord', rewardExp:13822600, rewardYang:44000, introduction:'Gnoll Lord zjednoczył plemiona wydm pod sztandarem ognia. Dopóki żyje, gnolle nie przestaną napadać na port. Angmur prosi o pojedynki, które złamią wiarę jego wojowników.', objectiveText:'Pokonaj Gnolla Lorda 5 razy.', conclusion:'Plemiona gnolli rozpraszają się po wydmach. Droga do serca przylądka stoi otworem.' },
     { id:'chronicles-51', chapter:11, title:'Straż serca', giver:'Uczona Nari', levelRequired:113, requiredKills:12, targetMobId:3205, targetMobName:'Generał Kor', rewardExp:14127510, rewardYang:45200, introduction:'Nari odczytuje ostatnie znaki: ogień śpi pod przylądkiem, a jego strażnikiem jest Generał Kor ze swoją mantykorzą gwardią. Każdy z nich nosi w sobie iskrę, która budzi Martyaxwara.', objectiveText:'Pokonaj 12 Generałów Kor na Przylądku Smoczego Ognia.', conclusion:'Iskry gasną jedna po drugiej. Ziemia pod stopami drży. Martyaxwar wie, że nadchodzisz.' },
     { id:'chronicles-52', chapter:11, title:'Kronika ognia', giver:'Ahn-Ryong, strażnik pieczęci', levelRequired:116, requiredKills:5, targetMobId:3291, targetMobName:'Martyaxwar', rewardExp:14432420, rewardYang:46400, introduction:'Ahn-Ryong staje przed ostatnią pieczęcią. Martyaxwar nie jest smokiem, lecz tym, co zostało z jego głodu. Strażnik prosi, byś zakończył to, czego on nie zdołał zakończyć przed wiekami.', objectiveText:'Pokonaj Martyaxwara 5 razy.', conclusion:'Ogień gaśnie, a morze przy przylądku po raz pierwszy od stuleci jest chłodne. Mira dopisuje do kroniki drugą część — o tym, że cień można pokonać tylko wtedy, gdy ktoś pamięta, kim był.' }
+  ],
+  [
+    { id:'chronicles-53', chapter:12, title:'Grzmot po ogniu', giver:'Admirał Angmur', levelRequired:120, requiredKills:100, targetMobId:3703, targetMobName:'Gigant Mag', rewardExp:12404000, rewardYang:47600, introduction:'Martyaxwar zgasł, lecz tej samej nocy nad Górami Grzmotu rozbłysły pioruny bez chmur. Admirał Angmur otwiera dla ciebie teleport z Przylądka. Magowie gigantów odprawiają na przełęczach obrzędy, jakby czekali, aż ktoś przyniesie im wieść o upadku ognia.', objectiveText:'Pokonaj 100 Gigantów Magów (poziom 103) w Górach Grzmotu.', conclusion:'Przy jednym z magów znajdujesz rozkaz pisany popiołem, tym samym co w Piekielnych Katakumbach. Tym razem podpisu brak — jest tylko odcisk smoczego szponu.' },
+    { id:'chronicles-54', chapter:12, title:'Jedno oko, wiele lat', giver:'Ahn-Ryong, strażnik pieczęci', levelRequired:120, requiredKills:3, targetMobId:3191, targetMobName:'Polifem', rewardExp:12404000, rewardYang:48800, introduction:'Ahn-Ryong rozpoznaje szpon z rozkazu. W wizji z lodowej jaskini widziałeś trzy smoki i jednego, który odmówił snu. Martyaxwar był tylko jego głodem — a głód rozdzielił się, zanim zgasł. Polifem, cyklop z Gór Grzmotu, strzeże drogi, którą uciekła jego część.', objectiveText:'Pokonaj Polifema 3 razy. Walcz z nim w zakładce Wyprawy → Polowania na bossów.', conclusion:'Cyklop pada, a z jego jaskini bije chłód i żar jednocześnie. Ahn-Ryong blednie: „Głód smoka rozdarł się na dwa. Jedna połowa płonie, druga zamarza”.' },
+    { id:'chronicles-55', chapter:12, title:'Wódz bez plemienia', giver:'Kapitan Jang', levelRequired:120, requiredKills:3, targetMobId:3596, targetMobName:'Brutalny Czerwony Wódz', rewardExp:12404000, rewardYang:50000, introduction:'Jang dowiaduje się, że ocalałe amazońskie wojowniczki z Przylądka uciekły w Góry Grzmotu. Prowadzi je Brutalny Czerwony Wódz, który obiecuje im nową nieśmiertelność w zamian za krew obcych.', objectiveText:'Pokonaj Brutalnego Czerwonego Wodza 3 razy. Walcz z nim w zakładce Wyprawy → Polowania na bossów.', conclusion:'Bez wodza wojowniczki składają broń. Jedna z nich mówi o kamiennym zboczu, gdzie ogry od tygodni nie śpią, wpatrzone w ogień na horyzoncie.' }
+  ],
+  [
+    { id:'chronicles-56', chapter:13, title:'Ogry z klifu', giver:'Uczona Nari', levelRequired:120, requiredKills:100, targetMobId:3803, targetMobName:'Ogr Bojowy', rewardExp:12404000, rewardYang:51200, introduction:'Z Gór Grzmotu prowadzi teleport na Zbocze Gautama. Nari chce zbadać ołtarze ogrów, ale bojowe ogry pilnują każdej ścieżki. Ich zbroje są ciepłe w dotyku, choć zbocze skuwa szron.', objectiveText:'Pokonaj 100 Ogrów Bojowych (poziom 101) na Zboczu Gautama.', conclusion:'Na ołtarzach Nari odczytuje dwa imiona wyryte obok siebie: jedno w lodzie, drugie w żużlu. Nemere i Razador.' },
+    { id:'chronicles-57', chapter:13, title:'Ogr, który nie spał', giver:'Uczona Nari', levelRequired:120, requiredKills:3, targetMobId:3891, targetMobName:'Ogr Maximus', rewardExp:12404000, rewardYang:52400, introduction:'Ogr Maximus od tygodni nie zmrużył oka. Nari uważa, że to on podsyca ołtarze i odprawia obrzęd, który budzi dwa smoki naraz. Dopóki stoi, ogień i lód będą się wzmacniać.', objectiveText:'Pokonaj Ogra Maximusa 3 razy. Walcz z nim w zakładce Wyprawy → Polowania na bossów.', conclusion:'Ołtarze gasną jeden po drugim. W ciszy słychać szum morza od strony Nefrytowej Zatoki — i dźwięk, którego Nari nie potrafi nazwać.' },
+    { id:'chronicles-58', chapter:13, title:'Władca zatoki', giver:'Admirał Angmur', levelRequired:120, requiredKills:3, targetMobId:3491, targetMobName:'Tryton', rewardExp:12404000, rewardYang:53600, introduction:'Angmur wraca z wieścią z Nefrytowej Zatoki: Tryton zatopił dwa statki z lekarstwami dla Sohan. Mira prosi, by otworzyć morze, zanim zaraza z gór wróci razem z mrozem.', objectiveText:'Pokonaj Trytona 3 razy. Walcz z nim w zakładce Wyprawy → Polowania na bossów.', conclusion:'Statki docierają na wybrzeże. Marynarze opowiadają, że Góra Sohan pokryła się lodem w środku lata, a nad Ognistą Ziemią niebo płonie każdej nocy.' }
+  ],
+  [
+    { id:'chronicles-59', chapter:14, title:'Strażnica lodu', giver:'Ahn-Ryong, strażnik pieczęci', levelRequired:120, requiredKills:5, targetMobId:6191, targetMobName:'Nemere', rewardExp:12404000, rewardYang:55000, introduction:'Lód z wizji wrócił. Z Góry Sohan prowadzi droga do Strażnicy Nemere, gdzie przebudził się lodowy smok. Ahn-Ryong wie, że to połowa głodu Martyaxwara: chłód, który nie zabija od razu, lecz odbiera pamięć.', objectiveText:'Pokonaj Nemere 5 razy. Walcz z nim w zakładce Wyprawy → Polowania na bossów.', conclusion:'Lód na Sohan pęka, a zarażeni z gór po raz pierwszy od miesięcy przypominają sobie własne imiona. Zostaje już tylko ogień.' },
+    { id:'chronicles-60', chapter:14, title:'Twierdza Czerwonego Smoka', giver:'Mira, posłanka z pogranicza', levelRequired:120, requiredKills:5, targetMobId:6091, targetMobName:'Razador', rewardExp:12404000, rewardYang:60000, introduction:'Ostatnia połowa głodu ukryła się w Twierdzy Czerwonego Smoka, do której prowadzi droga z Ognistej Ziemi. Mira, Jang, Nari, Angmur i Ahn-Ryong stają przy bramie. Mira zabiera kronikę — chce zapisać zakończenie, zamiast je wyobrażać.', objectiveText:'Pokonaj Razadora 5 razy. Walcz z nim w zakładce Wyprawy → Polowania na bossów.', conclusion:'Razador pada, a jego żar nie przenosi się już na nikogo. Ahn-Ryong zdejmuje przysięgę strażnika — po raz pierwszy od stuleci nie musi pilnować żadnej pieczęci. Mira zamyka trzecią część kroniki: o tym, że głodu nie da się pokonać mieczem, tylko pamięcią tych, którzy go powstrzymali.' }
   ]
 ];
 
@@ -116,6 +136,18 @@ export const STORY_QUESTS: readonly StoryQuest[] = chapters.flat().map(quest => 
   ...quest,
   chapterTitle: chapterTitles[quest.chapter - 1]
 }));
+
+/** Sagi kroniki: rozdziały każdej części (do dziennika w interfejsie). */
+export const STORY_SAGAS = [
+  { id: 'saga-1', title: 'Saga I — Kroniki Trzech Imperiów', chapters: [1, 2, 3, 4, 5, 6] },
+  { id: 'saga-2', title: 'Saga II — Smocze Ognie', chapters: [7, 8, 9, 10, 11] },
+  { id: 'saga-3', title: 'Saga III — Smocze Przebudzenie', chapters: [12, 13, 14] }
+] as const;
+
+/** Numery wszystkich rozdziałów w kolejności. */
+export const STORY_CHAPTERS: readonly number[] = [...new Set(STORY_QUESTS.map(quest => quest.chapter))].sort((a, b) => a - b);
+
+export const STORY_EPILOGUE = 'Po upadku Razadora i Nemere głód smoka nie ma już dokąd uciec. Kronika trzech sag jest zamknięta, a jej świadkowie wracają do swoich imperiów. Bossowie i Smocze Sanktuarium Beran-Setaou wciąż czekają na tych, którzy chcą sprawdzić swoje siły.';
 
 export const STORY_DECISIONS = {
   'three-oaths': {
