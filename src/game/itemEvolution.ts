@@ -43,8 +43,29 @@ export const EVOLUTION_RECIPES: Readonly<Record<number, EvolutionRecipe>> = {
     id: 530, npc: 'Seon-Pyeong', npcPlace: 'Dolina Seungryong', minCharacterLevel: 1,
     materials: [{ vnum: 71123, name: 'Smocza Łuska', quantity: 3 }, { vnum: 71129, name: 'Smoczy Szpon', quantity: 4 }],
     yangCost: 200_000, successChance: 100, source: 'Wiki: Wytwarzanie Zbroi — Seon-Pyeong, zbroje 70+9 → 80+0'
+  },
+  10_601: {
+    id: 10_601, npc: 'Admirał Angmur', npcPlace: 'Przylądek Smoczego Ognia', minCharacterLevel: 90,
+    materials: [{ ...BLESSING, quantity: 2 }, { ...SWORDSMANSHIP, quantity: 3 }, { ...ENERGY_SHARD, quantity: 100 }],
+    yangCost: 5_000_000, successChance: 100, source: 'Wiki: Wytwarzanie Zbroi — Admirał Angmur, zbroje 90–105 (G2)'
   }
 };
+
+/**
+ * G2 (decyzja właściciela 19.12.2026): Admirał Angmur na Przylądku Smoczego Ognia przerabia zbroję 70+9 na zbroję 90–105
+ * (Wiki: Wytwarzanie Zbroi — Admirał Angmur, zbroje 90–105: Zwój Błogosławieństwa ×2, Broszura Szermierki ×3,
+ * Odłamek Energii ×100, 5 000 000 Yang, szansa 100%, Kamienie Duszy przechodzą). Klucz receptury to identyfikator Idle,
+ * nie `refineSet` z item_proto. To ścieżka alternatywna: zbroja 70+9 nadal może trafić do Seon-Pyeonga (zbroja 80).
+ */
+export const ANGMUR_ARMOR_RECIPE_ID = 10_601;
+
+/** Przejścia alternatywne z Wiki (obok ścieżki z pola `refine`). */
+export const WIKI_EVOLUTIONS: readonly { from: number; to: number; recipeId: number; note: string }[] = [
+  { from: 11299, to: 20000, recipeId: ANGMUR_ARMOR_RECIPE_ID, note: 'Zbroja Z Czarnej Stali+9 → Pancerz Diabel. Rogu+0 (Wiki: Admirał Angmur)' },
+  { from: 11499, to: 20250, recipeId: ANGMUR_ARMOR_RECIPE_ID, note: 'Ubranie Czarn. Wiatru+9 → Szata Smoczego Jeźdźca+0 (Wiki: Admirał Angmur)' },
+  { from: 11699, to: 20500, recipeId: ANGMUR_ARMOR_RECIPE_ID, note: 'Zbr. Płyt. Czar. Magii+9 → Pancerz Kościopłytowy+0 (Wiki: Admirał Angmur)' },
+  { from: 11899, to: 20750, recipeId: ANGMUR_ARMOR_RECIPE_ID, note: 'Czarna Szata+9 → Złote Ubranie+0 (Wiki: Admirał Angmur)' }
+];
 
 /** Przejścia spoza item_proto/Wiki ustalone przez właściciela (jawna reguła Idle). */
 export const OWNER_EVOLUTIONS: readonly { from: number; to: number; recipeId: number; note: string }[] = [
@@ -53,15 +74,34 @@ export const OWNER_EVOLUTIONS: readonly { from: number; to: number; recipeId: nu
 
 const isGear = (p: EvolutionProto) => (p.type === 'ITEM_WEAPON' && p.subtype !== 'WEAPON_ARROW' && p.subtype !== 'WEAPON_MOUNT_SPEAR') || p.type === 'ITEM_ARMOR';
 
-/** Cel i receptura przerobienia przedmiotu +9 albo null. Błędne wpisy item_proto (inny typ, poziom ≠ +0, brak receptury) są pomijane. */
-export function evolutionFor(proto: EvolutionProto | undefined, protoById: ReadonlyMap<number, EvolutionProto>): { target: EvolutionProto; recipe: EvolutionRecipe; ownerRule?: string } | null {
-  if (!proto || !isGear(proto) || nameRefineLevel(proto.name) !== 9) return null;
+export interface EvolutionOption { target: EvolutionProto; recipe: EvolutionRecipe; ownerRule?: string; wikiRule?: string }
+
+function validTarget(proto: EvolutionProto, target: EvolutionProto | undefined): target is EvolutionProto {
+  return !!target && target.id !== proto.id && target.type === proto.type && target.subtype === proto.subtype && nameRefineLevel(target.name) === 0;
+}
+
+/**
+ * Wszystkie możliwe przerobienia przedmiotu +9: najpierw ścieżka z item_proto (lub reguła właściciela), potem alternatywy
+ * z Wiki (G2). Błędne wpisy item_proto (inny typ, poziom ≠ +0, brak receptury) są pomijane.
+ */
+export function evolutionOptionsFor(proto: EvolutionProto | undefined, protoById: ReadonlyMap<number, EvolutionProto>): EvolutionOption[] {
+  if (!proto || !isGear(proto) || nameRefineLevel(proto.name) !== 9) return [];
+  const options: EvolutionOption[] = [];
   const owner = OWNER_EVOLUTIONS.find(rule => rule.from === proto.id);
-  const targetId = owner?.to ?? proto.refine;
-  const recipe = EVOLUTION_RECIPES[owner?.recipeId ?? proto.refineSet ?? -1];
-  const target = targetId ? protoById.get(targetId) : undefined;
-  if (!recipe || !target || target.id === proto.id || target.type !== proto.type || target.subtype !== proto.subtype || nameRefineLevel(target.name) !== 0) return null;
-  return { target, recipe, ...(owner ? { ownerRule: owner.note } : {}) };
+  const primaryRecipe = EVOLUTION_RECIPES[owner?.recipeId ?? proto.refineSet ?? -1];
+  const primaryTarget = protoById.get((owner?.to ?? proto.refine) || -1);
+  if (primaryRecipe && validTarget(proto, primaryTarget)) options.push({ target: primaryTarget, recipe: primaryRecipe, ...(owner ? { ownerRule: owner.note } : {}) });
+  for (const rule of WIKI_EVOLUTIONS.filter(row => row.from === proto.id)) {
+    const target = protoById.get(rule.to);
+    const recipe = EVOLUTION_RECIPES[rule.recipeId];
+    if (recipe && validTarget(proto, target) && !options.some(option => option.target.id === target.id)) options.push({ target, recipe, wikiRule: rule.note });
+  }
+  return options;
+}
+
+/** Główna (pierwsza) ścieżka przerobienia przedmiotu +9 albo null. */
+export function evolutionFor(proto: EvolutionProto | undefined, protoById: ReadonlyMap<number, EvolutionProto>): EvolutionOption | null {
+  return evolutionOptionsFor(proto, protoById)[0] ?? null;
 }
 
 type Result = { ok: true; character: CharacterSave; message: string } | { ok: false; reason: string };
@@ -75,11 +115,12 @@ function removeOne(inventory: InventoryEntry[], entryId: string): InventoryEntry
 }
 
 /** Przerabia przedmiot +9 z plecaka na przedmiot +0 następnego poziomu (Kamienie Duszy przechodzą w miarę gniazd). */
-export function evolveInventoryItem(c: CharacterSave, entryId: string, protoById: ReadonlyMap<number, EvolutionProto>, roll = 1): Result {
+export function evolveInventoryItem(c: CharacterSave, entryId: string, protoById: ReadonlyMap<number, EvolutionProto>, roll = 1, targetId?: number): Result {
   const entry = inBackpack(c, entryId);
   if (!entry || entry.vnum === undefined || entry.quantity < 1) return { ok: false, reason: 'Nie ma tego przedmiotu w plecaku.' };
   if (effectiveRefineLevel(entry.name, entry.refineLevel) !== 9) return { ok: false, reason: 'Przerobić można tylko przedmiot ulepszony do +9.' };
-  const evolution = evolutionFor(protoById.get(entry.vnum), protoById);
+  const options = evolutionOptionsFor(protoById.get(entry.vnum), protoById);
+  const evolution = targetId === undefined ? options[0] : options.find(option => option.target.id === targetId);
   if (!evolution) return { ok: false, reason: 'Tego przedmiotu nie można przerobić.' };
   const { target, recipe } = evolution;
   if (c.level < recipe.minCharacterLevel) return { ok: false, reason: `${recipe.npc} (${recipe.npcPlace}) jest dostępny od poziomu ${recipe.minCharacterLevel}.` };

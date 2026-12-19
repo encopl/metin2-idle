@@ -1,4 +1,30 @@
-# Nierozstrzygnięte decyzje balansowe (stan: 19.12.2026, po Stage 9)
+# Decyzje balansowe (stan: 19.12.2026, po Stage 9)
+
+## Rozstrzygnięte 19.12.2026
+
+| Decyzja | Rozstrzygnięcie właściciela | Status |
+|---|---|---|
+| D-S1 | bez zmian — na tym etapie gracz ma mieć alchemię i Biologa | zamknięte |
+| D-C1 | limit poziomu 120 | wdrożone: EXP na 120 nie jest naliczany (`MAX_CHARACTER_LEVEL`) |
+| G2 | wdrożyć zbroje 90–105 u Admirała Angmura | wdrożone (`itemEvolution.ts`, ścieżka alternatywna obok Seon-Pyeonga) |
+| D-B1 | Razador ma być silniejszy | w przygotowaniu (kalibracja na +9) |
+| D-B2 | bossowie „na styk” z miksturami PŻ i +7 | w przygotowaniu — zob. D-B5 |
+| D-B3 | Tryton i Polifem w porządku; to bossowie endgame z dobrymi nagrodami | zob. D-B4 |
+| D-S3 | Saga III zostaje na 120 | zamknięte |
+
+## Nowe pytania po wdrożeniu
+
+- **D-B4 — nagrody bossów 103–110 przy limicie 120.** Z `mob_proto` dają ≈ 415–423 tys. EXP i ≈ 2 250 Yang (Beran: 29,25 mln Yang)
+  plus wspólną tabelę dropu (Łza Bogini, Zwój Błogosławieństwa, mikstury…). Na poz. 120 EXP już się nie nalicza, więc nagrodą
+  pozostaje głównie drop. Nagrody EXP misji Sagi III też nie działają na 120. Możliwe autorskie rozwiązania (bez nowych przedmiotów):
+  mnożnik Yang dla bossów 103–110 albo zamiana EXP na Yang po osiągnięciu limitu.
+- **D-B5 — suwak mikstur PŻ a trudność bossów.** Wynik walki zależy bardziej od progu suwaka niż od ekwipunku. Przy kalibracji
+  na próg 30% Razador z +7 wygrywa 67%, ale przy progu 50% postać +0 wygrywa 83%, przy 70% — 96%. Warianty: limit mikstur
+  na walkę z bossem, czas odnowienia mikstur, stały próg w walce z bossem albo kalibracja na najwyższy próg.
+
+---
+
+# Archiwum: propozycje z raportu Stage 9
 
 > Liczby to **SYMULACJA**, nie pomiar z gry. Żadna z poniższych zmian nie została wdrożona.
 

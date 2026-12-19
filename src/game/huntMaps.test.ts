@@ -46,10 +46,13 @@ describe('T1: Przylądek Smoczego Ognia', () => {
     expect(mapGrantsRewardsDespiteLevelGap(120, 101)).toBe(false);
   });
 
-  it('postać 120 dostaje EXP i Yang za Gnolla Wojownika (95); postać 121 — nie; zwykły potwór przy różnicy 24 — nie', () => {
+  it('postać 119 dostaje EXP, postać 120 Yang (bez EXP — limit poziomu D-C1) za Gnolla Wojownika (95); postać 121 — nic; zwykły potwór przy różnicy 24 — nie', () => {
+    const at119 = simulate(character(119, { targetMob: target(3001, 95) }), 5, 5_000);
+    expect(at119.exp > 0 || at119.level > 119).toBe(true);
     const at120 = simulate(character(120, { targetMob: target(3001, 95) }), 5, 5_000);
     expect(at120.kills).toBeGreaterThan(0);
-    expect(at120.exp > 0 || at120.level > 120).toBe(true);
+    expect(at120.level).toBe(120);
+    expect(at120.exp).toBe(0);
     expect(at120.yang).toBeGreaterThan(0);
     const at121 = simulate(character(121, { targetMob: target(3001, 95) }), 5, 5_000);
     expect(at121.kills).toBeGreaterThan(0);

@@ -24,6 +24,12 @@ const EXP_TO_NEXT_LEVEL: readonly number[] = [
 ];
 
 export const CURVE_TABLE_LAST_LEVEL = 119;
+/**
+ * Maksymalny poziom postaci (decyzja właściciela D-C1, 19.12.2026). Po osiągnięciu 120 EXP nie jest już naliczany.
+ * Starsze zapisy z poziomem powyżej 120 zachowują swój poziom, ale nie awansują dalej.
+ */
+export const MAX_CHARACTER_LEVEL = 120;
+export const isAtLevelCap = (level: number) => Number.isFinite(level) && level >= MAX_CHARACTER_LEVEL;
 /** Powyżej tabeli koszt rośnie o 1% kosztu ostatniego poziomu tabeli na poziom (ściśle rosnący). */
 export const EXP_COST_GROWTH_PER_LEVEL_AFTER_TABLE = 0.01;
 
