@@ -19,7 +19,8 @@ import { removeFromLootSession } from './game/lootSession';
 import { expRewardText, isAtLevelCap, MAX_CHARACTER_LEVEL } from './game/expCurve';
 import { bossYangReward, ENDGAME_BOSS_YANG_MULTIPLIER, isEndgameRewardBoss } from './game/bossRewards';
 import { energyExtractionFor, evolutionOptionsFor, evolveInventoryItem, extractEnergyShards, EVOLUTION_RECIPES } from './game/itemEvolution';
-import { CAPE_OF_DRAGON_FIRE } from './game/huntMaps';
+import { CombatLocationsPanel } from './CombatLocationsPanel';
+import type { LocationMission, WikiMapRecord } from './game/combatLocations';
 import { LootSummaryPanel } from './LootSummaryPanel';
 import { attemptImportedRefinement, consumeRefineMaterials, copyRefinementMetadata, findRefineRecipe, hasUniqueInventoryIds, isVerifiedRefineRecipeSource, loadRefineRecipes, type RefineRecipe } from './game/refineRecipes';
 import { attemptScrollRefinement, refineScrollKindFromProto } from './game/refineScrollUsage';
@@ -254,7 +255,7 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [message]);
   useEffect(() => {
-    const kinds = view === 'questy' ? ['quests','npcs'] : view === 'swiat' ? ['maps','skills'] : view === 'mieszkancy' ? ['npcs'] : view === 'przedmioty' ? ['items','weapons','armors'] : view === 'bestiariusz' ? ['monsters'] : [];
+    const kinds = view === 'questy' ? ['quests','npcs'] : view === 'swiat' ? ['maps','skills'] : view === 'polowanie' ? ['maps'] : view === 'mieszkancy' ? ['npcs'] : view === 'przedmioty' ? ['items','weapons','armors'] : view === 'bestiariusz' ? ['monsters'] : [];
     const missing = kinds.filter(kind => !wikiCatalog[kind]);
     if (!missing.length) return;
     Promise.all(missing.map(async kind => {
@@ -1168,6 +1169,24 @@ export default function App() {
       (mob.type === 'MONSTER' || mob.type === 'STONE') && mob.rank !== 'BOSS' && mob.rank !== 'KING'
     )).slice(0, 5)
     : [], [view, character, protoMobs]);
+  // Stage 14: misje przypięte do lokacji w zakładce Walka (saga, zadanie poboczne, zlecenie łowieckie).
+  const combatMissions = useMemo<LocationMission[]>(() => {
+    if (!character) return [];
+    const rows: LocationMission[] = [];
+    const story = STORY_QUESTS.find(row => row.id === character.storyQuests?.activeQuestId);
+    if (story?.targetMobId !== undefined) rows.push({ mobId: story.targetMobId, title: story.title, mobName: story.targetMobName ?? protoMobs.find(mob => mob.id === story.targetMobId)?.name ?? '' });
+    const side = SIDE_QUESTS.find(row => row.id === character.sideQuests?.activeQuestId);
+    if (side) rows.push({ mobId: side.targetMobId, title: side.title, mobName: side.targetMobName });
+    const hunt = character.huntQuests?.active;
+    if (hunt) rows.push({ mobId: hunt.mobId, title: `Polowanie: ${hunt.mobName}`, mobName: hunt.mobName });
+    return rows;
+  }, [character?.storyQuests?.activeQuestId, character?.sideQuests?.activeQuestId, character?.huntQuests?.active, protoMobs]);
+  async function startLiveHunt(mob: ProtoMob) {
+    await chooseHuntTarget(mob);
+    // „Walcz na żywo” = wybór celu + wznowienie auto walki (to samo, co przycisk „Wznów auto walkę”).
+    const next = await updateCharacter(current => current.autoCombat || current.targetMob?.id !== mob.id ? current : { ...current, autoCombat: true, lastSimulatedAt: Date.now() });
+    if (next) setCharacter(next);
+  }
   const filteredMobs = useMemo(() => {
     const q = catalogQuery.trim().toLocaleLowerCase('pl-PL');
     return protoMobs.filter(mob => {
@@ -1438,6 +1457,7 @@ export default function App() {
         <div className="boss-list">{WEAPON_SKINS.map(skin => { const unlocked = isWeaponSkinUnlocked(skin.id, character.level, character.achievements?.unlockedIds); const selected = character.weaponSkinId === skin.id; return <div className={`boss-row skin-card${unlocked ? '' : ' locked'}`} key={skin.id}><div className="skin-row"><span className="skin-row-look"><WeaponSkinLook skinId={skin.id} weaponVnum={character.equipment?.weapon?.vnum} size={64} />{skin.artMob && artUrl('mobs', skin.artMob) ? <ArtPic kind="mobs" name={skin.artMob} size={26} className="skin-boss-badge" /> : null}</span><strong>{skin.name}</strong><small>{skin.description}</small><small>{unlocked ? 'Odblokowana' : (skin.unlockLevel > 0 ? 'Wymagany poziom ' + skin.unlockLevel : 'Wymagane osiągnięcie') + (skin.unlockAchievementId ? ': ' + (ACHIEVEMENTS.find(row => row.id === skin.unlockAchievementId)?.title ?? skin.unlockAchievementId) : '')}</small></div><div>{unlocked && <button className="secondary-button" disabled={selected} onClick={() => void equipWeaponSkin(skin.id)}>{selected ? 'Założona' : 'Załóż'}</button>}</div></div>; })}</div></section>}
 
       {view==='polowanie' && <>
+        <CombatLocationsPanel character={character} mobs={protoMobs} bosses={bosses.filter(b => isBossNameUsable(b.name) && ['MONSTER','STONE'].includes(protoMobs.find(m => m.id === Number(b.id))?.type ?? ''))} wikiMaps={wikiCatalog.maps as WikiMapRecord[] | undefined} missions={combatMissions} protoItemById={protoItemById} now={now} onHunt={mob => startLiveHunt(mob)} onBossFight={boss => void beginBossFight(boss)} />
         <section className="panel"><div className="section-kicker">AUTO WALKA</div><h2>Aktualna walka</h2>
           <div className={`enemy-card theme-${specializationTheme} ${character.activeBossFight ? 'boss-enemy' : ''}`} aria-label="Aktualny przeciwnik">
             <div className="enemy-card-top"><div><span className="section-kicker">{character.activeBossFight ? 'POJEDYNEK Z BOSSEM' : 'AKTUALNY CEL'}</span><strong>{enemyName}</strong><small>{character.activeBossFight ? 'Walka specjalna' : character.targetMob ? `Poziom ${character.targetMob.level ?? '—'} · VNUM ${character.targetMob.id}` : 'Trening · przeciwnik testowy'}</small></div><ArtPic kind="mobs" name={enemyName} size={72} fallbackVnum={10} className="enemy-portrait" /></div>
@@ -1451,21 +1471,8 @@ export default function App() {
           <div className="notice">{character.targetMob ? <>Aktualny cel polowania: <strong>{character.targetMob.name}</strong> · HP {character.targetMob.hp.toLocaleString('pl-PL')} · EXP {character.targetMob.exp.toLocaleString('pl-PL')} <button className="secondary-button" onClick={()=>void clearHuntTarget()}>Wróć do treningu</button></> : 'Nie wybrano celu. Auto walka używa treningowego przeciwnika.'}</div>
           <Fold title="Automatyczne mikstury" kicker="USTAWIENIA WALKI"><HpPotionSlider value={hpPotionThreshold(character)} onChange={percent => void setHpPotionThreshold(percent)} /><div className="boss-row"><div><strong>Automatyczne mikstury PE: {character.autoMpPotions === false ? 'WYŁ.' : 'WŁ.'}</strong><small>Gdy gotowej umiejętności brakuje PE, postać wypija najmniejszą wystarczającą miksturę (także offline i z bossem). Ceny z item_proto; sprzedaż zawsze tańsza niż kupno.</small></div><button className="secondary-button" onClick={() => void toggleAutoMpPotions()}>{character.autoMpPotions === false ? 'Włącz' : 'Wyłącz'}</button></div></Fold>
         </section>
-        <section className="panel"><div className="section-kicker">WYBÓR LOKACJI I FARMY</div><h2>Cele polowania</h2>
-          {recommendedHunts.length > 0 && <div className="notice hunt-advisor"><strong>REKOMENDOWANE CELE DLA TWOJEJ POSTACI</strong><div className="boss-list">{recommendedHunts.map(row => <div className="boss-row" key={row.mob.id}><div><strong className="art-inline"><ArtPic kind="mobs" name={row.mob.name} size={36} />{row.mob.name ?? 'Nieznany potwór'}</strong><small>Szacowany czas pokonania: {Math.ceil(row.estimatedKillSeconds)} s · przeżycie: {Math.floor(row.estimatedSurvivalSeconds)} s</small><small>{isAtLevelCap(character.level) ? 'EXP: poziom maksymalny' : `EXP/min: ${Math.floor(row.expPerMinute).toLocaleString('pl-PL')}`} · Yang/min: {Math.floor(row.yangPerMinute).toLocaleString('pl-PL')}</small><small>Średnio łup/min: {row.expectedDropUnitsPerMinute.toLocaleString('pl-PL',{maximumFractionDigits:3})} szt. (szacunek)</small><small>{row.sustainable ? 'Szacunkowo bezpieczny cel' : 'Ryzyko śmierci przed pokonaniem przeciwnika'}</small></div><button className="secondary-button" disabled={row.mob.hp===null||row.mob.damageMin===null||row.mob.damageMax===null||row.mob.defense===null||row.mob.exp===null||row.mob.goldMin===null||row.mob.goldMax===null} onClick={()=>void chooseHuntTarget(row.mob as ProtoMob)}>Wybierz cel</button></div>)}</div><small className="muted tiny">Szacunki uwzględniają podstawowe obrażenia, obronę, szybkość ataku, odporności, blok, unik, odbicie wręcz, oczekiwaną szansę przebicia z ekwipunku oraz odblokowane umiejętności atakujące w długookresowym budżecie PE (1 PE/5 s). Leczenie umiejętnościami, trucizna, podpalenie, krytyki, pozostałe losowe efekty, premie premium i eventy nie są obecnie modelowane. Łup/min to średnia statystyczna, nie gwarantowany wynik.</small></div>}
-          {(() => {
-          const map = CAPE_OF_DRAGON_FIRE;
-          const locked = character.level < map.minLevel;
-          const ranked = locked ? [] : rankHuntTargets(character, protoMobs.filter(mob => map.mobs.some(row => row.id === mob.id)));
-          return <div className="notice hunt-map">
-            <strong>MAPA ŁOWIECKA · {map.name.toUpperCase()} · OD POZ. {map.minLevel}</strong>
-            <small>{map.groups.map(g => `${g.name} (${g.element}: ${g.bonuses})`).join(' · ')}</small>
-            <small>Potwory poz. 95–101, bossowie 103–105 (zakładka Bossowie), Metiny Mroku i Żaru. Na tej mapie potwory dają EXP, Yang i łupy aż do poziomu {map.rewardMaxLevel} — także przy różnicy ponad 20 poziomów (reguła Idle). Postacie z zapisów powyżej poziomu {map.rewardMaxLevel} dostają tu Yang i łupy.</small>
-            <small>NPC: {map.npcs.join(' · ')}.</small>
-            {locked ? <small><b>Wejście od poziomu {map.minLevel}.</b></small> : <div className="boss-list">{ranked.map(row => <div className="boss-row" key={row.mob.id}><div><strong className="art-inline"><ArtPic kind="mobs" name={row.mob.name} size={36} />{row.mob.name} · poz. {row.mob.level}</strong><small>{map.mobs.find(m => m.id === row.mob.id)?.group} · {isAtLevelCap(character.level) ? 'EXP: poziom maksymalny' : `EXP/min: ${Math.floor(row.expPerMinute).toLocaleString('pl-PL')}`} · Yang/min: {Math.floor(row.yangPerMinute).toLocaleString('pl-PL')}</small><small>Pokonanie ≈ {Math.ceil(row.estimatedKillSeconds)} s · {row.sustainable ? 'szacunkowo bezpieczny' : 'ryzyko śmierci'}</small></div><button className="secondary-button" onClick={() => void chooseHuntTarget(row.mob as ProtoMob)}>Wybierz cel</button></div>)}</div>}
-            <a href={map.source} target="_blank" rel="noreferrer">Przylądek Smoczego Ognia na Wiki ↗</a>
-          </div>;
-        })()}
+        <section className="panel"><div className="section-kicker">WYBÓR CELU</div><h2>Rekomendowane cele</h2>
+          <Fold title="Najlepsze cele dla Twojej postaci" kicker="SZACUNKI">{recommendedHunts.length > 0 && <div className="notice hunt-advisor"><strong>REKOMENDOWANE CELE DLA TWOJEJ POSTACI</strong><div className="boss-list">{recommendedHunts.map(row => <div className="boss-row" key={row.mob.id}><div><strong className="art-inline"><ArtPic kind="mobs" name={row.mob.name} size={36} />{row.mob.name ?? 'Nieznany potwór'}</strong><small>Szacowany czas pokonania: {Math.ceil(row.estimatedKillSeconds)} s · przeżycie: {Math.floor(row.estimatedSurvivalSeconds)} s</small><small>{isAtLevelCap(character.level) ? 'EXP: poziom maksymalny' : `EXP/min: ${Math.floor(row.expPerMinute).toLocaleString('pl-PL')}`} · Yang/min: {Math.floor(row.yangPerMinute).toLocaleString('pl-PL')}</small><small>Średnio łup/min: {row.expectedDropUnitsPerMinute.toLocaleString('pl-PL',{maximumFractionDigits:3})} szt. (szacunek)</small><small>{row.sustainable ? 'Szacunkowo bezpieczny cel' : 'Ryzyko śmierci przed pokonaniem przeciwnika'}</small></div><button className="secondary-button" disabled={row.mob.hp===null||row.mob.damageMin===null||row.mob.damageMax===null||row.mob.defense===null||row.mob.exp===null||row.mob.goldMin===null||row.mob.goldMax===null} onClick={()=>void chooseHuntTarget(row.mob as ProtoMob)}>Wybierz cel</button></div>)}</div><small className="muted tiny">Szacunki uwzględniają podstawowe obrażenia, obronę, szybkość ataku, odporności, blok, unik, odbicie wręcz, oczekiwaną szansę przebicia z ekwipunku oraz odblokowane umiejętności atakujące w długookresowym budżecie PE (1 PE/5 s). Leczenie umiejętnościami, trucizna, podpalenie, krytyki, pozostałe losowe efekty, premie premium i eventy nie są obecnie modelowane. Łup/min to średnia statystyczna, nie gwarantowany wynik.</small></div>}</Fold>
           <button className="secondary-button" onClick={() => openView('bestiariusz')}>Pełny Bestiariusz — wszystkie potwory</button>
         </section>
         <section className="panel log-panel"><div className="section-kicker">DZIENNIK WALKI</div><h2>Ostatnie wydarzenia</h2>{latestEvents.length ? latestEvents.map((e,i)=><div className={`log-entry ${e.kind}`} key={`${e.at}-${i}`}><span className="log-icon">{LOG_ICON[e.kind] ? <ItemPic vnum={LOG_ICON[e.kind]!} size={20} /> : '·'}</span><p>{plainLogText(e.text)}</p></div>) : <p className="muted">Brak wydarzeń.</p>}</section>
