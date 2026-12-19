@@ -162,10 +162,10 @@ pozostają zielone; nowe teksty mieszczą się w istniejących klasach `small`, 
 
 | ID | Temat | Rekomendacja |
 |---|---|---|
-| **D-10-0** | Domyślny próg suwaka 50% vs kalibracja bossów na 90%: przy domyślnym ustawieniu +7 wygrywa 38% walk zamiast 82% (Razador 8%, Wódz Orków 50%). Gra ostrzega pod suwakiem. | Zostawić 50% (Twoja decyzja), ewentualnie: gdy gracz rozpoczyna walkę z bossem z progiem < 90%, pokazać jednorazowe potwierdzenie „ustaw 90%?”. Bez zmiany balansu. |
-| **D-10-1** | Stare zapisy z poziomem 121+ (sprzed limitu): reguła Przylądka daje nagrody tylko do 120, więc taka postać ma 3–17 potworów z nagrodami. | Rozszerzyć regułę mapy na „poziom ≥ 120” (nagrody Yang/drop dla zachowanych poziomów > 120). Dotyczy wyłącznie starych zapisów. |
-| **D-10-2** | Brak osiągnięć za ukończenie Sagi II, Sagi III (60 misji) i poziom 120. | Dodać 3 osiągnięcia; nagroda tylko Yang (EXP na 120 nie działa) albo bez nagrody — kwotę ustala właściciel. |
-| **D-10-3** | Biżuteria 85–100 (Rubinowa…Szafirowa) jest w `item_proto`, ale bez potwierdzonego źródła; zdobywalna biżuteria kończy się na 58–62. | Wskazać źródło (np. stronę Wiki/receptę), które mamy wdrożyć. Do tego czasu bez zmian — nie wymyślamy receptur. |
+| ~~D-10-0~~ (wdrożona, sekcja 13) | Domyślny próg suwaka 50% vs kalibracja bossów na 90%: przy domyślnym ustawieniu +7 wygrywa 38% walk zamiast 82% (Razador 8%, Wódz Orków 50%). Gra ostrzega pod suwakiem. | Zostawić 50% (Twoja decyzja), ewentualnie: gdy gracz rozpoczyna walkę z bossem z progiem < 90%, pokazać jednorazowe potwierdzenie „ustaw 90%?”. Bez zmiany balansu. |
+| ~~D-10-1~~ (wdrożona, sekcja 13) | Stare zapisy z poziomem 121+ (sprzed limitu): reguła Przylądka daje nagrody tylko do 120, więc taka postać ma 3–17 potworów z nagrodami. | Rozszerzyć regułę mapy na „poziom ≥ 120” (nagrody Yang/drop dla zachowanych poziomów > 120). Dotyczy wyłącznie starych zapisów. |
+| ~~D-10-2~~ (wdrożona, sekcja 13) | Brak osiągnięć za ukończenie Sagi II, Sagi III (60 misji) i poziom 120. | Dodać 3 osiągnięcia; nagroda tylko Yang (EXP na 120 nie działa) albo bez nagrody — kwotę ustala właściciel. |
+| ~~D-10-3~~ (wdrożona, sekcja 13) | Biżuteria 85–100 (Rubinowa…Szafirowa) jest w `item_proto`, ale bez potwierdzonego źródła; zdobywalna biżuteria kończy się na 58–62. | Wskazać źródło (np. stronę Wiki/receptę), które mamy wdrożyć. Do tego czasu bez zmian — nie wymyślamy receptur. |
 
 Bez zmian (wcześniejsze decyzje): krzywa EXP, mnożniki bossów, Razador, Beran-Setaou, Sura Weapon (S1-W), Saga II S_KNIGHT (D-S1).
 
@@ -174,3 +174,29 @@ Bez zmian (wcześniejsze decyzje): krzywa EXP, mnożniki bossów, Razador, Beran
 **Stage 11 — Endgame Goals & Accessories**: po decyzjach D-10-0…D-10-3 wdrożyć potwierdzenie progu mikstur przed walką,
 osiągnięcia końca sag i poziomu 120, regułę nagród dla zapisów > 120 oraz (jeśli właściciel wskaże źródło) ścieżkę
 biżuterii 85–100. Równolegle: ręczna weryfikacja checklisty iPhone z sekcji 9.
+
+## 13. Decyzje właściciela po Stage 10 — wdrożone (19.12.2026)
+
+Symulacje: `docs/sim/stage10-owner-decisions.md`.
+
+| ID | Decyzja | Wdrożenie |
+|---|---|---|
+| D-10-0 | Domyślny próg suwaka 50% zostaje; pytanie o 90% przed walką | Przed pierwszą walką z bossem w sesji, gdy próg < 90%, gra pyta (OK — ustaw 90% i walcz, Anuluj — walcz z obecnym progiem). Odpowiedź zapisuje się jak zwykłe ustawienie suwaka. `src/game/potions.ts`, `src/App.tsx` |
+| D-10-1 | Stare zapisy 121+ dostają nagrody na Przylądku | Reguła mapy: nagrody (Yang, drop) dla poziomu ≤ 120 **lub** ≥ 120; EXP i tak nie jest naliczany. `src/game/huntMaps.ts` |
+| D-10-2 | Osiągnięcia Sagi II, Sagi III i poziomu 120 z dobrymi nagrodami | „Pogromca Smoczych Ogni” (52 misje): 3 mln Yang, 100× Odłamek Energii, 3× Broszura Szermierki, 10× Zwój Błogosławieństwa, 3× Magiczny Kamień, symboliczne 1 mln EXP. „Kronikarz Trzech Sag” (60 misji): 10 mln Yang, 200× Odłamek Energii, 6× Broszura, 10× Zwój Błog., 5× Magiczny Kamień, 3× Kamień Kowala. „Szczyt potęgi” (poz. 120): 10 mln Yang, 100× Odłamek, 3× Broszura, 6× Zwój Błog., 5× Kamień Kowala, 3× Magiczny Kamień. Na poziomie 120 bez EXP (D-C1). Materiały wystarczają na 1–2 przerobienia u Angmura. `src/game/achievements.ts` |
+| D-10-3 | Przerabianie biżuterii Z Niebiańskich Łez na lepszą | Reguła właściciela przy Admirale Angmurze (receptura Idle 10 602, koszt jak jego receptura zbroi: 2× Zwój Błogosławieństwa, 3× Broszura Szermierki, 100× Odłamek Energii, 5 mln Yang, 100%, od poz. 90). Łańcuch +9 → następny +0 dla bransolety, naszyjnika i kolczyków: Z Niebiańskich Łez (54, drop) → Rubinowa (85) → Granatowa (90) → Szmaragdowa (95) → Szafirowa (100). `src/game/itemEvolution.ts` |
+
+Wpływ (symulacja):
+
+- **Ekwipunek:** biżuteria ze źródłem w grze 58–62 → **100** dla wszystkich 8 specjalizacji; nie ma już luk względem `item_proto`.
+- **Regresja 1–120 (R):** czas do 120 zmienił się o −2…+2% (mediana bez istotnej zmiany). Lepsza biżuteria przyspiesza
+  część specjalizacji, a koszt przerabiania (wydatki 37 → 58 mln Yang) spowalnia ulepszanie u innych. Saldo Yang na końcu 41–83 mln.
+- **Bossowie (+7, próg 90%):** 82% → **89%** wygranych; bossowie 103–110: 78% → **94%** (Razador 42% → 62%, Szel 46% → 100%).
+  Bossowie 1–102 bez zmian, Beran bez zmian. Kryterium „na styk przy +7” dla 103–110 przestaje obowiązywać, jeśli gracz
+  ma nową biżuterię. **Nie zmieniono mnożników bossów** — to osobna decyzja (D-10-4).
+
+### D-10-4 (nowa, otwarta)
+
+Czy przekalibrować bossów 103–110 (narzędzie `boss-gear-audit.ts --calibrate`, ta sama metoda co w Stage 9) z biżuterią
+85–100 w ekwipunku referencyjnym, tak aby wrócić do „na styk” przy +7? Rekomendacja: tak, dla bossów 103–110 (Beran bez zmian).
+

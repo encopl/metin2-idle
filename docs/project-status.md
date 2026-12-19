@@ -17,6 +17,9 @@ Raport: `docs/stage-10-endgame-integrity-2026-12.md`, symulacje: `docs/sim/stage
 - Audyt: 60 misji bez błędów; ekwipunek — luka tylko w biżuterii 85–100 (brak źródła); bossowie +7 @90%: 82%,
   @50% (domyślny suwak): 38%; regresja 1–120 bez zmian.
 - Testy: 858 → 871 (59 plików). Otwarte decyzje: D-10-0 … D-10-3.
+- Decyzje właściciela po Stage 10 (wdrożone): D-10-0 pytanie o próg 90% przed walką z bossem; D-10-1 nagrody Przylądka
+  dla zapisów 121+; D-10-2 osiągnięcia Sagi II/III i poz. 120; D-10-3 przerabianie biżuterii Z Niebiańskich Łez → 85–100
+  u Angmura. Testy: 879 (60 plików). Otwarta: D-10-4 (przekalibrowanie bossów 103–110 po nowej biżuterii).
 
 ## Zasady pracy
 
@@ -66,7 +69,7 @@ Raport: `docs/stage-10-endgame-integrity-2026-12.md`, symulacje: `docs/sim/stage
 - Nagrody wypraw mają test zgodności VNUM/nazw z `item_proto`.
 
 ### Osiągnięcia i nagrody
-- Katalog osiągnięć obejmuje obecnie 69 celów (w tym 46 progów zwycięstw bossowych): walkę (1/100/500/1000/5000 pokonanych przeciwników), poziomy (10/25/30/40/50/60/75), sagę, zadania poboczne, kampanię, kontrakty łowieckie, sekretny epilog oraz indywidualne kamienie milowe zwycięstw bossowych.
+- Katalog osiągnięć obejmuje obecnie 72 cele (w tym 46 progów zwycięstw bossowych): walkę (1/100/500/1000/5000 pokonanych przeciwników), poziomy (10/25/30/40/50/60/75), sagę, zadania poboczne, kampanię, kontrakty łowieckie, sekretny epilog oraz indywidualne kamienie milowe zwycięstw bossowych.
 - Kamienie milowe walki 500 i 5000 oraz poziomów 10, 40 i 60 mają nagrody przedmiotowe; testy regresji sprawdzają progi odblokowania i wybrane zestawy nagród.
 - Nagrody obsługują EXP, Yang, przedmioty oraz wybór broni klasowej na poziomach 30 i 75. Nowe osiągnięcia bossowe mają autorskie nagrody EXP/Yang; progi 10 zwycięstw odblokowują kosmetyczne nakładki na broń, bez APPLY i wpływu na walkę.
 - Odbiór pojedynczy i zbiorczy rozdziela stan wypłaty EXP/Yang od stanu wypłaty przedmiotów, aby starsze zapisy mogły odebrać nowe przedmioty bez podwójnego przyznania waluty.

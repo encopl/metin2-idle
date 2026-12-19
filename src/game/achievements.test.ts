@@ -18,7 +18,10 @@ describe('osiągnięcia', () => {
   it('ma unikalny katalog z czytelnymi celami i nagrodami', () => {
     expect(ACHIEVEMENTS.length).toBeGreaterThanOrEqual(15);
     expect(new Set(ACHIEVEMENTS.map(row => row.id)).size).toBe(ACHIEVEMENTS.length);
-    expect(ACHIEVEMENTS.every(row => row.description.length > 10 && row.rewardExp > 0 && row.rewardYang > 0)).toBe(true);
+    // D-10-2: osiągnięcia możliwe dopiero na poziomie 120 (Saga III, poziom 120) nie dają EXP — limit D-C1.
+    const capOnly = (row: (typeof ACHIEVEMENTS)[number]) => (row.rule.kind === 'level' && row.rule.value >= 120) || (row.rule.kind === 'story' && row.rule.value >= 53);
+    expect(ACHIEVEMENTS.every(row => row.description.length > 10 && (row.rewardExp > 0 || capOnly(row)) && row.rewardYang > 0)).toBe(true);
+    expect(ACHIEVEMENTS.filter(capOnly).every(row => row.rewardExp === 0)).toBe(true);
   });
 
   it('odblokowuje osiągnięcie pierwszego zwycięstwa i przyznaje je tylko raz', () => {
