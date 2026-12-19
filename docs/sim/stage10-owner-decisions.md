@@ -69,3 +69,29 @@ Bossów: 83, specjalizacje: body, mental, weapon, black-magic, dragon, healer, b
 - necklace: Szafirowy Naszyjnik+0 (wym. poz. 100) ← Admirał Angmur: Szmaragdowy Naszyjnik+9
 - earrings: Szafirowe Kolczyki+0 (wym. poz. 100) ← Admirał Angmur: Szmaragdowe Kolczyki+9
 
+
+## D-10-4 — kalibracja bossów 103–110 (po biżuterii 85–100)
+
+Polecenie: `npx tsx scripts/boss-gear-audit.ts --calibrate --levels 103-110 --write` (ta sama metoda co w Stage 9: najwyższy
+mnożnik, przy którym najsłabsza z 8 specjalizacji wygrywa ≥ 2 z 3 walk przy +7 i progu 90%; Razador przy +9). Zmiana mnożników
+32 bossów: +0…+8% (np. Gnoll Lord 7,87 → 8,15, Razador 5,47 → 5,79). Bossowie spoza 103–110 i Beran bez zmian.
+
+Audyt kontrolny (`boss-gear-audit.ts --seeds 3 --refines 7,9`, 8 specjalizacji, próg 90%):
+
+| Przedział | +7 przed biżuterią | +7 z biżuterią | +7 po kalibracji | +9 po kalibracji |
+|---|---|---|---|---|
+| poz. 1–84 | 90% | 90% | 90% | 96% |
+| poz. 85–102 | 78% | 79% | 79% | 93% |
+| poz. 103–110 | 78% | 94% | **83%** | 99% |
+| wszyscy | 82% | 89% | **84%** | 96% |
+
+| Boss | +7 (przed / z biżuterią / po kalibracji) | +9 |
+|---|---|---|
+| Razador (108) | 42% / 62% / 17% | 96% / 100% / 79% |
+| Tryton (105) | 87% / 92% / 92% | 96% / 100% / 100% |
+| Polifem (106) | 96% / 100% / 83% | 100% |
+| Ogr Maximus (107) | 100% / 100% / 92% | 100% |
+| Szel (107) | 46% / 100% / 92% | 100% |
+| Generał Kappa (103) | 50% / 100% / 79% | 100% |
+| Brutalny Czerwony Wódz (107) | 58% / 75% / 67% | 96% / 100% / 100% |
+| Nemere (108) | 79% / 96% / 88% | 100% |

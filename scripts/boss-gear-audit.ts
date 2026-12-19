@@ -4,7 +4,7 @@
  * automatyczne mikstury PE; bez Kamieni Duszy, alchemii, Biologa, chowańca i mikstur PŻ.
  * Wynik: odsetek wygranych i średnie PŻ pozostałe po wygranej (% maks.).
  * Użycie: npx tsx scripts/boss-gear-audit.ts [--seeds 3] [--specs body,healer] [--refines 0,4,7,9] [--json plik]
- * Kalibracja mnożników mocy (src/game/bossPower.ts): --calibrate [--write] — dla każdego bossa najwyższy mnożnik,
+ * Kalibracja mnożników mocy (src/game/bossPower.ts): --calibrate [--write] [--levels 103-110] — dla każdego bossa najwyższy mnożnik,
  * przy którym najsłabsza z 8 specjalizacji z +7 wygrywa ≥ 2 z 3 walk, wyszukiwanie połówkowe w skali logarytmicznej.
  * D-B2/D-B5 (decyzje właściciela 19.12.2026): domyślnie postać ma automatyczne Czerwone Mikstury (D) z progiem 90%
  * (najwyższy próg suwaka; zapas HP_POTION_STOCK na walkę). `--no-hp-potions` odtwarza dawną kalibrację B1 bez mikstur PŻ.
@@ -55,6 +55,7 @@ export function withBossHpPotions(c: CharacterSave): CharacterSave {
 }
 const build = (spec: string, level: number, refine: number) => withBossHpPotions(buildCharacter(SPEC_CLASS[spec], spec, level, { gearLevel: level, refine, stoneGrade: null, alchemyGrade: null, biologistUpTo: null, companion: null, potions: true, pool: 'obtainable' }));
 const power = BOSS_POWER as Record<string, number>;
+const CAL_LEVELS = (() => { const v = arg('--levels', ''); const m = v.match(/^(\d+)-(\d+)$/); return m ? [Number(m[1]), Number(m[2])] as const : null; })();
 if (process.argv.includes('--calibrate')) {
   const TARGET = 2 / 3 - 1e-9;
   const result: Record<string, number> = {};
@@ -63,6 +64,8 @@ if (process.argv.includes('--calibrate')) {
     // Bossowie z wydłużoną walką (Beran-Setaou: 900 ciosów) mają wymagać pełnego endgame'u — profil D zamiast +7.
     const endgame = boss.id in BOSS_TARGET_HITS_BY_ID;
     // Beran-Setaou: mnożnik z kalibracji na pełny endgame pozostaje bez zmian (osobna decyzja; D-B2 dotyczy kryterium +7).
+    // D-10-4: `--levels 103-110` kalibruje tylko bossów z tego zakresu poziomów; pozostali zachowują obecny mnożnik.
+    if (CAL_LEVELS && (boss.level! < CAL_LEVELS[0] || boss.level! > CAL_LEVELS[1])) { result[boss.id] = power[boss.id]; continue; }
     if (endgame && !process.argv.includes('--recalibrate-endgame')) { result[boss.id] = power[boss.id]; console.error(`${boss.name}: bez zmian ×${power[boss.id]}`); continue; }
     // D-B1 (decyzja właściciela 19.12.2026): wybrani bossowie są silniejsi — „na styk” przy wyższym ulepszeniu niż +7.
     const refineTarget = BOSS_CALIBRATION_REFINE[boss.id] ?? 7;
