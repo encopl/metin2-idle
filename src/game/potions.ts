@@ -37,7 +37,7 @@ export function bossHpThresholdQuestion(c: Pick<CharacterSave, 'autoHpPotionPerc
   // Stage 11F: bez Czerwonych Mikstur próg nic nie zmienia — gracz dowiaduje się o tym przed walką, a nie z dziennika po porażce.
   const stockNote = hpPotionsOwned === undefined ? '' : hpPotionsOwned > 0
     ? `\nMasz ${hpPotionsOwned} Czerwonych Mikstur (bossowie 103–110 zużywają ich zwykle 20–40 na walkę).`
-    : '\nNie masz Czerwonych Mikstur — próg nie zadziała. Kup je w zakładce Ekwipunek → Sklep NPC.';
+    : '\nNie masz Czerwonych Mikstur — próg nie zadziała. Kup je u Handlarza (zakładka NPC → Handlarz).';
   return `Próg automatycznych mikstur PŻ wynosi ${hpPotionThreshold(c)}%. Bossowie są skalibrowani „na styk” przy progu ${MAX_HP_POTION_THRESHOLD}%.${stockNote}\n\nOK — ustaw ${MAX_HP_POTION_THRESHOLD}% i rozpocznij walkę.\nAnuluj — walcz z obecnym progiem.\n\nPytanie pojawia się raz na sesję.`;
 }
 
