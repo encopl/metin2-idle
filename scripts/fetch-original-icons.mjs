@@ -145,6 +145,69 @@ for (const row of missing) {
 }
 missing.length = 0; missing.push(...stillMissing);
 
+// ---------- Smocze Kamienie (ITEM_DS): 6 rodzajów × 5 klas — M2 IconDB, potem Wiki ----------
+mkdirSync(new URL('public/icons/dragonsoul/', root), { recursive: true });
+const DS_TYPES = [['diamond', 'Diament', 110000], ['ruby', 'Rubin', 120000], ['jade', 'Jadeit', 130000], ['sapphire', 'Szafir', 140000], ['garnet', 'Granat', 150000], ['onyx', 'Onyks', 160000]];
+const DS_GRADES = [['Surowy', 0], ['Szlifowany', 1000], ['Rzadki', 2000], ['Antyczny', 3000], ['Legendarny', 4000]];
+const dsMap = {};
+const dsMissing = [];
+async function wikiFileFor(names) {
+  for (const name of names) {
+    const page = (await api({ action: 'query', prop: 'images', titles: name, imlimit: '50', redirects: '1' }))?.query?.pages?.[0]?.images?.map(image => image.title) ?? [];
+    const files = (await api({ action: 'query', list: 'search', srsearch: name, srnamespace: '6', srlimit: '10' }))?.query?.search?.map(row => row.title) ?? [];
+    const wanted = norm(name);
+    const best = [...page, ...files].map(file => ({ file, n: norm(file.replace(/^[^:]+:/, '').replace(/\.(png|jpe?g|gif)$/i, '')) }))
+      .map(entry => ({ ...entry, score: entry.n === wanted ? 100 : entry.n.startsWith(wanted) ? 70 : entry.n.includes(wanted) ? 50 : 0 }))
+      .filter(entry => entry.score > 0).sort((a, b) => b.score - a.score)[0];
+    if (!best) continue;
+    const info = (await api({ action: 'query', prop: 'imageinfo', iiprop: 'url', titles: best.file }))?.query?.pages?.[0]?.imageinfo?.[0];
+    if (info?.url) return info.url;
+  }
+  return null;
+}
+for (const [type, typeName, base] of DS_TYPES) {
+  for (const [grade, offset] of DS_GRADES) {
+    const target = `public/icons/dragonsoul/${type}-${offset / 1000}.png`;
+    const vnum = base + offset;
+    let ok = existsSync(new URL(target, root))
+      || await download(`https://img.m2icondb.com/${vnum}.png`, target)
+      || await download(`https://img.m2icondb.com/${String(vnum).padStart(6, '0')}.png`, target);
+    if (!ok) {
+      const short = { Szlifowany: 'Szlif.', Rzadki: 'Rzadki', Antyczny: 'Antyczny', Legendarny: 'Legend.', Surowy: 'Surowy' }[grade];
+      const url = await wikiFileFor([`${grade} Smoczy ${typeName}`, `${short} Smoczy ${typeName}`, `Smoczy ${typeName}`]);
+      ok = !!url && await download(url, target);
+    }
+    if (ok) dsMap[`${type}-${offset / 1000}`] = target.replace('public/', ''); else dsMissing.push(`${grade} Smoczy ${typeName}`);
+  }
+}
+
+// ---------- Przedmioty bez VNUM-u (nagrody Idle): po nazwie z Wiki ----------
+mkdirSync(new URL('public/icons/named/', root), { recursive: true });
+const namedMap = {};
+for (const name of ['Skrzynia Zwierzaka']) {
+  const target = `public/icons/named/${norm(name)}.png`;
+  const url = existsSync(new URL(target, root)) ? 'cached' : await wikiFileFor([name, `Skrzynia zwierzaka`, `Pieczęć Zwierzaka`]);
+  if (url && (url === 'cached' || await download(url, target))) namedMap[name] = target.replace('public/', '');
+}
+writeFileSync(new URL('public/data/extra_icons.json', root), JSON.stringify({ meta: { dragonSoul: Object.keys(dsMap).length, dragonSoulMissing: dsMissing, named: Object.keys(namedMap) }, dragonSoul: dsMap, named: namedMap }));
+
+// ---------- Koło Smoczej Alchemii: kandydaci z Wiki (do wyboru tła) ----------
+mkdirSync(new URL('docs/icons/candidates/alchemy/', root), { recursive: true });
+const wheelFiles = new Set();
+for (const query of ['Alchemia Smoczych Kamieni', 'Smocza Alchemia', 'Dragon Soul', 'Koło Alchemii']) {
+  for (const row of (await api({ action: 'query', list: 'search', srsearch: query, srnamespace: '6', srlimit: '20' }))?.query?.search ?? []) wheelFiles.add(row.title);
+  for (const image of (await api({ action: 'query', prop: 'images', titles: query, imlimit: '50', redirects: '1' }))?.query?.pages?.[0]?.images ?? []) wheelFiles.add(image.title);
+}
+let wheelIndex = 0;
+const wheelReport = [];
+for (const file of [...wheelFiles].slice(0, 40)) {
+  const info = (await api({ action: 'query', prop: 'imageinfo', iiprop: 'url|size', titles: file }))?.query?.pages?.[0]?.imageinfo?.[0];
+  if (!info?.url || !/\.(png|jpe?g|gif)$/i.test(info.url)) continue;
+  const target = `docs/icons/candidates/alchemy/${String(wheelIndex++).padStart(2, '0')}.${/\.jpe?g$/i.test(info.url) ? 'jpg' : /\.gif$/i.test(info.url) ? 'gif' : 'png'}`;
+  if (await download(info.url, target)) wheelReport.push({ file, target, width: info.width, height: info.height });
+}
+writeFileSync(new URL('docs/icons/alchemy-candidates.json', root), JSON.stringify(wheelReport, null, 1));
+
 // ---------- Ta sama rodzina przedmiotu (np. „Kamień Witalności+4” → ikona +0, księgi umiejętności → ikona księgi) ----------
 applyFamilyIcons(records, itemMap, missing);
 

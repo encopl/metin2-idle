@@ -38,7 +38,7 @@ export function LootSummaryPanel({ session, character, protoItemById, onSell, on
       <ItemGrid label="Zdobyte łupy">{rows.map(row => {
         const canSell = row.price > 0 && row.available > 0;
         const proto = protoItemById.get(row.vnum);
-        return <ItemIcon key={row.vnum} name={row.name} proto={proto} quantity={row.quantity} selected={!!selected[row.vnum]} dimmed={!canSell}
+        return <ItemIcon key={row.vnum} name={row.name} proto={proto} vnum={row.vnum} quantity={row.quantity} selected={!!selected[row.vnum]} dimmed={!canSell}
           details={[canSell ? `Sprzedaż: ${fmt(row.price)} Yang/szt. · razem ${fmt(row.price * row.available)} Yang` : row.price > 0 ? 'Już nie ma w plecaku' : 'Nie do sprzedania — zostaje w plecaku', row.available < row.quantity && row.available > 0 ? `Dostępne do sprzedaży: ${fmt(row.available)}` : null]}
           actions={canSell ? <button className={selected[row.vnum] ? 'secondary-button' : 'primary-button'} onClick={() => setSelected(prev => ({ ...prev, [row.vnum]: !prev[row.vnum] }))}>{selected[row.vnum] ? 'Zostaw w plecaku' : 'Zaznacz do sprzedaży'}</button> : undefined} />;
       })}</ItemGrid>

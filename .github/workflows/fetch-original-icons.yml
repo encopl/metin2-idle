@@ -39,7 +39,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
-          git add public/icons public/art public/data/item_icons.json public/data/skill_icons.json public/data/art.json docs/icons
+          git add public/icons public/art public/data/item_icons.json public/data/skill_icons.json public/data/art.json public/data/extra_icons.json docs/icons
           if git diff --cached --quiet; then echo "Brak zmian"; exit 0; fi
           git commit -m "Oryginalne ikony Metin2 (M2 IconDB + Wiki) w repozytorium"
           git push

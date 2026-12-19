@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { InventoryEntry } from '../database/db';
-import { bulkSellRequests, INVENTORY_PAGE_SIZE, loadLockedIds, loadSortMode, pageCount, pageLabel, pageSlice, PAPERDOLL_LAYOUT, saveLockedIds, saveSortMode, sortInventoryForView, toggleId } from './inventoryView';
+import { bulkSellRequests, INVENTORY_PAGE_SIZE, isAlchemyInventoryItem, splitAlchemyInventory, loadLockedIds, loadSortMode, pageCount, pageLabel, pageSlice, PAPERDOLL_LAYOUT, saveLockedIds, saveSortMode, sortInventoryForView, toggleId } from './inventoryView';
 
 const entry = (id: string, vnum: number, name: string, quantity = 1, extra: Partial<InventoryEntry> = {}): InventoryEntry => ({ id, vnum, name, quantity, source: 'server-proto', ...extra });
 const memory = () => { const map = new Map<string, string>(); return { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => void map.set(k, v) }; };
@@ -13,14 +13,15 @@ describe('Ekwipunek — układ i strony', () => {
     expect(PAPERDOLL_LAYOUT.filter(cell => cell.tall).map(cell => cell.slot)).toEqual(['weapon', 'body']);
   });
 
-  it('dzieli plecak na strony po 45 pól', () => {
+  it('dzieli plecak na co najmniej 10 stron po 45 pól', () => {
     expect(INVENTORY_PAGE_SIZE).toBe(45);
-    expect(pageCount(0)).toBe(1);
-    expect(pageCount(45)).toBe(1);
-    expect(pageCount(46)).toBe(2);
+    expect(pageCount(0)).toBe(10);
+    expect(pageCount(46)).toBe(10);
+    expect(pageCount(451)).toBe(11);
     const items = Array.from({ length: 50 }, (_, i) => i);
     expect(pageSlice(items, 1)).toEqual([45, 46, 47, 48, 49]);
-    expect(pageSlice(items, 9)).toEqual([45, 46, 47, 48, 49]);
+    expect(pageSlice(items, 9)).toEqual([]);
+    expect(pageLabel(9)).toBe('X');
     expect(pageLabel(0)).toBe('I');
     expect(pageLabel(5)).toBe('VI');
   });
@@ -59,5 +60,16 @@ describe('Ekwipunek — blokady i zbiorcza sprzedaż', () => {
     expect(plan.units).toBe(4);
     expect(plan.yang).toBe(40);
     expect(plan.socketed.map(e => e.id)).toEqual(['b']);
+  });
+});
+
+describe('Ekwipunek alchemii', () => {
+  it('Smocze Kamienie i odłamki idą do osobnego ekwipunku, reszta zostaje w plecaku', () => {
+    const items = [entry('s', 110000, 'Surowy Smoczy Diament'), entry('f', 30270, 'Odłamek Smoczego Kamienia', 7), entry('p', 27001, 'Czerwona Mikstura'), entry('c', 50255, 'Cor Draconis')];
+    const split = splitAlchemyInventory(items);
+    expect(split.alchemy.map(e => e.id)).toEqual(['s', 'f']);
+    expect(split.backpack.map(e => e.id)).toEqual(['p', 'c']);
+    expect(isAlchemyInventoryItem({ vnum: 164004 })).toBe(true);
+    expect(isAlchemyInventoryItem({ vnum: undefined })).toBe(false);
   });
 });
