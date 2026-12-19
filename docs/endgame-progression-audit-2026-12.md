@@ -1088,3 +1088,8 @@ Kontrola kalibracji (`--scenarios K0,K1,K2 --specs body,healer`):
 | archer | 55 | 475 · 511 · 2 532 516 | 549 · 607 · 3 008 292 |
 | archer | 65 | 540 · 572 · 2 834 832 | 632 · 700 · 3 469 200 |
 | archer | 75 | 540 · 574 · 2 844 744 | 632 · 686 · 3 399 816 |
+
+## 19. Stage 11 — walidacja endgame (19.12.2026)
+
+Ekwipunek 8 specjalizacji na maksimum `item_proto` w każdym slocie (broń 87, zbroja 90, hełm 80, tarcza 81, buty 65 —
+tylko z Berana, biżuteria 100). Ekonomia, bossowie i osiągnięcia spójne; poprawki UX i starych zapisów. Raport: `docs/stage-11-endgame-validation-2026-12.md`.

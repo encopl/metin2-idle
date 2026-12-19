@@ -148,7 +148,8 @@ export function evolveInventoryItem(c: CharacterSave, entryId: string, protoById
   if (!evolution) return { ok: false, reason: 'Tego przedmiotu nie można przerobić.' };
   const { target, recipe } = evolution;
   if (c.level < recipe.minCharacterLevel) return { ok: false, reason: `${recipe.npc} (${recipe.npcPlace}) jest dostępny od poziomu ${recipe.minCharacterLevel}.` };
-  if (c.yang < recipe.yangCost) return { ok: false, reason: `Potrzeba ${recipe.yangCost.toLocaleString('pl-PL')} Yang.` };
+  // Stage 11A: uszkodzone saldo (NaN, ujemne) nie może przejść kontroli i dać ujemnego/NaN Yang po przerobieniu.
+  if (!Number.isSafeInteger(c.yang) || c.yang < recipe.yangCost) return { ok: false, reason: `Potrzeba ${recipe.yangCost.toLocaleString('pl-PL')} Yang.` };
   const withoutItem = removeOne(c.inventory, entry.id);
   const afterMaterials = consumeRefineMaterials(withoutItem, recipe.materials.map(m => ({ vnum: m.vnum, quantity: m.quantity })));
   if (!afterMaterials) return { ok: false, reason: `Brakuje materiałów: ${recipe.materials.map(m => `${m.quantity}× ${m.name}`).join(', ')}.` };

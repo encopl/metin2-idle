@@ -70,3 +70,13 @@ Nie ma sklepu NPC, zakupu mikstur, napraw, opłat za księgi umiejętności ani 
 - **Y4 — Yang przy przewadze poziomów: zablokowany** razem z EXP i dropem (zwykłe moby: 20 poziomów, Wieża: 16).
 
 Zapis: nowe pola `autoMpPotions`, `lootSession`, `combatState.hpRegenClock` są opcjonalne i walidowane w `normalizeCharacter`; stare zapisy działają bez migracji.
+
+## Stage 11 — ekonomia endgame po biżuterii 85–100 (19.12.2026)
+
+SYMULACJA (`scripts/stage11-audit.ts economy`, szczegóły: `docs/stage-11-endgame-validation-2026-12.md`, sekcje 6.2 i 7):
+
+- Polowanie na 120: mediana 8 specjalizacji ≈ 203 tys. Yang/h netto (profil C, +7) i ≈ 371 tys. (profil D, +9).
+- Pełny ekwipunek endgame: ≈ 105 mln Yang (przerabianie biżuterii 60 mln, zbroja 90 + broń 87 10 mln, ulepszanie do +9 ≈ 34,8 mln) — 280–520 h samego polowania.
+- Bossowie 103–110: mikstury ≈ 12–13% nagrody; zysk ≈ 31–39 tys. Yang na walkę.
+- Progresja 1–120 (R): wydatki ≈ 58 mln, saldo na końcu 41–83 mln — brak bankructwa.
+- Osiągnięcia D-10-2: 23 mln Yang (≈ 22% kosztu gearu), jednorazowe. Ekonomia spójna — bez zmian nagród i dropów.

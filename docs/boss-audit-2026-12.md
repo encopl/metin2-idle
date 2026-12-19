@@ -65,3 +65,15 @@ Mikstury kosztują mało, więc praktyczny próg „na styk” przesuwa się z +
 
 Tak przy +9 (90–99%). Przy +7 najsłabsza Sura Weapon (71%). Rekomendacje: D-B1 (banalni bossowie), D-B2 (mikstury), D-B3
 (Tryton / Polifem dla pojedynczych specjalizacji na ich poziomie).
+
+## Stage 11 — bossowie po kalibracji D-10-4 (19.12.2026)
+
+SYMULACJA `boss-gear-audit.ts` (83 bossów × 8 specjalizacji, progi 30/50/90%), szczegóły: `docs/stage-11-endgame-validation-2026-12.md`, sekcje 6.1 i 9.
+
+| Próg | +7 | +9 | 103–110 +7 | 103–110 +9 |
+|---|---|---|---|---|
+| 30% | 13% | 48% | 10% | 77% |
+| 50% | 41% | 82% | 37% | 94% |
+| 90% | 84% | 96% | 83% | 99% |
+
+Razador 17–29% (+7) → 79–88% (+9); Beran wymaga profilu C/D (3/3). Mnożniki bez zmian.

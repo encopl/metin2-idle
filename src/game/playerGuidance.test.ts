@@ -90,7 +90,8 @@ describe('karta „Co dalej?”', () => {
 describe('odblokowania systemów', () => {
   it('progi odpowiadają istniejącemu kodowi', () => {
     expect(Object.fromEntries(SYSTEM_UNLOCKS.map(unlock => [unlock.id, unlock.level]))).toEqual({
-      saga: 1, expeditions: 1, alchemy: 1, 'skill-points': 5, 'expeditions-hard': 20, biologist: 30, 'demon-tower': 40, 'expeditions-elite': 40
+      saga: 1, expeditions: 1, alchemy: 1, 'skill-points': 5, 'expeditions-hard': 20, biologist: 30, 'demon-tower': 40, 'expeditions-elite': 40,
+      'cape-smiths': 90
     });
   });
 
@@ -99,6 +100,8 @@ describe('odblokowania systemów', () => {
     expect(unlocksBetween(38, 41).map(unlock => unlock.id).sort()).toEqual(['demon-tower', 'expeditions-elite']);
     expect(unlocksBetween(30, 30)).toEqual([]);
     expect(unlocksBetween(41, 39)).toEqual([]);
-    expect(nextSystemUnlock(40)).toBeNull();
+    expect(nextSystemUnlock(40)?.id).toBe('cape-smiths');
+    expect(unlocksBetween(89, 90).map(unlock => unlock.id)).toEqual(['cape-smiths']);
+    expect(nextSystemUnlock(90)).toBeNull();
   });
 });

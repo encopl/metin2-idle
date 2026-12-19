@@ -42,3 +42,8 @@ Wynik identyczny przed i po wdrożeniu Sagi III.
 
 D-S1 (cele S_KNIGHT w Sadze II), D-C1 (limit poziomu), D-B1/B2/B3 (bossowie), G2 (zbroje 90–105), D-S3 (Saga III na
 116–119). Zob. `docs/open-balance-decisions.md`.
+
+## Stage 11 — regresja po decyzjach D-10-0…D-10-4 (19.12.2026)
+
+SYMULACJA `progression-sim.ts --scenarios R`: godziny do 120 = 452–778 h (identycznie jak po decyzjach Stage 10),
+wydatki na ulepszanie ≈ 58 mln Yang, saldo końcowe 41–83 mln. Szczegóły: `docs/sim/stage11-endgame-validation.md`.

@@ -189,6 +189,16 @@ export function claimAllAchievementRewards(
   };
 }
 
+/**
+ * Stage 11A: osiągnięcia są oceniane po zabiciu potwora, walce z bossem i biegu Wieży. Stary zapis (np. postać 120 albo
+ * 52+ misje sprzed dodania osiągnięć D-10-2) pokazywał w panelu pełny pasek postępu bez przycisku odbioru, dopóki gracz
+ * czegoś nie zabił. Panel i odbiór nagród korzystają z zapisu uzupełnionego o już spełnione warunki. Funkcja jest czysta
+ * i idempotentna — nie przyznaje nagród, tylko oznacza osiągnięcia jako odblokowane.
+ */
+export function syncedAchievementSave(character: CharacterSave): AchievementSave {
+  return evaluateAchievements(character).save;
+}
+
 export function evaluateAchievements(character: CharacterSave): { save: AchievementSave; unlocked: Achievement[] } {
   const previous = character.achievements ?? emptyAchievementSave();
   const unlockedIds = new Set(previous.unlockedIds.filter(id => ACHIEVEMENTS.some(row => row.id === id)));
