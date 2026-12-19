@@ -1,0 +1,242 @@
+[
+ {
+  "file": "Plik:Alchemia Smoczych Kamieni Ikona.png",
+  "target": "docs/icons/candidates/alchemy/00.png",
+  "width": 32,
+  "height": 32
+ },
+ {
+  "file": "Plik:Alchemia Smoczych Kamieni Ikona2.png",
+  "target": "docs/icons/candidates/alchemy/01.png",
+  "width": 22,
+  "height": 22
+ },
+ {
+  "file": "Plik:Alchemia Smoczych Kamieni Ikona1.png",
+  "target": "docs/icons/candidates/alchemy/02.png",
+  "width": 22,
+  "height": 22
+ },
+ {
+  "file": "Plik:Alchemia Smoczych Kamieni Ulepszanie Klasy.jpg",
+  "target": "docs/icons/candidates/alchemy/03.jpg",
+  "width": 283,
+  "height": 228
+ },
+ {
+  "file": "Plik:Alchemia Smoczych Kamieni Ulepszanie Jakości.jpg",
+  "target": "docs/icons/candidates/alchemy/04.jpg",
+  "width": 283,
+  "height": 228
+ },
+ {
+  "file": "Plik:Alchemia Smoczych Kamieni Ulepszanie Poziomu.jpg",
+  "target": "docs/icons/candidates/alchemy/05.jpg",
+  "width": 282,
+  "height": 227
+ },
+ {
+  "file": "Plik:Alchemia Smoczych Kamieni Zestaw Bonusów.png",
+  "target": "docs/icons/candidates/alchemy/06.png",
+  "width": 32,
+  "height": 32
+ },
+ {
+  "file": "Plik:Alchemia Smoczych Kamieni Ulepszanie Jakosci Multi.png",
+  "target": "docs/icons/candidates/alchemy/07.png",
+  "width": 850,
+  "height": 228
+ },
+ {
+  "file": "Plik:Alchemia Smoczych Kamieni Ulepszanie Klasy Sukces.jpg",
+  "target": "docs/icons/candidates/alchemy/08.jpg",
+  "width": 283,
+  "height": 228
+ },
+ {
+  "file": "Plik:Alchemia Smoczych Kamieni Ulepszanie Jakości Sukces.jpg",
+  "target": "docs/icons/candidates/alchemy/09.jpg",
+  "width": 283,
+  "height": 228
+ },
+ {
+  "file": "Plik:Alchemia Smoczych Kamieni wer. 23.2.png",
+  "target": "docs/icons/candidates/alchemy/10.png",
+  "width": 282,
+  "height": 519
+ },
+ {
+  "file": "Plik:Alchemia Smoczych Kamieni 23.2.png",
+  "target": "docs/icons/candidates/alchemy/11.png",
+  "width": 283,
+  "height": 521
+ },
+ {
+  "file": "Plik:Alchemik (System Energii).png",
+  "target": "docs/icons/candidates/alchemy/12.png",
+  "width": 273,
+  "height": 491
+ },
+ {
+  "file": "Plik:Błyskawice.png",
+  "target": "docs/icons/candidates/alchemy/13.png",
+  "width": 40,
+  "height": 40
+ },
+ {
+  "file": "Plik:Cor Atrum+ (zwyczajne).png",
+  "target": "docs/icons/candidates/alchemy/14.png",
+  "width": 32,
+  "height": 32
+ },
+ {
+  "file": "Plik:Cor Atrum (szlachetne).png",
+  "target": "docs/icons/candidates/alchemy/15.png",
+  "width": 32,
+  "height": 32
+ },
+ {
+  "file": "Plik:Cor Atrum (zwyczajne).png",
+  "target": "docs/icons/candidates/alchemy/16.png",
+  "width": 32,
+  "height": 32
+ },
+ {
+  "file": "Plik:Cor Daemonis (surowe).png",
+  "target": "docs/icons/candidates/alchemy/17.png",
+  "width": 32,
+  "height": 32
+ },
+ {
+  "file": "Plik:Cor Diamas+ (zwyczajne).png",
+  "target": "docs/icons/candidates/alchemy/18.png",
+  "width": 32,
+  "height": 32
+ },
+ {
+  "file": "Plik:Cor Diamas (szlachetne).png",
+  "target": "docs/icons/candidates/alchemy/19.png",
+  "width": 32,
+  "height": 32
+ },
+ {
+  "file": "Plik:Cor Diamas (zwyczajne).png",
+  "target": "docs/icons/candidates/alchemy/20.png",
+  "width": 32,
+  "height": 32
+ },
+ {
+  "file": "Plik:Cor Draconis+ (zwy.).png",
+  "target": "docs/icons/candidates/alchemy/21.png",
+  "width": 32,
+  "height": 32
+ },
+ {
+  "file": "Plik:Cor Draconis.png",
+  "target": "docs/icons/candidates/alchemy/22.png",
+  "width": 32,
+  "height": 32
+ },
+ {
+  "file": "Plik:Cor Draconis (Koło Losu).png",
+  "target": "docs/icons/candidates/alchemy/23.png",
+  "width": 32,
+  "height": 32
+ },
+ {
+  "file": "Plik:Cor Draconis (antyczne).png",
+  "target": "docs/icons/candidates/alchemy/24.png",
+  "width": 32,
+  "height": 32
+ },
+ {
+  "file": "Plik:Cor Draconis (drog.).png",
+  "target": "docs/icons/candidates/alchemy/25.png",
+  "width": 32,
+  "height": 32
+ },
+ {
+  "file": "Plik:Cor Draconis (legendarne).png",
+  "target": "docs/icons/candidates/alchemy/26.png",
+  "width": 32,
+  "height": 32
+ },
+ {
+  "file": "Plik:Cor Draconis (mistyczne).png",
+  "target": "docs/icons/candidates/alchemy/27.png",
+  "width": 32,
+  "height": 32
+ },
+ {
+  "file": "Plik:Cor Draconis (rzadkie).png",
+  "target": "docs/icons/candidates/alchemy/28.png",
+  "width": 32,
+  "height": 32
+ },
+ {
+  "file": "Plik:Cor Draconis (surowe).png",
+  "target": "docs/icons/candidates/alchemy/29.png",
+  "width": 32,
+  "height": 32
+ },
+ {
+  "file": "Plik:Cor Draconis (szlachetne).png",
+  "target": "docs/icons/candidates/alchemy/30.png",
+  "width": 32,
+  "height": 32
+ },
+ {
+  "file": "Plik:Cor Draconis (wieczne).png",
+  "target": "docs/icons/candidates/alchemy/31.png",
+  "width": 32,
+  "height": 32
+ },
+ {
+  "file": "Plik:Cor Draconis (zwyczajne).png",
+  "target": "docs/icons/candidates/alchemy/32.png",
+  "width": 32,
+  "height": 32
+ },
+ {
+  "file": "Plik:Cor Granatum+ (zwyczajne).png",
+  "target": "docs/icons/candidates/alchemy/33.png",
+  "width": 32,
+  "height": 32
+ },
+ {
+  "file": "Plik:Cor Granatum (szlachetne).png",
+  "target": "docs/icons/candidates/alchemy/34.png",
+  "width": 32,
+  "height": 32
+ },
+ {
+  "file": "Plik:Cor Granatum (zwyczajne).png",
+  "target": "docs/icons/candidates/alchemy/35.png",
+  "width": 32,
+  "height": 32
+ },
+ {
+  "file": "Plik:Cor Jadeit+ (zwyczajne).png",
+  "target": "docs/icons/candidates/alchemy/36.png",
+  "width": 32,
+  "height": 32
+ },
+ {
+  "file": "Plik:Cor Jadeit (szlachetne).png",
+  "target": "docs/icons/candidates/alchemy/37.png",
+  "width": 32,
+  "height": 32
+ },
+ {
+  "file": "Plik:Cor Jadeit (zwyczajne).png",
+  "target": "docs/icons/candidates/alchemy/38.png",
+  "width": 32,
+  "height": 32
+ },
+ {
+  "file": "Plik:Cor Rubinum+ (zwyczajne).png",
+  "target": "docs/icons/candidates/alchemy/39.png",
+  "width": 32,
+  "height": 32
+ }
+]
