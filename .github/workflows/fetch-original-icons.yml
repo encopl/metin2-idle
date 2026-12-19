@@ -1,0 +1,43 @@
+name: Fetch original Metin2 icons
+
+# Pobiera oryginalne grafiki (M2 IconDB + oficjalna Wiki) do public/icons i commituje je na tę samą gałąź.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'scripts/fetch-original-icons.mjs'
+      - 'scripts/fetch-original-art.mjs'
+      - 'scripts/compress-art.mjs'
+      - '.github/workflows/fetch-original-icons.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-icons-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download icons
+        run: node scripts/fetch-original-icons.mjs
+      - name: Download monster, NPC, map, pet and class art
+        run: node scripts/fetch-original-art.mjs
+      - name: Compress art to WebP
+        run: node scripts/compress-art.mjs
+      - name: Commit icons
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
+          git add public/icons public/art public/data/item_icons.json public/data/skill_icons.json public/data/art.json docs/icons
+          if git diff --cached --quiet; then echo "Brak zmian"; exit 0; fi
+          git commit -m "Oryginalne ikony Metin2 (M2 IconDB + Wiki) w repozytorium"
+          git push

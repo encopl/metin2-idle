@@ -13,20 +13,21 @@ export type View =
   | 'handlarz' | 'kowal' | 'ewolucje' | 'alchemik' | 'biolog' | 'mieszkancy'
   | 'questy' | 'bestiariusz' | 'swiat' | 'przedmioty' | 'ustawienia';
 
-export const MAIN_TABS: readonly { id: MainTab; label: string; icon: string }[] = [
-  { id: 'pulpit', label: 'Pulpit', icon: '🏠' },
-  { id: 'postac', label: 'Postać', icon: '♟' },
-  { id: 'ekwipunek', label: 'Ekwipunek', icon: '🎒' },
-  { id: 'walka', label: 'Walka', icon: '⚔' },
-  { id: 'npc', label: 'NPC', icon: '🧙' },
-  { id: 'wiecej', label: 'Więcej', icon: '☰' }
+/** `art` — oryginalna ikona przedmiotu Metin2 zapisana w grze (public/icons/items). */
+export const MAIN_TABS: readonly { id: MainTab; label: string; icon: string; art: string }[] = [
+  { id: 'pulpit', label: 'Pulpit', icon: '🏠', art: 'icons/items/22000.png' },
+  { id: 'postac', label: 'Postać', icon: '♟', art: 'icons/items/12200.png' },
+  { id: 'ekwipunek', label: 'Ekwipunek', icon: '🎒', art: 'icons/items/30093.png' },
+  { id: 'walka', label: 'Walka', icon: '⚔', art: 'icons/items/00010.png' },
+  { id: 'npc', label: 'NPC', icon: '🧙', art: 'icons/items/29101.png' },
+  { id: 'wiecej', label: 'Więcej', icon: '☰', art: 'icons/items/27988.png' }
 ];
 
 /** Widoki podrzędne każdej zakładki; pierwszy jest domyślny. */
 export const SUB_VIEWS: Record<MainTab, readonly { id: View; label: string }[]> = {
   pulpit: [{ id: 'pulpit', label: 'Pulpit' }],
   postac: [
-    { id: 'karta', label: 'Karta postaci' },
+    { id: 'karta', label: 'Statystyki' },
     { id: 'umiejetnosci', label: 'Umiejętności' },
     { id: 'kompani', label: 'Kompani i bonusy' },
     { id: 'osiagniecia', label: 'Osiągnięcia' }

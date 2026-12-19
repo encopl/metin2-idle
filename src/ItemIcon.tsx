@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { iconPackVersion, iconUrlsForItem, subscribeIconPack } from './game/iconPack';
-import { itemArtKind, itemArtPalette, itemRarity, itemTooltipFacts, type ItemArtKind, type ItemArtProto } from './game/itemArt';
+import { itemRarity, itemTooltipFacts, type ItemArtKind, type ItemArtProto } from './game/itemArt';
 
 /** Autorska grafika przedmiotu (SVG 64×64). */
 export function ItemArt({ kind, main, accent }: { kind: ItemArtKind; main: string; accent: string }) {
@@ -60,14 +60,20 @@ type IconProps = {
   artKind?: ItemArtKind;
   /** VNUM, gdy nie ma prototypu (do grafiki z paczki gracza). */
   vnum?: number | null;
+  /** Tryb zaznaczania/blokowania: dotknięcie wywołuje akcję zamiast otwierać okienko. */
+  onTap?: () => void;
+  locked?: boolean;
+  /** Pusty slot: sama ramka, bez rysunku. */
+  blank?: boolean;
 };
 
 const OPEN_EVENT = 'item-icon-open';
 
 /** Ikona przedmiotu: grafika, „+N”, liczba sztuk; po dotknięciu (lub najechaniu) okienko z nazwą i akcjami. */
-export function ItemIcon({ name, proto, quantity, refineLevel = 0, details = [], actions, selected, dimmed, size = 'md', artKind, vnum }: IconProps) {
+export function ItemIcon({ name, proto, quantity, refineLevel = 0, details = [], actions, selected, dimmed, size = 'md', artKind: _artKind, vnum, onTap, locked, blank }: IconProps) {
   useSyncExternalStore(subscribeIconPack, iconPackVersion, iconPackVersion);
-  const candidateUrls = artKind ? [] : iconUrlsForItem(vnum ?? proto?.id, proto?.name ?? name, proto?.type);
+  // Stage 13: zawsze oryginalna ikona (bez rysunków zastępczych); `artKind` służy już tylko do opisu slotu.
+  const candidateUrls = iconUrlsForItem(vnum ?? proto?.id, proto?.name ?? name, proto?.type);
   const [failedUrls, setFailedUrls] = useState<ReadonlySet<string>>(() => new Set());
   const iconUrl = candidateUrls.find(url => !failedUrls.has(url)) ?? null;
   const id = useId();
@@ -77,8 +83,6 @@ export function ItemIcon({ name, proto, quantity, refineLevel = 0, details = [],
   const popRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number; above: boolean } | null>(null);
   const visible = open || hover;
-  const kind = artKind ?? itemArtKind(proto, name);
-  const palette = itemArtPalette(proto, name);
   const rarity = itemRarity(proto, refineLevel);
 
   useEffect(() => {
@@ -121,16 +125,18 @@ export function ItemIcon({ name, proto, quantity, refineLevel = 0, details = [],
       type="button"
       className={`item-tile item-tile-${size} rarity-${rarity.id}${selected ? ' selected' : ''}${dimmed ? ' dimmed' : ''}`}
       style={{ ['--rarity' as string]: rarity.color }}
-      aria-label={`${name}${refineLevel ? ` +${refineLevel}` : ''}${quantity && quantity > 1 ? `, ${quantity} szt.` : ''}`}
+      aria-label={`${name}${refineLevel ? ` +${refineLevel}` : ''}${quantity && quantity > 1 ? `, ${quantity} szt.` : ''}${locked ? ', zablokowany' : ''}`}
       aria-expanded={open}
-      onClick={() => { setOpen(prev => !prev); window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: id })); }}
-      onPointerEnter={event => { if (event.pointerType === 'mouse') setHover(true); }}
+      aria-pressed={onTap ? !!selected : undefined}
+      onClick={() => { if (onTap) { setOpen(false); onTap(); return; } setOpen(prev => !prev); window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: id })); }}
+      onPointerEnter={event => { if (event.pointerType === 'mouse' && !onTap) setHover(true); }}
       onPointerLeave={event => { if (event.pointerType === 'mouse') setHover(false); }}
     >
-      {iconUrl ? <img className="item-tile-img" src={iconUrl} alt="" draggable={false} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailedUrls(prev => new Set(prev).add(iconUrl))} /> : <ItemArt kind={kind} main={palette.main} accent={palette.accent} />}
+      {blank ? null : iconUrl ? <img className="item-tile-img" src={iconUrl} alt="" draggable={false} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailedUrls(prev => new Set(prev).add(iconUrl))} /> : <span className="item-tile-name">{name.replace(/\s*\+\d+$/, '')}</span>}
       {refineLevel > 0 && <span className="item-tile-refine">+{refineLevel}</span>}
       {quantity !== undefined && quantity > 1 && <span className="item-tile-qty">{quantity > 999 ? `${Math.floor(quantity / 1000)}k` : quantity}</span>}
       {selected && <span className="item-tile-check" aria-hidden="true">✓</span>}
+      {locked && <span className="item-tile-lock" aria-hidden="true">🔒</span>}
     </button>
     {visible && createPortal(<div ref={popRef} className="item-pop" role="tooltip" style={{ left: pos?.left ?? -9999, top: pos?.top ?? -9999, width: Math.min(280, window.innerWidth - 16), ['--rarity' as string]: rarity.color }}
 >
