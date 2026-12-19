@@ -1,0 +1,6075 @@
+{
+ "itemsMissing": [
+  {
+   "vnum": 7200,
+   "name": "Lanca+0",
+   "type": "ITEM_WEAPON"
+  },
+  {
+   "vnum": 7201,
+   "name": "Lanca+1",
+   "type": "ITEM_WEAPON"
+  },
+  {
+   "vnum": 7202,
+   "name": "Lanca+2",
+   "type": "ITEM_WEAPON"
+  },
+  {
+   "vnum": 7208,
+   "name": "Lanca+8",
+   "type": "ITEM_WEAPON"
+  },
+  {
+   "vnum": 9001,
+   "name": "Zbroja Nahan+5",
+   "type": "ITEM_ARMOR"
+  },
+  {
+   "vnum": 7209,
+   "name": "Lanca+9",
+   "type": "ITEM_WEAPON"
+  },
+  {
+   "vnum": 7204,
+   "name": "Lanca+4",
+   "type": "ITEM_WEAPON"
+  },
+  {
+   "vnum": 9002,
+   "name": "Zbroja Tanma+5",
+   "type": "ITEM_ARMOR"
+  },
+  {
+   "vnum": 7203,
+   "name": "Lanca+3",
+   "type": "ITEM_WEAPON"
+  },
+  {
+   "vnum": 9003,
+   "name": "Zbroja Jinhon+5",
+   "type": "ITEM_ARMOR"
+  },
+  {
+   "vnum": 9004,
+   "name": "Zbroja Chung+5",
+   "type": "ITEM_ARMOR"
+  },
+  {
+   "vnum": 9502,
+   "name": "Krótki Miecz+5",
+   "type": "ITEM_WEAPON"
+  },
+  {
+   "vnum": 9503,
+   "name": "Krótka Strzała+5",
+   "type": "ITEM_WEAPON"
+  },
+  {
+   "vnum": 9505,
+   "name": "Duży Wachlarz+5",
+   "type": "ITEM_WEAPON"
+  },
+  {
+   "vnum": 7205,
+   "name": "Lanca+5",
+   "type": "ITEM_WEAPON"
+  },
+  {
+   "vnum": 7206,
+   "name": "Lanca+6",
+   "type": "ITEM_WEAPON"
+  },
+  {
+   "vnum": 11000,
+   "name": "Zbroja Wilka",
+   "type": "ITEM_ARMOR"
+  },
+  {
+   "vnum": 11020,
+   "name": "Zbroja Niedźwiedzia",
+   "type": "ITEM_ARMOR"
+  },
+  {
+   "vnum": 11010,
+   "name": "Zbroja  Dzikiego Knura",
+   "type": "ITEM_ARMOR"
+  },
+  {
+   "vnum": 11030,
+   "name": "Zbroja Tygrysa",
+   "type": "ITEM_ARMOR"
+  },
+  {
+   "vnum": 7207,
+   "name": "Lanca+7",
+   "type": "ITEM_WEAPON"
+  },
+  {
+   "vnum": 11951,
+   "name": "Mnisia Zbr. Płytowa",
+   "type": "ITEM_ARMOR"
+  },
+  {
+   "vnum": 13180,
+   "name": "Tarcza Aureola+0",
+   "type": "ITEM_ARMOR"
+  },
+  {
+   "vnum": 13181,
+   "name": "Tarcza Aureola+1",
+   "type": "ITEM_ARMOR"
+  },
+  {
+   "vnum": 13182,
+   "name": "Tarcza Aureola+2",
+   "type": "ITEM_ARMOR"
+  },
+  {
+   "vnum": 13183,
+   "name": "Tarcza Aureola+3",
+   "type": "ITEM_ARMOR"
+  },
+  {
+   "vnum": 13184,
+   "name": "Tarcza Aureola+4",
+   "type": "ITEM_ARMOR"
+  },
+  {
+   "vnum": 13185,
+   "name": "Tarcza Aureola+5",
+   "type": "ITEM_ARMOR"
+  },
+  {
+   "vnum": 13186,
+   "name": "Tarcza Aureola+6",
+   "type": "ITEM_ARMOR"
+  },
+  {
+   "vnum": 13187,
+   "name": "Tarcza Aureola+7",
+   "type": "ITEM_ARMOR"
+  },
+  {
+   "vnum": 13188,
+   "name": "Tarcza Aureola+8",
+   "type": "ITEM_ARMOR"
+  },
+  {
+   "vnum": 13189,
+   "name": "Tarcza Aureola+9",
+   "type": "ITEM_ARMOR"
+  },
+  {
+   "vnum": 22030,
+   "name": "Zwój Teleporu",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 22040,
+   "name": "Zwój Życia",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 22050,
+   "name": "Zwój Inkarnacji",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 28041,
+   "name": "Kamień Witalności+0",
+   "type": "ITEM_METIN"
+  },
+  {
+   "vnum": 28100,
+   "name": "Kamień Duszy Masakry+1",
+   "type": "ITEM_METIN"
+  },
+  {
+   "vnum": 28104,
+   "name": "Kamień Duszy Paranoi+1",
+   "type": "ITEM_METIN"
+  },
+  {
+   "vnum": 28108,
+   "name": "Kamień Duszy Traumy+1",
+   "type": "ITEM_METIN"
+  },
+  {
+   "vnum": 28141,
+   "name": "Kamień Witalności+1",
+   "type": "ITEM_METIN"
+  },
+  {
+   "vnum": 28200,
+   "name": "Kamień Duszy Masakry+2",
+   "type": "ITEM_METIN"
+  },
+  {
+   "vnum": 28204,
+   "name": "Kamień Duszy Paranoi+2",
+   "type": "ITEM_METIN"
+  },
+  {
+   "vnum": 28208,
+   "name": "Kamień Duszy Traumy+2",
+   "type": "ITEM_METIN"
+  },
+  {
+   "vnum": 28241,
+   "name": "Kamień Witalności+2",
+   "type": "ITEM_METIN"
+  },
+  {
+   "vnum": 28300,
+   "name": "Kamień Duszy Masakry+3",
+   "type": "ITEM_METIN"
+  },
+  {
+   "vnum": 28304,
+   "name": "Kamień Duszy Paranoi+3",
+   "type": "ITEM_METIN"
+  },
+  {
+   "vnum": 28308,
+   "name": "Kamień Duszy Traumy+3",
+   "type": "ITEM_METIN"
+  },
+  {
+   "vnum": 28341,
+   "name": "Kamień Witalności+3",
+   "type": "ITEM_METIN"
+  },
+  {
+   "vnum": 28404,
+   "name": "Kamień Duszy Paranoi+4",
+   "type": "ITEM_METIN"
+  },
+  {
+   "vnum": 28400,
+   "name": "Kamień Duszy Masakry+4",
+   "type": "ITEM_METIN"
+  },
+  {
+   "vnum": 28408,
+   "name": "Kamień Duszy Traumy+4",
+   "type": "ITEM_METIN"
+  },
+  {
+   "vnum": 28441,
+   "name": "Kamień Witalności+4",
+   "type": "ITEM_METIN"
+  },
+  {
+   "vnum": 28500,
+   "name": "Kamień Duszy Masakry+5",
+   "type": "ITEM_METIN"
+  },
+  {
+   "vnum": 28504,
+   "name": "Kamień Duszy Paranoi+5",
+   "type": "ITEM_METIN"
+  },
+  {
+   "vnum": 28508,
+   "name": "Kamień Duszy Traumy+5",
+   "type": "ITEM_METIN"
+  },
+  {
+   "vnum": 28512,
+   "name": "Kamień Duszy Głupoty+5",
+   "type": "ITEM_METIN"
+  },
+  {
+   "vnum": 28541,
+   "name": "Kamień Witalności+5",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28611,
+   "name": "Kamień Witalności+6",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28630,
+   "name": "Wodny Kamień Penetr.+5",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28631,
+   "name": "Wodny Kamień Śmierci+5",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28632,
+   "name": "Wodny Kamień Powtórki+5",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28634,
+   "name": "Wodny Kamień Ninja+5",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28633,
+   "name": "Wodny Kamień Ninja+5",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28635,
+   "name": "Wodny Kamień Sury+5",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28636,
+   "name": "Wodny Kamień Szamana+5",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28638,
+   "name": "Wodny Kamień Uchylenia+5",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28637,
+   "name": "Wodny Kamień Potwora+5",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28639,
+   "name": "Wodny Kamień Uniku+5",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28640,
+   "name": "Wodny Kamień Magii+5",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28641,
+   "name": "Wodny Kamień Wital.+5",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28642,
+   "name": "Wodny Kamień Obrony+5",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28643,
+   "name": "Wodny Kamień Przysp.+5",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28711,
+   "name": "Kamień Witalności+7",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28730,
+   "name": "Wodny Kamień Penetr.+7",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28731,
+   "name": "Wodny Kamień Śmierci+7",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28732,
+   "name": "Wodny Kamień Powtórki+7",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28733,
+   "name": "Wodny Kamień Ninja+7",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28734,
+   "name": "Wodny Kamień Ninja+7",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28735,
+   "name": "Wodny Kamień Sury+7",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28736,
+   "name": "Wodny Kamień Szamana+7",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28737,
+   "name": "Wodny Kamień Potwora+7",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28738,
+   "name": "Wodny Kamień Uchylenia+7",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28739,
+   "name": "Wodny Kamień Uniku+7",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28741,
+   "name": "Wodny Kamień Wital.+7",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28740,
+   "name": "Wodny Kamień Magii+7",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28742,
+   "name": "Wodny Kamień Obrony+7",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28743,
+   "name": "Wodny Kamień Przysp.+7",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28811,
+   "name": "Kamień Witalności+8",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28830,
+   "name": "Wodny Kamień Penetr.+8",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28831,
+   "name": "Wodny Kamień Śmierci+8",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28832,
+   "name": "Wodny Kamień Powtórki+8",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28833,
+   "name": "Wodny Kamień Ninja+8",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28834,
+   "name": "Wodny Kamień Ninja+8",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28835,
+   "name": "Wodny Kamień Sury+8",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28836,
+   "name": "Wodny Kamień Szamana+8",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28837,
+   "name": "Wodny Kamień Potwora+8",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28838,
+   "name": "Wodny Kamień Uchylenia+8",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28840,
+   "name": "Wodny Kamień Magii+8",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28841,
+   "name": "Wodny Kamień Wital.+8",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28839,
+   "name": "Wodny Kamień Uniku+8",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28842,
+   "name": "Wodny Kamień Obrony+8",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28843,
+   "name": "Wodny Kamień Przysp.+8",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28911,
+   "name": "Kamień Witalności+9",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28930,
+   "name": "Wodny Kamień Penetr.+9",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28931,
+   "name": "Wodny Kamień Śmierci+9",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28932,
+   "name": "Wodny Kamień Powtórki+9",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28933,
+   "name": "Wodny Kamień Ninja+9",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28934,
+   "name": "Wodny Kamień Ninja+9",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28935,
+   "name": "Wodny Kamień Sury+9",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28936,
+   "name": "Wodny Kamień Szamana+9",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28937,
+   "name": "Wodny Kamień Potwora+9",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28939,
+   "name": "Wodny Kamień Uniku+9",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28940,
+   "name": "Wodny Kamień Magii+9",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28938,
+   "name": "Wodny Kamień Uchylenia+9",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28941,
+   "name": "Wodny Kamień Wital.+9",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28942,
+   "name": "Wodny Kamień Obrony+9",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 28943,
+   "name": "Wodny Kamień Przysp.+9",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 29001,
+   "name": "Muszla",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 29002,
+   "name": "Niebieska Muszla",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 29003,
+   "name": "Żółta Muszla",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 29004,
+   "name": "Czerwona Muszla",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 29005,
+   "name": "Zielona Muszla",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 29006,
+   "name": "Żółty Kamień Winny",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 29007,
+   "name": "Niebieski Kamień Winny",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 29009,
+   "name": "Żółta Święta Woda",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 29010,
+   "name": "Czerwona Święta Woda",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 29008,
+   "name": "Niebieska Święta Woda",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 29011,
+   "name": "Zielona Święta Woda",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 29012,
+   "name": "Ciemno-Nieb. Ręka Boga",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 29013,
+   "name": "Jasno-Żółta Święta Woda",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 29014,
+   "name": "Jasno-Czerw. Święta Woda",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 29015,
+   "name": "Ciemno-Ziel. Ręka Boga",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 30090,
+   "name": "Matowy Lód+",
+   "type": "ITEM_MATERIAL"
+  },
+  {
+   "vnum": 30097,
+   "name": "Sakwa Szczęścia",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 30098,
+   "name": "Torba Szczęścia",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 30099,
+   "name": "Torba Szczęścia",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 30100,
+   "name": "Torba Szczęścia",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 30103,
+   "name": "Złoty Ząb Orka",
+   "type": "ITEM_MATERIAL"
+  },
+  {
+   "vnum": 30104,
+   "name": "Sieć Pająka Pustynnego",
+   "type": "ITEM_MATERIAL"
+  },
+  {
+   "vnum": 30105,
+   "name": "Kolcz. Ogon Skorpiona",
+   "type": "ITEM_MATERIAL"
+  },
+  {
+   "vnum": 30106,
+   "name": "Lekarstwo na Yu-Rang",
+   "type": "ITEM_MATERIAL"
+  },
+  {
+   "vnum": 30107,
+   "name": "Pazur Orka",
+   "type": "ITEM_MATERIAL"
+  },
+  {
+   "vnum": 30108,
+   "name": "Emalia Ceramiczna",
+   "type": "ITEM_MATERIAL"
+  },
+  {
+   "vnum": 30110,
+   "name": "List Od Huahn-So",
+   "type": "ITEM_MATERIAL"
+  },
+  {
+   "vnum": 30111,
+   "name": "Skąpy Ogon Skorpiona",
+   "type": "ITEM_MATERIAL"
+  },
+  {
+   "vnum": 30109,
+   "name": "Sieć Pająka Pustynnego",
+   "type": "ITEM_MATERIAL"
+  },
+  {
+   "vnum": 30113,
+   "name": "Tajemny Regulamin",
+   "type": "ITEM_MATERIAL"
+  },
+  {
+   "vnum": 30114,
+   "name": "Plaga",
+   "type": "ITEM_MATERIAL"
+  },
+  {
+   "vnum": 30115,
+   "name": "Lek Na Plagę",
+   "type": "ITEM_MATERIAL"
+  },
+  {
+   "vnum": 30118,
+   "name": "Szkatuła Klejnot. Demona",
+   "type": "ITEM_MATERIAL"
+  },
+  {
+   "vnum": 30119,
+   "name": "Dzwon",
+   "type": "ITEM_MATERIAL"
+  },
+  {
+   "vnum": 31011,
+   "name": "NoNAme",
+   "type": "ITEM_MATERIAL"
+  },
+  {
+   "vnum": 31014,
+   "name": "NoNAme",
+   "type": "ITEM_MATERIAL"
+  },
+  {
+   "vnum": 31060,
+   "name": "NoNAme",
+   "type": "ITEM_MATERIAL"
+  },
+  {
+   "vnum": 38001,
+   "name": "VIP-Feature",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 38002,
+   "name": "Tombola_ticket_today",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 38003,
+   "name": "Tombola_ticket_tomorrow",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 38004,
+   "name": "Tombola_reroll",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 38005,
+   "name": "TombolaPP_spin",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 38006,
+   "name": "Momo-Reroll",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 38100,
+   "name": "Mega Przekąska (7 dni)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 38101,
+   "name": "Mega Przekąska (15 dni)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 38102,
+   "name": "Mega Przekąska (30 dni)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 38200,
+   "name": "Pieczęć Rufusa",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 38201,
+   "name": "Pieczęć Rufusa",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 39009,
+   "name": "Zwój Powrotu Umiejętn.",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 39021,
+   "name": "Wsparcie Boga Smoków",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 40005,
+   "name": "Dźwiękowy Dzwon",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 40006,
+   "name": "Przesyłka Barbarzyńska",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 40007,
+   "name": "List Od Barbarz. Władcy",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 41030,
+   "name": "Pust. Bojowniczka (bonus)\u001c",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41031,
+   "name": "Strój Szermi. Olympia(m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41032,
+   "name": "Strój Szermi. Olympia(k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41033,
+   "name": "Strój Szermi. GER (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41034,
+   "name": "Strój Szermi. GER (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41035,
+   "name": "Strój Szermierza TUR (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41036,
+   "name": "Strój Szermi. TUR (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41037,
+   "name": "Strój Szermi. BRA (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41038,
+   "name": "Strój Szermi. BRA (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41039,
+   "name": "Kosz. Futbol. Olympia(m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41040,
+   "name": "Kosz. Futbol. Olympia(k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41041,
+   "name": "Kosz. Futbol. GER (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41042,
+   "name": "Kosz. Futbol. GER (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41043,
+   "name": "Kosz. Futbol. TUR (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41044,
+   "name": "Kosz. Futbol. TUR (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41045,
+   "name": "Kosz. Futbol. BRA (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41046,
+   "name": "Kosz. Futbol. BRA (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41048,
+   "name": "Strój Boksera Olympia(k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41049,
+   "name": "Strój Boksera GER (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41047,
+   "name": "Strój Boksera Olympia(m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41050,
+   "name": "Strój Boksera GER (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41051,
+   "name": "Strój Boksera TUR (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41052,
+   "name": "Strój Boksera TUR (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41053,
+   "name": "Strój Boksera BRA (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41054,
+   "name": "Strój Boksera BRA (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41090,
+   "name": "Strój Szermierza POL (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41091,
+   "name": "Strój Szermierza ROU (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41092,
+   "name": "Strój Szermierza ROU (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41094,
+   "name": "Strój Szermierza ESP (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41093,
+   "name": "Strój Szermierza ESP (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41095,
+   "name": "Koszulka Futbol. FRA (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41096,
+   "name": "Koszulka Futbol. FRA (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41097,
+   "name": "Koszulka Futbol. ITA (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41099,
+   "name": "Koszulka Futbol. POL (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41100,
+   "name": "Koszulka Futbol. POL (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41098,
+   "name": "Koszulka Futbol. ITA (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41101,
+   "name": "Koszulka Futbol. ROU (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41102,
+   "name": "Koszulka Futbol. ROU (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41103,
+   "name": "Koszulka Futbol. ESP (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41104,
+   "name": "Koszulka Futbol. ESP (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41105,
+   "name": "Strój Boksera FRA (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41106,
+   "name": "Strój Boksera FRA (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41107,
+   "name": "Strój Boksera ITA (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41108,
+   "name": "Strój Boksera ITA (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41110,
+   "name": "Strój Boksera POL (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41109,
+   "name": "Strój Boksera POL (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41111,
+   "name": "Strój Boksera ROU (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41112,
+   "name": "Strój Boksera ROU (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41113,
+   "name": "Strój Boksera ESP (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41114,
+   "name": "Strój Boksera ESP (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41135,
+   "name": "Dyniowy Smoking (bonus)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41136,
+   "name": "Dyniowa Suknia (bonus)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41220,
+   "name": "AFC Yayang+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41221,
+   "name": "RSC Wężowe Pole+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41222,
+   "name": "RSC Wężowe Pole+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41223,
+   "name": "Yongan FC+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41224,
+   "name": "Yongan FC+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41225,
+   "name": "FC Bakra+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41226,
+   "name": "FC Bakra+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41227,
+   "name": "FC Bokjung+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41228,
+   "name": "FC Bokjung+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41229,
+   "name": "FC Bawaria Hwang+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41230,
+   "name": "FC Bawaria Hwang+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41231,
+   "name": "Borussia Chunjo+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41232,
+   "name": "Borussia Chunjo+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41233,
+   "name": "SC Doyyum+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41235,
+   "name": "Hasun Dong FC+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41234,
+   "name": "SC Doyyum+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41236,
+   "name": "Hasun Dong FC+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41237,
+   "name": "CFR Smoczy Ogień 07+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41238,
+   "name": "CFR Smoczy Ogień 07+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41239,
+   "name": "Daeyami FC+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41240,
+   "name": "Daeyami FC+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41242,
+   "name": "GNK Kuahlo Dong+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41243,
+   "name": "1927 Imha+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41241,
+   "name": "GNK Kuahlo Dong+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41245,
+   "name": "1. FC Lodowa Ziemia+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41244,
+   "name": "1927 Imha+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41246,
+   "name": "1. FC Lodowa Ziemia (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41247,
+   "name": "FC Gumsan+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41248,
+   "name": "FC Gumsan+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41249,
+   "name": "Galawaryong+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41250,
+   "name": "Galawaryong+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41251,
+   "name": "Juventus Yongbi+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41253,
+   "name": "OSC Lungsam+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41252,
+   "name": "Juventus Yongbi+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41254,
+   "name": "OSC Lungsam+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41255,
+   "name": "Doyyumhwan CF+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41256,
+   "name": "Doyyumhwan CF+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41257,
+   "name": "Nefrytowe City FC+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41258,
+   "name": "Nefrytowe City FC+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41259,
+   "name": "Shinsoo United+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41260,
+   "name": "Shinsoo United+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41261,
+   "name": "Smocza Dolina SC+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41262,
+   "name": "Smocza Dolina SC+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41263,
+   "name": "Gromista Góra FC+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41264,
+   "name": "Gromista Góra FC+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41265,
+   "name": "Pyungmoo Saint Hwang+(m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41266,
+   "name": "Pyungmoo Saint Hwang+(k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41267,
+   "name": "Real Sohan+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41268,
+   "name": "Real Sohan+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41269,
+   "name": "FC Jinno 04+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41270,
+   "name": "FC Jinno 04+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41271,
+   "name": "FC Sangsun Dong+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41273,
+   "name": "SL Jungsun Dong+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41272,
+   "name": "FC Sangsun Dong+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41275,
+   "name": "Sparta Jungrang+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41274,
+   "name": "SL Jungsun Dong+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41276,
+   "name": "Sparta Jungrang+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41277,
+   "name": "FC Ognista Ziemia+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41278,
+   "name": "FC Ognista Ziemia+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41279,
+   "name": "FC St. Seungryong+ (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41299,
+   "name": "Kostium Zająca+ (czarny)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41280,
+   "name": "FC St. Seungryong+ (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41301,
+   "name": "Kostium Zająca+ (ziel.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41300,
+   "name": "Kostium Zająca+ (nieb.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41303,
+   "name": "Kostium Zajączka+(czar.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41304,
+   "name": "Kostium Zajączka+(nieb.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41305,
+   "name": "Kostium Zajączka+(ziel.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41306,
+   "name": "Kostium Zajączka+ (róż.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41314,
+   "name": "Pust.Bojowniczka+(czar.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 41319,
+   "name": "Čć»ç°©",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 45020,
+   "name": "Fryzura Boksera BRA (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 45021,
+   "name": "Fryz. Boks. Olympia (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 45022,
+   "name": "Fryzura Boksera FRA (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 45023,
+   "name": "Fryzura Boksera ITA (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 45024,
+   "name": "Fryzura Boksera POL (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 45025,
+   "name": "Fryzura Boksera ROU (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 45026,
+   "name": "Fryzura Boksera ESP (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 45040,
+   "name": "Fryzura Boksera POL (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 45041,
+   "name": "Fryzura Boksera ROU (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 45042,
+   "name": "Fryzura Boksera ESP (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 45073,
+   "name": "Dyniowa Maska (bonus)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 45074,
+   "name": "Dyniowa Maska (bonus)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 45100,
+   "name": "Bandana+ (czarna)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 45101,
+   "name": "Bandana+ (żółta)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 45102,
+   "name": "Bandana+ (żółta)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 45103,
+   "name": "Bandana+ (pomarańczowa)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 45104,
+   "name": "Bandana+ (pomarańczowa)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 45105,
+   "name": "Bandana+ (niebieska)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 45106,
+   "name": "Bandana+ (niebieska)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 45130,
+   "name": "Uszy Zająca+ (róż.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 45131,
+   "name": "Uszy Zajączka+ (czar.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 45132,
+   "name": "Uszy Zajączka+ (nieb.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 45134,
+   "name": "Uszy Zająca+ (róż.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 45133,
+   "name": "Uszy Zajączka+ (ziel.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 45155,
+   "name": "Čć»çĹő±¸",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 45158,
+   "name": "Czerep Jacka Pumpkina+ (m\u001c\u0001",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 45159,
+   "name": "Czerep Jacka Pumpkina+ (k\u001c\u0001",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 50004,
+   "name": "Wykrywacz Zdarzeń",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 50030,
+   "name": "14k Złoty Pierścień",
+   "type": "ITEM_SPECIAL"
+  },
+  {
+   "vnum": 50062,
+   "name": "Instr. Powożenia",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 50072,
+   "name": "Szkat. Odrodz. Władcy",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 50075,
+   "name": "Szkat. Nosiciela Plagi",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 50077,
+   "name": "Szkat.Dziewięciu Ogonów",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 50080,
+   "name": "Szkat. Czerwonego Smoka",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 50090,
+   "name": "Szkat. Lisa o 9 Ogonach",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 50199,
+   "name": "NoNAme",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 50252,
+   "name": "Cor Draconis",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 50401,
+   "name": "Instr. Trzystr. Cięcie",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50402,
+   "name": "Instr. Wir Miecza",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50404,
+   "name": "Instr. Aura Miecza",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50403,
+   "name": "Instr. Berserk",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50405,
+   "name": "Instr. Szarża",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50416,
+   "name": "Instr. Duchowe Uderzenie",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50417,
+   "name": "Instr. Walnięcie",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50418,
+   "name": "Instr. Tąpnięcie",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50419,
+   "name": "Instr. Silne Ciało",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50420,
+   "name": "Instr. Uderzenie Miecza",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50431,
+   "name": "Instr. Zasadzka",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50432,
+   "name": "Instr. Szybki Atak",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50433,
+   "name": "Instr. Wirujący Sztylet",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50435,
+   "name": "Instr. Trująca Chmura",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50434,
+   "name": "Instr. Krycie Się",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50446,
+   "name": "Instr. Powtarz. Strzał",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50447,
+   "name": "Instr. Deszcz Strzał",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50448,
+   "name": "Instr. Ognista Strzała",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50449,
+   "name": "Instr. Bezszelest. Chód",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50450,
+   "name": "Instr. Trująca Strzała",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50461,
+   "name": "Instr. Uderzenie Palcem",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50462,
+   "name": "Instr. Smoczy Wir",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50463,
+   "name": "Instr. Czarowane Ostrze",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50464,
+   "name": "Instr. Strach",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50465,
+   "name": "Instr. Czarowana Zbroja",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50466,
+   "name": "Instr. Rozprosz. Magii",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50476,
+   "name": "Instr. Mrocz. Uderzenie",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50477,
+   "name": "Instr. Ognist. Uderzenie",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50478,
+   "name": "Instr. Ognisty Duch",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50479,
+   "name": "Instr. Mroczna Ochrona",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50481,
+   "name": "Instr. Mroczna Sfera",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50480,
+   "name": "Instr. Duchowy Cios",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50491,
+   "name": "Instr. Latający Talizman",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50492,
+   "name": "Instr. Strzelający Smok",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50493,
+   "name": "Instr. Smoczy Skowyt",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50495,
+   "name": "Instr. Odbicie",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50494,
+   "name": "Instr. Błogosławieństwo",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50496,
+   "name": "Instr. Pomoc Smoka",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50506,
+   "name": "Instr. Błyskawiczny Rzut",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50507,
+   "name": "Instr. Przywoł. Błysk.",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50508,
+   "name": "Instr. Burzowy Szpon",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50509,
+   "name": "Instr. Leczenie",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50510,
+   "name": "Instr. Zwinność",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50511,
+   "name": "Instr. Podwyż. Ataku",
+   "type": "ITEM_SKILLBOOK"
+  },
+  {
+   "vnum": 50729,
+   "name": "Mniszek Lekarski",
+   "type": "ITEM_MATERIAL"
+  },
+  {
+   "vnum": 50731,
+   "name": "Daktyl",
+   "type": "ITEM_MATERIAL"
+  },
+  {
+   "vnum": 50730,
+   "name": "Oset",
+   "type": "ITEM_MATERIAL"
+  },
+  {
+   "vnum": 50732,
+   "name": "Roślina Sam-Zi",
+   "type": "ITEM_MATERIAL"
+  },
+  {
+   "vnum": 50805,
+   "name": "Sok Z Bzu",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 50807,
+   "name": "Sok Z Róży Alpejskiej",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 50806,
+   "name": "Sok Z Grzyba Tue",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 50808,
+   "name": "Sok Z Morwy",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 50809,
+   "name": "Sok Z Mniszka Alpejsk.",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 50810,
+   "name": "Sok Z Ostu",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 50811,
+   "name": "Sok Z Daktyla",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 50812,
+   "name": "Sok Z Rośliny Sam-Zi",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 50901,
+   "name": "Pusta Butelka",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 50905,
+   "name": "Przepis Na Wodę Sim",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 50906,
+   "name": "Przepis Na Wodę Dok",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 50907,
+   "name": "Przepis Na Wodę Bo",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 50908,
+   "name": "Przepis Na Wodę Young",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 50909,
+   "name": "Przepis Na Wodę Zin",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 50910,
+   "name": "Przepis Na Wodę Hwal",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 51535,
+   "name": "Cor Diamas (nieskaz.)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51536,
+   "name": "Cor Rubinum (nieskaz.)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51537,
+   "name": "Cor Jadeit (nieskaz.)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51538,
+   "name": "Cor Saphirum (nieskaz.)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51539,
+   "name": "Cor Granatum (nieskaz.)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51540,
+   "name": "Cor Atrum (nieskaz.)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51541,
+   "name": "Cor Draconis (rozżarzone)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51542,
+   "name": "Cor Diamas (rozżarzone)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51543,
+   "name": "Cor Rubinum (rozżarzone)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51544,
+   "name": "Cor Jadeit (rozżarzone)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51545,
+   "name": "Cor Saphirum (rozżarzone)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51546,
+   "name": "Cor Granatum (rozżarzone)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51547,
+   "name": "Cor Atrum (rozżarzone)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51548,
+   "name": "Cor Draconis (nieskaz.)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51560,
+   "name": "Cor Granatum (mityczne)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51561,
+   "name": "Cor Atrum (mityczne)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51562,
+   "name": "Cor Draconis (epickie)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51563,
+   "name": "Cor Diamas (epickie)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51564,
+   "name": "Cor Rubinum (epickie)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51565,
+   "name": "Cor Jadeit (epickie)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51566,
+   "name": "Cor Saphirum (epickie)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51567,
+   "name": "Cor Granatum (epickie)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51568,
+   "name": "Cor Atrum (epickie)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51583,
+   "name": "Cor Draconis+ (szlach.)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51584,
+   "name": "Cor Diamas+ (szlachetne)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51585,
+   "name": "Cor Rubinum+ (szlachetne)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51586,
+   "name": "Cor Jadeit+ (szlachetne)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51587,
+   "name": "Cor Saphirum+ (szlach.)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51588,
+   "name": "Cor Granatum+ (szlach.)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51590,
+   "name": "Cor Draconis+ (drogoc.)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51589,
+   "name": "Cor Atrum+ (szlachetne)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51591,
+   "name": "Cor Diamas+ (drogocenne)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51592,
+   "name": "Cor Rubinum+ (drogocenne)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51593,
+   "name": "Cor Jadeit+ (drogocenne)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51594,
+   "name": "Cor Saphirum+ (drogoc.)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51595,
+   "name": "Cor Granatum+ (drogoc.)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51596,
+   "name": "Cor Atrum+ (drogocenne)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51597,
+   "name": "Cor Draconis+ (nieskaz.)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51598,
+   "name": "Cor Diamas+ (nieskaz.)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51599,
+   "name": "Cor Rubinum+ (nieskaz.)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51600,
+   "name": "Cor Jadeit+ (nieskaz.)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51601,
+   "name": "Cor Saphirum+ (nieskaz.)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51602,
+   "name": "Cor Granatum+ (nieskaz.)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51603,
+   "name": "Cor Atrum+ (nieskaz.)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51604,
+   "name": "Cor Draconis+ (rozżarz.)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51605,
+   "name": "Cor Diamas+ (rozżarzone)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51606,
+   "name": "Cor Rubinum+ (rozżarzone)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51607,
+   "name": "Cor Jadeit+ (rozżarzone)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51608,
+   "name": "Cor Saphirum+ (rozżarz.)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51609,
+   "name": "Cor Granatum+ (rozżarz.)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51610,
+   "name": "Cor Atrum+ (rozżarzone)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51611,
+   "name": "Cor Draconis+ (wieczne)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51612,
+   "name": "Cor Diamas+ (wieczne)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51614,
+   "name": "Cor Jadeit+ (wieczne)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51613,
+   "name": "Cor Rubinum+ (wieczne)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51615,
+   "name": "Cor Saphirum+ (wieczne)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51616,
+   "name": "Cor Granatum+ (wieczne)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51617,
+   "name": "Cor Atrum+ (wieczne)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51618,
+   "name": "Cor Draconis+ (mityczne)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51619,
+   "name": "Cor Diamas+ (mityczne)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51620,
+   "name": "Cor Rubinum+ (mityczne)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51621,
+   "name": "Cor Jadeit+ (mityczne)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51622,
+   "name": "Cor Saphirum+ (mityczne)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51623,
+   "name": "Cor Granatum+ (mityczne)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51624,
+   "name": "Cor Atrum+ (mityczne)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51625,
+   "name": "Cor Draconis+ (epickie)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51626,
+   "name": "Cor Diamas+ (epickie)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51627,
+   "name": "Cor Rubinum+ (epickie)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51628,
+   "name": "Cor Jadeit+ (epickie)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51629,
+   "name": "Cor Saphirum+ (epickie)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51630,
+   "name": "Cor Granatum+ (epickie)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51631,
+   "name": "Cor Atrum+ (epickie)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51632,
+   "name": "Cor Draconis+ (boskie)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51633,
+   "name": "Cor Diamas+ (boskie)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51634,
+   "name": "Cor Rubinum+ (boskie)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51635,
+   "name": "Cor Jadeit+ (boskie)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51636,
+   "name": "Cor Saphirum+ (boskie)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51637,
+   "name": "Cor Granatum+ (boskie)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 51638,
+   "name": "Cor Atrum+ (boskie)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 52001,
+   "name": "Młody Dzik (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52002,
+   "name": "Młody Dzik (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52004,
+   "name": "Młody Dzik (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52003,
+   "name": "Młody Dzik (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52005,
+   "name": "Młody Dzik (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52006,
+   "name": "Dziki Dzik (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52007,
+   "name": "Dziki Dzik (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52008,
+   "name": "Dziki Dzik (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52009,
+   "name": "Dziki Dzik (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52010,
+   "name": "Dziki Dzik (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52011,
+   "name": "Dzielny Dzik (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52012,
+   "name": "Dzielny Dzik (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52013,
+   "name": "Dzielny Dzik (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52014,
+   "name": "Dzielny Dzik (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52016,
+   "name": "Młody Wilk (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52015,
+   "name": "Dzielny Dzik (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52017,
+   "name": "Młody Wilk (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52018,
+   "name": "Młody Wilk (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52019,
+   "name": "Młody Wilk (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52020,
+   "name": "Młody Wilk (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52021,
+   "name": "Dziki Wilk (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52022,
+   "name": "Dziki Wilk (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52023,
+   "name": "Dziki Wilk (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52025,
+   "name": "Dziki Wilk (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52026,
+   "name": "Dzielny Wilk (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52027,
+   "name": "Dzielny Wilk (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52028,
+   "name": "Dzielny Wilk (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52029,
+   "name": "Dzielny Wilk (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52030,
+   "name": "Dzielny Wilk (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52031,
+   "name": "Młody Lew (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52032,
+   "name": "Młody Lew (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52033,
+   "name": "Młody Lew (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52034,
+   "name": "Młody Lew (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52037,
+   "name": "Dziki Lew (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52038,
+   "name": "Dziki Lew (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52039,
+   "name": "Dziki Lew (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52040,
+   "name": "Dziki Lew (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52041,
+   "name": "Dzielny Lew (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52042,
+   "name": "Dzielny Lew (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52044,
+   "name": "Dzielny Lew (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52045,
+   "name": "Dzielny Lew (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52046,
+   "name": "Młody Tygrys (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52047,
+   "name": "Młody Tygrys (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52024,
+   "name": "Dziki Wilk (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52035,
+   "name": "Młody Lew (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52048,
+   "name": "Młody Tygrys (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52050,
+   "name": "Młody Tygrys (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52051,
+   "name": "Dziki Tygrys (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52052,
+   "name": "Dziki Tygrys (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52053,
+   "name": "Dziki Tygrys (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52054,
+   "name": "Dziki Tygrys (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52055,
+   "name": "Dziki Tygrys (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52056,
+   "name": "Dzielny Tygrys (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52058,
+   "name": "Dzielny Tygrys (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52059,
+   "name": "Dzielny Tygrys (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52060,
+   "name": "Dzielny Tygrys (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52043,
+   "name": "Dzielny Lew (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52036,
+   "name": "Dziki Lew (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52061,
+   "name": "Pieczęć Młodego Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52062,
+   "name": "Pieczęć Młodego Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52063,
+   "name": "Pieczęć Młodego Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52064,
+   "name": "Pieczęć Młodego Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52065,
+   "name": "Pieczęć Młodego Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52066,
+   "name": "Piecz. Dzikiego Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52067,
+   "name": "Piecz. Dzikiego Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52068,
+   "name": "Piecz. Dzikiego Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52049,
+   "name": "Młody Tygrys (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52069,
+   "name": "Piecz. Dzikiego Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52071,
+   "name": "Piecz. Dziel. Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52072,
+   "name": "Piecz. Dziel. Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52073,
+   "name": "Piecz. Dziel. Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52074,
+   "name": "Piecz. Dziel. Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52057,
+   "name": "Dzielny Tygrys (Pieczęć)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52075,
+   "name": "Piecz. Dziel. Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52076,
+   "name": "Pieczęć Młodego Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52077,
+   "name": "Pieczęć Młodego Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52078,
+   "name": "Pieczęć Młodego Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52079,
+   "name": "Pieczęć Młodego Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52080,
+   "name": "Pieczęć Młodego Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52082,
+   "name": "Piecz. Dzikiego Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52081,
+   "name": "Piecz. Dzikiego Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52083,
+   "name": "Piecz. Dzikiego Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52084,
+   "name": "Piecz. Dzikiego Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52085,
+   "name": "Piecz. Dzikiego Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52086,
+   "name": "Piecz. Dzieln. Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52087,
+   "name": "Piecz. Dzieln. Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52088,
+   "name": "Piecz. Dzieln. Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52089,
+   "name": "Piecz. Dzieln. Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52090,
+   "name": "Piecz. Dzieln. Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52091,
+   "name": "Pieczęć Młodego Dragora",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52092,
+   "name": "Pieczęć Młodego Dragora",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52070,
+   "name": "Piecz. Dzikiego Renifera",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52094,
+   "name": "Pieczęć Młodego Dragora",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52096,
+   "name": "Pieczęć Dzikiego Dragora",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52095,
+   "name": "Pieczęć Młodego Dragora",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52097,
+   "name": "Pieczęć Dzikiego Dragora",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52098,
+   "name": "Pieczęć Dzikiego Dragora",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52099,
+   "name": "Pieczęć Dzikiego Dragora",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52100,
+   "name": "Pieczęć Dzikiego Dragora",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52101,
+   "name": "Pieczęć Śmiałego Dragora",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52102,
+   "name": "Pieczęć Śmiałego Dragora",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52103,
+   "name": "Pieczęć Śmiałego Dragora",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52104,
+   "name": "Pieczęć Śmiałego Dragora",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52105,
+   "name": "Pieczęć Śmiałego Dragora",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 53007,
+   "name": "Pieczęć Bambi",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 53010,
+   "name": "Pieczęć Leonidasa",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 53011,
+   "name": "Pieczęć Khana",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 53012,
+   "name": "Pieczęć Boczusia",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 53013,
+   "name": "Pieczęć Rufusa",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 52093,
+   "name": "Pieczęć Młodego Dragora",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 53014,
+   "name": "Pieczęć Kata",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 53502,
+   "name": "Skrzynia Reniferka",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 53504,
+   "name": "NoNAme",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 53505,
+   "name": "Skrzynia Azraelusia",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 53506,
+   "name": "Skrz. Azraelusia (złota)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 53507,
+   "name": "Skrzynia Bambi",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 53508,
+   "name": "Skrzynia Knuuda",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 53509,
+   "name": "Skrzynia Bao Bao",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 53510,
+   "name": "Skrzynia Leonidasa",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 53511,
+   "name": "Skrzynia Khana",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 53512,
+   "name": "Skrzynia Boczusia",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 53514,
+   "name": "Skrzynia Kata",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 53513,
+   "name": "Skrzynia Rufusa",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 53515,
+   "name": "Skrzynia Kata (złota)",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 53516,
+   "name": "Trupia Skrzynia",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 53517,
+   "name": "Jadeitowa Klatka",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 69000,
+   "name": "Sekret Walnięcia",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 69010,
+   "name": "Sekret Chi",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 69020,
+   "name": "Sekret Duchowego Uderz.",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 69030,
+   "name": "Sekret Uderz. Ataku",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 69050,
+   "name": "Sekret Strzały",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 69060,
+   "name": "Sekret Bezszelest. Chodu",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 69070,
+   "name": "Sekret Szybkiego Uderz.",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 69080,
+   "name": "Sekret Mrocznego Uderz.",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 69090,
+   "name": "Sekret Smoczego Wiru",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 69100,
+   "name": "Sekr.Uderz.Nieba I Ziemi",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 69110,
+   "name": "Sekret Czarowania Ostrza",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 69120,
+   "name": "Sekret Latającego Taliz.",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 69130,
+   "name": "Sekret Leczenia",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 69140,
+   "name": "Sekret Pomocy Smoka",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 69150,
+   "name": "Sekret Błogosławieństwa",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 70103,
+   "name": "Sutra",
+   "type": "ITEM_SPECIAL"
+  },
+  {
+   "vnum": 71012,
+   "name": "Książka Lidera",
+   "type": "ITEM_UNIQUE"
+  },
+  {
+   "vnum": 69040,
+   "name": "Sekret Zasadzki",
+   "type": "ITEM_NONE"
+  },
+  {
+   "vnum": 71016,
+   "name": "Rękawica Złodzieja",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 71047,
+   "name": "Olejek Kamienia Dusz",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 71058,
+   "name": "Zwój Przyw. - Ż. Miedzi",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 71059,
+   "name": "Zwój Przyw. - Ż. Srebra",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 71060,
+   "name": "Zwój Przyw. - Żyła Złota",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 71061,
+   "name": "Zwój Przyw. - Ż. Jadeitu",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 71062,
+   "name": "Zwój Przyw. - Ż. Ebonitu",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 71063,
+   "name": "Zwój Przyw. - S. Muszli",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 71064,
+   "name": "Zwój Przyw. - Ż.B. Złota",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 71065,
+   "name": "Zwój Przyw. - Ż. Kryszt.",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 71066,
+   "name": "Zwój Przyw. - Ż. Amet.",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 71067,
+   "name": "Zwój Przyw. - Ż.N. Łez",
+   "type": "ITEM_GIFTBOX"
+  },
+  {
+   "vnum": 71091,
+   "name": "Olejek Handlu",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 71093,
+   "name": "Marmur Polimorfii",
+   "type": "ITEM_POLYMORPH"
+  },
+  {
+   "vnum": 71120,
+   "name": "Pieczęć Lwa (żółta)",
+   "type": "ITEM_QUEST"
+  },
+  {
+   "vnum": 71164,
+   "name": "Pieczęć Kometka",
+   "type": "ITEM_UNIQUE"
+  },
+  {
+   "vnum": 71165,
+   "name": "Piecz. Polarnego Drap.",
+   "type": "ITEM_UNIQUE"
+  },
+  {
+   "vnum": 72004,
+   "name": "Rękawica Złodzieja",
+   "type": "ITEM_UNIQUE"
+  },
+  {
+   "vnum": 72005,
+   "name": "Rękawica Złodzieja",
+   "type": "ITEM_UNIQUE"
+  },
+  {
+   "vnum": 72006,
+   "name": "Rękawica Złodzieja",
+   "type": "ITEM_UNIQUE"
+  },
+  {
+   "vnum": 72043,
+   "name": "Książka Lidera",
+   "type": "ITEM_UNIQUE"
+  },
+  {
+   "vnum": 72044,
+   "name": "Książka Lidera",
+   "type": "ITEM_UNIQUE"
+  },
+  {
+   "vnum": 72045,
+   "name": "Książka Lidera",
+   "type": "ITEM_UNIQUE"
+  },
+  {
+   "vnum": 72302,
+   "name": "NoNAme",
+   "type": "ITEM_UNIQUE"
+  },
+  {
+   "vnum": 72303,
+   "name": "NoNAme",
+   "type": "ITEM_UNIQUE"
+  },
+  {
+   "vnum": 72304,
+   "name": "NoNAme",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 72305,
+   "name": "NoNAme",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 72306,
+   "name": "NoNAme",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 72307,
+   "name": "NoNAme",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 72309,
+   "name": "NoNAme",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 72310,
+   "name": "NoNAme",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 72311,
+   "name": "NoNAme",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 72312,
+   "name": "NoNAme",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 72313,
+   "name": "NoNAme",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 72314,
+   "name": "NoNAme",
+   "type": "ITEM_USE"
+  },
+  {
+   "vnum": 72702,
+   "name": "Buty Wiatru+ (do handlu)",
+   "type": "ITEM_UNIQUE"
+  },
+  {
+   "vnum": 72710,
+   "name": "Kolczyk z kości smoka",
+   "type": "ITEM_UNIQUE"
+  },
+  {
+   "vnum": 72712,
+   "name": "Brans. z kości smoka",
+   "type": "ITEM_UNIQUE"
+  },
+  {
+   "vnum": 73002,
+   "name": "Modna Fryzura (jasna)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73003,
+   "name": "Modna Fryzura (nieb.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73004,
+   "name": "Modna Fryzura (brąz.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73005,
+   "name": "Chusta",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73006,
+   "name": "Chusta",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73007,
+   "name": "Chusta",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73008,
+   "name": "Chusta",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73009,
+   "name": "Długie Włosy (czar.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73010,
+   "name": "Długie Włosy (czerw.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73011,
+   "name": "Długie Włosy (brąz.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73012,
+   "name": "Długie Włosy (ziel.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73252,
+   "name": "Kucyk (ziel.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73253,
+   "name": "Kucyk (nieb.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73254,
+   "name": "Kucyk (jasny)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73255,
+   "name": "Krótkie Włosy (czerw.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73256,
+   "name": "Krótkie Włosy (brąz.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73257,
+   "name": "Krótkie Włosy (blond)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73258,
+   "name": "Krótkie Włosy (fiol.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73259,
+   "name": "Krótkie (czerw.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73260,
+   "name": "Krótkie (nieb.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73261,
+   "name": "Krótkie (czar.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73262,
+   "name": "Krótkie (blond)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73502,
+   "name": "Spięte (brąz.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73503,
+   "name": "Spięte (blond)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73504,
+   "name": "Spięte (ziel.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73505,
+   "name": "Charyzm. Włosy (białe)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73506,
+   "name": "Charyzm. Włosy (czerw.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73507,
+   "name": "Charyzm. Włosy (czar.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73508,
+   "name": "Charyzm. Włosy (purp.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73509,
+   "name": "Zawinięte (białe)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73510,
+   "name": "Zawinięte (nieb.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73511,
+   "name": "Zawinięte (czar.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73512,
+   "name": "Zawinięte (brąz.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73752,
+   "name": "Spinka Motyl (czar.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73753,
+   "name": "Spinka Motyl (nieb.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73754,
+   "name": "Spinka Motyl (biała)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73755,
+   "name": "Półdługie Włosy (brąz.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73756,
+   "name": "Długie Włosy (czar.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73757,
+   "name": "Długie Włosy (blond)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73758,
+   "name": "Długie Włosy (fiol.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73759,
+   "name": "Dawna Fryzura (brąz.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73760,
+   "name": "Dawna Fryzura (jasna)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73761,
+   "name": "Dawna Fryzura (fiol.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 73762,
+   "name": "Dawna Fryzura (czerw.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74001,
+   "name": "Dumna fryzura (czerw.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74002,
+   "name": "Dumna fryzura (jasna)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74003,
+   "name": "Dumna Fryzura (nieb.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74004,
+   "name": "Dumna Fryzura (brąz.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74005,
+   "name": "Chusta (czerw.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74006,
+   "name": "Chusta (kratk.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74007,
+   "name": "Chusta (nieb.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74008,
+   "name": "Chusta (ziel.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74009,
+   "name": "Długie Włosy (czarne)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74010,
+   "name": "Długie Włosy (czerw.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74011,
+   "name": "Długie Włosy (brązowe)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74012,
+   "name": "Długie Włosy (ziel.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74013,
+   "name": "Afro Wojownika",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74014,
+   "name": "Afro Wojownika",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74015,
+   "name": "Hełm Wojownika",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74016,
+   "name": "Hełm Wojownika",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74017,
+   "name": "Fez Wojownika",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74018,
+   "name": "Kefija Wojownika",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74019,
+   "name": "Turban Wojownika",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74251,
+   "name": "Kucyk (brąz.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74252,
+   "name": "Kucyk (ziel.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74253,
+   "name": "Kucyk (niebieski)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74254,
+   "name": "Kucyk (kremowy)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74255,
+   "name": "Krótkie włosy (czerw.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74256,
+   "name": "Krótkie włosy (brąz.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74257,
+   "name": "Krótkie włosy (jasne)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74258,
+   "name": "Krótkie włosy (purp.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74259,
+   "name": "Krótkie (czerw.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74260,
+   "name": "Krót. Przyst. (błęk.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74261,
+   "name": "Krót. Przyst. (czar.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74262,
+   "name": "Krót. Przyst. (blond)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74263,
+   "name": "Afro Ninja (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74264,
+   "name": "Afro Ninja (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74265,
+   "name": "Kapelusz Ninja (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74266,
+   "name": "Kapelusz Ninja (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74267,
+   "name": "Pustynna Maska Ninja (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74268,
+   "name": "Pustynny Szal Ninja (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74269,
+   "name": "Turban Ninja (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74502,
+   "name": "Sport. Przystrz. (brąz.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74501,
+   "name": "Sport. Przystrz. (białe)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74503,
+   "name": "Sportowa (blond)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74504,
+   "name": "Sport. Przystrz. (ziel.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74505,
+   "name": "Charyzm. Włosy (białe)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74506,
+   "name": "Charyzm. Włosy (czerw.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74507,
+   "name": "Charyzm. Włosy (czar.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74508,
+   "name": "Charyzm. Włosy (fiol.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74509,
+   "name": "Zawinięte (białe)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74510,
+   "name": "Zawinięte (błęk.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74511,
+   "name": "Zawinięte (czar.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74512,
+   "name": "Zawinięte (brąz.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74513,
+   "name": "Afro Sura (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74514,
+   "name": "Afro Sura (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74515,
+   "name": "Hełm Sura (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74516,
+   "name": "Hełm Sura (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74518,
+   "name": "Kefija Sura (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74517,
+   "name": "Fez Sura (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74519,
+   "name": "Turban Sura (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74751,
+   "name": "Spinka Motyl (brąz.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74752,
+   "name": "Spinka Motyl (czar.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74753,
+   "name": "Spinka Motyl (błęk.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74754,
+   "name": "Spinka Motyl (biała)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74755,
+   "name": "Śr. Dług. (brąz.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74756,
+   "name": "Śr. Dług. (czar.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74757,
+   "name": "Śr. Dług. (blond)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74758,
+   "name": "Śr. Dług. (fiol)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74759,
+   "name": "Długie Włosy (brąz.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74760,
+   "name": "Dawna Fryzura (blond)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74761,
+   "name": "Długie włosy (fiol.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74762,
+   "name": "Długie Włosy (czerw.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74763,
+   "name": "Afro Szamanki",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74764,
+   "name": "Afro Szamanki",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74765,
+   "name": "Kapelusz Szamanki",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74766,
+   "name": "Kapelusz Szamanki",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74767,
+   "name": "Pustynna Maska Szamanki",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74768,
+   "name": "Pustynny Szal Szamanki",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 74769,
+   "name": "Turban Szamanki",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75002,
+   "name": "Modna Fryzura (jasna)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75001,
+   "name": "Modna Fryzura (czerwona)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75003,
+   "name": "Modna Fryzura (nieb.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75004,
+   "name": "Modna fryzura (brązowa)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75005,
+   "name": "Opaska (brązowe)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75006,
+   "name": "Opaska (blond)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75007,
+   "name": "Opaska (nieb.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75008,
+   "name": "Opaska (ziel.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75009,
+   "name": "Włosy (czar.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75010,
+   "name": "Włosy (czerw.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75011,
+   "name": "Włosy (brąz.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75012,
+   "name": "Włosy (ziel.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75013,
+   "name": "Afro Wojowniczki",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75014,
+   "name": "Afro Wojowniczki",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75015,
+   "name": "Kapelusz Wojowniczki",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75016,
+   "name": "Kapelusz Wojowniczki",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75017,
+   "name": "Pust. Maska Wojowniczki",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75018,
+   "name": "Pust. Szal Wojowniczki",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75019,
+   "name": "Turban Wojowniczki",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75201,
+   "name": "Kucyk (brąz.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75202,
+   "name": "Kucyk (zielony)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75203,
+   "name": "Kucyk (nieb.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75204,
+   "name": "Kucyk (jasny)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75206,
+   "name": "Chusta (brąz.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75205,
+   "name": "Chusta (czerw.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75207,
+   "name": "Chusta (jasna)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75208,
+   "name": "Chusta (fiol.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75209,
+   "name": "Kudłate Włosy (czerw.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75210,
+   "name": "Kudłate Włosy (nieb.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75211,
+   "name": "Kudłate Włosy (czar.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75212,
+   "name": "Kudłate Włosy (blond)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75213,
+   "name": "Afro Ninja (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75214,
+   "name": "Afro Ninja (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75215,
+   "name": "Hełm Ninja (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75216,
+   "name": "Hełm Ninja (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75217,
+   "name": "Fez Ninja (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75218,
+   "name": "Kefija Ninja (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75219,
+   "name": "Turban Ninja (m)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75402,
+   "name": "Spięte (brąz.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75401,
+   "name": "Spięte (jasne)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75403,
+   "name": "Spięte (blond)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75404,
+   "name": "Spięte (ziel.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75405,
+   "name": "Długie Włosy (białe)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75406,
+   "name": "Długie Włosy (czerw.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75407,
+   "name": "Długie Włosy (czar.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75408,
+   "name": "Długie Włosy (fiol.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75409,
+   "name": "Długi Kucyk (biały)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75410,
+   "name": "Długi Kucyk (nieb.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75411,
+   "name": "Długi Kucyk (czar.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75412,
+   "name": "Długi Kucyk (brąz.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75413,
+   "name": "Afro Sura (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75414,
+   "name": "Afro Sura (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75415,
+   "name": "Kapelusz Sura (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75416,
+   "name": "Kapelusz Sura (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75418,
+   "name": "Pustynny Szal Sura (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75417,
+   "name": "Pustynna Maska Sura (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75419,
+   "name": "Turban Sura (k)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75601,
+   "name": "Modnie Ścięte (brąz.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75602,
+   "name": "Modnie Ścięte (czar.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75603,
+   "name": "Modnie Ścięte (nieb.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75604,
+   "name": "Modnie Ścięte (jasne)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75606,
+   "name": "Długie Włosy (czarne)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75605,
+   "name": "Długie Włosy (brązowe)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75607,
+   "name": "Długie Włosy (blond)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75608,
+   "name": "Długie Włosy (fiol.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75609,
+   "name": "Dawna Fryzura (brąz.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75610,
+   "name": "Dawna Fryzura (jasna)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75611,
+   "name": "Dawna Fryzura (fiol.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75612,
+   "name": "Dawna Fryzura (czerw.)",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75614,
+   "name": "Afro Szamana",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75613,
+   "name": "Afro Szamana",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75615,
+   "name": "Hełm Szamana",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75616,
+   "name": "Hełm Szamana",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75617,
+   "name": "Fez Szamana",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75618,
+   "name": "Kefija Szamana",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 75619,
+   "name": "Turban Szamana",
+   "type": "ITEM_COSTUME"
+  },
+  {
+   "vnum": 80001,
+   "name": "Sakiewka Na Pieniądze",
+   "type": "ITEM_SPECIAL"
+  },
+  {
+   "vnum": 80002,
+   "name": "Czysty Papier",
+   "type": "ITEM_SPECIAL"
+  },
+  {
+   "vnum": "110000~110099",
+   "name": "Surowy Smoczy Diament",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "110100~110199",
+   "name": "Surowy Smoczy Diament",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "110200~110299",
+   "name": "Surowy Smoczy Diament",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "110300~110399",
+   "name": "Surowy Smoczy Diament",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "110400~110499",
+   "name": "Surowy Smoczy Diament",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "111100~111199",
+   "name": "Szlif. Smoczy Diament",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "111000~111099",
+   "name": "Szlif. Smoczy Diament",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "111200~111299",
+   "name": "Szlif. Smoczy Diament",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "111300~111399",
+   "name": "Szlif. Smoczy Diament",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "111400~111499",
+   "name": "Szlif. Smoczy Diament",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "112000~112099",
+   "name": "Rzadki Smoczy Diament",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "112100~112199",
+   "name": "Rzadki Smoczy Diament",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "112200~112299",
+   "name": "Rzadki Smoczy Diament",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "112400~112499",
+   "name": "Rzadki Smoczy Diament",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "112300~112399",
+   "name": "Rzadki Smoczy Diament",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "113000~113099",
+   "name": "Antyczny Smoczy Diament",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "113100~113199",
+   "name": "Antyczny Smoczy Diament",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "113200~113299",
+   "name": "Antyczny Smoczy Diament",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "113300~113399",
+   "name": "Antyczny Smoczy Diament",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "113400~113499",
+   "name": "Antyczny Smoczy Diament",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "114000~114099",
+   "name": "Legend. Smoczy Diament",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "114100~114199",
+   "name": "Legend. Smoczy Diament",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "114200~114299",
+   "name": "Legend. Smoczy Diament",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "114300~114399",
+   "name": "Legend. Smoczy Diament",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "114400~114499",
+   "name": "Legend. Smoczy Diament",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "120000~120099",
+   "name": "Surowy Smoczy Rubin",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "120100~120199",
+   "name": "Surowy Smoczy Rubin",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "120200~120299",
+   "name": "Surowy Smoczy Rubin",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "120300~120399",
+   "name": "Surowy Smoczy Rubin",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "121000~121099",
+   "name": "Szlif. Smoczy Rubin",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "120400~120499",
+   "name": "Surowy Smoczy Rubin",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "121100~121199",
+   "name": "Szlif. Smoczy Rubin",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "121200~121299",
+   "name": "Szlif. Smoczy Rubin",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "121300~121399",
+   "name": "Szlif. Smoczy Rubin",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "122000~122099",
+   "name": "Rzadki Smoczy Rubin",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "121400~121499",
+   "name": "Szlif. Smoczy Rubin",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "122100~122199",
+   "name": "Rzadki Smoczy Rubin",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "122300~122399",
+   "name": "Rzadki Smoczy Rubin",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "122200~122299",
+   "name": "Rzadki Smoczy Rubin",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "122400~122499",
+   "name": "Rzadki Smoczy Rubin",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "123000~123099",
+   "name": "Antyczny Smoczy Rubin",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "123100~123199",
+   "name": "Antyczny Smoczy Rubin",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "123300~123399",
+   "name": "Antyczny Smoczy Rubin",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "123200~123299",
+   "name": "Antyczny Smoczy Rubin",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "123400~123499",
+   "name": "Antyczny Smoczy Rubin",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "124000~124099",
+   "name": "Legendarny Smoczy Rubin",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "124100~124199",
+   "name": "Legendarny Smoczy Rubin",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "124200~124299",
+   "name": "Legendarny Smoczy Rubin",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "124300~124399",
+   "name": "Legendarny Smoczy Rubin",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "124400~124499",
+   "name": "Legendarny Smoczy Rubin",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "130100~130199",
+   "name": "Surowy Smoczy Jadeit",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "130000~130099",
+   "name": "Surowy Smoczy Jadeit",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "130200~130299",
+   "name": "Surowy Smoczy Jadeit",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "130400~130499",
+   "name": "Surowy Smoczy Jadeit",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "130300~130399",
+   "name": "Surowy Smoczy Jadeit",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "131000~131099",
+   "name": "Szlif. Smoczy Jadeit",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "131200~131299",
+   "name": "Szlif. Smoczy Jadeit",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "131100~131199",
+   "name": "Szlif. Smoczy Jadeit",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "131300~131399",
+   "name": "Szlif. Smoczy Jadeit",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "131400~131499",
+   "name": "Szlif. Smoczy Jadeit",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "132000~132099",
+   "name": "Rzadki Smoczy Jadeit",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "132100~132199",
+   "name": "Rzadki Smoczy Jadeit",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "132200~132299",
+   "name": "Rzadki Smoczy Jadeit",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "132300~132399",
+   "name": "Rzadki Smoczy Jadeit",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "132400~132499",
+   "name": "Rzadki Smoczy Jadeit",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "133200~133299",
+   "name": "Antyczny Smoczy Jadeit",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "133100~133199",
+   "name": "Antyczny Smoczy Jadeit",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "133300~133399",
+   "name": "Antyczny Smoczy Jadeit",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "134000~134099",
+   "name": "Legendarny Smoczy Jadeit",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "133400~133499",
+   "name": "Antyczny Smoczy Jadeit",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "134100~134199",
+   "name": "Legendarny Smoczy Jadeit",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "134200~134299",
+   "name": "Legendarny Smoczy Jadeit",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "134300~134399",
+   "name": "Legendarny Smoczy Jadeit",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "134400~134499",
+   "name": "Legendarny Smoczy Jadeit",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "140000~140099",
+   "name": "Surowy Smoczy Szafir",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "140100~140199",
+   "name": "Surowy Smoczy Szafir",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "140200~140299",
+   "name": "Surowy Smoczy Szafir",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "140300~140399",
+   "name": "Surowy Smoczy Szafir",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "140400~140499",
+   "name": "Surowy Smoczy Szafir",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "141100~141199",
+   "name": "Szlif. Smoczy Szafir",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "141000~141099",
+   "name": "Szlif. Smoczy Szafir",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "141200~141299",
+   "name": "Szlif. Smoczy Szafir",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "141400~141499",
+   "name": "Szlif. Smoczy Szafir",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "141300~141399",
+   "name": "Szlif. Smoczy Szafir",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "142000~142099",
+   "name": "Rzadki Smoczy Szafir",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "142100~142199",
+   "name": "Rzadki Smoczy Szafir",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "142200~142299",
+   "name": "Rzadki Smoczy Szafir",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "142300~142399",
+   "name": "Rzadki Smoczy Szafir",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "142400~142499",
+   "name": "Rzadki Smoczy Szafir",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "143000~143099",
+   "name": "Antyczny Smoczy Szafir",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "143100~143199",
+   "name": "Antyczny Smoczy Szafir",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "143200~143299",
+   "name": "Antyczny Smoczy Szafir",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "143300~143399",
+   "name": "Antyczny Smoczy Szafir",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "144000~144099",
+   "name": "Legendarny Smoczy Szafir",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "143400~143499",
+   "name": "Antyczny Smoczy Szafir",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "144100~144199",
+   "name": "Legendarny Smoczy Szafir",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "144300~144399",
+   "name": "Legendarny Smoczy Szafir",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "144200~144299",
+   "name": "Legendarny Smoczy Szafir",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "144400~144499",
+   "name": "Legendarny Smoczy Szafir",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "150000~150099",
+   "name": "Surowy Smoczy Granat",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "150100~150199",
+   "name": "Surowy Smoczy Granat",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "150200~150299",
+   "name": "Surowy Smoczy Granat",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "150300~150399",
+   "name": "Surowy Smoczy Granat",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "133000~133099",
+   "name": "Antyczny Smoczy Jadeit",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "150400~150499",
+   "name": "Surowy Smoczy Granat",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "151000~151099",
+   "name": "Szlif. Smoczy Granat",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "151100~151199",
+   "name": "Szlif. Smoczy Granat",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "151200~151299",
+   "name": "Szlif. Smoczy Granat",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "151400~151499",
+   "name": "Szlif. Smoczy Granat",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "151300~151399",
+   "name": "Szlif. Smoczy Granat",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "152000~152099",
+   "name": "Rzadki Smoczy Granat",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "152100~152199",
+   "name": "Rzadki Smoczy Granat",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "152200~152299",
+   "name": "Rzadki Smoczy Granat",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "152300~152399",
+   "name": "Rzadki Smoczy Granat",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "152400~152499",
+   "name": "Rzadki Smoczy Granat",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "153000~153099",
+   "name": "Antyczny Smoczy Granat",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "153100~153199",
+   "name": "Antyczny Smoczy Granat",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "153200~153299",
+   "name": "Antyczny Smoczy Granat",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "153300~153399",
+   "name": "Antyczny Smoczy Granat",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "153400~153499",
+   "name": "Antyczny Smoczy Granat",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "154100~154199",
+   "name": "Legendarny Smoczy Granat",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "154000~154099",
+   "name": "Legendarny Smoczy Granat",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "154200~154299",
+   "name": "Legendarny Smoczy Granat",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "154300~154399",
+   "name": "Legendarny Smoczy Granat",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "160000~160099",
+   "name": "Surowy Smoczy Onyks",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "154400~154499",
+   "name": "Legendarny Smoczy Granat",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "160100~160199",
+   "name": "Surowy Smoczy Onyks",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "160200~160299",
+   "name": "Surowy Smoczy Onyks",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "160400~160499",
+   "name": "Surowy Smoczy Onyks",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "160300~160399",
+   "name": "Surowy Smoczy Onyks",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "161000~161099",
+   "name": "Szlif. Smoczy Onyks",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "161100~161199",
+   "name": "Szlif. Smoczy Onyks",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "161200~161299",
+   "name": "Szlif. Smoczy Onyks",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "161300~161399",
+   "name": "Szlif. Smoczy Onyks",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "161400~161499",
+   "name": "Szlif. Smoczy Onyks",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "162000~162099",
+   "name": "Rzadki Smoczy Onyks",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "162200~162299",
+   "name": "Rzadki Smoczy Onyks",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "162100~162199",
+   "name": "Rzadki Smoczy Onyks",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "162300~162399",
+   "name": "Rzadki Smoczy Onyks",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "163000~163099",
+   "name": "Antyczny Smoczy Onyks",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "162400~162499",
+   "name": "Rzadki Smoczy Onyks",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "163100~163199",
+   "name": "Antyczny Smoczy Onyks",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "163200~163299",
+   "name": "Antyczny Smoczy Onyks",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "163300~163399",
+   "name": "Antyczny Smoczy Onyks",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "163400~163499",
+   "name": "Antyczny Smoczy Onyks",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "164000~164099",
+   "name": "Legendarny Smoczy Onyks",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "164100~164199",
+   "name": "Legendarny Smoczy Onyks",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "164300~164399",
+   "name": "Legendarny Smoczy Onyks",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "164200~164299",
+   "name": "Legendarny Smoczy Onyks",
+   "type": "ITEM_DS"
+  },
+  {
+   "vnum": "164400~164499",
+   "name": "Legendarny Smoczy Onyks",
+   "type": "ITEM_DS"
+  }
+ ],
+ "skills": [
+  {
+   "id": "mw:8828",
+   "name": "Atak +",
+   "picked": "Plik:Atak.jpg",
+   "saved": "icons/skills/mw-8828.png",
+   "images": [
+    "Plik:Atak.jpg",
+    "Plik:Atak +-G.png",
+    "Plik:Atak +-M.png",
+    "Plik:Atak +-P.png",
+    "Plik:Atak +.png"
+   ]
+  },
+  {
+   "id": "mw:10",
+   "name": "Aura Miecza",
+   "picked": "Plik:Aura Miecza.jpg",
+   "saved": "icons/skills/mw-10.png",
+   "images": [
+    "Plik:Aura Miecza-G.jpg",
+    "Plik:Aura Miecza-M.jpg",
+    "Plik:Aura Miecza-P.jpg",
+    "Plik:Aura Miecza.jpg",
+    "Plik:Aura Miecza w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:14",
+   "name": "Berserk",
+   "picked": "Plik:Berserk.jpg",
+   "saved": "icons/skills/mw-14.png",
+   "images": [
+    "Plik:Berserk-G.jpg",
+    "Plik:Berserk-M.jpg",
+    "Plik:Berserk-P.jpg",
+    "Plik:Berserk.jpg",
+    "Plik:Berserk w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:1936",
+   "name": "Bezszelestny Chód",
+   "picked": "Plik:Bezszelestny Chód.jpg",
+   "saved": "icons/skills/mw-1936.png",
+   "images": [
+    "Plik:Bezszelestny Chód-G.jpg",
+    "Plik:Bezszelestny Chód-M.jpg",
+    "Plik:Bezszelestny Chód-P.jpg",
+    "Plik:Bezszelestny Chód.jpg",
+    "Plik:Bezszelestny Chód w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:2264",
+   "name": "Build BM",
+   "picked": null,
+   "saved": null,
+   "images": [
+    "Plik:Sura BM.png"
+   ]
+  },
+  {
+   "id": "mw:2265",
+   "name": "Build Mental",
+   "picked": null,
+   "saved": null,
+   "images": []
+  },
+  {
+   "id": "mw:2263",
+   "name": "Build WP",
+   "picked": null,
+   "saved": null,
+   "images": [
+    "Plik:0423 114640.jpg"
+   ]
+  },
+  {
+   "id": "mw:6535",
+   "name": "Burza Strzał",
+   "picked": "Plik:Burza Strzał.jpg",
+   "saved": "icons/skills/mw-6535.png",
+   "images": [
+    "Plik:Burza Strzał-Ninja.jpg",
+    "Plik:Burza Strzał-Sura.jpg",
+    "Plik:Burza Strzał-Szaman.jpg",
+    "Plik:Burza Strzał-Woj.jpg",
+    "Plik:Burza Strzał.jpg"
+   ]
+  },
+  {
+   "id": "mw:21478",
+   "name": "Burza Szponów",
+   "picked": "Plik:Burza Szponów.png",
+   "saved": "icons/skills/mw-21478.png",
+   "images": [
+    "Plik:Burza Szponów-G.png",
+    "Plik:Burza Szponów-M.png",
+    "Plik:Burza Szponów-P.png",
+    "Plik:Burza Szponów.png",
+    "Plik:Burza szponow P3.gif"
+   ]
+  },
+  {
+   "id": "mw:976",
+   "name": "Burzowy Szpon",
+   "picked": "Plik:Burzowy Szpon.jpg",
+   "saved": "icons/skills/mw-976.png",
+   "images": [
+    "Plik:Burzowy Szpon-G.jpg",
+    "Plik:Burzowy Szpon-M.jpg",
+    "Plik:Burzowy Szpon-P.jpg",
+    "Plik:Burzowy Szpon.jpg",
+    "Plik:Burzowy Szpon w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:17313",
+   "name": "Błogosławieństwo (umiejętność)",
+   "picked": "Plik:Błogosławieństwo (umiejętność).png",
+   "saved": "icons/skills/mw-17313.png",
+   "images": [
+    "Plik:Błogosławieństwo (umiejętność)-G.png",
+    "Plik:Błogosławieństwo (umiejętność)-M.png",
+    "Plik:Błogosławieństwo (umiejętność)-P.png",
+    "Plik:Błogosławieństwo (umiejętność).png",
+    "Plik:Błogosławieństwo w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:21461",
+   "name": "Charyzma",
+   "picked": "Plik:Charyzma Adepta.png",
+   "saved": "icons/skills/mw-21461.png",
+   "images": [
+    "Plik:Charyzma Adepta.png",
+    "Plik:Charyzma Eksperta.png",
+    "Plik:Charyzma Nowicjusza.png",
+    "Plik:Charyzma Umiejętność.png",
+    "Plik:Czarne Tło.png"
+   ]
+  },
+  {
+   "id": "mw:3984",
+   "name": "Cięcie Z Siodła",
+   "picked": "Plik:Cięcie Z Siodła.jpg",
+   "saved": "icons/skills/mw-3984.png",
+   "images": [
+    "Plik:Cięcie Z Siodła-Ninja.jpg",
+    "Plik:Cięcie Z Siodła-Sura.jpg",
+    "Plik:Cięcie Z Siodła-Szaman.jpg",
+    "Plik:Cięcie Z Siodła-Woj.jpg",
+    "Plik:Cięcie Z Siodła.jpg"
+   ]
+  },
+  {
+   "id": "mw:47",
+   "name": "Czarowana Zbroja",
+   "picked": "Plik:Czarowana Zbroja.jpg",
+   "saved": "icons/skills/mw-47.png",
+   "images": [
+    "Plik:Czarowana Zbroja-G.jpg",
+    "Plik:Czarowana Zbroja-M.jpg",
+    "Plik:Czarowana Zbroja-P.jpg",
+    "Plik:Czarowana Zbroja.jpg",
+    "Plik:Czarowana Zbroja w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:1230",
+   "name": "Czarowane Ostrze",
+   "picked": "Plik:Czarowane Ostrze.jpg",
+   "saved": "icons/skills/mw-1230.png",
+   "images": [
+    "Plik:Czarowane Ostrze-G.jpg",
+    "Plik:Czarowane Ostrze-M.jpg",
+    "Plik:Czarowane Ostrze-P.jpg",
+    "Plik:Czarowane Ostrze.jpg",
+    "Plik:Czarowane Ostrze w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:1935",
+   "name": "Deszcz Strzał",
+   "picked": "Plik:Deszcz Strzał.jpg",
+   "saved": "icons/skills/mw-1935.png",
+   "images": [
+    "Plik:Deszcz Strzał-G.jpg",
+    "Plik:Deszcz Strzał-M.jpg",
+    "Plik:Deszcz Strzał-P.jpg",
+    "Plik:Deszcz Strzał.jpg",
+    "Plik:Deszcz Strzał w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:1706",
+   "name": "Duchowe Uderzenie",
+   "picked": "Plik:Duchowe Uderzenie.jpg",
+   "saved": "icons/skills/mw-1706.png",
+   "images": [
+    "Plik:Duchowe Uderzenie-G.jpg",
+    "Plik:Duchowe Uderzenie-M.jpg",
+    "Plik:Duchowe Uderzenie-P.jpg",
+    "Plik:Duchowe Uderzenie.jpg",
+    "Plik:Duchowe Uderzenie w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:67",
+   "name": "Duchowy Cios",
+   "picked": "Plik:Duchowy Cios.jpg",
+   "saved": "icons/skills/mw-67.png",
+   "images": [
+    "Plik:Duchowy Cios-G.jpg",
+    "Plik:Duchowy Cios-M.jpg",
+    "Plik:Duchowy Cios-P.jpg",
+    "Plik:Duchowy Cios.jpg",
+    "Plik:Duchowy Cios w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:9292",
+   "name": "Dusza Purpurowego Wilka",
+   "picked": "Plik:Dusza Purpurowego Wilka.png",
+   "saved": "icons/skills/mw-9292.png",
+   "images": [
+    "Plik:Dusza Purpurowego Wilka-G.png",
+    "Plik:Dusza Purpurowego Wilka-M.png",
+    "Plik:Dusza Purpurowego Wilka-P.png",
+    "Plik:Dusza Purpurowego Wilka.png",
+    "Plik:Dusza Purpurowego Wilka w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:9296",
+   "name": "Dusza Wilka Indygo",
+   "picked": "Plik:Dusza Wilka Indygo.png",
+   "saved": "icons/skills/mw-9296.png",
+   "images": [
+    "Plik:Dusza Wilka Indygo-G.png",
+    "Plik:Dusza Wilka Indygo-M.png",
+    "Plik:Dusza Wilka Indygo-P.png",
+    "Plik:Dusza Wilka Indygo.png",
+    "Plik:Dusza Wilka Indygo w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:1334",
+   "name": "Fala Mocy",
+   "picked": "Plik:Fala Mocy.jpg",
+   "saved": "icons/skills/mw-1334.png",
+   "images": [
+    "Plik:Fala Mocy-Ninja.jpg",
+    "Plik:Fala Mocy-Sura.jpg",
+    "Plik:Fala Mocy-Szaman.jpg",
+    "Plik:Fala Mocy-Woj.jpg",
+    "Plik:Fala Mocy.jpg"
+   ]
+  },
+  {
+   "id": "mw:22145",
+   "name": "Fala Śmierci",
+   "picked": "Plik:Fala Śmierci.png",
+   "saved": "icons/skills/mw-22145.png",
+   "images": [
+    "Plik:Fala Śmierci-G.png",
+    "Plik:Fala Śmierci-M.png",
+    "Plik:Fala Śmierci-P.png",
+    "Plik:Fala Śmierci.png",
+    "Plik:Fala Śmierci w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:20937",
+   "name": "Inspiracja",
+   "picked": "Plik:Inspiracja Adepta.png",
+   "saved": "icons/skills/mw-20937.png",
+   "images": [
+    "Plik:Czarne Tło.png",
+    "Plik:Inspiracja Adepta.png",
+    "Plik:Inspiracja Eksperta.png",
+    "Plik:Inspiracja Nowicjusza.png",
+    "Plik:Inspiracja Umiejętność.png"
+   ]
+  },
+  {
+   "id": "mw:9509",
+   "name": "Iskrzące Uderzenie",
+   "picked": "Plik:Iskrzące Uderzenie.png",
+   "saved": "icons/skills/mw-9509.png",
+   "images": [
+    "Plik:Iskrzące Uderzenie-G.png",
+    "Plik:Iskrzące Uderzenie-M.png",
+    "Plik:Iskrzące Uderzenie-P.png",
+    "Plik:Iskrzące Uderzenie.png",
+    "Plik:Iskrzące Uderzenie w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:3308",
+   "name": "Krycie Się",
+   "picked": "Plik:Krycie Się.jpg",
+   "saved": "icons/skills/mw-3308.png",
+   "images": [
+    "Plik:Krycie Się-G.jpg",
+    "Plik:Krycie Się-M.jpg",
+    "Plik:Krycie Się-P.jpg",
+    "Plik:Krycie Się.jpg",
+    "Plik:Krycie Się w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:9473",
+   "name": "Krąg Mieczy",
+   "picked": "Plik:Krąg Mieczy.png",
+   "saved": "icons/skills/mw-9473.png",
+   "images": [
+    "Plik:Krąg Mieczy-G.png",
+    "Plik:Krąg Mieczy-M.png",
+    "Plik:Krąg Mieczy-P.png",
+    "Plik:Krąg Mieczy.png"
+   ]
+  },
+  {
+   "id": "mw:5188",
+   "name": "Latający Talizman",
+   "picked": "Plik:Latający Talizman.jpg",
+   "saved": "icons/skills/mw-5188.png",
+   "images": [
+    "Plik:Latający Talizman-G.jpg",
+    "Plik:Latający Talizman-M.jpg",
+    "Plik:Latający Talizman-P.jpg",
+    "Plik:Latający Talizman.jpg",
+    "Plik:Latający Talizman w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:145",
+   "name": "Leczenie",
+   "picked": "Plik:Leczenie.jpg",
+   "saved": "icons/skills/mw-145.png",
+   "images": [
+    "Plik:Leczenie-G.jpg",
+    "Plik:Leczenie-M.jpg",
+    "Plik:Leczenie-P.jpg",
+    "Plik:Leczenie.jpg",
+    "Plik:Leczenie w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:22146",
+   "name": "Meteor",
+   "picked": "Plik:Meteor.png",
+   "saved": "icons/skills/mw-22146.png",
+   "images": [
+    "Plik:Meteor-G.png",
+    "Plik:Meteor-M.png",
+    "Plik:Meteor-P.png",
+    "Plik:Meteor.png",
+    "Plik:Meteor w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:199",
+   "name": "Mroczna Ochrona",
+   "picked": "Plik:Mroczna Ochrona.jpg",
+   "saved": "icons/skills/mw-199.png",
+   "images": [
+    "Plik:Mroczna Ochrona-G.jpg",
+    "Plik:Mroczna Ochrona-M.jpg",
+    "Plik:Mroczna Ochrona-P.jpg",
+    "Plik:Mroczna Ochrona.jpg",
+    "Plik:Mroczna Ochrona w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:4553",
+   "name": "Mroczna Sfera",
+   "picked": "Plik:Mroczna Sfera.jpg",
+   "saved": "icons/skills/mw-4553.png",
+   "images": [
+    "Plik:Mroczna Sfera-G.jpg",
+    "Plik:Mroczna Sfera-M.jpg",
+    "Plik:Mroczna Sfera-P.jpg",
+    "Plik:Mroczna Sfera.jpg",
+    "Plik:Mroczna Sfera w akcji.jpg",
+    "Plik:Mroczny Kamień w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:201",
+   "name": "Mroczne Uderzenie",
+   "picked": "Plik:Mroczne Uderzenie.jpg",
+   "saved": "icons/skills/mw-201.png",
+   "images": [
+    "Plik:Mroczne Uderzenie-G.jpg",
+    "Plik:Mroczne Uderzenie-M.jpg",
+    "Plik:Mroczne Uderzenie-P.jpg",
+    "Plik:Mroczne Uderzenie.jpg",
+    "Plik:Mroczne Uderzenie w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:1000",
+   "name": "Odbicie",
+   "picked": "Plik:Odbicie.jpg",
+   "saved": "icons/skills/mw-1000.png",
+   "images": [
+    "Plik:Odbicie-G.jpg",
+    "Plik:Odbicie-M.jpg",
+    "Plik:Odbicie-P.jpg",
+    "Plik:Odbicie.jpg",
+    "Plik:Odbicie w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:1932",
+   "name": "Ognista Strzała",
+   "picked": "Plik:Ognista Strzała.jpg",
+   "saved": "icons/skills/mw-1932.png",
+   "images": [
+    "Plik:Ognista Strzała-G.jpg",
+    "Plik:Ognista Strzała-M.jpg",
+    "Plik:Ognista Strzała-P.jpg",
+    "Plik:Ognista Strzała.jpg",
+    "Plik:Ognista Strzała w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:229",
+   "name": "Ogniste Uderzenie",
+   "picked": "Plik:Ogniste Uderzenie.jpg",
+   "saved": "icons/skills/mw-229.png",
+   "images": [
+    "Plik:Ogniste Uderzenie-G.jpg",
+    "Plik:Ogniste Uderzenie-M.jpg",
+    "Plik:Ogniste Uderzenie-P.jpg",
+    "Plik:Ogniste Uderzenie.jpg",
+    "Plik:Ogniste Uderzenie w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:4395",
+   "name": "Ognisty Duch (Umiejętność)",
+   "picked": "Plik:Ognisty Duch (Umiejętność).jpg",
+   "saved": "icons/skills/mw-4395.png",
+   "images": [
+    "Plik:Ognisty Duch (Umiejętność)-G.jpg",
+    "Plik:Ognisty Duch (Umiejętność)-M.jpg",
+    "Plik:Ognisty Duch (Umiejętność)-P.jpg",
+    "Plik:Ognisty Duch (Umiejętność).jpg",
+    "Plik:Ognisty Duch w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:22144",
+   "name": "Piekielny Cios",
+   "picked": "Plik:Piekielny Cios.png",
+   "saved": "icons/skills/mw-22144.png",
+   "images": [
+    "Plik:Piekielny Cios-G.png",
+    "Plik:Piekielny Cios-M.png",
+    "Plik:Piekielny Cios-P.png",
+    "Plik:Piekielny Cios.png",
+    "Plik:Piekielny Cios w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:840",
+   "name": "Pomoc Smoka",
+   "picked": "Plik:Pomoc Smoka.jpg",
+   "saved": "icons/skills/mw-840.png",
+   "images": [
+    "Plik:Pomoc Smoka-G.jpg",
+    "Plik:Pomoc Smoka-M.jpg",
+    "Plik:Pomoc Smoka-P.jpg",
+    "Plik:Pomoc Smoka.jpg",
+    "Plik:Pomoc Smoka w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:1934",
+   "name": "Powtarzalny Strzał",
+   "picked": "Plik:Powtarzalny Strzał.jpg",
+   "saved": "icons/skills/mw-1934.png",
+   "images": [
+    "Plik:Powtarzalny Strzał-G.jpg",
+    "Plik:Powtarzalny Strzał-M.jpg",
+    "Plik:Powtarzalny Strzał-P.jpg",
+    "Plik:Powtarzalny Strzał.jpg",
+    "Plik:Powtarzalny Strzał w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:21462",
+   "name": "Precyzja",
+   "picked": "Plik:Precyzja Umiejętność.png",
+   "saved": "icons/skills/mw-21462.png",
+   "images": [
+    "Plik:Czarne Tło.png",
+    "Plik:Księga Precyzji.png",
+    "Plik:Precyzja Umiejętność.png"
+   ]
+  },
+  {
+   "id": "mw:984",
+   "name": "Przywołanie Błyskawicy",
+   "picked": "Plik:Przywołanie Błyskawicy.jpg",
+   "saved": "icons/skills/mw-984.png",
+   "images": [
+    "Plik:Przywołanie Błyskawicy-G.jpg",
+    "Plik:Przywołanie Błyskawicy-M.jpg",
+    "Plik:Przywołanie Błyskawicy-P.jpg",
+    "Plik:Przywołanie Błyskawicy.jpg",
+    "Plik:Przywołanie Błyskawicy w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:9326",
+   "name": "Rozedrzeć",
+   "picked": "Plik:Rozedrzeć.png",
+   "saved": "icons/skills/mw-9326.png",
+   "images": [
+    "Plik:Rozedrzeć-G.png",
+    "Plik:Rozedrzeć-M.png",
+    "Plik:Rozedrzeć-P.png",
+    "Plik:Rozedrzeć.png",
+    "Plik:Rozedrzeć w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:3195",
+   "name": "Rozproszenie Magii",
+   "picked": "Plik:Rozproszenie Magii.jpg",
+   "saved": "icons/skills/mw-3195.png",
+   "images": [
+    "Plik:Rozproszenie Magii-G.jpg",
+    "Plik:Rozproszenie Magii-M.jpg",
+    "Plik:Rozproszenie Magii-P.jpg",
+    "Plik:Rozproszenie Magii.jpg",
+    "Plik:Rozproszenie Magii w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:4493",
+   "name": "Rzut Piorunem",
+   "picked": "Plik:Rzut Piorunem.jpg",
+   "saved": "icons/skills/mw-4493.png",
+   "images": [
+    "Plik:Rzut Piorunem-G.jpg",
+    "Plik:Rzut Piorunem-M.jpg",
+    "Plik:Rzut Piorunem-P.jpg",
+    "Plik:Rzut Piorunem.jpg",
+    "Plik:Rzut Piorunem w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:1159",
+   "name": "Silne Ciało",
+   "picked": "Plik:Silne Ciało.jpg",
+   "saved": "icons/skills/mw-1159.png",
+   "images": [
+    "Plik:Silne Ciało-G.jpg",
+    "Plik:Silne Ciało-M.jpg",
+    "Plik:Silne Ciało-P.jpg",
+    "Plik:Silne Ciało.jpg",
+    "Plik:Silne Ciało w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:292",
+   "name": "Smoczy Skowyt",
+   "picked": "Plik:Smoczy Skowyt.jpg",
+   "saved": "icons/skills/mw-292.png",
+   "images": [
+    "Plik:Smoczy Skowyt-G.jpg",
+    "Plik:Smoczy Skowyt-M.jpg",
+    "Plik:Smoczy Skowyt-P.jpg",
+    "Plik:Smoczy Skowyt.jpg",
+    "Plik:Smoczy Skowyt w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:293",
+   "name": "Smoczy Wir",
+   "picked": "Plik:Smoczy Wir.jpg",
+   "saved": "icons/skills/mw-293.png",
+   "images": [
+    "Plik:Smoczy Wir-G.jpg",
+    "Plik:Smoczy Wir-M.jpg",
+    "Plik:Smoczy Wir-P.jpg",
+    "Plik:Smoczy Wir.jpg",
+    "Plik:Smoczy Wir w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:3668",
+   "name": "Standardowe Umiejętności",
+   "picked": "Plik:Standardowe Umiejętności.png",
+   "saved": "icons/skills/mw-3668.png",
+   "images": [
+    "Plik:Charyzma Umiejętność.png",
+    "Plik:Dowodzenie Umiejętność.png",
+    "Plik:Górnictwo Umiejętność.png",
+    "Plik:Inspiracja Umiejętność.png",
+    "Plik:Jeździectwo Umiejętność.gif",
+    "Plik:Język Chunjo Umiejętność.png",
+    "Plik:Język Jinno Umiejętność.png",
+    "Plik:Język Shinsoo Umiejętność.png",
+    "Plik:Kombinacja Umiejętność.png",
+    "Plik:Polimorfia Umiejętność.png",
+    "Plik:Precyzja Umiejętność.png",
+    "Plik:Przywołaj Konia Umiejętność.png",
+    "Plik:Standardowe Umiejętności.png",
+    "Plik:Łowienie Umiejętność.png"
+   ]
+  },
+  {
+   "id": "mw:302",
+   "name": "Strach",
+   "picked": "Plik:Strach.jpg",
+   "saved": "icons/skills/mw-302.png",
+   "images": [
+    "Plik:Strach-G.jpg",
+    "Plik:Strach-M.jpg",
+    "Plik:Strach-P.jpg",
+    "Plik:Strach.jpg",
+    "Plik:Strach w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:22142",
+   "name": "Strzał Wichury",
+   "picked": "Plik:Strzał Wichury.png",
+   "saved": "icons/skills/mw-22142.png",
+   "images": [
+    "Plik:Strzał Wichury-G.png",
+    "Plik:Strzał Wichury-M.png",
+    "Plik:Strzał Wichury-P.png",
+    "Plik:Strzał Wichury.png",
+    "Plik:Strzał Wichury w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:307",
+   "name": "Strzelający Smok",
+   "picked": "Plik:Strzelający Smok.jpg",
+   "saved": "icons/skills/mw-307.png",
+   "images": [
+    "Plik:Strzelający Smok-G.jpg",
+    "Plik:Strzelający Smok-M.jpg",
+    "Plik:Strzelający Smok-P.jpg",
+    "Plik:Strzelający Smok.jpg",
+    "Plik:Strzelający Smok w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:5118",
+   "name": "Stąpnięcie Konia",
+   "picked": "Plik:Stąpnięcie Konia.jpg",
+   "saved": "icons/skills/mw-5118.png",
+   "images": [
+    "Plik:Instr. Jazdy Konnej.jpg",
+    "Plik:Stąpnięcie Konia-Ninja.jpg",
+    "Plik:Stąpnięcie Konia-Sura.jpg",
+    "Plik:Stąpnięcie Konia-Szaman.jpg",
+    "Plik:Stąpnięcie Konia-Woj.jpg",
+    "Plik:Stąpnięcie Konia.jpg"
+   ]
+  },
+  {
+   "id": "mw:2077",
+   "name": "Szarża",
+   "picked": "Plik:Szarża.jpg",
+   "saved": "icons/skills/mw-2077.png",
+   "images": [
+    "Plik:Szarża-G.jpg",
+    "Plik:Szarża-M.jpg",
+    "Plik:Szarża-P.jpg",
+    "Plik:Szarża.jpg",
+    "Plik:Szarża w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:2680",
+   "name": "Szybki Atak",
+   "picked": "Plik:Szybki Atak.jpg",
+   "saved": "icons/skills/mw-2680.png",
+   "images": [
+    "Plik:Skill szybki atak.jpg",
+    "Plik:Szybki Atak-G.jpg",
+    "Plik:Szybki Atak-M.jpg",
+    "Plik:Szybki Atak-P.jpg",
+    "Plik:Szybki Atak.jpg"
+   ]
+  },
+  {
+   "id": "mw:22140",
+   "name": "Tarcza Eteru",
+   "picked": "Plik:Tarcza Eteru.png",
+   "saved": "icons/skills/mw-22140.png",
+   "images": [
+    "Plik:Tarcza Eteru-G.png",
+    "Plik:Tarcza Eteru-M.png",
+    "Plik:Tarcza Eteru-P.png",
+    "Plik:Tarcza Eteru.png",
+    "Plik:Tarcza Eteru w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:2762",
+   "name": "Trująca Chmura",
+   "picked": "Plik:Trująca Chmura.jpg",
+   "saved": "icons/skills/mw-2762.png",
+   "images": [
+    "Plik:Trująca Chmura-G.jpg",
+    "Plik:Trująca Chmura-M.jpg",
+    "Plik:Trująca Chmura-P.jpg",
+    "Plik:Trująca Chmura.jpg",
+    "Plik:Trująca Chmura w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:1933",
+   "name": "Trująca Strzała",
+   "picked": "Plik:Trująca Strzała.jpg",
+   "saved": "icons/skills/mw-1933.png",
+   "images": [
+    "Plik:Trująca Strzała-G.jpg",
+    "Plik:Trująca Strzała-M.jpg",
+    "Plik:Trująca Strzała-P.jpg",
+    "Plik:Trująca Strzała.jpg",
+    "Plik:Trująca Strzała2.jpg"
+   ]
+  },
+  {
+   "id": "mw:1432",
+   "name": "Trzystronne Cięcie",
+   "picked": "Plik:Trzystronne Cięcie.jpg",
+   "saved": "icons/skills/mw-1432.png",
+   "images": [
+    "Plik:Trzystronne Cięcie-G.jpg",
+    "Plik:Trzystronne Cięcie-M.jpg",
+    "Plik:Trzystronne Cięcie-P.jpg",
+    "Plik:Trzystronne Cięcie.jpg",
+    "Plik:Trzystronne Cięcie w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:22141",
+   "name": "Trzęsienie",
+   "picked": "Plik:Trzęsienie.png",
+   "saved": "icons/skills/mw-22141.png",
+   "images": [
+    "Plik:Trzęsienie-G.png",
+    "Plik:Trzęsienie-M.png",
+    "Plik:Trzęsienie-P.png",
+    "Plik:Trzęsienie.png",
+    "Plik:Trzęsienie w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:3310",
+   "name": "Tąpnięcie",
+   "picked": "Plik:Tąpnięcie.jpg",
+   "saved": "icons/skills/mw-3310.png",
+   "images": [
+    "Plik:Tąpnięcie-G.jpg",
+    "Plik:Tąpnięcie-M.jpg",
+    "Plik:Tąpnięcie-P.jpg",
+    "Plik:Tąpnięcie.jpg",
+    "Plik:Tąpnięcie w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:2778",
+   "name": "Uderzenie Miecza",
+   "picked": "Plik:Uderzenie Miecza.jpg",
+   "saved": "icons/skills/mw-2778.png",
+   "images": [
+    "Plik:Uderzenie Miecza-G.jpg",
+    "Plik:Uderzenie Miecza-M.jpg",
+    "Plik:Uderzenie Miecza-P.jpg",
+    "Plik:Uderzenie Miecza.jpg",
+    "Plik:Uderzenie Miecza w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:2515",
+   "name": "Uderzenie Palcem",
+   "picked": "Plik:Uderzenie Palcem.jpg",
+   "saved": "icons/skills/mw-2515.png",
+   "images": [
+    "Plik:Uderzenie Palcem-G.jpg",
+    "Plik:Uderzenie Palcem-M.jpg",
+    "Plik:Uderzenie Palcem-P.jpg",
+    "Plik:Uderzenie Palcem.jpg",
+    "Plik:Uderzenie Palcem w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:11607",
+   "name": "Umiejętności - Riposty i Dopalacze",
+   "picked": null,
+   "saved": null,
+   "images": [
+    "Plik:Czarne Tło.png",
+    "Plik:Dopalacz Duchowe Uderzenie.png",
+    "Plik:Dopalacz Duchowe Uderzenie - Ikona (G).png",
+    "Plik:Dopalacz Duchowe Uderzenie - Ikona (M).png",
+    "Plik:Dopalacz Duchowe Uderzenie - Ikona (P).png",
+    "Plik:Dopalacz Duchowe Uderzenie Ikona.png",
+    "Plik:Dopalacz Mroczne Uderzenie.png",
+    "Plik:Dopalacz Mroczne Uderzenie - Ikona (G).png",
+    "Plik:Dopalacz Mroczne Uderzenie - Ikona (M).png",
+    "Plik:Dopalacz Mroczne Uderzenie - Ikona (P).png",
+    "Plik:Dopalacz Mroczne Uderzenie Ikona.png",
+    "Plik:Dopalacz Ognista Strzała.png",
+    "Plik:Dopalacz Ognista Strzała - Ikona (G).png",
+    "Plik:Dopalacz Ognista Strzała - Ikona (M).png",
+    "Plik:Dopalacz Ognista Strzała - Ikona (P).png",
+    "Plik:Dopalacz Ognista Strzała Ikona.png",
+    "Plik:Dopalacz Przyw.Błysk Ikona.png",
+    "Plik:Dopalacz Przywołanie Błyskawicy.png",
+    "Plik:Dopalacz Przywołanie Błyskawicy - Ikona (G).png",
+    "Plik:Dopalacz Przywołanie Błyskawicy - Ikona (M).png",
+    "Plik:Dopalacz Przywołanie Błyskawicy - Ikona (P).png",
+    "Plik:Dopalacz Strzel. Smok Ikona.png",
+    "Plik:Dopalacz Strzelający Smok.png",
+    "Plik:Dopalacz Strzelający Smok - Ikona (G).png",
+    "Plik:Dopalacz Strzelający Smok - Ikona (M).png",
+    "Plik:Dopalacz Strzelający Smok - Ikona (P).png",
+    "Plik:Dopalacz Uderz.Palcem Ikona.png",
+    "Plik:Dopalacz Uderzenie Palcem.png",
+    "Plik:Dopalacz Uderzenie Palcem - Ikona (G).png",
+    "Plik:Dopalacz Uderzenie Palcem - Ikona (M).png",
+    "Plik:Dopalacz Uderzenie Palcem - Ikona (P).png",
+    "Plik:Dopalacz Wilczy Dech.png",
+    "Plik:Dopalacz Wilczy Dech - Ikona (G).png",
+    "Plik:Dopalacz Wilczy Dech - Ikona (M).png",
+    "Plik:Dopalacz Wilczy Dech - Ikona (P).png",
+    "Plik:Dopalacz Wilczy Dech Ikona.png",
+    "Plik:Dopalacz Wir Miecza.png",
+    "Plik:Dopalacz Wir Miecza - Ikona (G).png",
+    "Plik:Dopalacz Wir Miecza - Ikona (M).png",
+    "Plik:Dopalacz Wir Miecza - Ikona (P).png",
+    "Plik:Dopalacz Wir Miecza Ikona.png",
+    "Plik:Dopalacz Zasadzka.png",
+    "Plik:Dopalacz Zasadzka - Ikona (G).png",
+    "Plik:Dopalacz Zasadzka - Ikona (M).png",
+    "Plik:Dopalacz Zasadzka - Ikona (P).png",
+    "Plik:Dopalacz Zasadzka Ikona.png",
+    "Plik:Home.png",
+    "Plik:Item-Shop.png",
+    "Plik:Kamień Duchowy+.png",
+    "Plik:Księga Zapomnienia.png",
+    "Plik:Podręcznik Dopalacz.png",
+    "Plik:Podręcznik Riposta.png",
+    "Plik:Podręcznik Riposta okno 1.jpg",
+    "Plik:Podręcznik Riposta okno 2.jpg",
+    "Plik:Riposta Duchowe Uderzenie.png",
+    "Plik:Riposta Duchowe Uderzenie - Ikona (G).png",
+    "Plik:Riposta Duchowe Uderzenie - Ikona (M).png",
+    "Plik:Riposta Duchowe Uderzenie - Ikona (P).png",
+    "Plik:Riposta Duchowe Uderzenie Ikona.png",
+    "Plik:Riposta Mroczne Uderzenie.png",
+    "Plik:Riposta Mroczne Uderzenie - Ikona (G).png",
+    "Plik:Riposta Mroczne Uderzenie - Ikona (M).png",
+    "Plik:Riposta Mroczne Uderzenie - Ikona (P).png",
+    "Plik:Riposta Mroczne Uderzenie Ikona.png",
+    "Plik:Riposta Ognista Strzała.png",
+    "Plik:Riposta Ognista Strzała - Ikona (G).png",
+    "Plik:Riposta Ognista Strzała - Ikona (M).png",
+    "Plik:Riposta Ognista Strzała - Ikona (P).png",
+    "Plik:Riposta Ognista Strzała Ikona.png",
+    "Plik:Riposta Przyw.Błysk.Ikona.png",
+    "Plik:Riposta Przywołanie Błyskawicy.png",
+    "Plik:Riposta Przywołanie Błyskawicy - Ikona (G).png",
+    "Plik:Riposta Przywołanie Błyskawicy - Ikona (M).png",
+    "Plik:Riposta Przywołanie Błyskawicy - Ikona (P).png",
+    "Plik:Riposta Strzel.Smok Ikona.png",
+    "Plik:Riposta Strzelający Smok.png",
+    "Plik:Riposta Strzelający Smok - Ikona (G).png",
+    "Plik:Riposta Strzelający Smok - Ikona (M).png",
+    "Plik:Riposta Strzelający Smok - Ikona (P).png",
+    "Plik:Riposta Uderz.Palcem Ikona.png",
+    "Plik:Riposta Uderzenie Palcem.png",
+    "Plik:Riposta Uderzenie Palcem - Ikona (G).png",
+    "Plik:Riposta Uderzenie Palcem - Ikona (M).png",
+    "Plik:Riposta Uderzenie Palcem - Ikona (P).png",
+    "Plik:Riposta Wilczy Dech.png",
+    "Plik:Riposta Wilczy Dech - Ikona (G).png",
+    "Plik:Riposta Wilczy Dech - Ikona (M).png",
+    "Plik:Riposta Wilczy Dech - Ikona (P).png",
+    "Plik:Riposta Wilczy Dech Ikona.png",
+    "Plik:Riposta Wir Miecza.png",
+    "Plik:Riposta Wir Miecza - Ikona (G).png",
+    "Plik:Riposta Wir Miecza - Ikona (M).png",
+    "Plik:Riposta Wir Miecza - Ikona (P).png",
+    "Plik:Riposta Wir Miecza Ikona.png",
+    "Plik:Riposta Zasadzka.png",
+    "Plik:Riposta Zasadzka - Ikona (G).png",
+    "Plik:Riposta Zasadzka - Ikona (M).png",
+    "Plik:Riposta Zasadzka - Ikona (P).png",
+    "Plik:Riposta Zasadzka Ikona.png",
+    "Plik:Zwój Zmiany Treningu.png"
+   ]
+  },
+  {
+   "id": "mw:2772",
+   "name": "Walnięcie",
+   "picked": "Plik:Walnięcie.jpg",
+   "saved": "icons/skills/mw-2772.png",
+   "images": [
+    "Plik:Walnięcie-G.jpg",
+    "Plik:Walnięcie-M.jpg",
+    "Plik:Walnięcie-P.jpg",
+    "Plik:Walnięcie.jpg",
+    "Plik:Walnięcie w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:9343",
+   "name": "Wilczy Dech",
+   "picked": "Plik:Wilczy Dech.png",
+   "saved": "icons/skills/mw-9343.png",
+   "images": [
+    "Plik:Wilczy Dech-G.png",
+    "Plik:Wilczy Dech-M.png",
+    "Plik:Wilczy Dech-P.png",
+    "Plik:Wilczy Dech.png",
+    "Plik:Wilczy Dech w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:9345",
+   "name": "Wilczy Pazur",
+   "picked": "Plik:Wilczy Pazur.png",
+   "saved": "icons/skills/mw-9345.png",
+   "images": [
+    "Plik:Wilczy Pazur-G.png",
+    "Plik:Wilczy Pazur-M.png",
+    "Plik:Wilczy Pazur-P.png",
+    "Plik:Wilczy Pazur.png",
+    "Plik:Wilczy Pazur w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:9349",
+   "name": "Wilczy Skok",
+   "picked": "Plik:Wilczy Skok.png",
+   "saved": "icons/skills/mw-9349.png",
+   "images": [
+    "Plik:Wilczy Skok-G.png",
+    "Plik:Wilczy Skok-M.png",
+    "Plik:Wilczy Skok-P.png",
+    "Plik:Wilczy Skok.png",
+    "Plik:Wilczy Skok w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:366",
+   "name": "Wir Miecza",
+   "picked": "Plik:Wir Miecza.jpg",
+   "saved": "icons/skills/mw-366.png",
+   "images": [
+    "Plik:Wir Miecza-G.jpg",
+    "Plik:Wir Miecza-M.jpg",
+    "Plik:Wir Miecza-P.jpg",
+    "Plik:Wir Miecza.jpg",
+    "Plik:Wir Miecza w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:2300",
+   "name": "Wirujący Sztylet",
+   "picked": "Plik:Wirujący Sztylet.jpg",
+   "saved": "icons/skills/mw-2300.png",
+   "images": [
+    "Plik:Umiej wir sztyl2.jpg",
+    "Plik:Wirujący Sztylet-G.jpg",
+    "Plik:Wirujący Sztylet-M.jpg",
+    "Plik:Wirujący Sztylet-P.jpg",
+    "Plik:Wirujący Sztylet.jpg"
+   ]
+  },
+  {
+   "id": "mw:9472",
+   "name": "Wola Życia",
+   "picked": "Plik:Wola Życia.png",
+   "saved": "icons/skills/mw-9472.png",
+   "images": [
+    "Plik:Wola Życia-G.png",
+    "Plik:Wola Życia-M.png",
+    "Plik:Wola Życia-P.png",
+    "Plik:Wola Życia.png"
+   ]
+  },
+  {
+   "id": "mw:9504",
+   "name": "Wolno Działająca Trucizna",
+   "picked": "Plik:Wolno Działająca Trucizna.png",
+   "saved": "icons/skills/mw-9504.png",
+   "images": [
+    "Plik:Wolno Działająca Trucizna-G.png",
+    "Plik:Wolno Działająca Trucizna-M.png",
+    "Plik:Wolno Działająca Trucizna-P.png",
+    "Plik:Wolno Działająca Trucizna.png"
+   ]
+  },
+  {
+   "id": "mw:2457",
+   "name": "Zasadzka",
+   "picked": "Plik:Zasadzka.jpg",
+   "saved": "icons/skills/mw-2457.png",
+   "images": [
+    "Plik:Zasadzka-G.jpg",
+    "Plik:Zasadzka-M.jpg",
+    "Plik:Zasadzka-P.jpg",
+    "Plik:Zasadzka.jpg",
+    "Plik:Zasadzka w akcji.jpg"
+   ]
+  },
+  {
+   "id": "mw:979",
+   "name": "Zwinność",
+   "picked": "Plik:Zwinność.jpg",
+   "saved": "icons/skills/mw-979.png",
+   "images": [
+    "Plik:Zwinka.jpg",
+    "Plik:Zwinność-G.jpg",
+    "Plik:Zwinność-M.jpg",
+    "Plik:Zwinność-P.jpg",
+    "Plik:Zwinność.jpg"
+   ]
+  },
+  {
+   "id": "mw:22143",
+   "name": "Światło Gwiazd",
+   "picked": "Plik:Światło Gwiazd.png",
+   "saved": "icons/skills/mw-22143.png",
+   "images": [
+    "Plik:Światło Gwiazd-G.png",
+    "Plik:Światło Gwiazd-M.png",
+    "Plik:Światło Gwiazd-P.png",
+    "Plik:Światło Gwiazd.png",
+    "Plik:Światło Gwiazd w akcji.jpg"
+   ]
+  }
+ ],
+ "classes": {
+  "Wojownik": [
+   "Plik:Wojownik Informacje.png"
+  ],
+  "Ninja": [
+   "Plik:Ninja Informacje.png"
+  ],
+  "Sura": [
+   "Plik:Sura Informacje.png"
+  ],
+  "Szaman": [
+   "Plik:Szaman Informacje.png"
+  ],
+  "Lykan": []
+ }
+}
