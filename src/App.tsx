@@ -463,6 +463,9 @@ export default function App() {
   }
   async function refineInventoryItem(entryId: string) {
     if (!character) return;
+    const target = character.inventory.find(item => item.id === entryId);
+    if (target && typeof window !== 'undefined' && typeof window.confirm === 'function' &&
+      !window.confirm(`Ulepszanie bez zwoju: przy porażce ${itemDisplayName(target.name, target.refineLevel)} zostanie ZNISZCZONY${target.sockets?.length ? ' razem z osadzonymi Kamieniami Duszy' : ''}.\nAby chronić przedmiot, użyj Zwoju Błogosławieństwa (porażka obniża poziom o 1).\nKontynuować?`)) return;
     const roll = Math.floor(Math.random() * 100) + 1;
     let message = 'Nie udało się ulepszyć przedmiotu.';
     const next = await updateCharacter(current => {
@@ -499,11 +502,9 @@ export default function App() {
       if (!afterMaterials) { message = 'Brakuje materiałów wymaganych przez recepturę RefineSet ' + recipe.refineSet + '.'; return current; }
       const result = attemptImportedRefinement(recipe, current.yang, roll);
       if (!result.ok) { message = result.reason; return current; }
-      // Tabela Idle (bez refine_proto): nieudana próba zachowuje przedmiot; receptura źródłowa TMP4 go niszczy.
-      const preserveOnFailure = recipe.idleFallback === true;
-      let inventory = !result.success && preserveOnFailure
-        ? afterMaterials
-        : afterMaterials.map(item => item.id === entry.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
+      // Decyzja właściciela 19.12.2026: jak w Metin2 — zwykłe ulepszanie bez zwoju przy porażce niszczy przedmiot
+      // (także w tabeli Idle). Ochronę daje tylko zwój (np. Zwój Błogosławieństwa: porażka obniża o 1 poziom).
+      let inventory = afterMaterials.map(item => item.id === entry.id ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity > 0);
       if (result.success) {
         inventory = addInventoryUnitSafely(inventory, {
           id: '', name: nextProto.name ?? `Przedmiot ${nextProto.id}`, quantity: 1,
@@ -513,9 +514,7 @@ export default function App() {
       }
       message = result.success
         ? `Ulepszanie udane: ${nextProto.name ?? 'przedmiot'} +${level + 1}. Zużyto materiały i ${fmt(result.yangSpent)} Yang.`
-        : preserveOnFailure
-          ? `Ulepszanie nieudane. Przedmiot pozostaje na +${level}; zużyto ${fmt(result.yangSpent)} Yang.`
-          : 'Ulepszanie nieudane. Zgodnie ze standardowym TMP4 przedmiot bazowy został zniszczony; materiały i Yang zostały zużyte.';
+        : `Ulepszanie nieudane — ${itemDisplayName(entry.name, entry.refineLevel)} został zniszczony. Zużyto ${fmt(result.yangSpent)} Yang. Zwój Błogosławieństwa chroni przed zniszczeniem.`;
       return { ...current, inventory, yang: current.yang - result.yangSpent, lastSimulatedAt: Date.now() };
     });
     if (next) setCharacter(next);
@@ -1226,7 +1225,24 @@ export default function App() {
     const proto = protoItemById.get(item.vnum);
     if (!(hasRefinePath(proto) && protoItems.some(row => row.id === proto.refine && row.type === proto.type) && refineStep(effectiveRefineLevel(item.name, item.refineLevel)))) return null;
     const recipe = resolveRefineRecipe(refineRecipes, proto.refineSet, effectiveRefineLevel(item.name, item.refineLevel));
-    return recipe ? <button className="secondary-button" disabled={character.yang < recipe.yangCost} onClick={() => void refineInventoryItem(item.id)}>Ulepsz +{effectiveRefineLevel(item.name, item.refineLevel) + 1} · {recipe.successChance}% · {recipe.yangCost.toLocaleString('pl-PL')} Yang{recipe.idleFallback ? ' (balans Idle, porażka nie niszczy)' : ' + materiały'}</button> : null;
+    return recipe ? <><button className="secondary-button" disabled={character.yang < recipe.yangCost} onClick={() => void refineInventoryItem(item.id)}>Ulepsz +{effectiveRefineLevel(item.name, item.refineLevel) + 1} · {recipe.successChance}% · {recipe.yangCost.toLocaleString('pl-PL')} Yang{recipe.idleFallback ? '' : ' + materiały'} · porażka niszczy</button>{protectiveScrollButtons(item, proto, recipe)}</> : null;
+  }
+  /** Ulepszanie ze zwojem posiadanym w plecaku (Zwój Błogosławieństwa, Podręcznik Kowala, Zwój Boga Smoków…). */
+  function protectiveScrollButtons(item: InventoryEntry, proto: NonNullable<ReturnType<typeof protoItemById.get>>, recipe: NonNullable<ReturnType<typeof resolveRefineRecipe>>) {
+    if (!character) return null;
+    const level = effectiveRefineLevel(item.name, item.refineLevel);
+    const lower = level > 0 && protoItems.filter(row => row.refine === proto.id && row.type === proto.type).length === 1;
+    const seen = new Set<number>();
+    return character.inventory.filter(scroll => scroll.id !== item.id && scroll.vnum && refineScrollKindFromProto(protoItemById.get(scroll.vnum))).map(scroll => {
+      if (seen.has(scroll.vnum!)) return null;
+      seen.add(scroll.vnum!);
+      const scrollProto = protoItemById.get(scroll.vnum!);
+      const kind = refineScrollKindFromProto(scrollProto)!;
+      const rule = resolveRefineScrollRule(kind, { refineLevel: level, baseSuccessChance: recipe.successChance, hasDowngradeTarget: lower, memoRequiredLevel: typeof scrollProto?.values?.[1] === 'number' ? scrollProto.values[1] as number : undefined, targetKind: proto.type === 'ITEM_METIN' ? 'metin' : 'item' });
+      if (!rule.valid) return null;
+      const failure = rule.failure === 'destroy' ? 'porażka niszczy' : rule.failure === 'downgrade' ? 'porażka: −1 poziom' : 'porażka: bez zmian';
+      return <button key={scroll.id} className="secondary-button" disabled={character.yang < recipe.yangCost} onClick={() => void useRefineScroll(item.id, scroll.id)}>Ulepsz z: {scroll.name} · {rule.successChance}% · {failure}</button>;
+    });
   }
   function evolveActions(item: InventoryEntry) {
     if (!character || !item.vnum || effectiveRefineLevel(item.name, item.refineLevel) !== 9) return null;

@@ -2,7 +2,8 @@ import { findRefineRecipe, type RefineRecipe } from './refineRecipes';
 /**
  * Jawny balans ulepszania Idle. To nie jest tabela refine_proto z serwera Metin2:
  * bez pełnych receptur źródłowych nie pobieramy fikcyjnych materiałów.
- * Niepowodzenie nie niszczy ani nie obniża przedmiotu.
+ * Decyzja właściciela 19.12.2026: zwykła próba bez zwoju przy porażce niszczy przedmiot (jak w Metin2);
+ * ochronę dają zwoje (refineScrolls.ts).
  */
 export const REFINE_MAX_LEVEL = 9;
 export const REFINE_STEPS = [
@@ -60,8 +61,8 @@ export function hasRefinePath<T extends RefinableProtoLink>(item: T | null | und
 
 /**
  * Decyzja właściciela 18.12.2026: dopóki nie ma zweryfikowanego refine_proto, ulepszanie +0–+9 działa
- * według jawnej tabeli Idle (REFINE_STEPS): tylko Yang, bez materiałów, a nieudana zwykła próba
- * nie niszczy przedmiotu. Zaimportowana receptura źródłowa ma zawsze pierwszeństwo.
+ * według jawnej tabeli Idle (REFINE_STEPS): tylko Yang, bez materiałów. Od 19.12.2026 nieudana zwykła próba
+ * niszczy przedmiot (failurePolicy 'destroy'), tak jak receptura źródłowa. Zaimportowana receptura źródłowa ma zawsze pierwszeństwo.
  * Zwoje ulepszania korzystają z szansy z tej tabeli i zachowują własne zasady porażki.
  */
 export type ResolvedRefineRecipe = RefineRecipe & { idleFallback?: true };

@@ -153,3 +153,12 @@ przeciwników z nazwą-skrótem z mob_proto), chowaniec Fenek, ok. 780 przedmiot
 - Ramki mają stały rozmiar — ikony mieszczą się w okienkach; portret bossa jako mała odznaka w rogu (gdy Wiki ma grafikę).
 - Założona nakładka świeci też na slocie broni w Wyposażeniu. Efekty respektują ustawienie „ogranicz ruch” w systemie.
 - Nadal wyłącznie wygląd — bez wpływu na obrażenia, bonusy i zapis (zapis trzyma tylko identyfikator nakładki, jak wcześniej).
+
+## 11. Ulepszanie: porażka bez zwoju niszczy przedmiot (19.12.2026)
+
+Decyzja właściciela: jak w Metin2 — zwykłe ulepszanie u Kowala/w plecaku bez zwoju przy porażce **niszczy** przedmiot
+(także przy jawnej tabeli Idle; wcześniej przedmiot zostawał). Przed próbą gra pyta o potwierdzenie i ostrzega o osadzonych
+Kamieniach Duszy. Ochrona: zwoje z plecaka, teraz dostępne bezpośrednio przy przedmiocie („Ulepsz z: …”, z szansą i skutkiem
+porażki) — Zwój Błogosławieństwa i Podręcznik Kowala obniżają poziom o 1, Zwój Boga Smoków ma własną szansę i też obniża,
+Zwój Wojny działa do +3 bez ryzyka. Magiczny Metal według Wiki jest materiałem do wytworzenia Zwoju Boga Smoków, a nie zwojem.
+Szanse i koszty bez zmian.
