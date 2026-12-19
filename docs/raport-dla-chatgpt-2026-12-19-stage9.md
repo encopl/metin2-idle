@@ -73,7 +73,7 @@ Wszystkie liczby to **symulacje** prawdziwym silnikiem gry (deterministyczny RNG
 
 ## 5. Stan techniczny
 
-- 858 testów Vitest (59 plików), build i type-check zielone, każde scalenie wdrożone na GitHub Pages.
+- 858 testów Vitest (58 plików), build i type-check zielone, każde scalenie wdrożone na GitHub Pages.
 - Format zapisu i baza Dexie bez zmian (nowe pola opcjonalne, stare zapisy działają).
 - Kluczowe pliki etapu: `src/game/storyQuests.ts` (sagi), `src/game/itemEvolution.ts` (G2), `src/game/expCurve.ts`
   (`MAX_CHARACTER_LEVEL`), `src/game/bossPower.ts` (mnożniki, `BOSS_CALIBRATION_REFINE`), `src/game/bossRewards.ts` (Yang ×20),
