@@ -1,4 +1,4 @@
-import type { BattleEvent, CharacterSave, EquippedItem, ExpeditionSave, InventoryEntry, MobCombatTarget, MobDropEntry, MobDropGroup } from '../database/db';
+import type { BattleEvent, CharacterSave, SkillProgressSave, EquippedItem, ExpeditionSave, InventoryEntry, MobCombatTarget, MobDropEntry, MobDropGroup } from '../database/db';
 import { specializationBonuses } from '../game/specializationRules';
 import { dragonSoulStoneForVnum } from '../game/dragonSoulAlchemy';
 import { recordHuntQuestKill } from '../game/huntQuests';
@@ -203,7 +203,7 @@ export function applyMobElementResistance(incomingDamage: number, resistancePerc
   return Math.max(1, Math.floor(incomingDamage * (1 - resistance / 100)));
 }
 
-const enemyFor = (level: number, target?: MobCombatTarget | null) => target ? ({
+export const enemyFor = (level: number, target?: MobCombatTarget | null) => target ? ({
   name: target.name, hp: target.hp, raceBonus: target.raceBonus ?? null, element: target.element ?? 'neutral',
   attack: Math.max(1, Math.floor((target.damageMin + target.damageMax) / 2)),
   defense: target.defense, exp: target.exp,
@@ -327,6 +327,53 @@ export function rollMonsterExp(c: CharacterSave, baseExp: number, at: number, ra
   return { exp: doubled ? Math.min(Number.MAX_SAFE_INTEGER, baseExp * 2) : baseExp, doubled };
 }
 
+/** Suma wartości APPLY_<type> z założonych, niewygasłych przedmiotów (wartości ujemne pomijane). */
+export function equippedApplyTotal(c: Pick<CharacterSave, 'equipment'>, type: string, at = Date.now()): number {
+  const applyType = type.startsWith('APPLY_') ? type : `APPLY_${type}`;
+  return activeEquippedItems(c, at).reduce((sum, item) =>
+    sum + (item.applies ?? []).reduce((value, apply) => value + (apply.type === applyType && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
+}
+
+/** Leczenie umiejętności typu „heal” (wzór Idle używany w walce). */
+export function healSkillAmount(effectiveMagicAttack: number, basicPoints: number): number {
+  return Math.max(20, effectiveMagicAttack * 3 + basicPoints * 5);
+}
+
+/**
+ * Obrażenia jednego ciosu gracza przed premią „silny przeciwko” i przed rzutem na krytyka.
+ * Jedno źródło prawdy dla walki (`simulate`) i dla podglądu obrażeń w karcie postaci.
+ */
+export function playerHitBaseDamage(input: {
+  c: CharacterSave;
+  gear: ReturnType<typeof characterBonuses>;
+  skill: CombatSkill | null;
+  skillProgress: SkillProgressSave | null;
+  enemy: { defense: number; magicResistance: number };
+  target: Pick<MobCombatTarget, 'resistances'> | null | undefined;
+  penetrates: boolean;
+}): number {
+  const { c, gear, skill, skillProgress, enemy, target, penetrates } = input;
+  const effectiveAttack = c.attack + gear.attack;
+  const effectiveMagicAttack = c.magicAttack + gear.magicAttack;
+  const skillLevel = (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0);
+  const skillRatio = skill && skill.role === 'attack'
+    ? skillDamageRatio(skill, skillLevel) * skillAttributeDamageMultiplier(c) * (1 + gear.skillDamageBonusPercent / 100)
+    : 0;
+  let damage = skill && skill.role === 'attack' && skill.damageType === 'magical'
+    ? (() => { const resistance = Math.max(0, Math.min(100, enemy.magicResistance)); const resisted = Math.max(1, effectiveMagicAttack - Math.floor(effectiveMagicAttack * resistance / 100)); return resisted + Math.floor(resisted * skillRatio); })()
+    : Math.max(1, effectiveAttack - (penetrates ? 0 : enemy.defense) + (skill?.role === 'attack' && skill.damageType === 'physical' ? Math.floor(effectiveAttack * skillRatio) : 0));
+  if (!(skill && skill.role === 'attack')) damage = Math.floor(damage * (1 + gear.normalHitDamageBonusPercent / 100));
+  if (target && !(skill && skill.role === 'attack' && skill.damageType === 'magical')) {
+    damage = applyMobWeaponResistance(damage, mobWeaponResistance(c, target));
+  }
+  return damage;
+}
+
+/** Szansa na krytyk w zwykłej walce (0–1): 10% bazy + 0,2 pp za punkt umiejętności + premia z przedmiotów. */
+export function playerCriticalChance(gear: Pick<ReturnType<typeof characterBonuses>, 'criticalChance'>, skillProgress: SkillProgressSave | null): number {
+  return Math.max(0, Math.min(1, 0.1 + (skillProgress?.basicPoints ?? 0) * 0.002 + metin2CombatChance(gear.criticalChance) / 100));
+}
+
 export function characterBonuses(c: CharacterSave, at = Date.now()) {
   const gear = equipmentBonuses(c, at);
   const spec = specializationBonuses(c);
@@ -345,8 +392,7 @@ export function characterBonuses(c: CharacterSave, at = Date.now()) {
   const timedHp = (c.timedExpeditionBuffs ?? []).filter(buff => Number.isFinite(buff.maxHp) && isTimedBuffEffective(c, buff, at)).reduce((sum, buff) => sum + Math.max(0, buff.maxHp), 0);
   const biologist = c.biologist?.permanentBonus ?? { attack: 0, attackPercent: 0, defense: 0, maxHp: 0, maxMp: 0, moveSpeedPercent: 0, attackSpeedPercent: 0, monsterDamageReductionPercent: 0, playerDamageReductionPercent: 0, playerDamageBonusPercent: 0 };
   const additional = alchemy.additionalApplies;
-  const equippedApply = (type: string) => activeEquippedItems(c, at).reduce((sum, item) =>
-    sum + (item.applies ?? []).reduce((value, apply) => value + (apply.type === `APPLY_${type}` && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
+  const equippedApply = (type: string) => equippedApplyTotal(c, type, at);
   const attack = gear.attack + spec.attack + status.attack + passive.attack + biologist.attack + (alchemyStatus.attack - status.attack) + Math.floor(c.attack * (biologist.attackPercent ?? 0) / 100) + (additional.ATT_BONUS ?? 0);
   const defense = gear.defense + spec.defense + status.defense + passive.defense + biologist.defense + (alchemyStatus.defense - status.defense) + (additional.DEF_BONUS ?? 0);
   const maxHpBase = gear.maxHp + spec.maxHp + status.maxHp + passive.maxHp + timedHp + biologist.maxHp + alchemy.maxHp + (alchemyStatus.maxHp - status.maxHp);
@@ -517,15 +563,31 @@ export function rankHuntTargets(
   );
 }
 
+/** Procent absorpcji PŻ/PE z zadanych obrażeń (Smocza Alchemia + przedmioty), limit 50%. */
+export function stealPercents(c: CharacterSave, at = Date.now()): { hp: number; mp: number } {
+  const applies = activeDragonSoulBonuses(c.alchemy, c.inventory).additionalApplies;
+  return {
+    hp: Math.max(0, Math.min(50, (applies.STEAL_HP ?? 0) + equippedApplyTotal(c, 'STEAL_HP', at))),
+    mp: Math.max(0, Math.min(50, (applies.STEAL_SP ?? 0) + equippedApplyTotal(c, 'STEAL_SP', at)))
+  };
+}
+
+/** Procent PŻ/PE odzyskiwany po zabiciu (przy 10% szansie), limit 100%. */
+export function killRecoveryPercents(c: CharacterSave, at = Date.now()): { hp: number; mp: number } {
+  const applies = activeDragonSoulBonuses(c.alchemy, c.inventory).additionalApplies;
+  return {
+    hp: Math.max(0, Math.min(100, (applies.KILL_HP_RECOVER ?? 0) + equippedApplyTotal(c, 'KILL_HP_RECOVER', at))),
+    mp: Math.max(0, Math.min(100, (applies.KILL_SP_RECOVER ?? 0) + equippedApplyTotal(c, 'KILL_SP_RECOVER', at)))
+  };
+}
+
 /** Metin2 combat semantics: each steal apply has a 10% proc chance and restores its percentage of actual damage dealt. */
 export function applyDragonSoulSteal(c: CharacterSave, actualDamage: number, at: number, random = Math.random): CharacterSave {
-  const applies = activeDragonSoulBonuses(c.alchemy, c.inventory).additionalApplies;
-  const equipmentApply = (type: string) => activeEquippedItems(c, at).reduce((sum, item) =>
-    sum + (item.applies ?? []).reduce((value, apply) => value + (apply.type === `APPLY_${type}` && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
   const damage = Math.max(0, Math.floor(Number.isFinite(actualDamage) ? actualDamage : 0));
   if (!damage) return c;
   let next = c;
-  const hpPercent = Math.max(0, Math.min(50, (applies.STEAL_HP ?? 0) + equipmentApply('STEAL_HP')));
+  const steal = stealPercents(c, at);
+  const hpPercent = steal.hp;
   const succeeds = () => {
     const roll = random();
     return Number.isFinite(roll) && roll >= 0 && roll < 0.1;
@@ -538,7 +600,7 @@ export function applyDragonSoulSteal(c: CharacterSave, actualDamage: number, at:
       next = { ...next, hp: next.hp + healed, battleLog: addLog(next.battleLog, `✚ Smocza Alchemia: absorpcja ${healed} PŻ.`, 'heal', at) };
     }
   }
-  const spPercent = Math.max(0, Math.min(50, (applies.STEAL_SP ?? 0) + equipmentApply('STEAL_SP')));
+  const spPercent = steal.mp;
   if (spPercent > 0 && succeeds()) {
     const amount = Math.floor(damage * spPercent / 100);
     const maximum = c.maxMp + characterBonuses(c, at).maxMp;
@@ -552,11 +614,9 @@ export function applyDragonSoulSteal(c: CharacterSave, actualDamage: number, at:
 
 /** Metin2 kill recovery: one shared 10% proc restores the configured percentage of maximum HP and SP. */
 export function applyDragonSoulKillRecovery(c: CharacterSave, at: number, random = Math.random): CharacterSave {
-  const applies = activeDragonSoulBonuses(c.alchemy, c.inventory).additionalApplies;
-  const equipmentApply = (type: string) => activeEquippedItems(c, at).reduce((sum, item) =>
-    sum + (item.applies ?? []).reduce((value, apply) => value + (apply.type === `APPLY_${type}` && Number.isFinite(apply.value) ? Math.max(0, apply.value) : 0), 0), 0);
-  const hpPercent = Math.max(0, Math.min(100, (applies.KILL_HP_RECOVER ?? 0) + equipmentApply('KILL_HP_RECOVER')));
-  const spPercent = Math.max(0, Math.min(100, (applies.KILL_SP_RECOVER ?? 0) + equipmentApply('KILL_SP_RECOVER')));
+  const recovery = killRecoveryPercents(c, at);
+  const hpPercent = recovery.hp;
+  const spPercent = recovery.mp;
   if (!hpPercent && !spPercent) return c;
   const roll = random();
   if (!Number.isFinite(roll) || roll < 0 || roll >= 0.1) return c;
@@ -1066,11 +1126,10 @@ export function simulate(
         c.mp -= skill.manaCostWiki;
         c.battleLog = addLog(c.battleLog, `Użyto umiejętności: ${skill.name} (-${skill.manaCostWiki} PE).`, 'hit', t);
       }
-      const effectiveAttack = c.attack + gear.attack;
       const effectiveMagicAttack = c.magicAttack + gear.magicAttack;
       if (skill?.role === 'heal') {
         const beforeHeal = c.hp;
-        c.hp = Math.min(c.maxHp + gear.maxHp, c.hp + Math.max(20, effectiveMagicAttack * 3 + (skillProgress?.basicPoints ?? 0) * 5));
+        c.hp = Math.min(c.maxHp + gear.maxHp, c.hp + healSkillAmount(effectiveMagicAttack, skillProgress?.basicPoints ?? 0));
         const healed = c.hp - beforeHeal;
         if (healed > 0) c.battleLog = addLog(c.battleLog, `✚ Leczenie: odzyskano ${healed} PŻ.`, 'heal', t);
       }
@@ -1078,17 +1137,7 @@ export function simulate(
       // Penetration ignores defence; magical skills already ignore it, so only physical hits roll it.
       const physicalHit = !(skill?.role === 'attack' && skill.damageType === 'magical');
       const penetrates = physicalHit && penetrateChance > 0 && Math.random() * 100 < penetrateChance;
-      const skillLevel = (skillProgress?.basicPoints ?? 0) + (skillProgress?.bookSuccesses ?? 0) + (skillProgress?.stoneSuccesses ?? 0);
-      const skillRatio = skill && skill.role === 'attack'
-        ? skillDamageRatio(skill, skillLevel) * skillAttributeDamageMultiplier(c) * (1 + gear.skillDamageBonusPercent / 100)
-        : 0;
-      let damage = skill && skill.role === 'attack' && skill.damageType === 'magical'
-        ? (() => { const resistance = Math.max(0, Math.min(100, enemy.magicResistance)); const resisted = Math.max(1, effectiveMagicAttack - Math.floor(effectiveMagicAttack * resistance / 100)); return resisted + Math.floor(resisted * skillRatio); })()
-        : Math.max(1, effectiveAttack - (penetrates ? 0 : enemy.defense) + (skill?.role === 'attack' && skill.damageType === 'physical' ? Math.floor(effectiveAttack * skillRatio) : 0));
-      if (!(skill && skill.role === 'attack')) damage = Math.floor(damage * (1 + gear.normalHitDamageBonusPercent / 100));
-      if (c.targetMob && !(skill && skill.role === 'attack' && skill.damageType === 'magical')) {
-        damage = applyMobWeaponResistance(damage, mobWeaponResistance(c, c.targetMob));
-      }
+      let damage = playerHitBaseDamage({ c, gear, skill, skillProgress, enemy, target: c.targetMob, penetrates });
       if (penetrates) c.battleLog = addLog(c.battleLog, '🛡️ Przebicie obrony przeciwnika!', 'info', t);
       if (skill?.role === 'attack') {
         const signature = (skill.name + ' ' + skill.effect).toLowerCase();
@@ -1101,7 +1150,7 @@ export function simulate(
       const stunChance = Math.max(0, Math.min(1, skillStunChance + gear.stunChance / 100));
       if (stunChance > 0 && Math.random() < stunChance) { state.stunSeconds = Math.max(state.stunSeconds ?? 0, 2); c.battleLog = addLog(c.battleLog, `💫 ${enemy.name} został ogłuszony!`, 'hit', t); }
       damage = Math.floor(damage * (1 + mobRaceDamageBonus(c, c.targetMob ?? { id: 0, name: enemy.name, level: null, hp: enemy.hp, damageMin: enemy.attack, damageMax: enemy.attack, defense: enemy.defense, exp: enemy.exp, goldMin: enemy.yangMin, goldMax: enemy.yangMax }, t) / 100));
-      const criticalChance = Math.max(0, Math.min(1, 0.1 + (skillProgress?.basicPoints ?? 0) * 0.002 + metin2CombatChance(gear.criticalChance) / 100));
+      const criticalChance = playerCriticalChance(gear, skillProgress);
       const critical = Math.random() < criticalChance;
       if (critical) { damage = Math.floor(damage * 2); c.battleLog = addLog(c.battleLog, `💥 CIOS KRYTYCZNY: ${damage} obrażeń przeciwnikowi.`, 'critical', t); }
       else c.battleLog = addLog(c.battleLog, `⚔️ Zadajesz ${damage} obrażeń przeciwnikowi.`, 'damage', t);

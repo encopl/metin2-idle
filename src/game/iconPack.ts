@@ -57,9 +57,55 @@ export function m2IconDbUrls(vnum: number | null | undefined, type?: string | nu
   return [...new Set(ids)].map(id => `${M2ICONDB}${id}.png`);
 }
 
-/** Kolejność: grafiki wczytane przez gracza → M2 IconDB → Wiki → (w komponencie) ikona zastępcza SVG. */
+// Stage 13: oryginalne ikony zapisane w samej grze (public/icons/items, public/icons/skills) —
+// pobrane z M2 IconDB i oficjalnej Wiki przez scripts/fetch-original-icons.mjs. Działają offline (PWA).
+let localItemIcons: Record<string, string> = {};
+let localSkillIcons: Record<string, string> = {};
+export function localItemIconUrl(vnum: number | null | undefined): string | null {
+  return vnum ? (localItemIcons[String(vnum)] ? `./${localItemIcons[String(vnum)]}` : null) : null;
+}
+/** Oryginalna ikona umiejętności (po nazwie z Wiki); `null`, gdy grafika nie została jeszcze pobrana. */
+export function skillIconUrl(skill: { id?: string; name?: string | null } | null | undefined): string | null {
+  if (!skill) return null;
+  const byId = skill.id ? `icons/skills/${skill.id.replace(/[^a-z0-9]+/gi, '-')}.png` : null;
+  if (byId && Object.values(localSkillIcons).includes(byId)) return `./${byId}`;
+  const path = skill.name ? localSkillIcons[skill.name] : undefined;
+  return path ? `./${path}` : null;
+}
+// Oryginalne grafiki z Wiki (potwory, bossowie, NPC, mapy, chowańce) — public/data/art.json → public/art/…
+export type ArtKind = 'mobs' | 'npcs' | 'maps' | 'pets' | 'classes';
+let localArt: Partial<Record<ArtKind, Record<string, string>>> = {};
+const artNorm = (text: string) => text.toLocaleLowerCase('pl').replace(/\s+/g, ' ').trim();
+let artIndex: Partial<Record<ArtKind, Map<string, string>>> = {};
+export function artUrl(kind: ArtKind, name: string | null | undefined): string | null {
+  if (!name) return null;
+  const direct = localArt[kind]?.[name];
+  if (direct) return `./${direct}`;
+  const found = artIndex[kind]?.get(artNorm(name));
+  return found ? `./${found}` : null;
+}
+/** Oryginalna ikona przedmiotu zapisana w grze (bez sięgania do zewnętrznych serwerów). */
+export function itemPicUrl(vnum: number): string | null { return localItemIconUrl(vnum); }
+
+export async function loadLocalIcons(): Promise<void> {
+  try {
+    const response = await fetch('./data/art.json');
+    if (response.ok) {
+      const data = await response.json() as Partial<Record<ArtKind, Record<string, string>>>;
+      localArt = data;
+      artIndex = Object.fromEntries((['mobs', 'npcs', 'maps', 'pets', 'classes'] as ArtKind[]).map(kind => [kind, new Map(Object.entries(data[kind] ?? {}).map(([name, path]) => [artNorm(name), path]))]));
+    }
+  } catch { /* brak mapy grafik */ }
+  const load = async (file: string) => {
+    try { const response = await fetch(file); return response.ok ? ((await response.json()) as { icons?: Record<string, string> }).icons ?? {} : {}; } catch { return {}; }
+  };
+  [localItemIcons, localSkillIcons] = await Promise.all([load('./data/item_icons.json'), load('./data/skill_icons.json')]);
+  emit();
+}
+
+/** Kolejność: grafiki wczytane przez gracza → oryginalne ikony w grze → M2 IconDB → Wiki → (w komponencie) zapas. */
 export function iconUrlsForItem(vnum: number | null | undefined, name: string | null | undefined, type?: string | null): string[] {
-  const urls = [packUrl(vnum), ...m2IconDbUrls(vnum, type), wikiIconUrl(name)].filter((url): url is string => Boolean(url));
+  const urls = [packUrl(vnum), localItemIconUrl(vnum), ...m2IconDbUrls(vnum, type), wikiIconUrl(name)].filter((url): url is string => Boolean(url));
   return [...new Set(urls)];
 }
 export function iconUrlForItem(vnum: number | null | undefined, name: string | null | undefined): string | null {
