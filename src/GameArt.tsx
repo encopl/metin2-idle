@@ -20,3 +20,12 @@ export function ArtPic({ kind, name, size = 48, fallbackVnum, className = '' }: 
     {url ? <img src={url} alt="" draggable={false} loading="lazy" decoding="async" /> : null}
   </span>;
 }
+
+/** Panorama mapy z Wiki (oryginalna grafika mapy Metin2); bez grafiki zostaje sama ramka. */
+export function MapArt({ name, className = '' }: { name: string; className?: string }) {
+  useIcons();
+  const url = artUrl('maps', name);
+  return <span className={`map-art ${url ? '' : 'empty'} ${className}`} aria-hidden="true">
+    {url ? <img src={url} alt="" draggable={false} loading="lazy" decoding="async" /> : null}
+  </span>;
+}

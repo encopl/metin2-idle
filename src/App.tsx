@@ -6,7 +6,7 @@ import { canClassUseItem, canEquipItemData, equipmentSlotForItem, hasTimedEquipm
 import { exportSave, flushCharacterWrites, getCharacter, importSave, saveCharacter, updateCharacter } from './database/save';
 import type { BossRecord, CharacterSave, EquipmentSlot, EquippedItem, InventoryEntry, MobCombatTarget } from './database/db';
 import { bossCooldownLeft, isBossCombatDataValid, isBossNameUsable, bossElementResistance, bossRaceDamageBonus, canFightBoss, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, formatCooldown, retreatFromBossFight, simulateBossFight, startBossFight } from './engine/bosses';
-import { characterBonuses, grantExp, addYangReward, clampVitalsToEquipment, equipmentBonuses, equipmentApplyResistance, metin2CombatChance, classifyMobRaceFlags, hydrateMobCombatTarget, mobElementResistance, mobRaceDamageBonus, mobWeaponResistance, mobDropChancePercent, rankHuntTargets, expNeededFor, formatDuration, elapsedSimulationSeconds, simulate, startExpedition as createExpedition, expeditionRewards, openPetChest, EXPEDITION_DIFFICULTIES, EXPEDITION_KINDS } from './engine/idle';
+import { prepareHpForFight, createHuntGroup, HUNT_GROUP_MAX_KINDS, HUNT_GROUP_SIZE, huntGroupSlots, characterBonuses, grantExp, addYangReward, clampVitalsToEquipment, equipmentBonuses, equipmentApplyResistance, metin2CombatChance, classifyMobRaceFlags, hydrateMobCombatTarget, mobElementResistance, mobRaceDamageBonus, mobWeaponResistance, mobDropChancePercent, rankHuntTargets, expNeededFor, formatDuration, elapsedSimulationSeconds, simulate, startExpedition as createExpedition, expeditionRewards, openPetChest, EXPEDITION_DIFFICULTIES, EXPEDITION_KINDS } from './engine/idle';
 import { specializationBonuses } from './game/specializationRules';
 import { skillForSpecialization, skillsForSpecialization, skillProgressFor } from './game/classSkills';
 import { masteryFromBookSuccesses, masteryFromSpiritStoneSuccesses, SKILL_BOOK_SUCCESS_CHANCE, SKILL_BOOK_VNUM, SKILL_BOOKS_TO_GRAND_MASTER, SPIRIT_STONE_SUCCESS_CHANCE, SPIRIT_STONE_VNUM, SPIRIT_STONES_TO_PERFECT, skillItemCooldownMs, BASIC_SKILL_POINT_CAP } from './game/skillProgression';
@@ -19,7 +19,8 @@ import { removeFromLootSession } from './game/lootSession';
 import { expRewardText, isAtLevelCap, MAX_CHARACTER_LEVEL } from './game/expCurve';
 import { bossYangReward, ENDGAME_BOSS_YANG_MULTIPLIER, isEndgameRewardBoss } from './game/bossRewards';
 import { energyExtractionFor, evolutionOptionsFor, evolveInventoryItem, extractEnergyShards, EVOLUTION_RECIPES } from './game/itemEvolution';
-import { CAPE_OF_DRAGON_FIRE } from './game/huntMaps';
+import { CombatLocationsPanel, HuntGroupStrip } from './CombatLocationsPanel';
+import type { LocationMission, WikiMapRecord } from './game/combatLocations';
 import { LootSummaryPanel } from './LootSummaryPanel';
 import { attemptImportedRefinement, consumeRefineMaterials, copyRefinementMetadata, findRefineRecipe, hasUniqueInventoryIds, isVerifiedRefineRecipeSource, loadRefineRecipes, type RefineRecipe } from './game/refineRecipes';
 import { attemptScrollRefinement, refineScrollKindFromProto } from './game/refineScrollUsage';
@@ -225,9 +226,12 @@ export default function App() {
       const recovered = await updateCharacter(current => {
         const currentElapsed = elapsedSimulationSeconds(current.lastSimulatedAt || recoveryTime, recoveryTime);
         const sourceTarget = current.targetMob ? protoMobRows.find((mob: { id: number }) => mob.id === current.targetMob?.id) : undefined;
-        const normalized = sourceTarget && current.targetMob
+        const hydrateSaved = (target: MobCombatTarget) => { const source = protoMobRows.find((mob: { id: number }) => mob.id === target.id); return source ? hydrateMobCombatTarget(target, { ...source, drops: dropIndex.get(source.id) ?? [] }) : target; };
+        const withTarget = sourceTarget && current.targetMob
           ? { ...current, targetMob: hydrateMobCombatTarget(current.targetMob, { ...sourceTarget, drops: dropIndex.get(sourceTarget.id) ?? [] }) }
           : current;
+        // Stage 14: cele grupy też dostają aktualne statystyki i tabele dropu.
+        const normalized = withTarget.huntGroup ? { ...withTarget, huntGroup: { ...withTarget.huntGroup, targets: withTarget.huntGroup.targets.map(hydrateSaved) } } : withTarget;
         const trained = simulate(normalized, currentElapsed, recoveryTime);
         const activeBoss = bossesWithDrops.find((b: BossRecord) => b.id === trained.activeBossFight?.bossId);
         return simulateBossFight(trained, activeBoss, currentElapsed, recoveryTime);
@@ -254,7 +258,7 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [message]);
   useEffect(() => {
-    const kinds = view === 'questy' ? ['quests','npcs'] : view === 'swiat' ? ['maps','skills'] : view === 'mieszkancy' ? ['npcs'] : view === 'przedmioty' ? ['items','weapons','armors'] : view === 'bestiariusz' ? ['monsters'] : [];
+    const kinds = view === 'questy' ? ['quests','npcs'] : view === 'swiat' ? ['maps','skills'] : view === 'polowanie' ? ['maps'] : view === 'mieszkancy' ? ['npcs'] : view === 'przedmioty' ? ['items','weapons','armors'] : view === 'bestiariusz' ? ['monsters'] : [];
     const missing = kinds.filter(kind => !wikiCatalog[kind]);
     if (!missing.length) return;
     Promise.all(missing.map(async kind => {
@@ -339,13 +343,13 @@ export default function App() {
     if (mob.type !== 'MONSTER' && mob.type !== 'STONE') { setMessage('Można wybrać wyłącznie potwora lub kamień Metin.'); return; }
     if (!character || mob.hp === null || mob.damageMin === null || mob.damageMax === null || mob.defense === null || mob.exp === null || mob.goldMin === null || mob.goldMax === null) { setMessage('Ten potwór nie ma kompletnych statystyk walki w źródłowym prototypie.'); return; }
     const target = hydrateMobCombatTarget({ id: mob.id, name: mob.name ?? `Potwór ${mob.id}`, level: mob.level, hp: mob.hp, damageMin: mob.damageMin, damageMax: mob.damageMax, defense: mob.defense, exp: mob.exp, goldMin: mob.goldMin, goldMax: mob.goldMax }, mob);
-    const next = await updateCharacter(current => ({ ...current, targetMob: target, combatState: { ...current.combatState, enemyHp: target.hp, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 0 }, lastSimulatedAt: Date.now() }));
+    const next = await updateCharacter(current => ({ ...current, targetMob: target, huntGroup: null, combatState: { ...current.combatState, enemyHp: target.hp, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 0 }, lastSimulatedAt: Date.now() }));
     if (next) setCharacter(next);
     setMessage(`Wybrano cel polowania: ${target.name}. Auto walka wykorzystuje teraz jego statystyki.`);
   }
   async function clearHuntTarget() {
     if (!character) return;
-    const next = await updateCharacter(current => ({ ...current, targetMob: null, combatState: { ...current.combatState, enemyHp: 34 + current.level * 13, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 0 }, lastSimulatedAt: Date.now() }));
+    const next = await updateCharacter(current => ({ ...current, targetMob: null, huntGroup: null, combatState: { ...current.combatState, enemyHp: 34 + current.level * 13, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 0 }, lastSimulatedAt: Date.now() }));
     if (next) setCharacter(next);
     setMessage('Wrócono do treningowego przeciwnika.');
   }
@@ -591,7 +595,8 @@ export default function App() {
     const next = await updateCharacter(current => {
       if (!canFightBoss(current, boss, nowMs)) return raiseThreshold ? { ...current, autoHpPotionPercent: MAX_HP_POTION_THRESHOLD } : current;
       started = true;
-      return startBossFight(raiseThreshold ? { ...current, autoHpPotionPercent: MAX_HP_POTION_THRESHOLD } : current, boss, nowMs);
+      // Postać z 0 PŻ pije Czerwone Mikstury do 100% przed walką (decyzja właściciela 19.12.2026).
+      return startBossFight(prepareHpForFight(raiseThreshold ? { ...current, autoHpPotionPercent: MAX_HP_POTION_THRESHOLD } : current, nowMs), boss, nowMs);
     });
     if (next) setCharacter(next);
     if (started) setMessage(`Rozpoczęto walkę z bossem ${boss.name}.`);
@@ -809,6 +814,7 @@ export default function App() {
         ...current,
         huntQuests,
         targetMob: target,
+        huntGroup: null,
         combatState: { ...current.combatState, enemyHp: target.hp, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 0 },
         lastSimulatedAt: Date.now()
       };
@@ -854,6 +860,7 @@ export default function App() {
         storyQuests,
         ...(questTarget ? {
           targetMob: questTarget,
+          huntGroup: null,
           combatState: { ...current.combatState, enemyHp: questTarget.hp, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 0 }
         } : {}),
         lastSimulatedAt: Date.now()
@@ -961,6 +968,7 @@ export default function App() {
         ...current,
         sideQuests,
         targetMob: questTarget,
+        huntGroup: null,
         combatState: { ...current.combatState, enemyHp: questTarget.hp, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 0 },
         lastSimulatedAt: Date.now()
       };
@@ -1168,6 +1176,35 @@ export default function App() {
       (mob.type === 'MONSTER' || mob.type === 'STONE') && mob.rank !== 'BOSS' && mob.rank !== 'KING'
     )).slice(0, 5)
     : [], [view, character, protoMobs]);
+  // Stage 14: misje przypięte do lokacji w zakładce Walka (saga, zadanie poboczne, zlecenie łowieckie).
+  const combatMissions = useMemo<LocationMission[]>(() => {
+    if (!character) return [];
+    const rows: LocationMission[] = [];
+    const story = STORY_QUESTS.find(row => row.id === character.storyQuests?.activeQuestId);
+    if (story?.targetMobId !== undefined) rows.push({ mobId: story.targetMobId, title: story.title, mobName: story.targetMobName ?? protoMobs.find(mob => mob.id === story.targetMobId)?.name ?? '' });
+    const side = SIDE_QUESTS.find(row => row.id === character.sideQuests?.activeQuestId);
+    if (side) rows.push({ mobId: side.targetMobId, title: side.title, mobName: side.targetMobName });
+    const hunt = character.huntQuests?.active;
+    if (hunt) rows.push({ mobId: hunt.mobId, title: `Polowanie: ${hunt.mobName}`, mobName: hunt.mobName });
+    return rows;
+  }, [character?.storyQuests?.activeQuestId, character?.sideQuests?.activeQuestId, character?.huntQuests?.active, protoMobs]);
+  /** Stage 14: „Walcz na żywo” — grupa 3 przeciwników z 1–3 wybranych rodzajów i wznowienie auto walki. */
+  async function startLiveHunt(mobs: ProtoMob[]) {
+    if (!character || !mobs.length) return;
+    const invalid = mobs.find(mob => mob.type !== 'MONSTER' && mob.type !== 'STONE');
+    if (invalid) { setMessage('Można wybrać wyłącznie potwory lub kamienie Metin.'); return; }
+    const incomplete = mobs.find(mob => mob.hp === null || mob.damageMin === null || mob.damageMax === null || mob.defense === null || mob.exp === null || mob.goldMin === null || mob.goldMax === null);
+    if (incomplete) { setMessage(`${incomplete.name ?? 'Ten potwór'} nie ma kompletnych statystyk walki w źródłowym prototypie.`); return; }
+    const targets = mobs.slice(0, HUNT_GROUP_MAX_KINDS).map(mob => hydrateMobCombatTarget({ id: mob.id, name: mob.name ?? `Potwór ${mob.id}`, level: mob.level, hp: mob.hp!, damageMin: mob.damageMin!, damageMax: mob.damageMax!, defense: mob.defense!, exp: mob.exp!, goldMin: mob.goldMin!, goldMax: mob.goldMax! }, mob));
+    const group = createHuntGroup(targets);
+    if (!group) return;
+    const startedAt = Date.now();
+    // Postać z 0 PŻ pije Czerwone Mikstury do 100% przed walką (decyzja właściciela 19.12.2026); bez mikstur odradza się jak dotąd.
+    const next = await updateCharacter(current => { const ready = prepareHpForFight(current, startedAt); return { ...ready, autoCombat: true, targetMob: group.targetMob, huntGroup: group.huntGroup, combatState: { ...ready.combatState, enemyHp: group.targetMob.hp, playerClock: 0, enemyClock: 0, skillClock: 0, enemyRegenClock: 0, poisonSeconds: 0, burnSeconds: 0, slowSeconds: 0, stunSeconds: 0, effectClock: 0 }, lastSimulatedAt: startedAt }; });
+    if (next) setCharacter(next);
+    const names = targets.map(target => target.name);
+    setMessage(`Walka z grupą ${HUNT_GROUP_SIZE} przeciwników: ${huntGroupSlots(targets.length).map(slot => names[slot]).join(', ')}.`);
+  }
   const filteredMobs = useMemo(() => {
     const q = catalogQuery.trim().toLocaleLowerCase('pl-PL');
     return protoMobs.filter(mob => {
@@ -1438,6 +1475,7 @@ export default function App() {
         <div className="boss-list">{WEAPON_SKINS.map(skin => { const unlocked = isWeaponSkinUnlocked(skin.id, character.level, character.achievements?.unlockedIds); const selected = character.weaponSkinId === skin.id; return <div className={`boss-row skin-card${unlocked ? '' : ' locked'}`} key={skin.id}><div className="skin-row"><span className="skin-row-look"><WeaponSkinLook skinId={skin.id} weaponVnum={character.equipment?.weapon?.vnum} size={64} />{skin.artMob && artUrl('mobs', skin.artMob) ? <ArtPic kind="mobs" name={skin.artMob} size={26} className="skin-boss-badge" /> : null}</span><strong>{skin.name}</strong><small>{skin.description}</small><small>{unlocked ? 'Odblokowana' : (skin.unlockLevel > 0 ? 'Wymagany poziom ' + skin.unlockLevel : 'Wymagane osiągnięcie') + (skin.unlockAchievementId ? ': ' + (ACHIEVEMENTS.find(row => row.id === skin.unlockAchievementId)?.title ?? skin.unlockAchievementId) : '')}</small></div><div>{unlocked && <button className="secondary-button" disabled={selected} onClick={() => void equipWeaponSkin(skin.id)}>{selected ? 'Założona' : 'Załóż'}</button>}</div></div>; })}</div></section>}
 
       {view==='polowanie' && <>
+        <CombatLocationsPanel character={character} mobs={protoMobs} bosses={bosses.filter(b => isBossNameUsable(b.name) && ['MONSTER','STONE'].includes(protoMobs.find(m => m.id === Number(b.id))?.type ?? ''))} wikiMaps={wikiCatalog.maps as WikiMapRecord[] | undefined} missions={combatMissions} protoItemById={protoItemById} now={now} onHunt={mobs => startLiveHunt(mobs)} onBossFight={boss => void beginBossFight(boss)} />
         <section className="panel"><div className="section-kicker">AUTO WALKA</div><h2>Aktualna walka</h2>
           <div className={`enemy-card theme-${specializationTheme} ${character.activeBossFight ? 'boss-enemy' : ''}`} aria-label="Aktualny przeciwnik">
             <div className="enemy-card-top"><div><span className="section-kicker">{character.activeBossFight ? 'POJEDYNEK Z BOSSEM' : 'AKTUALNY CEL'}</span><strong>{enemyName}</strong><small>{character.activeBossFight ? 'Walka specjalna' : character.targetMob ? `Poziom ${character.targetMob.level ?? '—'} · VNUM ${character.targetMob.id}` : 'Trening · przeciwnik testowy'}</small></div><ArtPic kind="mobs" name={enemyName} size={72} fallbackVnum={10} className="enemy-portrait" /></div>
@@ -1445,27 +1483,15 @@ export default function App() {
             <div className="enemy-hp-track"><i style={{width: `${enemyHpPercent}%`}} /></div>
             <div className="enemy-hp-foot"><span>{Math.ceil(enemyHpPercent)}% PŻ</span><span>{character.autoCombat ? 'WALKA AKTYWNA' : 'WALKA WSTRZYMANA'}</span></div>
           </div>
+          <HuntGroupStrip character={character} />
           <div className="exp-line"><span>DOŚWIADCZENIE</span><b>{isAtLevelCap(character.level) ? `Poziom maksymalny (${MAX_CHARACTER_LEVEL})` : `${fmt(character.exp)} / ${fmt(expNeededFor(character.level))} EXP`}</b></div><div className="progress-track"><span style={{width:`${progress}%`}}/></div>
           <div className="combat-controls"><button className={`primary-button ${character.autoCombat?'active-combat':''}`} onClick={toggleAuto}>{character.autoCombat?'Ⅱ Wstrzymaj auto walkę':'▶ Wznów auto walkę'}</button></div>
           <div className="combat-summary"><span>Pokonani: <b>{fmt(character.kills)}</b></span><span>Offline: <b>{formatDuration(character.totalOfflineSeconds)}</b></span></div><div className="combat-effects">{(character.activeBossFight?.poisonSeconds ?? character.combatState.poisonSeconds ?? 0)>0&&<span className="effect poison"><SkillIcon skill={{ id: 'mw:2762', name: 'Trująca Chmura', icon: '', role: 'attack' }} size="sm" />Trucizna · {character.activeBossFight?.poisonSeconds ?? character.combatState.poisonSeconds}s</span>}{(character.activeBossFight?.burnSeconds ?? character.combatState.burnSeconds ?? 0)>0&&<span className="effect burn"><SkillIcon skill={{ id: 'mw:229', name: 'Ogniste Uderzenie', icon: '', role: 'attack' }} size="sm" />Ogień · {character.activeBossFight?.burnSeconds ?? character.combatState.burnSeconds}s</span>}{(character.activeBossFight?.stunSeconds ?? character.combatState.stunSeconds ?? 0)>0&&<span className="effect stun"><SkillIcon skill={{ id: 'mw:3310', name: 'Tąpnięcie', icon: '', role: 'attack' }} size="sm" />Ogłuszenie · {character.activeBossFight?.stunSeconds ?? character.combatState.stunSeconds}s</span>}{(character.activeBossFight?.slowSeconds ?? character.combatState.slowSeconds ?? 0)>0&&<span className="effect slow"><SkillIcon skill={{ id: 'mw:67', name: 'Duchowy Cios', icon: '', role: 'attack' }} size="sm" />Spowolnienie · {character.activeBossFight?.slowSeconds ?? character.combatState.slowSeconds}s</span>}</div>
           <div className="notice">{character.targetMob ? <>Aktualny cel polowania: <strong>{character.targetMob.name}</strong> · HP {character.targetMob.hp.toLocaleString('pl-PL')} · EXP {character.targetMob.exp.toLocaleString('pl-PL')} <button className="secondary-button" onClick={()=>void clearHuntTarget()}>Wróć do treningu</button></> : 'Nie wybrano celu. Auto walka używa treningowego przeciwnika.'}</div>
           <Fold title="Automatyczne mikstury" kicker="USTAWIENIA WALKI"><HpPotionSlider value={hpPotionThreshold(character)} onChange={percent => void setHpPotionThreshold(percent)} /><div className="boss-row"><div><strong>Automatyczne mikstury PE: {character.autoMpPotions === false ? 'WYŁ.' : 'WŁ.'}</strong><small>Gdy gotowej umiejętności brakuje PE, postać wypija najmniejszą wystarczającą miksturę (także offline i z bossem). Ceny z item_proto; sprzedaż zawsze tańsza niż kupno.</small></div><button className="secondary-button" onClick={() => void toggleAutoMpPotions()}>{character.autoMpPotions === false ? 'Włącz' : 'Wyłącz'}</button></div></Fold>
         </section>
-        <section className="panel"><div className="section-kicker">WYBÓR LOKACJI I FARMY</div><h2>Cele polowania</h2>
-          {recommendedHunts.length > 0 && <div className="notice hunt-advisor"><strong>REKOMENDOWANE CELE DLA TWOJEJ POSTACI</strong><div className="boss-list">{recommendedHunts.map(row => <div className="boss-row" key={row.mob.id}><div><strong className="art-inline"><ArtPic kind="mobs" name={row.mob.name} size={36} />{row.mob.name ?? 'Nieznany potwór'}</strong><small>Szacowany czas pokonania: {Math.ceil(row.estimatedKillSeconds)} s · przeżycie: {Math.floor(row.estimatedSurvivalSeconds)} s</small><small>{isAtLevelCap(character.level) ? 'EXP: poziom maksymalny' : `EXP/min: ${Math.floor(row.expPerMinute).toLocaleString('pl-PL')}`} · Yang/min: {Math.floor(row.yangPerMinute).toLocaleString('pl-PL')}</small><small>Średnio łup/min: {row.expectedDropUnitsPerMinute.toLocaleString('pl-PL',{maximumFractionDigits:3})} szt. (szacunek)</small><small>{row.sustainable ? 'Szacunkowo bezpieczny cel' : 'Ryzyko śmierci przed pokonaniem przeciwnika'}</small></div><button className="secondary-button" disabled={row.mob.hp===null||row.mob.damageMin===null||row.mob.damageMax===null||row.mob.defense===null||row.mob.exp===null||row.mob.goldMin===null||row.mob.goldMax===null} onClick={()=>void chooseHuntTarget(row.mob as ProtoMob)}>Wybierz cel</button></div>)}</div><small className="muted tiny">Szacunki uwzględniają podstawowe obrażenia, obronę, szybkość ataku, odporności, blok, unik, odbicie wręcz, oczekiwaną szansę przebicia z ekwipunku oraz odblokowane umiejętności atakujące w długookresowym budżecie PE (1 PE/5 s). Leczenie umiejętnościami, trucizna, podpalenie, krytyki, pozostałe losowe efekty, premie premium i eventy nie są obecnie modelowane. Łup/min to średnia statystyczna, nie gwarantowany wynik.</small></div>}
-          {(() => {
-          const map = CAPE_OF_DRAGON_FIRE;
-          const locked = character.level < map.minLevel;
-          const ranked = locked ? [] : rankHuntTargets(character, protoMobs.filter(mob => map.mobs.some(row => row.id === mob.id)));
-          return <div className="notice hunt-map">
-            <strong>MAPA ŁOWIECKA · {map.name.toUpperCase()} · OD POZ. {map.minLevel}</strong>
-            <small>{map.groups.map(g => `${g.name} (${g.element}: ${g.bonuses})`).join(' · ')}</small>
-            <small>Potwory poz. 95–101, bossowie 103–105 (zakładka Bossowie), Metiny Mroku i Żaru. Na tej mapie potwory dają EXP, Yang i łupy aż do poziomu {map.rewardMaxLevel} — także przy różnicy ponad 20 poziomów (reguła Idle). Postacie z zapisów powyżej poziomu {map.rewardMaxLevel} dostają tu Yang i łupy.</small>
-            <small>NPC: {map.npcs.join(' · ')}.</small>
-            {locked ? <small><b>Wejście od poziomu {map.minLevel}.</b></small> : <div className="boss-list">{ranked.map(row => <div className="boss-row" key={row.mob.id}><div><strong className="art-inline"><ArtPic kind="mobs" name={row.mob.name} size={36} />{row.mob.name} · poz. {row.mob.level}</strong><small>{map.mobs.find(m => m.id === row.mob.id)?.group} · {isAtLevelCap(character.level) ? 'EXP: poziom maksymalny' : `EXP/min: ${Math.floor(row.expPerMinute).toLocaleString('pl-PL')}`} · Yang/min: {Math.floor(row.yangPerMinute).toLocaleString('pl-PL')}</small><small>Pokonanie ≈ {Math.ceil(row.estimatedKillSeconds)} s · {row.sustainable ? 'szacunkowo bezpieczny' : 'ryzyko śmierci'}</small></div><button className="secondary-button" onClick={() => void chooseHuntTarget(row.mob as ProtoMob)}>Wybierz cel</button></div>)}</div>}
-            <a href={map.source} target="_blank" rel="noreferrer">Przylądek Smoczego Ognia na Wiki ↗</a>
-          </div>;
-        })()}
+        <section className="panel"><div className="section-kicker">WYBÓR CELU</div><h2>Rekomendowane cele</h2>
+          <Fold title="Najlepsze cele dla Twojej postaci" kicker="SZACUNKI">{recommendedHunts.length > 0 && <div className="notice hunt-advisor"><strong>REKOMENDOWANE CELE DLA TWOJEJ POSTACI</strong><div className="boss-list">{recommendedHunts.map(row => <div className="boss-row" key={row.mob.id}><div><strong className="art-inline"><ArtPic kind="mobs" name={row.mob.name} size={36} />{row.mob.name ?? 'Nieznany potwór'}</strong><small>Szacowany czas pokonania: {Math.ceil(row.estimatedKillSeconds)} s · przeżycie: {Math.floor(row.estimatedSurvivalSeconds)} s</small><small>{isAtLevelCap(character.level) ? 'EXP: poziom maksymalny' : `EXP/min: ${Math.floor(row.expPerMinute).toLocaleString('pl-PL')}`} · Yang/min: {Math.floor(row.yangPerMinute).toLocaleString('pl-PL')}</small><small>Średnio łup/min: {row.expectedDropUnitsPerMinute.toLocaleString('pl-PL',{maximumFractionDigits:3})} szt. (szacunek)</small><small>{row.sustainable ? 'Szacunkowo bezpieczny cel' : 'Ryzyko śmierci przed pokonaniem przeciwnika'}</small></div><button className="secondary-button" disabled={row.mob.hp===null||row.mob.damageMin===null||row.mob.damageMax===null||row.mob.defense===null||row.mob.exp===null||row.mob.goldMin===null||row.mob.goldMax===null} onClick={()=>void chooseHuntTarget(row.mob as ProtoMob)}>Wybierz cel</button></div>)}</div><small className="muted tiny">Szacunki uwzględniają podstawowe obrażenia, obronę, szybkość ataku, odporności, blok, unik, odbicie wręcz, oczekiwaną szansę przebicia z ekwipunku oraz odblokowane umiejętności atakujące w długookresowym budżecie PE (1 PE/5 s). Leczenie umiejętnościami, trucizna, podpalenie, krytyki, pozostałe losowe efekty, premie premium i eventy nie są obecnie modelowane. Łup/min to średnia statystyczna, nie gwarantowany wynik.</small></div>}</Fold>
           <button className="secondary-button" onClick={() => openView('bestiariusz')}>Pełny Bestiariusz — wszystkie potwory</button>
         </section>
         <section className="panel log-panel"><div className="section-kicker">DZIENNIK WALKI</div><h2>Ostatnie wydarzenia</h2>{latestEvents.length ? latestEvents.map((e,i)=><div className={`log-entry ${e.kind}`} key={`${e.at}-${i}`}><span className="log-icon">{LOG_ICON[e.kind] ? <ItemPic vnum={LOG_ICON[e.kind]!} size={20} /> : '·'}</span><p>{plainLogText(e.text)}</p></div>) : <p className="muted">Brak wydarzeń.</p>}</section>

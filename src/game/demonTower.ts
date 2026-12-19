@@ -434,6 +434,8 @@ export function simulateDemonTowerFight(
     ...character,
     autoCombat: true,
     targetMob: target,
+    // Grupa polowania (Stage 14) nie bierze udziału w walce w Wieży; wraca po jej zakończeniu.
+    huntGroup: null,
     combatState: {
       enemyHp: target.hp,
       playerClock: 0,
@@ -461,6 +463,7 @@ export function simulateDemonTowerFight(
           hp: 0,
           autoCombat: character.autoCombat,
           targetMob: character.targetMob ?? null,
+          huntGroup: character.huntGroup ?? null,
           lastSimulatedAt: character.lastSimulatedAt,
           demonTower: character.demonTower,
           combatState: { ...character.combatState, respawn: IDLE_BALANCE.respawnSeconds, playerPoisonTicksRemaining: 0, playerStunSeconds: 0 }
@@ -477,6 +480,7 @@ export function simulateDemonTowerFight(
         ...result.character,
         autoCombat: character.autoCombat,
         targetMob: character.targetMob ?? null,
+        huntGroup: character.huntGroup ?? null,
         lastSimulatedAt: character.lastSimulatedAt,
         combatState: result.character.hp > 0
           ? { ...character.combatState }

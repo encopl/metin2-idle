@@ -1,4 +1,4 @@
-import type { BattleEvent, CharacterSave, SkillProgressSave, EquippedItem, ExpeditionSave, InventoryEntry, MobCombatTarget, MobDropEntry, MobDropGroup } from '../database/db';
+import type { BattleEvent, CharacterSave, HuntGroupMemberSave, HuntGroupSave, SkillProgressSave, EquippedItem, ExpeditionSave, InventoryEntry, MobCombatTarget, MobDropEntry, MobDropGroup } from '../database/db';
 import { specializationBonuses } from '../game/specializationRules';
 import { dragonSoulStoneForVnum } from '../game/dragonSoulAlchemy';
 import { recordHuntQuestKill } from '../game/huntQuests';
@@ -16,7 +16,7 @@ import { rollDemonMemorialDrop } from '../game/specialMaterialDrops';
 import { addInventoryUnitSafely } from '../game/inventory';
 import { expNeededForLevel, expRewardText, isAtLevelCap, MAX_CHARACTER_LEVEL } from '../game/expCurve';
 import { isMobNameUsable } from '../game/mobNames';
-import { drinkHpPotion, drinkMpPotion } from '../game/potions';
+import { drinkHpPotion, drinkMpPotion, refillHpFromZero } from '../game/potions';
 import { recordLoot, recordSessionKill, recordSessionPotion } from '../game/lootSession';
 import { mapGrantsRewardsDespiteLevelGap } from '../game/huntMaps';
 export { isMobNameUsable };
@@ -44,6 +44,33 @@ export function nextSimulationWatermark(previous: number, simulatedSeconds: numb
 
 /** Autorski balans Idle (decyzja właściciela 18.12.2026): od tej różnicy poziomów zwykły potwór nie daje EXP ani dropu. */
 export const OVERLEVEL_NO_REWARD_GAP = 20;
+/** Stage 14 (decyzja właściciela 19.12.2026): w walce zawsze 3 przeciwników z 1–3 wybranych rodzajów. */
+export const HUNT_GROUP_SIZE = 3;
+export const HUNT_GROUP_MAX_KINDS = 3;
+/** Przerwa (s) po pokonaniu całej grupy, zanim wróci (decyzja właściciela 19.12.2026: 1 s). */
+export const HUNT_GROUP_RESPAWN_SECONDS = 1;
+
+/** Rozkład 3 miejsc w grupie na wybrane rodzaje: 1 → A,A,A · 2 → A,A,B · 3 → A,B,C. */
+export function huntGroupSlots(kinds: number): number[] {
+  const k = Math.max(1, Math.min(HUNT_GROUP_MAX_KINDS, Math.floor(kinds) || 1));
+  return Array.from({ length: HUNT_GROUP_SIZE }, (_, index) => Math.floor(index * k / HUNT_GROUP_SIZE));
+}
+
+/** Nowa grupa: pierwszy przeciwnik staje się aktywnym celem (`targetMob`), pozostali czekają w `members` z pełnymi PŻ. */
+export function createHuntGroup(targets: readonly MobCombatTarget[]): { targetMob: MobCombatTarget; huntGroup: HuntGroupSave } | null {
+  const unique = targets.filter((target, index) => targets.findIndex(row => row.id === target.id) === index).slice(0, HUNT_GROUP_MAX_KINDS);
+  if (!unique.length) return null;
+  const slots = huntGroupSlots(unique.length);
+  return {
+    targetMob: unique[slots[0]],
+    huntGroup: { targets: unique, members: slots.slice(1).map(slot => ({ targetId: unique[slot].id, hp: unique[slot].hp, enemyClock: 0 })), respawn: 0 }
+  };
+}
+
+/** Umiejętność obszarowa wg opisu z Wiki („Atak obszarowy”, „obszarowe uderzenie”…) trafia całą grupę. */
+export function isAreaSkill(skill: Pick<CombatSkill, 'role' | 'effect' | 'name'> | null | undefined): boolean {
+  return !!skill && skill.role === 'attack' && /obszar/i.test(`${skill.name} ${skill.effect}`);
+}
 export const MOB_MAX_ELEMENTAL_RESISTANCE = 75;
 export const MOB_MAX_RACE_DAMAGE_BONUS = 100;
 export const POISON_LEVEL_ADJUST = [100, 90, 80, 70, 50, 30, 10, 5, 0] as const;
@@ -798,6 +825,24 @@ export function selectCombatSkillWithPotion(c: CharacterSave, skills: readonly C
 }
 
 /** Y5: wypija Czerwoną Miksturę, gdy PŻ spadły poniżej progu z suwaka; zapis w logu i bilansie sesji. */
+/**
+ * Przed rozpoczęciem walki (polowanie „Walcz na żywo”, boss/Metin, Wieża Demonów): postać z 0 PŻ wypija Czerwone Mikstury
+ * do 100% maks. PŻ i kończy odradzanie. Bez mikstur zwraca postać bez zmian (decyzja właściciela 19.12.2026).
+ */
+export function prepareHpForFight(c: CharacterSave, at: number): CharacterSave {
+  const refill = refillHpFromZero(c, c.maxHp + characterBonuses(c, at).maxHp);
+  if (!refill) return c;
+  let lootSession = refill.character.lootSession;
+  for (const row of refill.used) for (let i = 0; i < row.count; i++) lootSession = recordSessionPotion(lootSession, row.vnum, at);
+  const text = `🧪 Przed walką: ${refill.used.map(row => `${row.name} ×${row.count}`).join(', ')} — +${refill.restored} PŻ.`;
+  return {
+    ...refill.character,
+    lootSession,
+    combatState: { ...refill.character.combatState, respawn: 0, playerPoisonTicksRemaining: 0, playerStunSeconds: 0 },
+    battleLog: addLog(refill.character.battleLog, text, 'heal', at)
+  };
+}
+
 export function autoDrinkHpPotion(c: CharacterSave, effectiveMaxHp: number, at: number): CharacterSave {
   const drunk = drinkHpPotion(c, effectiveMaxHp);
   if (!drunk) return c;
@@ -970,6 +1015,7 @@ export function simulate(
     c = {
       ...c,
       targetMob: null,
+      huntGroup: null,
       combatState: { ...c.combatState, enemyHp: enemyFor(c.level).hp, playerClock: 0, enemyClock: 0, enemyRegenClock: 0 },
       battleLog: addLog(c.battleLog, `Cel „${c.targetMob.name}” nie jest potworem ani kamieniem Metin. Przywrócono treningowy cel walki.`, 'info', now)
     };
@@ -998,11 +1044,56 @@ export function simulate(
     state.slowSeconds = 0;
     state.stunSeconds = 0;
   };
+  // Stage 14: grupa 3 przeciwników. Aktywny przeciwnik to nadal `targetMob` + `state` (ta sama logika walki, łupu
+  // i misji); pozostali członkowie grupy atakują postać i obrywają od umiejętności obszarowych.
+  const group: HuntGroupSave | null = c.huntGroup && Array.isArray(c.huntGroup.targets) && c.huntGroup.targets.length
+    ? { targets: c.huntGroup.targets, members: (c.huntGroup.members ?? []).map(member => ({ ...member })), respawn: Math.max(0, c.huntGroup.respawn ?? 0) }
+    : null;
+  const groupActive = () => !!group && !!c.targetMob && group.targets.some(target => target.id === c.targetMob!.id);
+  const groupTarget = (id: number) => group?.targets.find(target => target.id === id) ?? null;
+  const rebuildGroup = () => {
+    if (!group) return;
+    const fresh = createHuntGroup(group.targets);
+    if (!fresh) return;
+    c.targetMob = fresh.targetMob;
+    group.members = fresh.huntGroup.members;
+    group.respawn = 0;
+    resetEnemyEncounter();
+  };
+  /** Rozlicza pokonanie członka grupy tą samą funkcją co aktywnego celu (EXP, Yang, łup, misje), bez ruszania aktywnego celu. */
+  const defeatGroupMember = (member: HuntGroupMemberSave, at: number) => {
+    const target = groupTarget(member.targetId);
+    if (!group || !target) return;
+    group.members = group.members.filter(row => row !== member);
+    const focus = c.targetMob;
+    const scratch = { ...state };
+    c = resolveMobDefeat({ ...c, targetMob: target }, scratch, enemyFor(c.level, target), at, overlevelGap);
+    c.targetMob = focus;
+  };
+  /** Pokonanie aktywnego celu; w grupie aktywnym celem zostaje kolejny żywy członek, a po ostatnim — przerwa i nowa grupa. */
+  const defeatFocus = (enemy: ReturnType<typeof enemyFor>, at: number) => {
+    const inGroup = groupActive();
+    c = resolveMobDefeat(c, state, enemy, at, overlevelGap);
+    if (!inGroup || !group) return;
+    const next = group.members.shift();
+    const target = next ? groupTarget(next.targetId) : null;
+    if (next && target) {
+      c.targetMob = target;
+      state.enemyHp = Math.max(1, Math.min(next.hp, target.hp));
+      state.enemyClock = next.enemyClock;
+      state.enemyRegenClock = 0;
+      return;
+    }
+    group.respawn = HUNT_GROUP_RESPAWN_SECONDS;
+    c.targetMob = group.targets[0];
+    resetEnemyEncounter();
+  };
   // Player death: 5 s respawn. The opponent recovers fully (as in Metin2 after the attacker falls),
   // so dying cannot be used as a free full heal while the enemy keeps its lost HP.
   const defeatPlayer = (text: string, at: number) => {
     c.hp = 0; state.playerPoisonTicksRemaining = 0; state.playerStunSeconds = 0; state.respawn = IDLE_BALANCE.respawnSeconds;
     resetEnemyEncounter();
+    if (groupActive()) rebuildGroup();
     c.battleLog = addLog(c.battleLog, text, 'death', at);
   };
   for (let s = 0; s < seconds; s++) {
@@ -1059,6 +1150,11 @@ export function simulate(
     // A character can reach 0 HP outside this loop (e.g. a boss killed by reflect on the same hit).
     // It must not keep fighting at 0 HP: start the regular respawn instead.
     if (!(c.hp > 0)) { defeatPlayer('Postać nie ma punktów życia. Odzyskuje siły i wraca do treningu.', t); continue; }
+    if (group && group.respawn > 0 && groupActive()) {
+      group.respawn--;
+      if (group.respawn === 0) { rebuildGroup(); c.battleLog = addLog(c.battleLog, 'Nadciąga kolejna grupa przeciwników.', 'info', t); }
+      continue;
+    }
     if ((state.playerStunSeconds ?? 0) > 0) state.playerStunSeconds = Math.max(0, state.playerStunSeconds! - 1);
     if ((state.playerPoisonTicksRemaining ?? 0) > 0) {
       state.playerPoisonClock = (state.playerPoisonClock ?? 0) + 1;
@@ -1108,7 +1204,7 @@ export function simulate(
       if ((state.burnSeconds ?? 0) > 0) { const dot = Math.max(1, Math.floor(enemy.hp * 0.02)); state.enemyHp -= dot; c.battleLog = addLog(c.battleLog, `🔥 Ogień zadaje ${dot} obrażeń.`, 'hit', t); }
       if (state.enemyHp <= 0) {
         enemyDefeated = true;
-        c = resolveMobDefeat(c, state, enemy, t, overlevelGap);
+        defeatFocus(enemy, t);
       }
     }
     if ((state.poisonSeconds ?? 0) > 0) state.poisonSeconds = Math.max(0, state.poisonSeconds! - 1);
@@ -1154,15 +1250,30 @@ export function simulate(
       const critical = Math.random() < criticalChance;
       if (critical) { damage = Math.floor(damage * 2); c.battleLog = addLog(c.battleLog, `💥 CIOS KRYTYCZNY: ${damage} obrażeń przeciwnikowi.`, 'critical', t); }
       else c.battleLog = addLog(c.battleLog, `⚔️ Zadajesz ${damage} obrażeń przeciwnikowi.`, 'damage', t);
+      if (isAreaSkill(skill) && groupActive() && group!.members.length) {
+        // Umiejętność obszarowa: ten sam wzór obrażeń, liczony dla statystyk każdego członka grupy.
+        let hits = 0;
+        for (const member of [...group!.members]) {
+          const target = groupTarget(member.targetId);
+          if (!target) continue;
+          let areaDamage = playerHitBaseDamage({ c, gear, skill, skillProgress, enemy: enemyFor(c.level, target), target, penetrates });
+          areaDamage = Math.floor(areaDamage * (1 + mobRaceDamageBonus(c, target, t) / 100));
+          if (critical) areaDamage = Math.floor(areaDamage * 2);
+          member.hp -= areaDamage;
+          hits++;
+          if (member.hp <= 0) defeatGroupMember(member, t);
+        }
+        if (hits) c.battleLog = addLog(c.battleLog, `🌀 ${skill!.name} trafia także ${hits} ${hits === 1 ? 'przeciwnika' : 'przeciwników'} z grupy.`, 'damage', t);
+      }
       c = applyDragonSoulSteal(c, Math.min(damage, Math.max(0, state.enemyHp)), t);
       state.enemyHp -= damage;
       if (state.enemyHp <= 0) {
         enemyDefeated = true;
-        c = resolveMobDefeat(c, state, enemy, t, overlevelGap);
+        defeatFocus(enemy, t);
       }
     }
-    if (!enemyDefeated && (state.stunSeconds ?? 0) <= 0 && state.enemyClock >= (state.slowSeconds && state.slowSeconds > 0 ? IDLE_BALANCE.enemyAttackEvery + 2 : IDLE_BALANCE.enemyAttackEvery)) {
-      state.enemyClock = 0;
+    // Atak przeciwnika na postać — wspólny dla aktywnego celu i pozostałych członków grupy (Stage 14).
+    const enemyStrike = (enemy: ReturnType<typeof enemyFor>, target: MobCombatTarget | null | undefined, onReflect: (reflected: number) => void) => {
       const battleType = String(enemy.battleType).toUpperCase();
       const magicEnemy = battleType === 'MAGIC';
       const rangedEnemy = battleType === 'RANGE';
@@ -1170,11 +1281,11 @@ export function simulate(
       const defensiveBonuses = characterBonuses(c, t);
       const blockChance = Math.max(0, Math.min(100, defensiveBonuses.blockChance));
       const dodgeChance = Math.max(0, Math.min(100, defensiveBonuses.dodge));
-      const enchant = c.targetMob?.enchant;
+      const enchant = target?.enchant;
       if (!specialEnemy && enchant) {
         const poisonChance = Math.max(0, Math.min(100, enchant.poison ?? 0));
         if (poisonChance > 0 && (state.playerPoisonTicksRemaining ?? 0) <= 0 && Math.random() * 100 < poisonChance) {
-          const levelGap = c.targetMob?.level == null ? 0 : c.level - c.targetMob.level;
+          const levelGap = target?.level == null ? 0 : c.level - target.level;
           const levelAdjust = levelGap > 0 ? POISON_LEVEL_ADJUST[Math.min(8, levelGap)] : 100;
           if (levelGap <= 0 || Math.random() * 100 < levelAdjust) {
             state.playerPoisonTicksRemaining = 10;
@@ -1213,28 +1324,49 @@ export function simulate(
           ? equipmentApplyResistance(c, 'APPLY_RESIST_MAGIC')
           : rangedEnemy ? equipmentApplyResistance(c, 'APPLY_RESIST_BOW') : 0;
         const resistedDamage = applyMobWeaponResistance(rawDamage, attackResistance);
-        const elementalDamage = c.targetMob ? applyMobElementResistance(resistedDamage, mobElementResistance(c, c.targetMob)) : resistedDamage;
+        const elementalDamage = target ? applyMobElementResistance(resistedDamage, mobElementResistance(c, target)) : resistedDamage;
         const totalDamageReduction = Math.min(90, defensiveBonuses.monsterDamageReductionPercent + defensiveBonuses.normalHitDefendBonusPercent);
         const damage = elementalDamage <= 0 ? 0 : Math.max(1, Math.floor(elementalDamage * (1 - totalDamageReduction / 100)));
         c.hp -= damage;
         if (!magicEnemy && !rangedEnemy && !specialEnemy && damage > 0 && defensiveBonuses.reflectMeleePercent > 0) {
           const reflected = Math.floor(damage * defensiveBonuses.reflectMeleePercent / 100);
           if (reflected > 0) {
-            state.enemyHp = Math.max(0, state.enemyHp - reflected);
             c.battleLog = addLog(c.battleLog, `🔁 Odbijasz ${reflected} obrażeń w ${enemy.name}.`, 'hit', t);
-            if (state.enemyHp <= 0) {
-              enemyDefeated = true;
-              c = resolveMobDefeat(c, state, enemy, t, overlevelGap);
-            }
+            onReflect(reflected);
           }
         }
         c.battleLog = addLog(c.battleLog, `🩸 ${enemy.name} zadaje Ci ${damage} obrażeń.`, 'hit', t);
       }
+    };
+    if (!enemyDefeated && (state.stunSeconds ?? 0) <= 0 && state.enemyClock >= (state.slowSeconds && state.slowSeconds > 0 ? IDLE_BALANCE.enemyAttackEvery + 2 : IDLE_BALANCE.enemyAttackEvery)) {
+      state.enemyClock = 0;
+      enemyStrike(enemy, c.targetMob, reflected => {
+        state.enemyHp = Math.max(0, state.enemyHp - reflected);
+        if (state.enemyHp <= 0) { enemyDefeated = true; defeatFocus(enemy, t); }
+      });
       if (c.hp <= 0) defeatPlayer('Postać została pokonana. Odzyskuje siły i wraca do treningu.', t);
       else c = autoDrinkHpPotion(c, c.maxHp + characterBonuses(c, t).maxHp, t);
     }
+    // Pozostali członkowie grupy atakują postać we własnym rytmie (bez regeneracji PŻ w oczekiwaniu).
+    if (groupActive() && group!.members.length && c.hp > 0 && (state.respawn ?? 0) <= 0) {
+      for (const member of [...group!.members]) {
+        if (!group!.members.includes(member) || c.hp <= 0) continue;
+        const target = groupTarget(member.targetId);
+        if (!target) continue;
+        member.enemyClock += 1;
+        if (member.enemyClock < IDLE_BALANCE.enemyAttackEvery) continue;
+        member.enemyClock = 0;
+        enemyStrike(enemyFor(c.level, target), target, reflected => {
+          member.hp -= reflected;
+          if (member.hp <= 0) defeatGroupMember(member, t);
+        });
+        if (c.hp <= 0) defeatPlayer('Postać została pokonana. Odzyskuje siły i wraca do treningu.', t);
+        else c = autoDrinkHpPotion(c, c.maxHp + characterBonuses(c, t).maxHp, t);
+      }
+    }
   }
   c.combatState = state;
+  if (group) c.huntGroup = group;
   if (!c.activeBossFight) c.lastSimulatedAt = nextSimulationWatermark(character.lastSimulatedAt, seconds, now);
   if (offline && seconds > 0) {
     const previousOfflineSeconds = Number.isSafeInteger(c.totalOfflineSeconds) ? Math.max(0, c.totalOfflineSeconds) : 0;

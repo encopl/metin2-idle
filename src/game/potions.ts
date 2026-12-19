@@ -79,6 +79,35 @@ export function drinkMpPotion(c: CharacterSave, missingMp: number, effectiveMaxM
  * (`autoHpPotionPercent`, domyślnie 50% — decyzja 19.12.2026, 0 = wyłączone). Wybiera najmniejszą miksturę pokrywającą brak do pełnych PŻ,
  * a jeśli żadna nie wystarcza — największą. Jedna mikstura na wywołanie (po każdym otrzymanym ciosie lub ticku trucizny).
  */
+/**
+ * Decyzja właściciela 19.12.2026: postać z 0 PŻ przy rozpoczęciu walki pije Czerwone Mikstury z ekwipunku aż do 100% maks. PŻ
+ * (najmniejsza wystarczająca, w razie potrzeby kolejne). Bez mikstur — nic się nie zmienia. Działa niezależnie od progu auto-mikstur.
+ */
+export function refillHpFromZero(c: CharacterSave, effectiveMaxHp: number): { character: CharacterSave; used: { vnum: number; name: string; count: number }[]; restored: number } | null {
+  if (c.hp > 0 || !(effectiveMaxHp > 0)) return null;
+  let hp = 0;
+  let inventory = c.inventory;
+  const used = new Map<number, { vnum: number; name: string; count: number }>();
+  while (hp < effectiveMaxHp) {
+    const owned = HP_POTIONS.filter(potion => mpPotionCount(inventory, potion.vnum) > 0);
+    if (!owned.length) break;
+    const missing = effectiveMaxHp - hp;
+    const potion = owned.find(candidate => candidate.hp >= missing) ?? owned[owned.length - 1];
+    let consumed = false;
+    inventory = inventory.map(entry => {
+      if (consumed || !usablePotionEntry(entry, potion.vnum)) return entry;
+      consumed = true;
+      return { ...entry, quantity: entry.quantity - 1 };
+    }).filter(entry => entry.quantity > 0);
+    if (!consumed) break;
+    hp = Math.min(effectiveMaxHp, hp + potion.hp);
+    const row = used.get(potion.vnum) ?? { vnum: potion.vnum, name: potion.name, count: 0 };
+    used.set(potion.vnum, { ...row, count: row.count + 1 });
+  }
+  if (!used.size) return null;
+  return { character: { ...c, inventory, hp }, used: [...used.values()], restored: hp };
+}
+
 export function drinkHpPotion(c: CharacterSave, effectiveMaxHp: number): { character: CharacterSave; potion: (typeof HP_POTIONS)[number]; restored: number } | null {
   const threshold = hpPotionThreshold(c);
   if (threshold <= 0 || !(c.hp > 0) || !(effectiveMaxHp > 0) || c.hp >= effectiveMaxHp * threshold / 100) return null;
