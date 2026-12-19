@@ -76,7 +76,9 @@ function withSkills(c: CharacterSave): CharacterSave {
     points -= basicPoints;
     skillProgress[skill.id] = { basicPoints, mastery: 'basic', bookSuccesses: 0, stoneSuccesses: 0, nextAttemptAt: 0 };
   }
-  return { ...c, skillProgress, skillPoints: points, inventory: [{ id: 'mp', name: 'Niebieska Mikstura(D)', quantity: 1000, source: 'server-proto', vnum: 27006 }] };
+  return { ...c, skillProgress, skillPoints: points, // D-B2 (19.12.2026): bossowie są kalibrowani „na styk” z automatycznymi Czerwonymi Miksturami — postać ma ich zapas.
+    autoHpPotionPercent: 90,
+    inventory: [{ id: 'mp', name: 'Niebieska Mikstura(D)', quantity: 1000, source: 'server-proto', vnum: 27006 }, { id: 'hp', name: 'Czerwona Mikstura(D)', quantity: 1000, source: 'server-proto', vnum: 27003 }] };
 }
 
 function newCharacter(now: number): CharacterSave {
@@ -87,7 +89,10 @@ function newCharacter(now: number): CharacterSave {
     createdAt: new Date(now).toISOString(), updatedAt: new Date(now).toISOString(), hp: 260, maxHp: 100, mp: 165, maxMp: 105,
     status, statusPoints: 0, attack: 12, defense: 3, magicAttack: 2, magicDefense: 1, yang: 0, kills: 0, lastSimulatedAt: now,
     totalOfflineSeconds: 0, battleLog: [], huntQuests: { active: null, completedIds: [] }, campaign: emptyCampaignSave(),
-    storyQuests: emptyStoryQuestSave(), sideQuests: emptySideQuestSave(), inventory: [], equipment: {}, expedition: null,
+    // D-B2 (19.12.2026): pojedynki z bossami zakładają automatyczne Czerwone Mikstury (tanie w sklepie NPC); bez nich
+    // Wódz Orków (misja 29) jest nie do pokonania przy słabym ekwipunku.
+    autoHpPotionPercent: 90,
+    storyQuests: emptyStoryQuestSave(), sideQuests: emptySideQuestSave(), inventory: [{ id: 'hp', name: 'Czerwona Mikstura(D)', quantity: 100_000, source: 'server-proto', vnum: 27003 }], equipment: {}, expedition: null,
     autoCombat: true, bossCooldowns: {}, activeBossFight: null, targetMob: null,
     combatState: { enemyHp: 47, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 }
   };
@@ -155,18 +160,21 @@ beforeEach(() => { seed = 20261218; vi.spyOn(Math, 'random').mockImplementation(
 afterEach(() => vi.restoreAllMocks());
 
 describe('deterministyczna symulacja progresji 1 → 75', () => {
-  it('Wojownik z ekwipunkiem +0 przechodzi całą sagę, kampanię i zadania poboczne bez blokad; wolniej niż referencja E1 (≈ 150 h)', () => {
-    const run = runProgression(75, 1_000);
+  it('Wojownik z ekwipunkiem +0 bez umiejętności dochodzi do 75; misje ze zwykłym celem bez blokad; pojedynek z Wodzem Orków wymaga mocniejszej postaci (D-B2)', () => {
+    const run = runProgression(75, 2_000);
     expect(run.c.level).toBe(75);
     // Decyzja E1 (18.12.2026): krzywa kalibrowana na postać z dobrym ekwipunkiem, umiejętnościami i miksturami PE
     // (≈ 150 h do 75, scripts/progression-sim.ts, scenariusz R). Ta postać nie ma rozdanych umiejętności ani mikstur
     // i nosi tylko +0, więc musi być wyraźnie wolniejsza od referencji, ale bez blokady (wynik symulacji: ≈ 322 h).
+    // D-B2 (19.12.2026): bossowie „na styk” przy +7 z miksturami PŻ — ta postać (+0, bez umiejętności) nie wygrywa
+    // z Wodzem Orków, więc saga czeka na misji 29, a postać traci nagrody kolejnych misji (wolniej niż przed D-B2).
     expect(run.hours).toBeGreaterThan(150);
-    expect(run.hours).toBeLessThan(400);
+    expect(run.hours).toBeLessThan(1_500);
     const story = run.c.storyQuests!;
     // Wszystkie 30 misji sagi (misja 29: 5 pojedynków z Wodzem Orków, decyzja D1).
     // Saga I (30) i misje sagi II z progiem poniżej 75.
-    expect(story.completedIds).toHaveLength(STORY_QUESTS.filter(quest => quest.levelRequired < 75).length);
+    expect(story.completedIds).toEqual(STORY_QUESTS.slice(0, 28).map(quest => quest.id));
+    expect(story.activeQuestId).toBe('chronicles-29');
     expect(run.c.campaign!.completedChapterIds).toHaveLength(5);
     expect(run.c.sideQuests!.completedIds.length).toBeGreaterThanOrEqual(11);
     // Żadna misja ze zwykłym celem nie trwa dłużej niż 3 h od przyjęcia (wykrywanie blokad).
@@ -187,7 +195,13 @@ describe('deterministyczna symulacja progresji 1 → 75', () => {
     // Postać awansowana zwykłą ścieżką do poziomu misji 29 (PŻ jak w grze), zwykłe wyposażenie +0 na poziom.
     // B1 (18.12.2026): boss na swoim poziomie jest do pokonania „na styk” przy +7 — postać z rozdanymi umiejętnościami
     // i miksturami PE, wyposażenie +7.
-    let c: CharacterSave = { ...withSkills(leveledCharacter(50, now)), hp: 100_000 /* przycinane do maks. PŻ */, equipment: refinedGear(50, 7),
+    // D-B2 (19.12.2026): kalibracja „na styk” z miksturami PŻ dotyczy pełnego ekwipunku +7 (8 slotów, referencja B1 —
+    // scripts/boss-gear-audit.ts wygrywa na poz. 50). Ta postać ma tylko 4 sloty, więc pojedynki prowadzi z przewagą
+    // 20 poziomów; statusy jak w referencji (główna statystyka do 90, reszta w VIT). Test sprawdza mechanikę misji D1.
+    const leveled = leveledCharacter(70, now);
+    const pool = leveled.status.str + leveled.status.vit;
+    const str = Math.min(90, pool - 1);
+    let c: CharacterSave = { ...withSkills({ ...leveled, status: { ...leveled.status, str, vit: pool - str } }), hp: 100_000 /* przycinane do maks. PŻ */, equipment: refinedGear(70, 7),
       storyQuests: { ...emptyStoryQuestSave(), activeQuestId: 'chronicles-29', progress: 0, completedIds: STORY_QUESTS.slice(0, 28).map(quest => quest.id) },
       sideQuests: { activeQuestId: 'side-09', progress: 0, completedIds: SIDE_QUESTS.slice(0, 8).map(quest => quest.id) } };
     let fights = 0;

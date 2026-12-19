@@ -26,7 +26,7 @@ const HP_STOCK = 100_000;
 
 /** Postać z zapasem Czerwonych Mikstur (D) i domyślnym progiem 30% — mierzy zużycie mikstur PŻ. */
 function withHpPotions(c: CharacterSave): CharacterSave {
-  return { ...c, autoHpPotionPercent: 30, inventory: [...c.inventory, { id: 'audit-hp', name: HP_POTION.name, quantity: HP_STOCK, source: 'server-proto', vnum: HP_POTION.vnum }] };
+  return { ...c, autoHpPotionPercent: 90, inventory: [...c.inventory, { id: 'audit-hp', name: HP_POTION.name, quantity: HP_STOCK, source: 'server-proto', vnum: HP_POTION.vnum }] };
 }
 const hpLeft = (c: CharacterSave) => c.inventory.filter(e => e.id === 'audit-hp').reduce((s, e) => s + e.quantity, 0);
 
@@ -59,7 +59,7 @@ if (want('classes')) {
   const PROFILES: (ProfileId | 'R')[] = ['B', 'R', 'D'];
   out('## A. Specjalizacje — 1 h polowania na najlepszym celu z rankingu gry + najbliższy boss (3 próby)');
   out();
-  out('Profil B = +4; R = referencja krzywej (+7/+9, Kamienie Duszy); D = pełny endgame. Mikstury PŻ: Czerwona (D), próg 30%.');
+  out('Profil B = +4; R = referencja krzywej (+7/+9, Kamienie Duszy); D = pełny endgame. Mikstury PŻ: Czerwona (D), próg 90% (kalibracja D-B5).');
   out();
   out('| Spec | Poz. | Profil | Cel (poz.) | s/zab. | Śm./h | EXP/h | Mikstury PŻ/h | Boss (poz.) | Wygrane | Czas walki | PŻ po wygr. | Mikstury PŻ/walka |');
   out('|---|---|---|---|---|---|---|---|---|---|---|---|---|');

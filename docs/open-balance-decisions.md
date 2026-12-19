@@ -7,20 +7,22 @@
 | D-S1 | bez zmian — na tym etapie gracz ma mieć alchemię i Biologa | zamknięte |
 | D-C1 | limit poziomu 120 | wdrożone: EXP na 120 nie jest naliczany (`MAX_CHARACTER_LEVEL`) |
 | G2 | wdrożyć zbroje 90–105 u Admirała Angmura | wdrożone (`itemEvolution.ts`, ścieżka alternatywna obok Seon-Pyeonga) |
-| D-B1 | Razador ma być silniejszy | w przygotowaniu (kalibracja na +9) |
-| D-B2 | bossowie „na styk” z miksturami PŻ i +7 | w przygotowaniu — zob. D-B5 |
-| D-B3 | Tryton i Polifem w porządku; to bossowie endgame z dobrymi nagrodami | zob. D-B4 |
+| D-B1 | Razador ma być silniejszy | wdrożone: kalibracja Razadora na +9 (`BOSS_CALIBRATION_REFINE`) |
+| D-B2 | bossowie „na styk” z miksturami PŻ i +7 | wdrożone: kalibracja z automatycznymi Czerwonymi Miksturami |
+| D-B3 | Tryton i Polifem w porządku; to bossowie endgame z dobrymi nagrodami | zamknięte (nagrody: D-B4) |
+| D-B4 | nagrody na limicie 120: mnożnik Yang dla bossów | wdrożone: bossowie 103–110 dają Yang z mob_proto ×20 (`bossRewards.ts`) |
+| D-B5 | suwak mikstur: kalibracja na najwyższy próg | wdrożone: kalibracja przy progu 90%; panel bossów ostrzega przy niższym progu |
 | D-S3 | Saga III zostaje na 120 | zamknięte |
 
-## Nowe pytania po wdrożeniu
+## Skutki wdrożenia (symulacja, `docs/sim/stage9c-bosses.md`)
 
-- **D-B4 — nagrody bossów 103–110 przy limicie 120.** Z `mob_proto` dają ≈ 415–423 tys. EXP i ≈ 2 250 Yang (Beran: 29,25 mln Yang)
-  plus wspólną tabelę dropu (Łza Bogini, Zwój Błogosławieństwa, mikstury…). Na poz. 120 EXP już się nie nalicza, więc nagrodą
-  pozostaje głównie drop. Nagrody EXP misji Sagi III też nie działają na 120. Możliwe autorskie rozwiązania (bez nowych przedmiotów):
-  mnożnik Yang dla bossów 103–110 albo zamiana EXP na Yang po osiągnięciu limitu.
-- **D-B5 — suwak mikstur PŻ a trudność bossów.** Wynik walki zależy bardziej od progu suwaka niż od ekwipunku. Przy kalibracji
-  na próg 30% Razador z +7 wygrywa 67%, ale przy progu 50% postać +0 wygrywa 83%, przy 70% — 96%. Warianty: limit mikstur
-  na walkę z bossem, czas odnowienia mikstur, stały próg w walce z bossem albo kalibracja na najwyższy próg.
+- Przy progu 90%: +0 → 15%, +4 → 36%, +7 → 82%, +9 → 96% wygranych (średnio ≈ 30 mikstur na walkę, ≈ 4,5 tys. Yang).
+- Przy domyślnym progu 30%: +7 → 14%, +9 → 35%; bez mikstur PŻ: 0%. Bossowie wymagają teraz mikstur i wysokiego progu.
+- Mnożniki mocy wzrosły względem etapu 8 (mediana ×3,4); Razador ×0,99 → ×5,47 (+7: 42%, +9: 96%).
+- Misja 29 (Wódz Orków, poz. 50): wygrana przy pełnym ekwipunku +7 z miksturami; postać +0 bez umiejętności utyka na tej
+  misji (polowanie dalej działa) — zgodnie z zasadą „bossowie wymagają sprzętu”.
+- Ogr Maximus pozostaje łatwiejszy od reszty (+0: 62%) — bez zmian, decyzja dotyczyła tylko Razadora.
+- Do rozważenia: domyślny próg suwaka (dziś 30%) — w polowaniu niski próg oszczędza mikstury, w bossach wymagany jest 90%.
 
 ---
 
