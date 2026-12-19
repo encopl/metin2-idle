@@ -143,3 +143,13 @@ przeciwników z nazwą-skrótem z mob_proto), chowaniec Fenek, ok. 780 przedmiot
   w zakładce Smocza Alchemia (siatka z ikonami, szczegóły, Załóż/Zdejmij). To podział widoku: zapis postaci bez zmian,
   automatyczna wymiana odłamków na Cor Draconis działa jak wcześniej. Cor Draconis zostaje w plecaku.
 - Poprawiony układ kart „Twoje Smocze Kamienie” na telefonie (przyciski pod opisem zamiast nachodzenia na tekst).
+
+## 10. Nakładki kosmetyczne broni (19.12.2026)
+
+- Podgląd każdej nakładki to **oryginalna ikona broni** (założonej przez gracza, a bez broni — wzorcowej) z autorskim efektem
+  nakładki (`src/WeaponSkinLook.tsx`, `fx` w `weaponSkins.ts`): zabarwienie samej broni (maska z kształtu ikony), poświata
+  i animowane cząsteczki. Rodzaje efektów: połysk stali, żar, płomienie, błyski, złote drobiny z wirującym pierścieniem,
+  zaćmienie, surowa aura, szron, **zielony jad z pajęczą siecią (Pajęcza Cesarzowa)**, żrący kwas (Jad Króla), spadające liście.
+- Ramki mają stały rozmiar — ikony mieszczą się w okienkach; portret bossa jako mała odznaka w rogu (gdy Wiki ma grafikę).
+- Założona nakładka świeci też na slocie broni w Wyposażeniu. Efekty respektują ustawienie „ogranicz ruch” w systemie.
+- Nadal wyłącznie wygląd — bez wpływu na obrażenia, bonusy i zapis (zapis trzyma tylko identyfikator nakładki, jak wcześniej).
