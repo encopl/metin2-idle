@@ -2,7 +2,13 @@
 
 > Gra nosiła wcześniej roboczą nazwę „Metin2 Idle”. Starsze wpisy poniżej zachowują dawną nazwę jako zapis historyczny.
 
-Stan na: 2026-12-19 (Stage 11)
+Stan na: 2026-12-19 (Stage 12)
+
+## Stage 12 — UI/UX Overhaul (19.12.2026)
+
+Raport: `docs/stage-12-ui-ux-overhaul-2026-12.md`. Dolny pasek 6 zakładek (Pulpit, Postać, Ekwipunek, Walka, NPC, Więcej),
+Pulpit z powiadomieniami prowadzącymi do akcji, pasek statusu, sekcje w zakładkach. Mechanika, balans i zapis bez zmian.
+Testy: 904 → 916. Otwarte: checklista iPhone (safe area, PWA).
 
 Repozytorium: https://github.com/encopl/metin2-idle
 

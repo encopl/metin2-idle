@@ -35,7 +35,7 @@ export interface GuidanceObjective {
   targetMobName?: string;
   /** Postać aktualnie poluje na cel tej misji. */
   targetActive?: boolean;
-  /** Cel jest bossem: postęp liczy się w walce z bossem (zakładka Wyprawy), nie w zwykłym polowaniu. */
+  /** Cel jest bossem: postęp liczy się w walce z bossem (Walka → Bossowie), nie w zwykłym polowaniu. */
   targetIsBoss?: boolean;
   /** Ostrzeżenie: przy obecnych statystykach cel jest prawdopodobnie zbyt silny. */
   warning?: string;
@@ -67,7 +67,7 @@ export const SYSTEM_UNLOCKS: readonly SystemUnlock[] = [
   { id: 'demon-tower', name: 'Wieża Demonów', level: DEMON_TOWER_ENTRY_LEVEL, tab: 'wieza', description: 'Piętra z Metinami i bossami, cooldown 30 minut po ukończeniu.' },
   { id: 'expeditions-elite', name: 'Elitarne wyprawy', level: EXPEDITION_DIFFICULTIES.elite.minLevel, tab: 'wyprawy', description: 'Wyprawy z mnożnikiem nagród ×1,5.' },
   // Stage 11F: przerabianie +9 → następny model u NPC Przylądka Smoczego Ognia (minCharacterLevel receptur 610 i 10 601/10 602).
-  { id: 'cape-smiths', name: 'Kowale Przylądka Smoczego Ognia', level: EVOLUTION_RECIPES[ANGMUR_ARMOR_RECIPE_ID].minCharacterLevel, tab: 'ekwipunek', description: 'Jae-Seon Kim przerabia broń +9 (do poz. 87), Admirał Angmur — zbroję 70+9 (poz. 90) i biżuterię Z Niebiańskich Łez +9 (do Szafirowej, poz. 100). Przycisk „Przerób u …” w szczegółach przedmiotu +9 w Ekwipunku.' }
+  { id: 'cape-smiths', name: 'Kowale Przylądka Smoczego Ognia', level: EVOLUTION_RECIPES[ANGMUR_ARMOR_RECIPE_ID].minCharacterLevel, tab: 'ekwipunek', description: 'Jae-Seon Kim przerabia broń +9 (do poz. 87), Admirał Angmur — zbroję 70+9 (poz. 90) i biżuterię Z Niebiańskich Łez +9 (do Szafirowej, poz. 100). Przycisk „Przerób u …” w zakładce NPC → Ewolucje lub w szczegółach przedmiotu +9 w Plecaku.' }
 ];
 
 /** Systemy odblokowane przy przejściu z poziomu `fromLevel` na `toLevel` (do powiadomienia po awansie). */

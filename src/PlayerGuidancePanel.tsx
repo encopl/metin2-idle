@@ -10,7 +10,7 @@ type Props = {
 };
 
 const KIND_ICON = { decision: '⚖', story: '📖', side: '📜', campaign: '🗺', hunt: '🎯', biologist: '🧪', achievement: '🏆' } as const;
-const TAB_LABEL: Record<GuidanceTab, string> = { postac: 'Postać', wyprawy: 'Wyprawy', wieza: 'Wieża', ekwipunek: 'Ekwipunek', alchemia: 'Alchemia', bestiariusz: 'Bestiariusz', questy: 'Questy', biolog: 'Biolog' };
+const TAB_LABEL: Record<GuidanceTab, string> = { postac: 'Postać', wyprawy: 'Bossowie', wieza: 'Wieża', ekwipunek: 'Ekwipunek', alchemia: 'Alchemia', bestiariusz: 'Polowanie', questy: 'Questy', biolog: 'Biolog' };
 
 /** Karta „Co dalej?” — zwięzłe prowadzenie gracza bez popupów i bez zmiany mechanik. */
 export function PlayerGuidancePanel({ character, mobsById, onHuntTarget, onOpenTab }: Props) {
@@ -29,7 +29,7 @@ export function PlayerGuidancePanel({ character, mobsById, onHuntTarget, onOpenT
               <p>{item.detail}</p>
               {percent !== null ? <><div className="mini-track"><i style={{ width: `${percent}%` }} /></div><small>{item.progress!.current} / {item.progress!.required}{item.reward ? ` · nagroda: ${item.reward}` : ''}</small></> : item.reward ? <small>Nagroda: {item.reward}</small> : null}
               {item.hint ? <small className="guidance-hint">💡 {item.hint}</small> : null}
-              {item.targetIsBoss ? <small className="guidance-hint">☠ {item.targetMobName} to boss: postęp zdobywasz w pojedynku (Wyprawy → Polowania na bossów, odnowienie 30 min).</small> : null}
+              {item.targetIsBoss ? <small className="guidance-hint">☠ {item.targetMobName} to boss: postęp zdobywasz w pojedynku (Walka → Bossowie (Polowania na bossów), odnowienie 30 min).</small> : null}
               {item.warning ? <small className="guidance-warning">⚠ {item.warning}</small> : null}
               <div className="guidance-actions">
                 {item.targetMobId !== undefined && !item.targetIsBoss && !item.targetActive ? <button className="secondary-button" onClick={() => onHuntTarget(item.targetMobId!)}>Poluj: {item.targetMobName}</button> : null}
