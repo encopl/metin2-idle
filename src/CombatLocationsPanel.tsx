@@ -1,7 +1,7 @@
 // Stage 14: zakładka Walka — lista lokacji, szczegóły lokacji, wybór potworów i wyzwań (bossowie, Metiny).
 // Wyłącznie UI: cel polowania i walki z bossami uruchamiają istniejące funkcje aplikacji (chooseHuntTarget,
 // beginBossFight) — bez drugiej wersji logiki walki ani dropu.
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { BossRecord, CharacterSave } from './database/db';
 import { bossCooldownLeft, canFightBoss, formatCooldown } from './engine/bosses';
 import { rankHuntTargets } from './engine/idle';
@@ -14,6 +14,7 @@ import {
 } from './game/combatLocations';
 import type { ItemArtProto } from './game/itemArt';
 import { ArtPic, MapArt } from './GameArt';
+import { Sheet } from './AppNavigation';
 import { ItemGrid, ItemIcon } from './ItemIcon';
 
 type PanelMob = LocationMob & Parameters<typeof rankHuntTargets>[1][number];
@@ -42,24 +43,6 @@ const short = (value: number | null | undefined) => {
 
 function GearIcon() {
   return <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.4 2.4-1c.5.4 1.1.8 1.7 1l.4 2.5h4l.4-2.5c.6-.2 1.2-.6 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)" /></svg>;
-}
-
-/** Okno dialogowe dopasowane do wysokości ekranu: treść przewija się w środku, akcje są zawsze na dole. */
-function Sheet({ title, onClose, footer, children }: { title: string; onClose: () => void; footer?: ReactNode; children: ReactNode }) {
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
-    document.addEventListener('keydown', onKey);
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = previous; };
-  }, [onClose]);
-  return <div className="sheet-overlay" role="presentation" onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
-    <section className="sheet" role="dialog" aria-modal="true" aria-label={title}>
-      <header className="sheet-head"><h2>{title}</h2><button className="sheet-close" onClick={onClose} aria-label="Zamknij">×</button></header>
-      <div className="sheet-body">{children}</div>
-      {footer ? <footer className="sheet-foot">{footer}</footer> : null}
-    </section>
-  </div>;
 }
 
 /** Pasek grupy pod kartą aktualnej walki: aktywny przeciwnik i pozostali członkowie z PŻ. */

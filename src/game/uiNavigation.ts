@@ -152,3 +152,31 @@ export function badgeCounts(alerts: readonly DashboardAlert[]): Record<MainTab, 
   for (const alert of alerts) counts[tabForView(alert.view)] += 1;
   return counts;
 }
+
+// Stage 15: zakładki wewnątrz Questów (zamiast pięciu paneli jeden pod drugim) i krok długich list.
+export type QuestTab = 'saga' | 'poboczne' | 'zlecenia' | 'kampania' | 'archiwum';
+export const QUEST_TABS: readonly { id: QuestTab; label: string }[] = [
+  { id: 'saga', label: 'Saga' },
+  { id: 'poboczne', label: 'Poboczne' },
+  { id: 'zlecenia', label: 'Zlecenia' },
+  { id: 'kampania', label: 'Kampania' },
+  { id: 'archiwum', label: 'Archiwum' }
+];
+/** Liczba pozycji długiej listy pokazywana od razu i dociągana przyciskiem „Pokaż kolejne”. */
+export const LIST_STEP = 20;
+
+/** Powiadomienia Pulpitu przypisane do zakładek Questów. */
+export function questTabBadges(alerts: readonly DashboardAlert[]): Partial<Record<QuestTab, number>> {
+  const badges: Partial<Record<QuestTab, number>> = {};
+  for (const alert of alerts) {
+    const tab: QuestTab | null = alert.id === 'story-decision' || alert.id === 'story-quest' ? 'saga' : alert.id === 'side-quest' ? 'poboczne' : null;
+    if (tab) badges[tab] = (badges[tab] ?? 0) + 1;
+  }
+  return badges;
+}
+
+/** Bossowie „dla mojego poziomu”: od 20 poziomów niżej do 10 wyżej; trwająca walka zawsze widoczna. */
+export function bossFitsLevel(bossLevel: number | null | undefined, characterLevel: number): boolean {
+  if (bossLevel === null || bossLevel === undefined) return true;
+  return bossLevel >= characterLevel - 20 && bossLevel <= characterLevel + 10;
+}

@@ -136,7 +136,7 @@ export function ItemIcon({ name, proto, quantity, refineLevel = 0, details = [],
       {refineLevel > 0 && <span className="item-tile-refine">+{refineLevel}</span>}
       {quantity !== undefined && quantity > 1 && <span className="item-tile-qty">{quantity > 999 ? `${Math.floor(quantity / 1000)}k` : quantity}</span>}
       {selected && <span className="item-tile-check" aria-hidden="true">✓</span>}
-      {locked && <span className="item-tile-lock" aria-hidden="true">🔒</span>}
+      {locked && <span className="item-tile-lock" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12"><path fill="currentColor" d="M4 7V5a4 4 0 1 1 8 0v2h1v8H3V7h1zm2 0h4V5a2 2 0 1 0-4 0v2z" /></svg></span>}
     </button>
     {visible && createPortal(<div ref={popRef} className="item-pop" role="tooltip" style={{ left: pos?.left ?? -9999, top: pos?.top ?? -9999, width: Math.min(280, window.innerWidth - 16), ['--rarity' as string]: rarity.color }}
 >
