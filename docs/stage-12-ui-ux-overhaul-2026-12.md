@@ -67,9 +67,9 @@ Item Shop nie istnieje i nie został dodany.
 - Ikony z m2icondb.com nie ładowały się w środowisku testowym (blokada sieci) — to ograniczenie sandboxa, nie gry.
 - Pulpit na telefonie jest długi (8 kart); najważniejsze (status, aktywność, „Wymaga uwagi”) są na górze.
 
-## 7. Decyzje do akceptacji właściciela
+## 7. Decyzje właściciela (zaakceptowane 19.12.2026)
 
-- **U-12-1:** Ulepszanie, zwoje i ewolucje mają pełny „warsztat” w NPC (Kowal, Ewolucje, Alchemik), a w Plecaku zostają
-  te same przyciski w szczegółach przedmiotu (skrót, bez kodu podwójnego). Alternatywa: usunąć je z Plecaka.
-- **U-12-2:** Osiągnięcia umieszczone w zakładce Postać (nie w Więcej).
-- **U-12-3:** Katalog przedmiotów (encyklopedia 60 wyników + Wiki) przeniesiony z Ekwipunku do Więcej → Przedmioty.
+- **U-12-1 (zaakceptowane):** Ulepszanie, zwoje i ewolucje mają pełny „warsztat” w NPC (Kowal, Ewolucje, Alchemik), a w Plecaku zostają
+  te same przyciski w szczegółach przedmiotu (skrót, bez kodu podwójnego).
+- **U-12-2 (zaakceptowane):** Osiągnięcia umieszczone w zakładce Postać (nie w Więcej).
+- **U-12-3 (zaakceptowane):** Katalog przedmiotów (encyklopedia 60 wyników + Wiki) przeniesiony z Ekwipunku do Więcej → Przedmioty.

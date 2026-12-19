@@ -8,7 +8,7 @@ Stan na: 2026-12-19 (Stage 12)
 
 Raport: `docs/stage-12-ui-ux-overhaul-2026-12.md`. Dolny pasek 6 zakładek (Pulpit, Postać, Ekwipunek, Walka, NPC, Więcej),
 Pulpit z powiadomieniami prowadzącymi do akcji, pasek statusu, sekcje w zakładkach. Mechanika, balans i zapis bez zmian.
-Testy: 904 → 916. Otwarte: checklista iPhone (safe area, PWA).
+Testy: 904 → 916. Decyzje U-12-1, U-12-2, U-12-3 zaakceptowane przez właściciela. Otwarte: checklista iPhone (safe area, PWA).
 
 Repozytorium: https://github.com/encopl/metin2-idle
 
