@@ -7,7 +7,7 @@ import { bossCooldownLeft, canFightBoss, formatCooldown } from './engine/bosses'
 import { rankHuntTargets } from './engine/idle';
 import { huntMapForMob } from './game/huntMaps';
 import {
-  buildCombatLocations, dropPreview, filterLocations, groupLocations, levelRangeLabel, loadCurrentLocationId,
+  buildCombatLocations, dropPreview, filterLocations, groupComposition, HUNT_GROUP_SIZE, groupLocations, levelRangeLabel, loadCurrentLocationId,
   loadLocationFilters, LOCATION_TABS, MAX_SELECTED_HUNT_TARGETS, missionsByLocation, resolveCurrentLocation,
   REWARD_STATUS_LABEL, rewardStatusFor, saveCurrentLocationId, saveLocationFilters, toggleHuntSelection,
   type CombatLocation, type LocationFilters, type LocationMission, type LocationMob, type LocationTab, type WikiMapRecord
@@ -27,7 +27,8 @@ type Props<M extends PanelMob> = {
   missions: readonly LocationMission[];
   protoItemById: ReadonlyMap<number, ItemArtProto>;
   now: number;
-  onHunt: (mob: M) => Promise<void>;
+  /** Walcz na żywo: wybrane rodzaje (1–3) → grupa 3 przeciwników. */
+  onHunt: (mobs: M[]) => Promise<void>;
   onBossFight: (boss: BossRecord) => void;
 };
 
@@ -58,6 +59,26 @@ function Sheet({ title, onClose, footer, children }: { title: string; onClose: (
       <div className="sheet-body">{children}</div>
       {footer ? <footer className="sheet-foot">{footer}</footer> : null}
     </section>
+  </div>;
+}
+
+/** Pasek grupy pod kartą aktualnej walki: aktywny przeciwnik i pozostali członkowie z PŻ. */
+export function HuntGroupStrip({ character }: { character: CharacterSave }) {
+  const group = character.huntGroup;
+  const focus = character.targetMob;
+  if (!group || !focus || !group.targets.some(target => target.id === focus.id) || character.activeBossFight) return null;
+  const rows = [
+    { key: 'focus', target: focus, hp: Math.max(0, character.combatState.enemyHp), active: true },
+    ...group.members.map((member, index) => ({ key: `m${index}`, target: group.targets.find(target => target.id === member.targetId), hp: member.hp, active: false }))
+  ].filter(row => row.target);
+  return <div className="group-strip" aria-label="Grupa przeciwników">
+    <div className="group-strip-head"><span className="section-kicker">GRUPA · {group.respawn > 0 ? 0 : rows.length} / {HUNT_GROUP_SIZE}</span>{group.respawn > 0 ? <small>Kolejna grupa za {group.respawn} s</small> : null}</div>
+    {group.respawn > 0 ? null : rows.map(row => <div className={`group-member ${row.active ? 'active' : ''}`} key={row.key}>
+      <ArtPic kind="mobs" name={row.target!.name} size={32} />
+      <span className="group-member-main"><strong>{row.target!.name}{row.active ? <em> · atakujesz</em> : null}</strong>
+        <span className="group-hp"><i style={{ width: `${Math.max(0, Math.min(100, row.hp / Math.max(1, row.target!.hp) * 100))}%` }} /></span></span>
+      <small>{fmt(Math.max(0, row.hp))}</small>
+    </div>)}
   </div>;
 }
 
@@ -101,8 +122,9 @@ export function CombatLocationsPanel<M extends PanelMob>({ character, mobs, boss
   };
   const updateFilters = (next: LocationFilters) => { setFilters(next); saveLocationFilters(next); };
   const openMonsters = () => {
-    const target = character.targetMob?.id;
-    setSelected(target !== undefined && detail?.monsterIds.includes(target) ? [target] : []);
+    // Zaznacz bieżącą grupę (lub pojedynczy cel), jeśli jest w tej lokacji.
+    const current = character.huntGroup?.targets.map(target => target.id) ?? (character.targetMob ? [character.targetMob.id] : []);
+    setSelected(current.filter(id => detail?.monsterIds.includes(id)).slice(0, MAX_SELECTED_HUNT_TARGETS));
     setSheet('monsters');
   };
 
@@ -183,11 +205,12 @@ export function CombatLocationsPanel<M extends PanelMob>({ character, mobs, boss
     [sheet, detail?.id, character.level, character.equipment]);
   const selectedMobs = selected.map(id => mobById.get(id)).filter((mob): mob is M => !!mob);
   const drops = dropPreview(selectedMobs);
+  const composition = groupComposition(selectedMobs.map(mob => mob.name ?? `Potwór ${mob.id}`));
+  const groupIds = new Set(character.huntGroup?.targets.map(target => target.id) ?? []);
   const startHunt = async () => {
-    const mob = selectedMobs[0];
-    if (!mob || busy) return;
+    if (!selectedMobs.length || busy) return;
     setBusy(true);
-    try { await onHunt(mob); if (detail) { saveCurrentLocationId(detail.id); setStoredId(detail.id); } setSheet(null); }
+    try { await onHunt(selectedMobs); if (detail) { saveCurrentLocationId(detail.id); setStoredId(detail.id); } setSheet(null); }
     finally { setBusy(false); }
   };
 
@@ -195,8 +218,9 @@ export function CombatLocationsPanel<M extends PanelMob>({ character, mobs, boss
     <button className="frame-button" onClick={() => setSheet(null)}>Anuluj</button>
     <button className="frame-button primary" disabled={!selectedMobs.length || busy} onClick={() => void startHunt()}>Walcz na żywo</button>
   </>}>
-    <p className="muted">Wybierz przeciwnika do walki w lokacji {detail.name}. Auto walka atakuje jeden cel naraz.</p>
+    <p className="muted">Wybierz jednego lub więcej przeciwników do walki w lokacji {detail.name}. W walce jest zawsze grupa {HUNT_GROUP_SIZE} przeciwników — wszyscy atakują, umiejętności obszarowe trafiają całą grupę.</p>
     <p className="sheet-count">Wybrano {selected.length} / {MAX_SELECTED_HUNT_TARGETS}</p>
+    {composition.length ? <p className="group-preview">W walce: {composition.map(row => `${row.count}× ${row.name}`).join(' · ')}<small>Trzech przeciwników zadaje łącznie ok. 3× więcej obrażeń; szacunki przy kartach dotyczą walki z jednym.</small></p> : null}
     {character.activeBossFight ? <div className="notice">Trwa walka z bossem — nowy cel zacznie działać po jej zakończeniu.</div> : null}
     <div className="mob-pick-list" role="listbox" aria-label="Potwory" aria-multiselectable={MAX_SELECTED_HUNT_TARGETS > 1}>
       {detailMobs.map(mob => {
@@ -206,10 +230,10 @@ export function CombatLocationsPanel<M extends PanelMob>({ character, mobs, boss
         return <button key={mob.id} role="option" aria-selected={isSelected} className={`mob-pick ${isSelected ? 'selected' : ''} ${status === 'none' ? 'dim' : ''}`} onClick={() => setSelected(prev => toggleHuntSelection(prev, mob.id))}>
           <ArtPic kind="mobs" name={mob.name} size={52} className="mob-pick-art" />
           <span className="mob-pick-main">
-            <strong>{mob.name}{character.targetMob?.id === mob.id ? <em className="mob-pick-current">Obecny cel</em> : null}</strong>
+            <strong>{mob.name}{character.targetMob?.id === mob.id || groupIds.has(mob.id) ? <em className="mob-pick-current">W walce</em> : null}</strong>
             <span className="mob-pick-stats"><b>Poz. {mob.level ?? '—'}</b> · HP {short(mob.hp)} · DMG {mob.damageMin}–{mob.damageMax} · EXP {short(mob.exp)}</span>
             <span className={`reward-badge ${status}`}>{REWARD_STATUS_LABEL[status]}</span>
-            {estimate ? <small className="muted">≈ {fmt(estimate.expPerMinute)} EXP/min · {fmt(estimate.yangPerMinute)} Yang/min · {estimate.sustainable ? 'szacunkowo bezpieczny' : 'ryzyko śmierci'}</small> : null}
+            {estimate ? <small className="muted">Pojedynczo: ≈ {fmt(estimate.expPerMinute)} EXP/min · {estimate.sustainable ? 'szacunkowo bezpieczny' : 'ryzyko śmierci'}</small> : null}
           </span>
         </button>;
       })}

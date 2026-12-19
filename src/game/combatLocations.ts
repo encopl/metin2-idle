@@ -1,7 +1,7 @@
 // Stage 14: zakładka Walka — lokacje z polskiej Wiki (public/data/wiki/maps.json) połączone z mob_proto i listą bossów.
 // Czysta prezentacja: nic tu nie zmienia EXP, dropu, HP, DMG, VNUM-ów ani zapisu Dexie. Lokacje, potwory, bossowie
 // i Metiny są wyliczane z istniejących danych — żadna lokacja ani przeciwnik nie jest wpisany na sztywno.
-import { OVERLEVEL_NO_REWARD_GAP } from '../engine/idle';
+import { HUNT_GROUP_MAX_KINDS, HUNT_GROUP_SIZE, huntGroupSlots, OVERLEVEL_NO_REWARD_GAP } from '../engine/idle';
 import { isAtLevelCap } from './expCurve';
 import { HUNT_MAPS, mapGrantsRewardsDespiteLevelGap } from './huntMaps';
 import { isMobNameUsable } from './mobNames';
@@ -195,11 +195,17 @@ export function resolveCurrentLocation(locations: readonly CombatLocation[], sto
   return reachable.length ? reachable.reduce((best, row) => (row.minLevel ?? 0) > (best.minLevel ?? 0) ? row : best) : active[0] ?? null;
 }
 
-/**
- * Istniejąca mechanika walki ma jeden cel polowania (`CharacterSave.targetMob`), więc panel pozwala zaznaczyć
- * jednego przeciwnika naraz. Zmiana tej liczby wymagałaby zmiany silnika i zapisu (poza zakresem Stage 14).
- */
-export const MAX_SELECTED_HUNT_TARGETS = 1;
+/** Do 3 rodzajów przeciwników; w walce zawsze grupa 3 przeciwników (decyzja właściciela 19.12.2026). */
+export const MAX_SELECTED_HUNT_TARGETS = HUNT_GROUP_MAX_KINDS;
+
+/** Skład grupy dla zaznaczonych rodzajów, np. [A, B] → „2× A, 1× B”. */
+export function groupComposition(names: readonly string[]): { name: string; count: number }[] {
+  if (!names.length) return [];
+  const counts = new Map<string, number>();
+  for (const slot of huntGroupSlots(names.length)) counts.set(names[slot], (counts.get(names[slot]) ?? 0) + 1);
+  return [...counts].map(([name, count]) => ({ name, count }));
+}
+export { HUNT_GROUP_SIZE };
 
 export function toggleHuntSelection(selected: readonly number[], mobId: number, max = MAX_SELECTED_HUNT_TARGETS): number[] {
   if (selected.includes(mobId)) return selected.filter(id => id !== mobId);

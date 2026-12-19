@@ -577,3 +577,13 @@ input[type=checkbox],input[type=radio]{width:22px;height:22px;min-width:22px}
 .challenge-row .frame-button{min-height:44px;min-width:84px;font-size:15px}
 @media (max-width:360px){.loc-tabs button{font-size:13px}.loc-row{grid-template-columns:36px minmax(0,1fr) auto;gap:8px}.loc-row .loc-thumb{width:36px;height:36px}.loc-row-side{flex-direction:column;align-items:flex-end;max-width:96px}.sheet-head h2{font-size:18px}.frame-button{font-size:14px}}
 .loc-detail a{color:#d9b676;justify-self:start}
+/* Stage 14 — grupa 3 przeciwników */
+.group-preview{display:grid;gap:4px;margin:0 0 10px;padding:8px 10px;border:1px solid #6e5634;background:#1d1912;color:#f0d29a;font-weight:600;font-size:13px}
+.group-preview small{color:#a89f92;font-weight:400;font-size:11px}
+.group-strip{display:grid;gap:6px;margin-top:10px;padding:10px;border:1px solid #3d3122;border-radius:10px;background:#121115}
+.group-strip-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.group-strip-head small{color:#e0b85f;font-size:12px}
+.group-member{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;opacity:.8}
+.group-member.active{opacity:1}.group-member .art-pic{width:32px!important;height:32px!important}
+.group-member-main{display:grid;gap:4px;min-width:0}.group-member-main strong{font-size:13px;font-weight:600;overflow-wrap:break-word}.group-member-main em{font-style:normal;color:#e0b85f;font-weight:400}
+.group-hp{display:block;height:6px;border-radius:4px;background:#0b0b0e;overflow:hidden}.group-hp i{display:block;height:100%;background:linear-gradient(90deg,#9e2a24,#d9514a)}
+.group-member>small{color:#b5ab9c;font-size:11px;font-variant-numeric:tabular-nums}

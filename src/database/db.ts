@@ -19,6 +19,10 @@ export type BossElement = 'fire' | 'wind' | 'lightning' | 'ice' | 'earth' | 'dar
 export interface BossRecord { id: string; name: string; mobType?: string; aiFlags?: string | null; level: number | null; hp: number | null; attack_min: number | null; attack_max: number | null; defense: number | null; exp: number | null; yang: number | null; regenCycle?: number | null; regenPercent?: number | null; raceBonus?: BossRaceBonus | null; element?: BossElement | null; battleType?: string; resistances?: Record<string, number | null>; enchant?: Partial<Record<'curse' | 'slow' | 'poison' | 'stun' | 'critical' | 'penetrate', number>> | null; drops?: MobDropGroup[]; source: { url: string; page_id: number | null }; }
 export interface MobDropEntry { itemVnum: number; itemName: string | null; quantity: number; chanceRaw: number; extraRaw: number[]; stackable?: boolean; }
 export interface MobDropGroup { type: 'drop' | 'kill' | 'limit'; killDrop: number | null; levelLimit?: number; entries: MobDropEntry[]; }
+/** Członek grupy czekający w walce (nie aktywny cel): jego PŻ i zegar ataku. */
+export interface HuntGroupMemberSave { targetId: number; hp: number; enemyClock: number }
+/** Grupa polowania: 1–3 wybrane rodzaje potworów, zawsze 3 przeciwników w walce; po pokonaniu wszystkich grupa wraca po `respawn` s. */
+export interface HuntGroupSave { targets: MobCombatTarget[]; members: HuntGroupMemberSave[]; respawn: number }
 export interface MobCombatTarget { id: number; name: string; mobType?: string; level: number | null; hp: number; damageMin: number; damageMax: number; defense: number; exp: number; goldMin: number; goldMax: number; regenCycle?: number | null; regenPercent?: number | null; battleType?: string; raceBonus?: BossRaceBonus | null; element?: BossElement | null; resistances?: Record<string, number | null>; enchant?: Partial<Record<'curse' | 'slow' | 'poison' | 'stun' | 'critical' | 'penetrate', number>> | null; drops?: MobDropGroup[]; }
 /** Bilans sesji walki: zabicia, EXP i Yang z potworów oraz zużyte mikstury PE (VNUM → sztuki). */
 export interface LootSessionStats { kills: number; exp: number; yang: number; mpPotions: { vnum: number; count: number }[] }
@@ -57,7 +61,9 @@ export interface CharacterSave {
   hp: number; maxHp: number; mp: number; maxMp: number; status: CharacterStatus; statusPoints: number; attack: number; defense: number; magicAttack: number; magicDefense: number; yang: number; kills: number;
   lastSimulatedAt: number; totalOfflineSeconds: number; battleLog: BattleEvent[];
   inventory: InventoryEntry[]; equipment?: EquipmentSave; weaponSkinId?: string | null; bossVictories?: Record<string, number>; expedition: ExpeditionSave | null; autoCombat: boolean; combatState: CombatState; autoMpPotions?: boolean; /** Y5: próg automatycznych mikstur PŻ w % maks. PŻ (0 = wyłączone, brak = 50). */ autoHpPotionPercent?: number; lootSession?: LootSessionSave | null; activeCompanionId?: string | null;
-  bossCooldowns?: Record<string, number>; activeBossFight?: BossFightSave | null; targetMob?: MobCombatTarget | null; timedExpeditionBuffs?: TimedExpeditionBuff[];
+  bossCooldowns?: Record<string, number>; activeBossFight?: BossFightSave | null; targetMob?: MobCombatTarget | null;
+  /** Stage 14: walka z grupą 3 przeciwników (aktywny jest `targetMob`, tu pozostali członkowie grupy). */
+  huntGroup?: HuntGroupSave | null; timedExpeditionBuffs?: TimedExpeditionBuff[];
 }
 class GameDatabase extends Dexie {
   characters!: Table<CharacterSave, string>;

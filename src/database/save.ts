@@ -1,6 +1,6 @@
 import { DEFAULT_HP_POTION_THRESHOLD } from '../game/potions';
 import { isAtLevelCap } from '../game/expCurve';
-import { db, type CharacterSave, type EquipmentSlot, type EquippedItem, type InventoryEntry, type BattleEvent, type MobCombatTarget, type SkillProgressSave } from './db';
+import { db, type CharacterSave, type EquipmentSlot, type EquippedItem, type InventoryEntry, type BattleEvent, type HuntGroupSave, type MobCombatTarget, type SkillProgressSave } from './db';
 import { initialStatus, statusPointsForLevel, type CharacterStatus } from '../game/status';
 import { isAvailableItemData, isUnavailableItemVnum } from '../game/itemRules';
 import { emptyAlchemySave, normalizeAlchemySave, type AlchemySave, type DragonSoulType } from '../game/alchemy';
@@ -485,7 +485,8 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     combatState,
     bossCooldowns: isRecord(raw.bossCooldowns) ? Object.fromEntries(Object.entries(raw.bossCooldowns).filter(([, timestamp]) => typeof timestamp === 'number' && Number.isSafeInteger(timestamp) && timestamp >= 0)) as Record<string, number> : {},
     activeBossFight,
-    targetMob: raw.targetMob === null || raw.targetMob === undefined ? null : readTargetMob(raw.targetMob)
+    targetMob: raw.targetMob === null || raw.targetMob === undefined ? null : readTargetMob(raw.targetMob),
+    huntGroup: readHuntGroup(raw.huntGroup)
   };
   return item;
 }
@@ -537,6 +538,19 @@ function readMobEnchant(value: unknown): MobCombatTarget['enchant'] {
   return result;
 }
 
+/** Stage 14: grupa polowania. Uszkodzona grupa nie blokuje wczytania zapisu — postać wraca wtedy do jednego celu. */
+function readHuntGroup(value: unknown): HuntGroupSave | null {
+  if (!isRecord(value) || !Array.isArray(value.targets) || !value.targets.length || value.targets.length > 3 || !Array.isArray(value.members)) return null;
+  try {
+    const targets = value.targets.map(readTargetMob);
+    const ids = new Set(targets.map(target => target.id));
+    const members = value.members.filter(isRecord).slice(0, 2).flatMap(member => Number.isSafeInteger(member.targetId) && ids.has(member.targetId as number) && Number.isSafeInteger(member.hp) && (member.hp as number) > 0
+      ? [{ targetId: member.targetId as number, hp: member.hp as number, enemyClock: Number.isSafeInteger(member.enemyClock) && (member.enemyClock as number) >= 0 ? member.enemyClock as number : 0 }]
+      : []);
+    const respawn = Number.isSafeInteger(value.respawn) && (value.respawn as number) >= 0 ? Math.min(60, value.respawn as number) : 0;
+    return { targets, members, respawn };
+  } catch { return null; }
+}
 function readTargetMob(value: unknown): MobCombatTarget {
   if (!isRecord(value) || !Number.isSafeInteger(value.id) || (value.id as number) <= 0 || !requiredText(value.name) ||
     !Number.isSafeInteger(value.hp) || (value.hp as number) < 1 ||

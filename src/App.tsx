@@ -6,7 +6,7 @@ import { canClassUseItem, canEquipItemData, equipmentSlotForItem, hasTimedEquipm
 import { exportSave, flushCharacterWrites, getCharacter, importSave, saveCharacter, updateCharacter } from './database/save';
 import type { BossRecord, CharacterSave, EquipmentSlot, EquippedItem, InventoryEntry, MobCombatTarget } from './database/db';
 import { bossCooldownLeft, isBossCombatDataValid, isBossNameUsable, bossElementResistance, bossRaceDamageBonus, canFightBoss, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, formatCooldown, retreatFromBossFight, simulateBossFight, startBossFight } from './engine/bosses';
-import { characterBonuses, grantExp, addYangReward, clampVitalsToEquipment, equipmentBonuses, equipmentApplyResistance, metin2CombatChance, classifyMobRaceFlags, hydrateMobCombatTarget, mobElementResistance, mobRaceDamageBonus, mobWeaponResistance, mobDropChancePercent, rankHuntTargets, expNeededFor, formatDuration, elapsedSimulationSeconds, simulate, startExpedition as createExpedition, expeditionRewards, openPetChest, EXPEDITION_DIFFICULTIES, EXPEDITION_KINDS } from './engine/idle';
+import { createHuntGroup, HUNT_GROUP_MAX_KINDS, HUNT_GROUP_SIZE, huntGroupSlots, characterBonuses, grantExp, addYangReward, clampVitalsToEquipment, equipmentBonuses, equipmentApplyResistance, metin2CombatChance, classifyMobRaceFlags, hydrateMobCombatTarget, mobElementResistance, mobRaceDamageBonus, mobWeaponResistance, mobDropChancePercent, rankHuntTargets, expNeededFor, formatDuration, elapsedSimulationSeconds, simulate, startExpedition as createExpedition, expeditionRewards, openPetChest, EXPEDITION_DIFFICULTIES, EXPEDITION_KINDS } from './engine/idle';
 import { specializationBonuses } from './game/specializationRules';
 import { skillForSpecialization, skillsForSpecialization, skillProgressFor } from './game/classSkills';
 import { masteryFromBookSuccesses, masteryFromSpiritStoneSuccesses, SKILL_BOOK_SUCCESS_CHANCE, SKILL_BOOK_VNUM, SKILL_BOOKS_TO_GRAND_MASTER, SPIRIT_STONE_SUCCESS_CHANCE, SPIRIT_STONE_VNUM, SPIRIT_STONES_TO_PERFECT, skillItemCooldownMs, BASIC_SKILL_POINT_CAP } from './game/skillProgression';
@@ -19,7 +19,7 @@ import { removeFromLootSession } from './game/lootSession';
 import { expRewardText, isAtLevelCap, MAX_CHARACTER_LEVEL } from './game/expCurve';
 import { bossYangReward, ENDGAME_BOSS_YANG_MULTIPLIER, isEndgameRewardBoss } from './game/bossRewards';
 import { energyExtractionFor, evolutionOptionsFor, evolveInventoryItem, extractEnergyShards, EVOLUTION_RECIPES } from './game/itemEvolution';
-import { CombatLocationsPanel } from './CombatLocationsPanel';
+import { CombatLocationsPanel, HuntGroupStrip } from './CombatLocationsPanel';
 import type { LocationMission, WikiMapRecord } from './game/combatLocations';
 import { LootSummaryPanel } from './LootSummaryPanel';
 import { attemptImportedRefinement, consumeRefineMaterials, copyRefinementMetadata, findRefineRecipe, hasUniqueInventoryIds, isVerifiedRefineRecipeSource, loadRefineRecipes, type RefineRecipe } from './game/refineRecipes';
@@ -226,9 +226,12 @@ export default function App() {
       const recovered = await updateCharacter(current => {
         const currentElapsed = elapsedSimulationSeconds(current.lastSimulatedAt || recoveryTime, recoveryTime);
         const sourceTarget = current.targetMob ? protoMobRows.find((mob: { id: number }) => mob.id === current.targetMob?.id) : undefined;
-        const normalized = sourceTarget && current.targetMob
+        const hydrateSaved = (target: MobCombatTarget) => { const source = protoMobRows.find((mob: { id: number }) => mob.id === target.id); return source ? hydrateMobCombatTarget(target, { ...source, drops: dropIndex.get(source.id) ?? [] }) : target; };
+        const withTarget = sourceTarget && current.targetMob
           ? { ...current, targetMob: hydrateMobCombatTarget(current.targetMob, { ...sourceTarget, drops: dropIndex.get(sourceTarget.id) ?? [] }) }
           : current;
+        // Stage 14: cele grupy też dostają aktualne statystyki i tabele dropu.
+        const normalized = withTarget.huntGroup ? { ...withTarget, huntGroup: { ...withTarget.huntGroup, targets: withTarget.huntGroup.targets.map(hydrateSaved) } } : withTarget;
         const trained = simulate(normalized, currentElapsed, recoveryTime);
         const activeBoss = bossesWithDrops.find((b: BossRecord) => b.id === trained.activeBossFight?.bossId);
         return simulateBossFight(trained, activeBoss, currentElapsed, recoveryTime);
@@ -340,13 +343,13 @@ export default function App() {
     if (mob.type !== 'MONSTER' && mob.type !== 'STONE') { setMessage('Można wybrać wyłącznie potwora lub kamień Metin.'); return; }
     if (!character || mob.hp === null || mob.damageMin === null || mob.damageMax === null || mob.defense === null || mob.exp === null || mob.goldMin === null || mob.goldMax === null) { setMessage('Ten potwór nie ma kompletnych statystyk walki w źródłowym prototypie.'); return; }
     const target = hydrateMobCombatTarget({ id: mob.id, name: mob.name ?? `Potwór ${mob.id}`, level: mob.level, hp: mob.hp, damageMin: mob.damageMin, damageMax: mob.damageMax, defense: mob.defense, exp: mob.exp, goldMin: mob.goldMin, goldMax: mob.goldMax }, mob);
-    const next = await updateCharacter(current => ({ ...current, targetMob: target, combatState: { ...current.combatState, enemyHp: target.hp, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 0 }, lastSimulatedAt: Date.now() }));
+    const next = await updateCharacter(current => ({ ...current, targetMob: target, huntGroup: null, combatState: { ...current.combatState, enemyHp: target.hp, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 0 }, lastSimulatedAt: Date.now() }));
     if (next) setCharacter(next);
     setMessage(`Wybrano cel polowania: ${target.name}. Auto walka wykorzystuje teraz jego statystyki.`);
   }
   async function clearHuntTarget() {
     if (!character) return;
-    const next = await updateCharacter(current => ({ ...current, targetMob: null, combatState: { ...current.combatState, enemyHp: 34 + current.level * 13, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 0 }, lastSimulatedAt: Date.now() }));
+    const next = await updateCharacter(current => ({ ...current, targetMob: null, huntGroup: null, combatState: { ...current.combatState, enemyHp: 34 + current.level * 13, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 0 }, lastSimulatedAt: Date.now() }));
     if (next) setCharacter(next);
     setMessage('Wrócono do treningowego przeciwnika.');
   }
@@ -810,6 +813,7 @@ export default function App() {
         ...current,
         huntQuests,
         targetMob: target,
+        huntGroup: null,
         combatState: { ...current.combatState, enemyHp: target.hp, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 0 },
         lastSimulatedAt: Date.now()
       };
@@ -855,6 +859,7 @@ export default function App() {
         storyQuests,
         ...(questTarget ? {
           targetMob: questTarget,
+          huntGroup: null,
           combatState: { ...current.combatState, enemyHp: questTarget.hp, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 0 }
         } : {}),
         lastSimulatedAt: Date.now()
@@ -962,6 +967,7 @@ export default function App() {
         ...current,
         sideQuests,
         targetMob: questTarget,
+        huntGroup: null,
         combatState: { ...current.combatState, enemyHp: questTarget.hp, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 0 },
         lastSimulatedAt: Date.now()
       };
@@ -1181,11 +1187,20 @@ export default function App() {
     if (hunt) rows.push({ mobId: hunt.mobId, title: `Polowanie: ${hunt.mobName}`, mobName: hunt.mobName });
     return rows;
   }, [character?.storyQuests?.activeQuestId, character?.sideQuests?.activeQuestId, character?.huntQuests?.active, protoMobs]);
-  async function startLiveHunt(mob: ProtoMob) {
-    await chooseHuntTarget(mob);
-    // „Walcz na żywo” = wybór celu + wznowienie auto walki (to samo, co przycisk „Wznów auto walkę”).
-    const next = await updateCharacter(current => current.autoCombat || current.targetMob?.id !== mob.id ? current : { ...current, autoCombat: true, lastSimulatedAt: Date.now() });
+  /** Stage 14: „Walcz na żywo” — grupa 3 przeciwników z 1–3 wybranych rodzajów i wznowienie auto walki. */
+  async function startLiveHunt(mobs: ProtoMob[]) {
+    if (!character || !mobs.length) return;
+    const invalid = mobs.find(mob => mob.type !== 'MONSTER' && mob.type !== 'STONE');
+    if (invalid) { setMessage('Można wybrać wyłącznie potwory lub kamienie Metin.'); return; }
+    const incomplete = mobs.find(mob => mob.hp === null || mob.damageMin === null || mob.damageMax === null || mob.defense === null || mob.exp === null || mob.goldMin === null || mob.goldMax === null);
+    if (incomplete) { setMessage(`${incomplete.name ?? 'Ten potwór'} nie ma kompletnych statystyk walki w źródłowym prototypie.`); return; }
+    const targets = mobs.slice(0, HUNT_GROUP_MAX_KINDS).map(mob => hydrateMobCombatTarget({ id: mob.id, name: mob.name ?? `Potwór ${mob.id}`, level: mob.level, hp: mob.hp!, damageMin: mob.damageMin!, damageMax: mob.damageMax!, defense: mob.defense!, exp: mob.exp!, goldMin: mob.goldMin!, goldMax: mob.goldMax! }, mob));
+    const group = createHuntGroup(targets);
+    if (!group) return;
+    const next = await updateCharacter(current => ({ ...current, autoCombat: true, targetMob: group.targetMob, huntGroup: group.huntGroup, combatState: { ...current.combatState, enemyHp: group.targetMob.hp, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 0, poisonSeconds: 0, burnSeconds: 0, slowSeconds: 0, stunSeconds: 0, effectClock: 0 }, lastSimulatedAt: Date.now() }));
     if (next) setCharacter(next);
+    const names = targets.map(target => target.name);
+    setMessage(`Walka z grupą ${HUNT_GROUP_SIZE} przeciwników: ${huntGroupSlots(targets.length).map(slot => names[slot]).join(', ')}.`);
   }
   const filteredMobs = useMemo(() => {
     const q = catalogQuery.trim().toLocaleLowerCase('pl-PL');
@@ -1457,7 +1472,7 @@ export default function App() {
         <div className="boss-list">{WEAPON_SKINS.map(skin => { const unlocked = isWeaponSkinUnlocked(skin.id, character.level, character.achievements?.unlockedIds); const selected = character.weaponSkinId === skin.id; return <div className={`boss-row skin-card${unlocked ? '' : ' locked'}`} key={skin.id}><div className="skin-row"><span className="skin-row-look"><WeaponSkinLook skinId={skin.id} weaponVnum={character.equipment?.weapon?.vnum} size={64} />{skin.artMob && artUrl('mobs', skin.artMob) ? <ArtPic kind="mobs" name={skin.artMob} size={26} className="skin-boss-badge" /> : null}</span><strong>{skin.name}</strong><small>{skin.description}</small><small>{unlocked ? 'Odblokowana' : (skin.unlockLevel > 0 ? 'Wymagany poziom ' + skin.unlockLevel : 'Wymagane osiągnięcie') + (skin.unlockAchievementId ? ': ' + (ACHIEVEMENTS.find(row => row.id === skin.unlockAchievementId)?.title ?? skin.unlockAchievementId) : '')}</small></div><div>{unlocked && <button className="secondary-button" disabled={selected} onClick={() => void equipWeaponSkin(skin.id)}>{selected ? 'Założona' : 'Załóż'}</button>}</div></div>; })}</div></section>}
 
       {view==='polowanie' && <>
-        <CombatLocationsPanel character={character} mobs={protoMobs} bosses={bosses.filter(b => isBossNameUsable(b.name) && ['MONSTER','STONE'].includes(protoMobs.find(m => m.id === Number(b.id))?.type ?? ''))} wikiMaps={wikiCatalog.maps as WikiMapRecord[] | undefined} missions={combatMissions} protoItemById={protoItemById} now={now} onHunt={mob => startLiveHunt(mob)} onBossFight={boss => void beginBossFight(boss)} />
+        <CombatLocationsPanel character={character} mobs={protoMobs} bosses={bosses.filter(b => isBossNameUsable(b.name) && ['MONSTER','STONE'].includes(protoMobs.find(m => m.id === Number(b.id))?.type ?? ''))} wikiMaps={wikiCatalog.maps as WikiMapRecord[] | undefined} missions={combatMissions} protoItemById={protoItemById} now={now} onHunt={mobs => startLiveHunt(mobs)} onBossFight={boss => void beginBossFight(boss)} />
         <section className="panel"><div className="section-kicker">AUTO WALKA</div><h2>Aktualna walka</h2>
           <div className={`enemy-card theme-${specializationTheme} ${character.activeBossFight ? 'boss-enemy' : ''}`} aria-label="Aktualny przeciwnik">
             <div className="enemy-card-top"><div><span className="section-kicker">{character.activeBossFight ? 'POJEDYNEK Z BOSSEM' : 'AKTUALNY CEL'}</span><strong>{enemyName}</strong><small>{character.activeBossFight ? 'Walka specjalna' : character.targetMob ? `Poziom ${character.targetMob.level ?? '—'} · VNUM ${character.targetMob.id}` : 'Trening · przeciwnik testowy'}</small></div><ArtPic kind="mobs" name={enemyName} size={72} fallbackVnum={10} className="enemy-portrait" /></div>
@@ -1465,6 +1480,7 @@ export default function App() {
             <div className="enemy-hp-track"><i style={{width: `${enemyHpPercent}%`}} /></div>
             <div className="enemy-hp-foot"><span>{Math.ceil(enemyHpPercent)}% PŻ</span><span>{character.autoCombat ? 'WALKA AKTYWNA' : 'WALKA WSTRZYMANA'}</span></div>
           </div>
+          <HuntGroupStrip character={character} />
           <div className="exp-line"><span>DOŚWIADCZENIE</span><b>{isAtLevelCap(character.level) ? `Poziom maksymalny (${MAX_CHARACTER_LEVEL})` : `${fmt(character.exp)} / ${fmt(expNeededFor(character.level))} EXP`}</b></div><div className="progress-track"><span style={{width:`${progress}%`}}/></div>
           <div className="combat-controls"><button className={`primary-button ${character.autoCombat?'active-combat':''}`} onClick={toggleAuto}>{character.autoCombat?'Ⅱ Wstrzymaj auto walkę':'▶ Wznów auto walkę'}</button></div>
           <div className="combat-summary"><span>Pokonani: <b>{fmt(character.kills)}</b></span><span>Offline: <b>{formatDuration(character.totalOfflineSeconds)}</b></span></div><div className="combat-effects">{(character.activeBossFight?.poisonSeconds ?? character.combatState.poisonSeconds ?? 0)>0&&<span className="effect poison"><SkillIcon skill={{ id: 'mw:2762', name: 'Trująca Chmura', icon: '', role: 'attack' }} size="sm" />Trucizna · {character.activeBossFight?.poisonSeconds ?? character.combatState.poisonSeconds}s</span>}{(character.activeBossFight?.burnSeconds ?? character.combatState.burnSeconds ?? 0)>0&&<span className="effect burn"><SkillIcon skill={{ id: 'mw:229', name: 'Ogniste Uderzenie', icon: '', role: 'attack' }} size="sm" />Ogień · {character.activeBossFight?.burnSeconds ?? character.combatState.burnSeconds}s</span>}{(character.activeBossFight?.stunSeconds ?? character.combatState.stunSeconds ?? 0)>0&&<span className="effect stun"><SkillIcon skill={{ id: 'mw:3310', name: 'Tąpnięcie', icon: '', role: 'attack' }} size="sm" />Ogłuszenie · {character.activeBossFight?.stunSeconds ?? character.combatState.stunSeconds}s</span>}{(character.activeBossFight?.slowSeconds ?? character.combatState.slowSeconds ?? 0)>0&&<span className="effect slow"><SkillIcon skill={{ id: 'mw:67', name: 'Duchowy Cios', icon: '', role: 'attack' }} size="sm" />Spowolnienie · {character.activeBossFight?.slowSeconds ?? character.combatState.slowSeconds}s</span>}</div>

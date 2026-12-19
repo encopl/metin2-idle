@@ -78,6 +78,17 @@ describe('import zapisu – integralność progresji i waluty', () => {
     expect(() => normalizeCharacter(validSave({ targetMob: { ...validTarget, damageMin: 11, damageMax: 10 } }))).toThrow('nieprawidłowy cel polowania');
     expect(normalizeCharacter(validSave({ targetMob: validTarget })).targetMob?.exp).toBe(30);
   });
+
+  it('Stage 14: wczytuje grupę polowania, a uszkodzoną odrzuca bez blokowania zapisu', () => {
+    const target = { id: 101, name: 'Potwór', level: 10, hp: 100, damageMin: 5, damageMax: 10, defense: 2, exp: 30, goldMin: 4, goldMax: 6 };
+    const ok = normalizeCharacter(validSave({ targetMob: target, huntGroup: { targets: [target], members: [{ targetId: 101, hp: 40, enemyClock: 1 }, { targetId: 999, hp: 5, enemyClock: 0 }], respawn: 1 } }));
+    expect(ok.huntGroup?.targets.map(row => row.id)).toEqual([101]);
+    expect(ok.huntGroup?.members).toEqual([{ targetId: 101, hp: 40, enemyClock: 1 }]);
+    expect(ok.huntGroup?.respawn).toBe(1);
+    expect(normalizeCharacter(validSave({ huntGroup: { targets: [{ ...target, hp: -1 }], members: [], respawn: 0 } })).huntGroup).toBeNull();
+    expect(normalizeCharacter(validSave({ huntGroup: 'zły' })).huntGroup).toBeNull();
+    expect(normalizeCharacter(validSave({})).huntGroup).toBeNull();
+  });
 });
 
 describe('import zapisu – poziomy ulepszenia', () => {

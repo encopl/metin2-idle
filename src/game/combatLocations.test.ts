@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
-  buildCombatLocations, dropPreview, empireOfMap, filterLocations, groupLocations, isHuntableMob, levelRangeLabel,
+  buildCombatLocations, dropPreview, groupComposition, empireOfMap, filterLocations, groupLocations, isHuntableMob, levelRangeLabel,
   loadCurrentLocationId, loadLocationFilters, MAX_SELECTED_HUNT_TARGETS, missionsByLocation, resolveCurrentLocation,
   rewardStatusFor, saveCurrentLocationId, saveLocationFilters, toggleHuntSelection, wikiMobNames, DEFAULT_LOCATION_FILTERS,
   type LocationMob, type WikiMapRecord
@@ -96,13 +96,17 @@ describe('nagrody, misje, filtry, aktualna lokacja', () => {
 });
 
 describe('wybór przeciwników i podgląd dropu', () => {
-  it('limit zaznaczenia = jeden cel (silnik ma jeden targetMob)', () => {
-    expect(MAX_SELECTED_HUNT_TARGETS).toBe(1);
+  it('zaznaczenie do 3 rodzajów; skład grupy zawsze 3 przeciwników', () => {
+    expect(MAX_SELECTED_HUNT_TARGETS).toBe(3);
     expect(toggleHuntSelection([], 5)).toEqual([5]);
-    expect(toggleHuntSelection([5], 6)).toEqual([6]);
+    expect(toggleHuntSelection([5], 6)).toEqual([5, 6]);
     expect(toggleHuntSelection([5], 5)).toEqual([]);
-    expect(toggleHuntSelection([5], 6, 3)).toEqual([5, 6]);
-    expect(toggleHuntSelection([1, 2, 3], 4, 3)).toEqual([1, 2, 3]);
+    expect(toggleHuntSelection([1, 2, 3], 4)).toEqual([1, 2, 3]);
+    expect(toggleHuntSelection([5], 6, 1)).toEqual([6]);
+    expect(groupComposition(['A'])).toEqual([{ name: 'A', count: 3 }]);
+    expect(groupComposition(['A', 'B'])).toEqual([{ name: 'A', count: 2 }, { name: 'B', count: 1 }]);
+    expect(groupComposition(['A', 'B', 'C']).map(row => row.count)).toEqual([1, 1, 1]);
+    expect(groupComposition([])).toEqual([]);
   });
   it('podgląd dropu zbiera unikalne VNUM-y z tabel potworów', () => {
     const preview = dropPreview([{ id: 1, name: 'A', rank: 'PAWN', type: 'MONSTER', level: 1, hp: 1, damageMin: 1, damageMax: 1, defense: 1, exp: 1, goldMin: 1, goldMax: 1, drops: [{ entries: [{ itemVnum: 10, itemName: 'Miecz' }, { itemVnum: 10, itemName: 'Miecz' }, { itemVnum: 0, itemName: null }] }] }]);
