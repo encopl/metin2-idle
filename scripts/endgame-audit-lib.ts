@@ -31,7 +31,7 @@ import { STORY_QUESTS } from '../src/game/storyQuests';
 import { SIDE_QUESTS } from '../src/game/sideQuests';
 import { CAMPAIGN_CHAPTERS } from '../src/game/campaign';
 import { characterBonuses, isMobNameUsable, rankHuntTargets } from '../src/engine/idle';
-import { evolutionFor, type EvolutionProto } from '../src/game/itemEvolution';
+import { evolutionOptionsFor, type EvolutionProto } from '../src/game/itemEvolution';
 import { mapGrantsRewardsDespiteLevelGap } from '../src/game/huntMaps';
 import { bosses, mulberry32, protoMobs, referenceCharacter, runHunt, targetFrom } from './combat-audit-lib';
 
@@ -92,16 +92,18 @@ export function gearSources(): Map<number, GearSource[]> {
   for (const row of DEMON_TOWER_REAPER_CHEST_REWARDS) if (row.vnum) add(row.vnum, { kind: 'tower', label: 'Szkatułka Wieży Demonów', level: null, chancePercent: null });
   for (const achievement of ACHIEVEMENTS) for (const options of Object.values(achievement.weaponChoice?.byClass ?? {}))
     for (const option of options) add(option.vnum, { kind: 'achievement', label: achievement.title, level: option.requiredLevel, chancePercent: 100 });
-  // G1: przedmioty z przerabiania +9 → +0 (receptury Wiki), iteracyjnie (65 → 80 → 87).
+  // G1/G2: przedmioty z przerabiania +9 → +0 (receptury Wiki, także alternatywy Angmura), iteracyjnie (65 → 80 → 87, 70 → 90).
   const evoProtos = protoItems as unknown as EvolutionProto[];
   const evoById = new Map(evoProtos.map(p => [p.id, p]));
   for (let changed = true; changed;) {
     changed = false;
     for (const proto of evoProtos) {
-      const evo = evolutionFor(proto, evoById);
-      if (!evo || !sources.has(familyBase(proto.id)) || sources.has(evo.target.id)) continue;
-      sources.set(evo.target.id, [{ kind: 'evolution', label: `${evo.recipe.npc}: ${proto.name}`, level: null, chancePercent: null }]);
-      changed = true;
+      if (!sources.has(familyBase(proto.id))) continue;
+      for (const evo of evolutionOptionsFor(proto, evoById)) {
+        if (sources.has(evo.target.id)) continue;
+        sources.set(evo.target.id, [{ kind: 'evolution', label: `${evo.recipe.npc}: ${proto.name}`, level: null, chancePercent: null }]);
+        changed = true;
+      }
     }
   }
   return sources;

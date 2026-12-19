@@ -14,7 +14,7 @@ import { isAvailableItemData } from '../game/itemRules';
 import { isEquippedItemExpired, removeExpiredEquipment } from '../game/timedCostumes';
 import { rollDemonMemorialDrop } from '../game/specialMaterialDrops';
 import { addInventoryUnitSafely } from '../game/inventory';
-import { expNeededForLevel } from '../game/expCurve';
+import { expNeededForLevel, isAtLevelCap, MAX_CHARACTER_LEVEL } from '../game/expCurve';
 import { isMobNameUsable } from '../game/mobNames';
 import { drinkHpPotion, drinkMpPotion } from '../game/potions';
 import { recordLoot, recordSessionKill, recordSessionPotion } from '../game/lootSession';
@@ -1189,7 +1189,7 @@ function levelsAffordableWithExp(level: number, exp: number): { levels: number; 
   let levels = 0;
   let spent = 0;
   let current = level;
-  while (current < Number.MAX_SAFE_INTEGER) {
+  while (current < MAX_CHARACTER_LEVEL) {
     const cost = expNeeded(current);
     if (!Number.isSafeInteger(cost) || spent + cost > exp) break;
     spent += cost;
@@ -1206,7 +1206,8 @@ export function grantExp(c: CharacterSave, amount: number, at: number): Characte
   const previousLevel = safeLevel;
   const availableExp = Math.min(Number.MAX_SAFE_INTEGER, currentExp + safeAmount);
   const { levels: levelsGained, spent: spentExp } = levelsAffordableWithExp(safeLevel, availableExp);
-  const remainingExp = availableExp - spentExp;
+  // D-C1: na maksymalnym poziomie EXP nie jest naliczany (pasek pozostaje pusty z napisem „poziom maksymalny”).
+  const remainingExp = isAtLevelCap(safeLevel + levelsGained) ? 0 : availableExp - spentExp;
   const earnedStatusPoints = Math.max(0, statusPointsForLevel(safeLevel + levelsGained) - statusPointsForLevel(safeLevel));
   const next: CharacterSave = {
     ...c,
