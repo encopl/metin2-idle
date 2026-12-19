@@ -38,7 +38,7 @@ import type { ItemArtKind } from './game/itemArt';
 import { socketApplies, socketSoulStone, type SocketTarget } from './game/soulStones';
 import { SoulStonePanel } from './SoulStonePanel';
 import { IconPackPanel } from './IconPackPanel';
-import { acceptStoryQuest as acceptStoryQuestSave, chooseStoryDecision, currentStoryQuest, emptyStoryQuestSave, endingForDecision, STORY_DECISIONS, STORY_QUESTS } from './game/storyQuests';
+import { acceptStoryQuest as acceptStoryQuestSave, chooseStoryDecision, currentStoryQuest, emptyStoryQuestSave, endingForDecision, STORY_CHAPTERS, STORY_DECISIONS, STORY_EPILOGUE, STORY_QUESTS, STORY_SAGAS } from './game/storyQuests';
 import { acceptSideQuest as acceptSideQuestSave, currentSideQuest, emptySideQuestSave, SIDE_QUESTS } from './game/sideQuests';
 import { ACHIEVEMENTS, achievementProgress, achievementWeaponChoices, claimAchievementReward as claimAchievementRewardSave, claimAllAchievementRewards as claimAllAchievementRewardsSave, emptyAchievementSave } from './game/achievements';
 import { dragonSoulAdditionalAppliesForStone } from './game/dragonSoulApplies';
@@ -1241,7 +1241,7 @@ export default function App() {
       })()}
       {tab==='questy' && <>
         <section className="panel story-journal">
-          <div className="section-kicker">GŁÓWNA SAGA · 30 AUTORSKICH ZADAŃ · 6 ROZDZIAŁÓW</div>
+          <div className="section-kicker">GŁÓWNA SAGA · {STORY_QUESTS.length} AUTORSKICH ZADAŃ · {STORY_CHAPTERS.length} ROZDZIAŁÓW · 3 SAGI</div>
           <h2>Kroniki Trzech Imperiów</h2>
           <p className="muted">Długa opowieść o tajemniczych znakach, zaginionych ekspedycjach i pieczęci, która łączy losy trzech imperiów. Każde zadanie ma własną historię, zleceniodawcę, cel i nagrodę. To autorska fabuła Stones Chronicles, niezależna od archiwalnych wpisów Wiki.</p>
           {(() => {
@@ -1271,18 +1271,19 @@ export default function App() {
                 <p>{next.introduction}</p>
                 <div className="story-objective"><strong>Cel zadania</strong><span>{next.objectiveText}</span><small>Nagroda: +{fmt(next.rewardExp)} EXP · +{fmt(next.rewardYang)} Yang</small></div>
                 <button className="primary-button" onClick={()=>void acceptStoryQuestFromJournal(next.id)}>Przyjmij zadanie</button>
-              </div> : pendingDecision ? null : locked ? <div className="empty-state"><strong>{locked.title}</strong><p>Osiągnij poziom {locked.levelRequired}, aby odblokować dalszą część opowieści.</p></div> : <div className="empty-state"><strong>Ukończono obie sagi!</strong><p>{endingForDecision(save.decisions?.['three-oaths'])}</p><p>W kronice zapisano wszystkie {STORY_QUESTS.length} zadań. Przylądek Smoczego Ognia ucichł — kolejna opowieść zostanie dodana w następnym rozdziale świata.</p></div>}
-              <div className="stat-grid"><div><small>WYKONANE ZADANIA</small><strong>{save.completedIds.length}/{STORY_QUESTS.length}</strong></div><div><small>ROZDZIAŁY</small><strong>{new Set(save.completedIds.map(id=>STORY_QUESTS.find(row=>row.id===id)?.chapter).filter(Boolean)).size}/6</strong></div><div><small>AKTYWNE ZADANIE</small><strong>{active ? '1' : '0'}</strong></div></div>
+              </div> : pendingDecision ? null : locked ? <div className="empty-state"><strong>{locked.title}</strong><p>Osiągnij poziom {locked.levelRequired}, aby odblokować dalszą część opowieści.</p></div> : <div className="empty-state"><strong>Ukończono wszystkie trzy sagi!</strong><p>{endingForDecision(save.decisions?.['three-oaths'])}</p><p>{STORY_EPILOGUE}</p><p>W kronice zapisano wszystkie {STORY_QUESTS.length} zadań.</p></div>}
+              <div className="stat-grid"><div><small>WYKONANE ZADANIA</small><strong>{save.completedIds.length}/{STORY_QUESTS.length}</strong></div><div><small>ROZDZIAŁY</small><strong>{STORY_CHAPTERS.filter(chapter=>STORY_QUESTS.filter(row=>row.chapter===chapter).every(row=>save.completedIds.includes(row.id))).length}/{STORY_CHAPTERS.length}</strong></div><div><small>AKTYWNE ZADANIE</small><strong>{active ? '1' : '0'}</strong></div></div>
               <div className="section-kicker spaced">DZIENNIK SAGI</div>
-              {Array.from({length:6},(_,index)=>index+1).map(chapter=> {
+              {STORY_SAGAS.map(saga=><div key={saga.id}><div className="section-kicker spaced">{saga.title}</div>{saga.chapters.map(chapter=> {
                 const rows = STORY_QUESTS.filter(row=>row.chapter===chapter);
+                if (!rows.length) return null;
                 const done = rows.filter(row=>save.completedIds.includes(row.id)).length;
                 return <div className="story-chapter" key={chapter}>
                   <div className="story-chapter-heading"><strong>Rozdział {chapter}: {rows[0].chapterTitle}</strong><span>{done}/{rows.length}</span></div>
                   <div className="mini-track"><i style={{width:`${done/rows.length*100}%`}} /></div>
-                  {rows.map(row=><div className="log-entry" key={row.id}>{save.completedIds.includes(row.id) ? '✓' : active?.id===row.id ? '◉' : '🔒'} {row.title} <small> · {row.giver}</small></div>)}
+                  {rows.map(row=><div className="log-entry" key={row.id}>{save.completedIds.includes(row.id) ? '✓' : active?.id===row.id ? '◉' : '🔒'} {row.title} <small> · {row.giver} · poz. {row.levelRequired}</small></div>)}
                 </div>;
-              })}
+              })}</div>)}
             </>;
           })()}
         </section>

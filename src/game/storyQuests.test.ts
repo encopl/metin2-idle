@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { acceptStoryQuest, chooseStoryDecision, currentStoryQuest, emptyStoryQuestSave, endingForDecision, recordStoryQuestKill, STORY_QUESTS } from './storyQuests';
 
 describe('long-form story quest chain', () => {
-  it('ships two sagas: eleven chapters with fifty-two authored quests', () => {
-    expect(STORY_QUESTS).toHaveLength(52);
-    expect(new Set(STORY_QUESTS.map(quest => quest.id)).size).toBe(52);
-    expect(new Set(STORY_QUESTS.map(quest => quest.chapter))).toEqual(new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]));
+  it('ships three sagas: fourteen chapters with sixty authored quests', () => {
+    expect(STORY_QUESTS).toHaveLength(60);
+    expect(new Set(STORY_QUESTS.map(quest => quest.id)).size).toBe(60);
+    expect(new Set(STORY_QUESTS.map(quest => quest.chapter))).toEqual(new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]));
     expect(STORY_QUESTS.every(quest => quest.introduction.length > 80 && quest.conclusion.length > 30)).toBe(true);
   });
 
@@ -114,7 +114,7 @@ describe('long-form story quest chain', () => {
 describe('Saga II „Smocze Ognie” (poz. 59–116)', () => {
   const raw = JSON.parse(readFileSync('public/data/proto_mobs.json', 'utf8'));
   const mobs = new Map<number, { name: string | null; level: number | null; rank: string }>((raw.records ?? raw).map((m: { id: number }) => [m.id, m]));
-  const saga = STORY_QUESTS.filter(quest => quest.chapter >= 7);
+  const saga = STORY_QUESTS.filter(quest => quest.chapter >= 7 && quest.chapter <= 11);
 
   it('ma 22 misje w kolejności poziomów, od 59 do 116', () => {
     expect(saga).toHaveLength(22);

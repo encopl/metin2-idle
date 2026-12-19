@@ -2,7 +2,7 @@
 
 > Gra nosiła wcześniej roboczą nazwę „Metin2 Idle”. Starsze wpisy poniżej zachowują dawną nazwę jako zapis historyczny.
 
-Stan na: 2026-12-18
+Stan na: 2026-12-19 (Stage 9)
 
 Repozytorium: https://github.com/encopl/metin2-idle
 
@@ -364,3 +364,11 @@ Raport: `docs/endgame-progression-audit-2026-12.md`. Narzędzia: `scripts/endgam
 - [x] **B1** — bossowie zależni od wyposażenia: skalibrowana moc ataku, bez limitu % PŻ; +7 na poziomie bossa wygrywa na styk (87% walk), +4 — 47%, +9 — 95%. Narzędzie: `scripts/boss-gear-audit.ts`.
 - [x] **S1-W** — bez zmian (decyzja właściciela).
 - [x] Leczenie w walce z bossem z 5% skuteczności — Szaman Healer nie jest już niezniszczalny (+0: 32% wygranych, +7: 98%). Raport dla ChatGPT: `docs/raport-dla-chatgpt-2026-12-19.md`.
+
+## Stage 9 (19.12.2026) — rozbudowa treści i audyt klas
+
+- Saga III „Smocze Przebudzenie”: 8 misji (rozdziały 12–14, poz. 120) — Góry Grzmotu, Zbocze Gautama, Nefrytowa Zatoka,
+  Nemere i Razador. Łącznie 60 misji w trzech sagach; czas dojścia do 120 bez zmian (symulacja).
+- Dziennik sagi pokazuje wszystkie trzy sagi (wcześniej ukrywał rozdziały 7–11).
+- Raporty: `docs/stage-9-report-2026-12.md` (indeks), audyt klas, ekwipunku 90–105, endgame 116–120, bossów, regresji 1–120,
+  lista decyzji `docs/open-balance-decisions.md`. Wszystkie liczby to symulacje.

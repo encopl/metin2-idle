@@ -79,7 +79,7 @@ describe('integralność danych misji', () => {
 
   it('dokumentuje misje, których cel jest bossem (postęp tylko w pojedynkach z bossem)', () => {
     const bossQuests = [...STORY_QUESTS, ...SIDE_QUESTS].filter(quest => quest.targetMobId !== undefined && isBossRank(quest.targetMobId)).map(quest => quest.id);
-    expect(bossQuests).toEqual(['chronicles-29', 'chronicles-50', 'chronicles-52', 'side-09']);
+    expect(bossQuests).toEqual(['chronicles-29', 'chronicles-50', 'chronicles-52', 'chronicles-54', 'chronicles-55', 'chronicles-57', 'chronicles-58', 'chronicles-59', 'chronicles-60', 'side-09']);
   });
 });
 
