@@ -201,3 +201,13 @@ Kolejność wynika z audytu Etapu 4: najpierw to, co odblokowuje cele długoterm
 6. **Nowe cele długoterminowe.** Druga saga 53–90 i łańcuchy poboczne 90–120; osiągnięcia za ulepszenia, alchemię i kolekcje Kamieni Duszy.
 7. 🟡 **Pełna pętla progresji** (bilans sesji z kosztem mikstur — wykonane 18.12.2026, PR #35). Podsumowanie sesji z bilansem Yang/h netto (mikstury), mikstury PŻ (Y5), odpływy Yang dla graczy, którzy nie ulepszają.
 8. **Finalna stabilizacja.** Pomiar na prawdziwym zapisie, testy iOS/PWA (320–430 px, offline), przegląd wydajności 8 h offline, zamrożenie formatu zapisu 1.0.
+
+### Stage 10 — Endgame Polish & Progression Integrity (19.12.2026)
+
+- [x] Audyt poziomu 120: EXP blokowany we wszystkich źródłach; UI, dziennik, bilans sesji i ranking polowań spójne z limitem.
+- [x] Audyt 60 misji, Biologa, zadań pobocznych, kampanii i zleceń — bez błędów technicznych.
+- [x] Audyt ekwipunku 90–115: broń 87 i zbroja 90 na maksimum danych; biżuteria 85–100 bez źródła (decyzja D-10-3).
+- [x] Audyt bossów po kalibracji Stage 9 przy progu 90% i domyślnym 50% (decyzja D-10-0).
+- [x] Regresja 1–120: bez zmian względem Stage 9.
+- [ ] Decyzje D-10-0 … D-10-3 i ręczna checklista iPhone (`docs/stage-10-endgame-integrity-2026-12.md`, sekcje 9 i 11).
+

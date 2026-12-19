@@ -1,4 +1,5 @@
 import { DEFAULT_HP_POTION_THRESHOLD } from '../game/potions';
+import { isAtLevelCap } from '../game/expCurve';
 import { db, type CharacterSave, type EquipmentSlot, type EquippedItem, type InventoryEntry, type BattleEvent, type MobCombatTarget, type SkillProgressSave } from './db';
 import { initialStatus, statusPointsForLevel, type CharacterStatus } from '../game/status';
 import { isAvailableItemData, isUnavailableItemVnum } from '../game/itemRules';
@@ -436,7 +437,8 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     classId,
     specializationId: raw.specializationId,
     level,
-    exp: safeInteger(raw.exp, 0),
+    // Stage 10F: na poziomie maksymalnym (i w starszych zapisach powyżej 120) EXP nie jest naliczany — pasek EXP jest pusty.
+    exp: isAtLevelCap(level) ? 0 : safeInteger(raw.exp, 0),
     skillPoints: Math.min(119, safeInteger(raw.skillPoints, Math.max(0, level - 1))),
     skillLevel,
     skillMastery,

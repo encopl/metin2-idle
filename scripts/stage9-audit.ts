@@ -158,7 +158,7 @@ if (want('saga3')) {
 }
 
 if (want('cap')) {
-  out('## F. Powyżej poz. 120 (brak twardego limitu poziomu): cele dające nagrody, wojownik body, profil D');
+  out('## F. Okolice poz. 120 (limit 120 — D-C1; stare zapisy powyżej 120 zachowują poziom): cele dające nagrody, wojownik body, profil D');
   out();
   out('| Poz. | Koszt poziomu | Potwory z nagrodami (bez bossów) | Najlepszy cel | Zab./h | EXP/h | Godz. na poziom |');
   out('|---|---|---|---|---|---|---|');

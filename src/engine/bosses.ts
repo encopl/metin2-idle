@@ -4,6 +4,7 @@ import { recordLoot } from '../game/lootSession';
 import { rollBiologistQuestDrops } from '../game/questItemDrops';
 import { bossPowerMultiplier } from '../game/bossPower';
 import { bossYangReward } from '../game/bossRewards';
+import { expRewardText, isAtLevelCap } from '../game/expCurve';
 import { activeDragonSoulBonuses, BOSS_COR_DRACONIS_NAME, BOSS_COR_DRACONIS_DROP_CHANCE } from '../game/alchemy';
 import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
@@ -320,6 +321,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
     n = applyDragonSoulKillRecovery(n, at);
     n.yang = addYangReward(n.yang, bossYangReward(boss));
     const bossReward = rollMonsterExp(n, boss.exp!, at);
+    const bossCappedBefore = isAtLevelCap(n.level);
     n = grantBossExp(n, bossReward.exp, at);
     n.bossCooldowns![boss.id] = at + BOSS_RESPAWN_MS;
     n.activeBossFight = null;
@@ -341,7 +343,7 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
       sourceLevel: boss.level
     }, Math.random() * 100, Math.random());
     n.inventory = scrollLoot.inventory;
-    n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `Pokonano bossa ${boss.name}: +${bossReward.exp} EXP${bossReward.doubled ? ' (podwójny EXP!)' : ''}, +${bossYangReward(boss)} Yang. Respawn za 30 minut.`, kind: 'reward' as const }].slice(-30);
+    n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: (bossCappedBefore ? `Pokonano bossa ${boss.name}: +${bossYangReward(boss)} Yang (poziom maksymalny — bez EXP). Respawn za 30 minut.` : `Pokonano bossa ${boss.name}: +${bossReward.exp} EXP${bossReward.doubled ? ' (podwójny EXP!)' : ''}, +${bossYangReward(boss)} Yang. Respawn za 30 minut.`), kind: 'reward' as const }].slice(-30);
     if (loot.dropped.length) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `🎁 Zdobyto: ${loot.dropped.map(item => `${item.name} ×${item.quantity}`).join(', ')}.`, kind: 'loot' as const }].slice(-30);
     if (scrollLoot.dropped.length) n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `📜 Zdobyto: ${scrollLoot.dropped[0].name} ×1.`, kind: 'loot' as const }].slice(-30);
     // Decyzja L1: przedmiot zadania Biologa (np. Notatka Przywódcy) może wypaść także z bossa.
@@ -357,25 +359,28 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
     const campaignResult = recordCampaignKill(n.campaign, n.level);
     n.campaign = campaignResult.save;
     if (campaignResult.completed) {
+      const campaignResultLevel = n.level;
       n = grantExp(n, campaignResult.completed.rewardExp, at);
       n.yang = addYangReward(n.yang, campaignResult.completed.rewardYang);
-      n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `📖 Ukończono rozdział „${campaignResult.completed.title}”: +${campaignResult.completed.rewardExp} EXP i +${campaignResult.completed.rewardYang} Yang.`, kind: 'reward' as const }].slice(-30);
+      n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `📖 Ukończono rozdział „${campaignResult.completed.title}”: ${expRewardText(campaignResultLevel, campaignResult.completed.rewardExp, String)} i +${campaignResult.completed.rewardYang} Yang.`, kind: 'reward' as const }].slice(-30);
     }
     const bossMobId = /^\d+$/.test(boss.id) ? Number(boss.id) : null;
     const storyResult = recordStoryQuestKill(n.storyQuests, n.level, bossMobId, loot.dropped, n.inventory);
     n.storyQuests = storyResult.save;
     n.inventory = storyResult.inventory;
     if (storyResult.completed) {
+      const storyResultLevel = n.level;
       n = grantExp(n, storyResult.completed.rewardExp, at);
       n.yang = addYangReward(n.yang, storyResult.completed.rewardYang);
-      n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `📖 Ukończono zadanie „${storyResult.completed.title}”: +${storyResult.completed.rewardExp} EXP i +${storyResult.completed.rewardYang} Yang.`, kind: 'reward' as const }].slice(-30);
+      n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `📖 Ukończono zadanie „${storyResult.completed.title}”: ${expRewardText(storyResultLevel, storyResult.completed.rewardExp, String)} i +${storyResult.completed.rewardYang} Yang.`, kind: 'reward' as const }].slice(-30);
     }
     const sideQuestResult = recordSideQuestKill(n.sideQuests, bossMobId);
     n.sideQuests = sideQuestResult.save;
     if (sideQuestResult.completed) {
+      const sideQuestResultLevel = n.level;
       n = grantExp(n, sideQuestResult.completed.rewardExp, at);
       n.yang = addYangReward(n.yang, sideQuestResult.completed.rewardYang);
-      n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `📜 Ukończono zadanie poboczne „${sideQuestResult.completed.title}”: +${sideQuestResult.completed.rewardExp} EXP i +${sideQuestResult.completed.rewardYang} Yang.`, kind: 'reward' as const }].slice(-30);
+      n.battleLog = [...n.battleLog, { at: new Date(at).toISOString(), text: `📜 Ukończono zadanie poboczne „${sideQuestResult.completed.title}”: ${expRewardText(sideQuestResultLevel, sideQuestResult.completed.rewardExp, String)} i +${sideQuestResult.completed.rewardYang} Yang.`, kind: 'reward' as const }].slice(-30);
     }
     const achievementResult = evaluateAchievements(n);
     n.achievements = achievementResult.save;

@@ -7,6 +7,7 @@ import { currentSideQuest, emptySideQuestSave, SIDE_QUESTS } from './sideQuests'
 import { currentStoryQuest, emptyStoryQuestSave, STORY_DECISIONS, STORY_QUESTS } from './storyQuests';
 import { DEMON_TOWER_ENTRY_LEVEL } from './demonTower';
 import { EXPEDITION_DIFFICULTIES } from '../engine/idle';
+import { expRewardText, isAtLevelCap, MAX_CHARACTER_LEVEL } from './expCurve';
 
 /**
  * Prowadzenie gracza („Co dalej?”). Czysta logika bez efektów ubocznych: nie zmienia zapisu,
@@ -136,7 +137,7 @@ export function buildGuidance(character: CharacterSave, ctx: GuidanceContext): {
       objectives.push({
         id: `story-${active.id}`, kind: 'story', title: `Saga: ${active.title}`, detail: active.objectiveText,
         progress: { current: Math.min(story.progress, active.requiredKills), required: active.requiredKills },
-        reward: `+${fmt(active.rewardExp)} EXP · +${fmt(active.rewardYang)} Yang`,
+        reward: `${expRewardText(level, active.rewardExp, fmt)} · +${fmt(active.rewardYang)} Yang`,
         hint: collect && active.itemName ? `${active.itemName} wypada z: ${active.targetMobName ?? 'wskazanego potwora'} (tylko przy aktywnej misji).` : undefined,
         ...huntTargetFields(character, active.targetMobId, active.targetMobName, ctx),
         tab: 'questy'
@@ -145,7 +146,7 @@ export function buildGuidance(character: CharacterSave, ctx: GuidanceContext): {
       const available = currentStoryQuest(story, level);
       const firstIncomplete = STORY_QUESTS.find(row => !story.completedIds.includes(row.id));
       if (available) {
-        objectives.push({ id: `story-${available.id}`, kind: 'story', title: `Nowa misja sagi: ${available.title}`, detail: `${available.giver} czeka w dzienniku misji. Przyjmij zadanie, aby rozpocząć.`, reward: `+${fmt(available.rewardExp)} EXP · +${fmt(available.rewardYang)} Yang`, tab: 'questy' });
+        objectives.push({ id: `story-${available.id}`, kind: 'story', title: `Nowa misja sagi: ${available.title}`, detail: `${available.giver} czeka w dzienniku misji. Przyjmij zadanie, aby rozpocząć.`, reward: `${expRewardText(level, available.rewardExp, fmt)} · +${fmt(available.rewardYang)} Yang`, tab: 'questy' });
       } else if (firstIncomplete) {
         objectives.push({ id: `story-${firstIncomplete.id}`, kind: 'story', title: `Saga: ${firstIncomplete.title}`, detail: `Kolejna misja sagi wymaga poziomu ${firstIncomplete.levelRequired}.`, levelRequired: firstIncomplete.levelRequired, tab: 'questy' });
       }
@@ -159,20 +160,20 @@ export function buildGuidance(character: CharacterSave, ctx: GuidanceContext): {
     objectives.push({
       id: `side-${activeSide.id}`, kind: 'side', title: `Zadanie poboczne: ${activeSide.title}`, detail: activeSide.objectiveText,
       progress: { current: Math.min(side.progress, activeSide.requiredKills), required: activeSide.requiredKills },
-      reward: `+${fmt(activeSide.rewardExp)} EXP · +${fmt(activeSide.rewardYang)} Yang`,
+      reward: `${expRewardText(level, activeSide.rewardExp, fmt)} · +${fmt(activeSide.rewardYang)} Yang`,
       ...huntTargetFields(character, activeSide.targetMobId, activeSide.targetMobName, ctx),
       tab: 'questy'
     });
   } else {
     const nextSide = currentSideQuest(side, level, story.decisions ?? {});
-    if (nextSide) objectives.push({ id: `side-${nextSide.id}`, kind: 'side', title: `Nowe zadanie poboczne: ${nextSide.title}`, detail: `${nextSide.giver} ma dla ciebie zlecenie.`, reward: `+${fmt(nextSide.rewardExp)} EXP · +${fmt(nextSide.rewardYang)} Yang`, tab: 'questy' });
+    if (nextSide) objectives.push({ id: `side-${nextSide.id}`, kind: 'side', title: `Nowe zadanie poboczne: ${nextSide.title}`, detail: `${nextSide.giver} ma dla ciebie zlecenie.`, reward: `${expRewardText(level, nextSide.rewardExp, fmt)} · +${fmt(nextSide.rewardYang)} Yang`, tab: 'questy' });
   }
 
   // 3. Kampania (postęp liczy każde pokonanie).
   const campaign = character.campaign ?? emptyCampaignSave();
   const chapter = currentCampaignChapter(campaign, level);
   if (chapter) {
-    objectives.push({ id: `campaign-${chapter.id}`, kind: 'campaign', title: `Kampania: ${chapter.title}`, detail: 'Postęp rośnie z każdym pokonanym przeciwnikiem.', progress: { current: Math.min(campaign.progress, chapter.requiredKills), required: chapter.requiredKills }, reward: `+${fmt(chapter.rewardExp)} EXP · +${fmt(chapter.rewardYang)} Yang`, tab: 'questy' });
+    objectives.push({ id: `campaign-${chapter.id}`, kind: 'campaign', title: `Kampania: ${chapter.title}`, detail: 'Postęp rośnie z każdym pokonanym przeciwnikiem.', progress: { current: Math.min(campaign.progress, chapter.requiredKills), required: chapter.requiredKills }, reward: `${expRewardText(level, chapter.rewardExp, fmt)} · +${fmt(chapter.rewardYang)} Yang`, tab: 'questy' });
   } else {
     const lockedChapter = CAMPAIGN_CHAPTERS.find(row => !campaign.completedChapterIds.includes(row.id));
     if (lockedChapter) objectives.push({ id: `campaign-${lockedChapter.id}`, kind: 'campaign', title: `Kampania: ${lockedChapter.title}`, detail: `Następny rozdział od poziomu ${lockedChapter.levelRequired}.`, levelRequired: lockedChapter.levelRequired, tab: 'questy' });
@@ -183,7 +184,7 @@ export function buildGuidance(character: CharacterSave, ctx: GuidanceContext): {
   if (contract) {
     objectives.push({
       id: `hunt-${contract.id}`, kind: 'hunt', title: `Zlecenie: ${contract.mobName}`, detail: `Pokonaj ${contract.requiredKills} × ${contract.mobName} (poziom ${contract.mobLevel}).`,
-      progress: { current: contract.progress, required: contract.requiredKills }, reward: `+${fmt(contract.rewardExp)} EXP · +${fmt(contract.rewardYang)} Yang`,
+      progress: { current: contract.progress, required: contract.requiredKills }, reward: `${expRewardText(level, contract.rewardExp, fmt)} · +${fmt(contract.rewardYang)} Yang`,
       ...huntTargetFields(character, contract.mobId, contract.mobName, ctx), tab: 'questy'
     });
   }
@@ -214,6 +215,18 @@ export function buildGuidance(character: CharacterSave, ctx: GuidanceContext): {
   const longTermGoal = level < 30 ? 'Cel długoterminowy: poziom 30 — Biolog, rozdział III kampanii i świątynia sagi.'
     : level < 50 ? 'Cel długoterminowy: poziom 50 — finał pierwszej sagi i rozdział IV kampanii.'
       : level < 75 ? 'Cel długoterminowy: poziom 75 — od tego progu potrzebny jest rozwinięty ekwipunek, alchemia i ulepszenia.'
-        : 'Endgame: ulepszaj wyposażenie, Smocze Kamienie i premie Biologa, pokonuj bossów i Wieżę Demonów.';
+        : !isAtLevelCap(level) ? 'Endgame: ulepszaj wyposażenie, Smocze Kamienie i premie Biologa, pokonuj bossów i Wieżę Demonów.'
+          : endgameGoalAtCap(story.completedIds.length >= STORY_QUESTS.length);
   return { objectives, availableUnlocks, nextUnlock, longTermGoal };
+}
+
+/**
+ * Cel na poziomie maksymalnym (Stage 10A). EXP nie jest już naliczany, więc wskazówka kieruje do systemów, które nadal
+ * dają postęp: Saga III, bossowie (Yang endgame), ulepszanie +9, Smocza Alchemia, Biolog, osiągnięcia i Wieża Demonów.
+ * Opisuje wyłącznie istniejące systemy — nie dodaje nagród.
+ */
+export function endgameGoalAtCap(allSagasDone: boolean): string {
+  return `Poziom maksymalny (${MAX_CHARACTER_LEVEL}) — EXP nie jest już naliczany. ` + (allSagasDone
+    ? 'Wszystkie trzy sagi ukończone. Dalszy postęp: bossowie 103–110 (zwiększony Yang), ulepszanie do +9, Smocze Kamienie, Biolog, osiągnięcia bossowe i Wieża Demonów.'
+    : 'Dokończ Sagę III, a potem rozwijaj postać przez bossów 103–110 (zwiększony Yang), ulepszanie do +9, Smocze Kamienie, Biologa i osiągnięcia bossowe.');
 }

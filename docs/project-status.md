@@ -2,9 +2,21 @@
 
 > Gra nosiła wcześniej roboczą nazwę „Metin2 Idle”. Starsze wpisy poniżej zachowują dawną nazwę jako zapis historyczny.
 
-Stan na: 2026-12-19 (Stage 9)
+Stan na: 2026-12-19 (Stage 10)
 
 Repozytorium: https://github.com/encopl/metin2-idle
+
+## Stage 10 — Endgame Polish & Progression Integrity (19.12.2026)
+
+Raport: `docs/stage-10-endgame-integrity-2026-12.md`, symulacje: `docs/sim/stage10-*.md`.
+
+- Poziom 120: dziennik walki, bossów, misji i wypraw, bilans sesji, ranking polowań, „Co dalej?”, kampania, zlecenia,
+  osiągnięcia, Wieża i podgląd wyprawy nie pokazują już nienaliczanego EXP („EXP: poziom maksymalny”). Ranking polowań
+  na 120 sortuje według Yang. Cel długoterminowy na 120 kieruje do Sagi III i systemów endgame.
+- Import zapisu: EXP = 0 na poziomie ≥ 120 (poziom zachowany).
+- Audyt: 60 misji bez błędów; ekwipunek — luka tylko w biżuterii 85–100 (brak źródła); bossowie +7 @90%: 82%,
+  @50% (domyślny suwak): 38%; regresja 1–120 bez zmian.
+- Testy: 858 → 871 (59 plików). Otwarte decyzje: D-10-0 … D-10-3.
 
 ## Zasady pracy
 
@@ -54,7 +66,7 @@ Repozytorium: https://github.com/encopl/metin2-idle
 - Nagrody wypraw mają test zgodności VNUM/nazw z `item_proto`.
 
 ### Osiągnięcia i nagrody
-- Katalog osiągnięć obejmuje obecnie 43 cele: walkę (1/100/500/1000/5000 pokonanych przeciwników), poziomy (10/25/30/40/50/60/75), sagę, zadania poboczne, kampanię, kontrakty łowieckie, sekretny epilog oraz indywidualne kamienie milowe zwycięstw bossowych.
+- Katalog osiągnięć obejmuje obecnie 69 celów (w tym 46 progów zwycięstw bossowych): walkę (1/100/500/1000/5000 pokonanych przeciwników), poziomy (10/25/30/40/50/60/75), sagę, zadania poboczne, kampanię, kontrakty łowieckie, sekretny epilog oraz indywidualne kamienie milowe zwycięstw bossowych.
 - Kamienie milowe walki 500 i 5000 oraz poziomów 10, 40 i 60 mają nagrody przedmiotowe; testy regresji sprawdzają progi odblokowania i wybrane zestawy nagród.
 - Nagrody obsługują EXP, Yang, przedmioty oraz wybór broni klasowej na poziomach 30 i 75. Nowe osiągnięcia bossowe mają autorskie nagrody EXP/Yang; progi 10 zwycięstw odblokowują kosmetyczne nakładki na broń, bez APPLY i wpływu na walkę.
 - Odbiór pojedynczy i zbiorczy rozdziela stan wypłaty EXP/Yang od stanu wypłaty przedmiotów, aby starsze zapisy mogły odebrać nowe przedmioty bez podwójnego przyznania waluty.

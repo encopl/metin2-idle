@@ -1,4 +1,12 @@
-# Decyzje balansowe (stan: 19.12.2026, po Stage 9)
+# Decyzje balansowe (stan: 19.12.2026, po Stage 10)
+
+## Otwarte po Stage 10 (szczegóły: `docs/stage-10-endgame-integrity-2026-12.md`, sekcja 11)
+
+- **D-10-0** — domyślny próg suwaka 50% vs kalibracja na 90% (+7: 38% vs 82% wygranych). Rekomendacja: zostawić 50%,
+  opcjonalnie potwierdzenie przed walką z bossem przy progu < 90%.
+- **D-10-1** — stare zapisy 121+: rozszerzyć regułę nagród Przylądka na poziomy ≥ 120.
+- **D-10-2** — osiągnięcia za Sagę II, Sagę III i poziom 120 (nagroda Yang albo bez nagrody).
+- **D-10-3** — biżuteria 85–100 bez potwierdzonego źródła; potrzebne wskazanie źródła przez właściciela.
 
 ## Rozstrzygnięte 19.12.2026
 

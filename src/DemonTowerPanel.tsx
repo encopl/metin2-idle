@@ -12,6 +12,7 @@ import {
 } from './game/demonTower';
 import { ACHIEVEMENTS, achievementProgress } from './game/achievements';
 import { itemDisplayName } from './game/itemRules';
+import { expRewardText } from './game/expCurve';
 import { ItemIcon } from './ItemIcon';
 
 type Props = {
@@ -249,7 +250,7 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
         const unlocked = character.achievements?.unlockedIds.includes(row.id) ?? false;
         return <div className="boss-row" key={row.id}>
           <div><strong>{unlocked ? '🏆 ' : ''}{row.title}</strong><small>{row.description}</small>
-            <small>Nagroda: {number(row.rewardExp)} EXP · {number(row.rewardYang)} Yang</small>
+            <small>Nagroda: {expRewardText(character.level, row.rewardExp, number)} · +{number(row.rewardYang)} Yang</small>
             <div className="mini-track"><i style={{ width: `${current / goal * 100}%` }} /></div></div>
           <span>{current}/{goal}</span>
         </div>;

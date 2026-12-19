@@ -14,7 +14,7 @@ import { isAvailableItemData } from '../game/itemRules';
 import { isEquippedItemExpired, removeExpiredEquipment } from '../game/timedCostumes';
 import { rollDemonMemorialDrop } from '../game/specialMaterialDrops';
 import { addInventoryUnitSafely } from '../game/inventory';
-import { expNeededForLevel, isAtLevelCap, MAX_CHARACTER_LEVEL } from '../game/expCurve';
+import { expNeededForLevel, expRewardText, isAtLevelCap, MAX_CHARACTER_LEVEL } from '../game/expCurve';
 import { isMobNameUsable } from '../game/mobNames';
 import { drinkHpPotion, drinkMpPotion } from '../game/potions';
 import { recordLoot, recordSessionKill, recordSessionPotion } from '../game/lootSession';
@@ -387,6 +387,7 @@ export function rankHuntTargets(
   const playerHp = Math.max(1, Math.min(effectiveMaxHp, Number.isSafeInteger(character.hp) ? character.hp : effectiveMaxHp));
   const attackSpeed = Math.max(1, 100 + bonuses.attackSpeedPercent);
   const attacksPerSecond = attackSpeed / 200;
+  const capped = isAtLevelCap(character.level);
   const rows: HuntRecommendation[] = [];
   for (const mob of mobs) {
     const mobType = mob.type?.toUpperCase();
@@ -502,7 +503,8 @@ export function rankHuntTargets(
       mob,
       estimatedKillSeconds,
       estimatedSurvivalSeconds,
-      expPerMinute: mob.exp! * 60 / cycleSeconds,
+      // Stage 10A: na poziomie maksymalnym EXP nie jest naliczany, więc ranking polowań kieruje się Yang (i dropem), nie EXP.
+      expPerMinute: capped ? 0 : mob.exp! * 60 / cycleSeconds,
       yangPerMinute: ((mob.goldMin! + mob.goldMax!) / 2) * 60 / cycleSeconds,
       expectedDropUnitsPerMinute: Number.isFinite(expectedDropUnitsPerKill) ? expectedDropUnitsPerKill * 60 / cycleSeconds : 0,
       sustainable
@@ -773,9 +775,13 @@ function resolveMobDefeat(
     c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}. Różnica poziomów wynosi ${levelGap}; zgodnie z zasadą ${overlevelGap} poziomów nie przyznano EXP, Yang ani dropu.`, 'info', at);
   } else {
     const reward = rollMonsterExp(c, enemy.exp, at);
+    // Stage 10A: na poziomie maksymalnym EXP nie jest naliczany — dziennik i bilans sesji nie pokazują fikcyjnego EXP.
+    const cappedBefore = isAtLevelCap(c.level);
     c = grantExp(c, reward.exp, at);
-    c.battleLog = addLog(c.battleLog, `Pokonano ${enemy.name}: +${reward.exp} EXP${reward.doubled ? ' (podwójny EXP!)' : ''}, +${yangReward} Yang.`, 'reward', at);
-    c.lootSession = recordSessionKill(c.lootSession, reward.exp, yangReward, at);
+    c.battleLog = addLog(c.battleLog, cappedBefore
+      ? `Pokonano ${enemy.name}: +${yangReward} Yang (poziom maksymalny — bez EXP).`
+      : `Pokonano ${enemy.name}: +${reward.exp} EXP${reward.doubled ? ' (podwójny EXP!)' : ''}, +${yangReward} Yang.`, 'reward', at);
+    c.lootSession = recordSessionKill(c.lootSession, cappedBefore ? 0 : reward.exp, yangReward, at);
   }
   let questDrops: InventoryEntry[] = [];
   if (!overleveled && c.targetMob) {
@@ -826,38 +832,42 @@ function resolveMobDefeat(
   const campaignResult = recordCampaignKill(c.campaign, c.level);
   c.campaign = campaignResult.save;
   if (campaignResult.completed) {
+    const campaignResultLevel = c.level;
     c = grantExp(c, campaignResult.completed.rewardExp, at);
     c.yang = addYangReward(c.yang, campaignResult.completed.rewardYang);
     c.battleLog = addLog(c.battleLog,
-      `📖 Ukończono rozdział „${campaignResult.completed.title}”: +${campaignResult.completed.rewardExp} EXP i +${campaignResult.completed.rewardYang} Yang.`,
+      `📖 Ukończono rozdział „${campaignResult.completed.title}”: ${expRewardText(campaignResultLevel, campaignResult.completed.rewardExp, String)} i +${campaignResult.completed.rewardYang} Yang.`,
       'reward', at);
   }
   const storyResult = recordStoryQuestKill(c.storyQuests, c.level, c.targetMob?.id ?? null, questDrops, c.inventory);
   c.storyQuests = storyResult.save;
   c.inventory = storyResult.inventory;
   if (storyResult.completed) {
+    const storyResultLevel = c.level;
     c = grantExp(c, storyResult.completed.rewardExp, at);
     c.yang = addYangReward(c.yang, storyResult.completed.rewardYang);
     c.battleLog = addLog(c.battleLog,
-      `📖 Ukończono zadanie „${storyResult.completed.title}”: +${storyResult.completed.rewardExp} EXP i +${storyResult.completed.rewardYang} Yang.`,
+      `📖 Ukończono zadanie „${storyResult.completed.title}”: ${expRewardText(storyResultLevel, storyResult.completed.rewardExp, String)} i +${storyResult.completed.rewardYang} Yang.`,
       'reward', at);
   }
   const sideQuestResult = recordSideQuestKill(c.sideQuests, c.targetMob?.id ?? null);
   c.sideQuests = sideQuestResult.save;
   if (sideQuestResult.completed) {
+    const sideQuestResultLevel = c.level;
     c = grantExp(c, sideQuestResult.completed.rewardExp, at);
     c.yang = addYangReward(c.yang, sideQuestResult.completed.rewardYang);
     c.battleLog = addLog(c.battleLog,
-      `📜 Ukończono zadanie poboczne „${sideQuestResult.completed.title}”: +${sideQuestResult.completed.rewardExp} EXP i +${sideQuestResult.completed.rewardYang} Yang.`,
+      `📜 Ukończono zadanie poboczne „${sideQuestResult.completed.title}”: ${expRewardText(sideQuestResultLevel, sideQuestResult.completed.rewardExp, String)} i +${sideQuestResult.completed.rewardYang} Yang.`,
       'reward', at);
   }
   const huntResult = recordHuntQuestKill(c.huntQuests, c.targetMob?.id ?? -1);
   c.huntQuests = huntResult.save;
   if (huntResult.completed) {
+    const huntResultLevel = c.level;
     c = grantExp(c, huntResult.completed.rewardExp, at);
     c.yang = addYangReward(c.yang, huntResult.completed.rewardYang);
     c.battleLog = addLog(c.battleLog,
-      `📜 Ukończono zlecenie „Polowanie: ${huntResult.completed.mobName}”: +${huntResult.completed.rewardExp} EXP i +${huntResult.completed.rewardYang} Yang.`,
+      `📜 Ukończono zlecenie „Polowanie: ${huntResult.completed.mobName}”: ${expRewardText(huntResultLevel, huntResult.completed.rewardExp, String)} i +${huntResult.completed.rewardYang} Yang.`,
       'reward', at);
   }
   const achievementResult = evaluateAchievements(c);
@@ -969,6 +979,7 @@ export function simulate(
       const rewards = expeditionRewards(c.level, expedition.durationSeconds, expedition.difficulty);
       const rewardExp = rewards.exp;
       const rewardYang = rewards.yang;
+      const expeditionLevel = c.level;
       c = grantExp(c, rewardExp, t);
       c.yang = addYangReward(c.yang, rewardYang);
       // Decyzja L2 (18.12.2026): jedno losowanie bonusu (20%) za każde rozpoczęte pełne 30 minut wyprawy.
@@ -979,7 +990,7 @@ export function simulate(
         if (bonus.reward) bonusRewards.push(bonus.reward);
       }
       c.expedition = null;
-      c.battleLog = addLog(c.battleLog, `Zakończono wyprawę „${expedition.name}”: +${rewardExp} EXP, +${rewardYang} Yang${bonusRewards.length ? ` oraz bonus: ${bonusRewards.join(', ')}` : ''}.`, 'reward', t);
+      c.battleLog = addLog(c.battleLog, `Zakończono wyprawę „${expedition.name}”: ${expRewardText(expeditionLevel, rewardExp, String)}, +${rewardYang} Yang${bonusRewards.length ? ` oraz bonus: ${bonusRewards.join(', ')}` : ''}.`, 'reward', t);
     }
     if (c.expedition) continue;
     if (c.activeBossFight) continue; // boss hunt replaces normal training combat
