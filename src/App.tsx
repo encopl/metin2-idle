@@ -14,7 +14,7 @@ import { initialStatus, type StatusKey, STATUS_LIMIT } from './game/status';
 import { companionForId, COMPANIONS, effectiveCompanionId, PET_CHEST_TOTAL_DROP_CHANCE } from './game/companions';
 import { hasRefinePath, refineStep, resolveRefineRecipe } from './game/refinement';
 import { buyShopItem, HP_POTIONS, isSellableEntry, MP_POTIONS, sellItems, shopBuyPrice, shopSellPrice, type SellRequest } from './game/shop';
-import { hpPotionThreshold, MAX_HP_POTION_THRESHOLD, mpPotionCount } from './game/potions';
+import { DEFAULT_HP_POTION_THRESHOLD, hpPotionThreshold, MAX_HP_POTION_THRESHOLD, mpPotionCount } from './game/potions';
 import { removeFromLootSession } from './game/lootSession';
 import { isAtLevelCap, MAX_CHARACTER_LEVEL } from './game/expCurve';
 import { bossYangReward, ENDGAME_BOSS_YANG_MULTIPLIER, isEndgameRewardBoss } from './game/bossRewards';
@@ -1417,7 +1417,7 @@ function HpPotionSlider({ value, onChange, owned }: { value: number; onChange: (
   const [draft, setDraft] = useState(value);
   useEffect(() => setDraft(value), [value]);
   return <div className="boss-row hp-potion-slider"><div><strong>Automatyczne mikstury PŻ: {draft === 0 ? 'WYŁ.' : `poniżej ${draft}% PŻ`}</strong>
-    <small>Postać sama pije Czerwoną Miksturę, gdy PŻ spadną poniżej progu — w polowaniu, offline i w walce z bossem. Najpierw najmniejsza wystarczająca.{owned !== undefined ? ` Masz ${owned.toLocaleString('pl-PL')} szt.` : ''}</small>
+    <small>Postać sama pije Czerwoną Miksturę, gdy PŻ spadną poniżej progu — w polowaniu, offline i w walce z bossem. Najpierw najmniejsza wystarczająca. Ustawienie jest zapamiętywane (domyślnie {DEFAULT_HP_POTION_THRESHOLD}%).{owned !== undefined ? ` Masz ${owned.toLocaleString('pl-PL')} szt.` : ''}</small>
     <input type="range" min={0} max={MAX_HP_POTION_THRESHOLD} step={5} value={draft} aria-label="Próg mikstur PŻ w procentach"
       onChange={event => setDraft(Number(event.target.value))}
       onPointerUp={() => onChange(draft)} onTouchEnd={() => onChange(draft)} onKeyUp={() => onChange(draft)} onBlur={() => { if (draft !== value) onChange(draft); }} /></div></div>;
