@@ -111,3 +111,19 @@ Gra używa ich w pierwszej kolejności — działają offline (PWA) i nie zależ
 
 Do zrobienia w kolejnych krokach (nadal emoji): ekran tworzenia postaci (klasy), skróty Pulpitu, karty bossów/potworów
 (grafiki potworów nie są jeszcze pobierane), NPC i część etykiet w zakładkach Walka/NPC/Więcej.
+
+## 8. Oryginalne grafiki na wszystkich ekranach (19.12.2026)
+
+- `scripts/fetch-original-art.mjs` (Wiki: obraz główny strony → plik pasujący nazwą → wyszukiwarka stron i plików) +
+  `scripts/compress-art.mjs` (WebP 160 px) → `public/art/{mobs,npcs,maps,pets,classes}`, mapa `public/data/art.json`.
+  Potwory/bossowie 1 386, NPC 303, mapy 118, chowańce 2, portrety klas 4 (oryginalne portrety wyboru postaci). Razem ok. 13 MB.
+- Ekrany: tworzenie postaci (portrety klas), pasek postaci (portret klasy), Pulpit (portret aktualnego przeciwnika, ikony alertów,
+  skrótów i dziennika), Walka (portret celu, statusy trucizny/ognia/ogłuszenia/spowolnienia = ikony umiejętności,
+  portrety w rekomendacjach i na mapie łowieckiej), Bossowie (portret przy każdym bossie i w trwającej walce), Wyprawy,
+  Kompani (portrety chowańców), Osiągnięcia (ikona nagrody), Questy i zlecenia (portrety celów), Co dalej? (ikony),
+  Wygląd broni (portret bossa z osiągnięcia / ikona broni zamiast rysunków SVG), Alchemia i plecak.
+- Dziennik walki: tekst bez emoji, obok wpisu oryginalna ikona.
+- Przedmioty bez grafiki w źródłach nie dostają już rysunku zastępczego — kafelek pokazuje nazwę.
+
+Braki źródeł (zostaje pusta ramka lub nazwa): 30 ze 153 bossów (głównie warianty „Wielkanocny Metin”, część Metinów i
+przeciwników z nazwą-skrótem z mob_proto), chowaniec Fenek, ok. 780 przedmiotów spoza dropu (kostiumy, Smocze Kamienie, questowe).
