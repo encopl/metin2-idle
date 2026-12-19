@@ -51,3 +51,10 @@
 
 - Przed: 832 testy w 54 plikach.
 - Po: 841 testów w 55 plikach (wszystkie zielone lokalnie; build i type-check zielone).
+
+## Kontynuacja
+
+- PR #44–#46 wdrożyły decyzje D-C1, G2, D-B1/D-B2/D-B4/D-B5 i domyślny próg suwaka 50%.
+- Stage 10 (`docs/stage-10-endgame-integrity-2026-12.md`) potwierdził powtarzalność wyników bossów przy 90% i dodał
+  pomiar przy domyślnym progu 50%; regresja 1–120 bez zmian.
+

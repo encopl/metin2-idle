@@ -30,6 +30,15 @@ export const CURVE_TABLE_LAST_LEVEL = 119;
  */
 export const MAX_CHARACTER_LEVEL = 120;
 export const isAtLevelCap = (level: number) => Number.isFinite(level) && level >= MAX_CHARACTER_LEVEL;
+/** Tekst nagrody EXP w interfejsie (Stage 10A): na poziomie maksymalnym EXP nie jest naliczany, więc nie pokazujemy „+N EXP”. */
+export const EXP_AT_CAP_TEXT = 'EXP: poziom maksymalny';
+export function expRewardText(level: number, exp: number, format: (value: number) => string = value => value.toLocaleString('pl-PL')): string {
+  return isAtLevelCap(level) ? EXP_AT_CAP_TEXT : `+${format(exp)} EXP`;
+}
+/** EXP faktycznie przyznany postaci o danym poziomie przed nagrodą (0 na poziomie maksymalnym) — dla dziennika i bilansu sesji. */
+export function expGrantedAt(level: number, exp: number): number {
+  return isAtLevelCap(level) ? 0 : Math.max(0, exp);
+}
 /** Powyżej tabeli koszt rośnie o 1% kosztu ostatniego poziomu tabeli na poziom (ściśle rosnący). */
 export const EXP_COST_GROWTH_PER_LEVEL_AFTER_TABLE = 0.01;
 
