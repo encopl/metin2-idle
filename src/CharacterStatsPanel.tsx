@@ -8,6 +8,8 @@ import {
 } from './game/characterSheet';
 import { STATUS_LIMIT, type StatusKey } from './game/status';
 import { formatDuration } from './engine/idle';
+import { SkillIcon } from './SkillIcon';
+import { iconUrlsForItem } from './game/iconPack';
 
 const int = (n: number) => Math.floor(n).toLocaleString('pl-PL');
 const num = (n: number) => (Math.round(n * 10) / 10).toLocaleString('pl-PL');
@@ -72,6 +74,7 @@ export function CharacterStatsPanel({ character: c, now, avatar, className, spec
   const allocation = statusAllocationState(c);
   const skillMultiplier = skillAttributeMultiplierPercent(c);
   const fighting = c.autoCombat || !!c.activeBossFight || !!c.expedition;
+  const weaponIcon = c.equipment?.weapon ? iconUrlsForItem(c.equipment.weapon.vnum, c.equipment.weapon.name, 'ITEM_WEAPON')[0] ?? null : null;
 
   return <div className="cs-stack">
     <section className="panel cs-card cs-hero" aria-label="Karta postaci">
@@ -117,7 +120,7 @@ export function CharacterStatsPanel({ character: c, now, avatar, className, spec
     <Card kicker="UMIEJĘTNOŚCI ŚCIEŻKI" title="Wpływ atrybutów">
       <p className="muted tiny cs-note">Zmiana głównego efektu za kolejny punkt atrybutu — przy obecnym ekwipunku, stopniu umiejętności i celu „{target.name}”.</p>
       {scaling.map(entry => <div className="cs-skill" key={entry.skill.id}>
-        <span className={`skill-icon ${entry.skill.role}`} aria-hidden="true">{entry.skill.icon}</span>
+        <SkillIcon skill={entry.skill} />
         <div>
           <strong>{entry.skill.name}</strong>
           <small>{entry.kind === 'none' ? 'bez skalowania od atrybutów' : entry.note ? null : <>
@@ -133,9 +136,9 @@ export function CharacterStatsPanel({ character: c, now, avatar, className, spec
     <Card kicker={`CEL: ${target.name.toUpperCase()} · OBRONA ${int(target.defense)}`} title="Szacowany cios">
       <p className="muted tiny cs-note">Obrażenia jednego trafienia według wzorów walki (polowanie): wartość ataku, umiejętność, zwykłe ciosy, odporność celu na broń i bonus „silny przeciwko”. Krytyk podwaja cios. Walka z bossem korzysta z osobnego wzoru.</p>
       <div className="cs-hit head"><span>Atak</span><span>Cios</span><span>Krytyk</span></div>
-      <div className="cs-hit"><span><span className="skill-icon" aria-hidden="true">⚔</span>Zwykły atak<small>{num(hits.autoAttack.criticalChance * 100)}% kryt.</small></span><b>{int(hits.autoAttack.normal)}</b><b className="crit">{int(hits.autoAttack.critical)}</b></div>
+      <div className="cs-hit"><span><span className="skill-frame skill-frame-sm attack" aria-hidden="true">{weaponIcon ? <img src={weaponIcon} alt="" /> : null}</span>Zwykły atak<small>{num(hits.autoAttack.criticalChance * 100)}% kryt.</small></span><b>{int(hits.autoAttack.normal)}</b><b className="crit">{int(hits.autoAttack.critical)}</b></div>
       {hits.skills.map(hit => <div className={`cs-hit${hit.unlocked ? '' : ' locked'}`} key={hit.skill.id}>
-        <span><span className="skill-icon attack" aria-hidden="true">{hit.skill.icon}</span>{hit.skill.name}<small>{hit.unlocked ? `${hit.skill.damageType === 'magical' ? 'magiczna' : 'fizyczna'} · ${num(hit.criticalChance * 100)}% kryt.${hit.penetrating !== null ? ` · przeszycie ${int(hit.penetrating)}` : ''}` : 'nieodblokowana — 1 punkt umiejętności'}</small></span>
+        <span><SkillIcon skill={hit.skill} size="sm" />{hit.skill.name}<small>{hit.unlocked ? `${hit.skill.damageType === 'magical' ? 'magiczna' : 'fizyczna'} · ${num(hit.criticalChance * 100)}% kryt.${hit.penetrating !== null ? ` · przeszycie ${int(hit.penetrating)}` : ''}` : 'nieodblokowana — 1 punkt umiejętności'}</small></span>
         <b>{hit.unlocked ? int(hit.normal) : '—'}</b><b className="crit">{hit.unlocked ? int(hit.critical) : '—'}</b>
       </div>)}
     </Card>

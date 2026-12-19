@@ -359,3 +359,37 @@ input[type=checkbox],input[type=radio]{width:22px;height:22px;min-width:22px}
 .inv-actions button small{font:500 10px Inter,system-ui,sans-serif;color:#8d887f;letter-spacing:.3px}
 .inv-actions button.active{background:#2a2016;color:#e0b878;box-shadow:inset 0 -3px 0 #c59b5f}
 @media(max-width:370px){.paperdoll{gap:7px;padding:12px}.inv-grid{gap:4px;padding:10px 6px}.inv-actions button{font-size:15px}}
+/* Stage 13: oryginalne ikony umiejętności i karty umiejętności */
+.skill-frame{display:inline-grid;place-items:center;flex:0 0 auto;width:40px;height:40px;padding:3px;border:1px solid #8a6a3e;border-radius:4px;background:linear-gradient(145deg,#2a2219,#120f0c);box-shadow:inset 0 0 0 1px #000,0 0 0 1px #00000080,0 2px 6px #0008}
+.skill-frame img{width:100%;height:100%;object-fit:contain;image-rendering:auto;border-radius:2px;display:block}
+.skill-frame-sm{width:32px;height:32px;padding:2px}
+.skill-frame-lg{width:58px;height:58px;padding:4px;border-width:2px;border-color:#7a5d36}
+.skill-frame-fallback{font-size:60%;line-height:1}
+.skill-frame-lg .skill-frame-fallback{font-size:26px}.skill-frame-md .skill-frame-fallback{font-size:20px}.skill-frame-sm .skill-frame-fallback{font-size:16px}
+.cs-skill .skill-frame{margin-top:2px}
+.cs-hit>span:first-child .skill-frame{grid-row:span 2}
+.sk-head{display:flex;align-items:center;gap:16px}
+.sk-head h2{font:600 24px Cinzel,serif;color:#e8c78f;margin:0 0 4px;letter-spacing:1px}
+.sk-head p{margin:0;color:#b8b0a3;font-size:14px;line-height:1.45}
+.sk-points{display:flex;align-items:center;gap:14px;justify-content:space-between}
+.sk-points h2{font:600 20px Cinzel,serif;color:#e8c78f;margin:6px 0 8px}
+.sk-points-box{flex:0 0 96px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid #7a5d36;border-radius:6px;background:#100f12;box-shadow:inset 0 0 0 3px #c59b5f14}
+.sk-points-box b{font:600 32px Cinzel,serif;color:#f2e8d8;line-height:1}
+.sk-points-box small{margin-top:6px;font-size:11px;letter-spacing:2px;color:#cdbb98}
+.sk-title{font:600 21px Cinzel,serif;color:#e8c78f;letter-spacing:1px;margin:22px 2px 0}
+.sk-card-top{display:flex;align-items:center;gap:14px}
+.sk-card-id{flex:1 1 auto;min-width:0}
+.sk-card-id h3{margin:0;font:600 18px Cinzel,serif;color:#e8d3ad;letter-spacing:.5px;overflow-wrap:anywhere}
+.sk-card-id small{display:block;margin-top:4px;color:#a49e94;font-size:13px}
+.sk-timer{flex:0 0 auto;font:600 14px ui-monospace,SFMono-Regular,Menlo,monospace;color:#c88a3a;font-variant-numeric:tabular-nums}
+.sk-progress{display:flex;justify-content:space-between;margin-top:16px;font-size:13px;color:#b8b0a3}.sk-progress b{color:#d8d2c6;font-weight:600}
+.sk-track{height:9px}
+.sk-desc{margin-top:12px;padding:10px 12px;border:1px solid #3b3228;border-radius:4px;background:#100f12}
+.sk-desc p{margin:0;font-size:13px;line-height:1.5;color:#b8b0a3}.sk-desc p+p{margin-top:4px;font-size:12px}
+.sk-actions{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.sk-actions .sk-btn{width:100%;margin:0;min-height:46px}
+.sk-actions small{font-size:11px;line-height:1.4}
+.sk-max{text-align:center;font:600 13px Cinzel,serif;letter-spacing:2px;color:#e0c060;padding:10px}
+.sk-card.locked .sk-card-id h3,.sk-card.locked .skill-frame{opacity:.6}
+.sk-stack{display:flex;flex-direction:column;min-width:0}
+@media(min-width:900px){.sk-stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:13px}.sk-stack>.sk-head,.sk-stack>.sk-points,.sk-stack>.sk-title{grid-column:1/-1}}

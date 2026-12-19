@@ -112,6 +112,25 @@ for (const skill of skills) {
   await sleep(150);
 }
 
+// ---------- Przedmioty bez ikony: strona przedmiotu na Wiki (MediaWiki API) ----------
+const stillMissing = [];
+for (const row of missing) {
+  const title = row.name.replace(/\s*\+\d+$/, '').trim();
+  const images = (await api({ action: 'query', prop: 'images', titles: title, imlimit: '50', redirects: '1' }))?.query?.pages?.[0]?.images?.map(image => image.title) ?? [];
+  const wanted = norm(title);
+  const best = images.map(file => ({ file, name: norm(file.replace(/^[^:]+:/, '').replace(/\.(png|jpg|gif)$/i, '')) }))
+    .map(entry => ({ ...entry, score: entry.name === wanted ? 100 : entry.name.startsWith(wanted) ? 70 : entry.name.includes(wanted) ? 50 : 0 }))
+    .filter(entry => entry.score > 0).sort((a, b) => b.score - a.score)[0];
+  if (best) {
+    const info = (await api({ action: 'query', prop: 'imageinfo', iiprop: 'url', titles: best.file }))?.query?.pages?.[0]?.imageinfo?.[0];
+    const target = `public/icons/items/w${row.vnum}.png`;
+    if (info?.url && await download(info.url, target)) { itemMap[row.vnum] = target.replace('public/', ''); wikiOk++; continue; }
+  }
+  stillMissing.push(row);
+  await sleep(80);
+}
+missing.length = 0; missing.push(...stillMissing);
+
 // ---------- Klasy (raport grafik do portretów) ----------
 const classReport = {};
 for (const title of ['Wojownik', 'Ninja', 'Sura', 'Szaman', 'Lykan']) {
