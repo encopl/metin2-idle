@@ -19,7 +19,7 @@ Raport: `docs/stage-10-endgame-integrity-2026-12.md`, symulacje: `docs/sim/stage
 - Testy: 858 → 871 (59 plików). Otwarte decyzje: D-10-0 … D-10-3.
 - Decyzje właściciela po Stage 10 (wdrożone): D-10-0 pytanie o próg 90% przed walką z bossem; D-10-1 nagrody Przylądka
   dla zapisów 121+; D-10-2 osiągnięcia Sagi II/III i poz. 120; D-10-3 przerabianie biżuterii Z Niebiańskich Łez → 85–100
-  u Angmura. Testy: 879 (60 plików). Otwarta: D-10-4 (przekalibrowanie bossów 103–110 po nowej biżuterii).
+  u Angmura. Testy: 879 (60 plików). D-10-4: bossowie 103–110 przekalibrowani z nową biżuterią (+7 @90%: 83%).
 
 ## Zasady pracy
 

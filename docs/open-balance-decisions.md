@@ -2,10 +2,11 @@
 
 ## Otwarte
 
-- **D-10-4** — przekalibrować bossów 103–110 po dodaniu biżuterii 85–100 (+7 @90%: 78% → 94% wygranych)? Rekomendacja: tak
-  (`docs/stage-10-endgame-integrity-2026-12.md`, sekcja 13).
+- Brak.
 
 ## Rozstrzygnięte 19.12.2026 (po Stage 10)
+
+- **D-10-4** — bossowie 103–110 przekalibrowani z biżuterią 85–100 (+7 @90%: 94% → 83%; Razador +9: 79%).
 
 - **D-10-0** — próg 50% zostaje; raz na sesję pytanie o 90% przed walką z bossem.
 - **D-10-1** — reguła nagród Przylądka także dla zapisów powyżej poz. 120.

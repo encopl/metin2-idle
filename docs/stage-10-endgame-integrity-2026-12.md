@@ -195,7 +195,13 @@ Wpływ (symulacja):
   Bossowie 1–102 bez zmian, Beran bez zmian. Kryterium „na styk przy +7” dla 103–110 przestaje obowiązywać, jeśli gracz
   ma nową biżuterię. **Nie zmieniono mnożników bossów** — to osobna decyzja (D-10-4).
 
-### D-10-4 (nowa, otwarta)
+### D-10-4 — wdrożona (19.12.2026): kalibracja bossów 103–110
+
+Mnożniki 32 bossów 103–110 przeliczone metodą ze Stage 9 z biżuterią 85–100 w ekwipunku referencyjnym (+0…+8%). Wynik +7 @90%
+dla 103–110: 94% → 83% (przed nową biżuterią 78%); Razador +9: 79% (najsilniejszy boss przed Beranem). Szczegóły:
+`docs/sim/stage10-owner-decisions.md`. Bossowie spoza zakresu i Beran-Setaou bez zmian.
+
+#### Pytanie (archiwum)
 
 Czy przekalibrować bossów 103–110 (narzędzie `boss-gear-audit.ts --calibrate`, ta sama metoda co w Stage 9) z biżuterią
 85–100 w ekwipunku referencyjnym, tak aby wrócić do „na styk” przy +7? Rekomendacja: tak, dla bossów 103–110 (Beran bez zmian).
