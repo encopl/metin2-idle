@@ -1,7 +1,8 @@
 // Stage 14: walka z grupą 3 przeciwników (decyzja właściciela 19.12.2026).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CharacterSave, MobCombatTarget } from '../database/db';
-import { createHuntGroup, HUNT_GROUP_RESPAWN_SECONDS, huntGroupSlots, isAreaSkill, simulate } from './idle';
+import { createHuntGroup, HUNT_GROUP_RESPAWN_SECONDS, huntGroupSlots, isAreaSkill, prepareHpForFight, simulate, characterBonuses } from './idle';
+import { refillHpFromZero } from '../game/potions';
 import { skillsForSpecialization } from '../game/classSkills';
 import { initialStatus } from '../game/status';
 
@@ -146,5 +147,38 @@ describe('walka z grupą', () => {
     const c = simulate(grouped([deadly], { autoHpPotionPercent: 0 }), 3, now);
     expect(c.combatState.respawn).toBeGreaterThan(0);
     expect(c.huntGroup!.members).toEqual([{ targetId: deadly.id, hp: deadly.hp, enemyClock: 0 }, { targetId: deadly.id, hp: deadly.hp, enemyClock: 0 }]);
+  });
+});
+
+describe('leczenie przed walką z 0 PŻ (decyzja 19.12.2026)', () => {
+  const potions = (m: number, d: number) => [
+    { id: 'm', name: 'Czerwona Mikstura(M)', quantity: m, source: 'server-proto' as const, vnum: 27001 },
+    { id: 'd', name: 'Czerwona Mikstura(D)', quantity: d, source: 'server-proto' as const, vnum: 27003 }
+  ].filter(row => row.quantity > 0);
+  it('przerwa grupy trwa 1 s', () => { expect(HUNT_GROUP_RESPAWN_SECONDS).toBe(1); });
+  it('pije mikstury do 100% maks. PŻ i kończy odradzanie', () => {
+    const c = character({ hp: 0, maxHp: 2000, inventory: potions(5, 5), combatState: { enemyHp: 1, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 4 } });
+    const ready = prepareHpForFight(c, now);
+    expect(ready.hp).toBe(2000 + characterBonuses(c, now).maxHp);
+    expect(ready.combatState.respawn).toBe(0);
+    // Brak pojedynczej wystarczającej → Duża (1200), potem brakuje 800 → Duża (Mała 300 nie wystarcza).
+    const used = 10 - ready.inventory.reduce((sum, row) => sum + row.quantity, 0);
+    expect(used).toBe(2);
+    expect(ready.battleLog.at(-1)!.text).toContain('Przed walką');
+  });
+  it('bez mikstur nic się nie zmienia; przy PŻ > 0 też nie', () => {
+    const dead = character({ hp: 0, maxHp: 2000, inventory: [] });
+    expect(prepareHpForFight(dead, now)).toBe(dead);
+    const alive = character({ hp: 1, maxHp: 2000, inventory: potions(5, 0) });
+    expect(prepareHpForFight(alive, now)).toBe(alive);
+  });
+  it('za mało mikstur — wypija wszystkie, PŻ częściowo', () => {
+    const r = refillHpFromZero(character({ hp: 0, maxHp: 2000, inventory: potions(2, 0) }), 2000)!;
+    expect(r.character.hp).toBe(600);
+    expect(r.character.inventory).toHaveLength(0);
+    expect(r.used).toEqual([{ vnum: 27001, name: 'Czerwona Mikstura(M)', count: 2 }]);
+  });
+  it('działa niezależnie od progu auto-mikstur (także 0%)', () => {
+    expect(refillHpFromZero(character({ hp: 0, maxHp: 300, autoHpPotionPercent: 0, inventory: potions(1, 0) }), 300)!.character.hp).toBe(300);
   });
 });

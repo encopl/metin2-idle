@@ -6,7 +6,7 @@ import { canClassUseItem, canEquipItemData, equipmentSlotForItem, hasTimedEquipm
 import { exportSave, flushCharacterWrites, getCharacter, importSave, saveCharacter, updateCharacter } from './database/save';
 import type { BossRecord, CharacterSave, EquipmentSlot, EquippedItem, InventoryEntry, MobCombatTarget } from './database/db';
 import { bossCooldownLeft, isBossCombatDataValid, isBossNameUsable, bossElementResistance, bossRaceDamageBonus, canFightBoss, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, formatCooldown, retreatFromBossFight, simulateBossFight, startBossFight } from './engine/bosses';
-import { createHuntGroup, HUNT_GROUP_MAX_KINDS, HUNT_GROUP_SIZE, huntGroupSlots, characterBonuses, grantExp, addYangReward, clampVitalsToEquipment, equipmentBonuses, equipmentApplyResistance, metin2CombatChance, classifyMobRaceFlags, hydrateMobCombatTarget, mobElementResistance, mobRaceDamageBonus, mobWeaponResistance, mobDropChancePercent, rankHuntTargets, expNeededFor, formatDuration, elapsedSimulationSeconds, simulate, startExpedition as createExpedition, expeditionRewards, openPetChest, EXPEDITION_DIFFICULTIES, EXPEDITION_KINDS } from './engine/idle';
+import { prepareHpForFight, createHuntGroup, HUNT_GROUP_MAX_KINDS, HUNT_GROUP_SIZE, huntGroupSlots, characterBonuses, grantExp, addYangReward, clampVitalsToEquipment, equipmentBonuses, equipmentApplyResistance, metin2CombatChance, classifyMobRaceFlags, hydrateMobCombatTarget, mobElementResistance, mobRaceDamageBonus, mobWeaponResistance, mobDropChancePercent, rankHuntTargets, expNeededFor, formatDuration, elapsedSimulationSeconds, simulate, startExpedition as createExpedition, expeditionRewards, openPetChest, EXPEDITION_DIFFICULTIES, EXPEDITION_KINDS } from './engine/idle';
 import { specializationBonuses } from './game/specializationRules';
 import { skillForSpecialization, skillsForSpecialization, skillProgressFor } from './game/classSkills';
 import { masteryFromBookSuccesses, masteryFromSpiritStoneSuccesses, SKILL_BOOK_SUCCESS_CHANCE, SKILL_BOOK_VNUM, SKILL_BOOKS_TO_GRAND_MASTER, SPIRIT_STONE_SUCCESS_CHANCE, SPIRIT_STONE_VNUM, SPIRIT_STONES_TO_PERFECT, skillItemCooldownMs, BASIC_SKILL_POINT_CAP } from './game/skillProgression';
@@ -595,7 +595,8 @@ export default function App() {
     const next = await updateCharacter(current => {
       if (!canFightBoss(current, boss, nowMs)) return raiseThreshold ? { ...current, autoHpPotionPercent: MAX_HP_POTION_THRESHOLD } : current;
       started = true;
-      return startBossFight(raiseThreshold ? { ...current, autoHpPotionPercent: MAX_HP_POTION_THRESHOLD } : current, boss, nowMs);
+      // Postać z 0 PŻ pije Czerwone Mikstury do 100% przed walką (decyzja właściciela 19.12.2026).
+      return startBossFight(prepareHpForFight(raiseThreshold ? { ...current, autoHpPotionPercent: MAX_HP_POTION_THRESHOLD } : current, nowMs), boss, nowMs);
     });
     if (next) setCharacter(next);
     if (started) setMessage(`Rozpoczęto walkę z bossem ${boss.name}.`);
@@ -1197,7 +1198,9 @@ export default function App() {
     const targets = mobs.slice(0, HUNT_GROUP_MAX_KINDS).map(mob => hydrateMobCombatTarget({ id: mob.id, name: mob.name ?? `Potwór ${mob.id}`, level: mob.level, hp: mob.hp!, damageMin: mob.damageMin!, damageMax: mob.damageMax!, defense: mob.defense!, exp: mob.exp!, goldMin: mob.goldMin!, goldMax: mob.goldMax! }, mob));
     const group = createHuntGroup(targets);
     if (!group) return;
-    const next = await updateCharacter(current => ({ ...current, autoCombat: true, targetMob: group.targetMob, huntGroup: group.huntGroup, combatState: { ...current.combatState, enemyHp: group.targetMob.hp, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 0, poisonSeconds: 0, burnSeconds: 0, slowSeconds: 0, stunSeconds: 0, effectClock: 0 }, lastSimulatedAt: Date.now() }));
+    const startedAt = Date.now();
+    // Postać z 0 PŻ pije Czerwone Mikstury do 100% przed walką (decyzja właściciela 19.12.2026); bez mikstur odradza się jak dotąd.
+    const next = await updateCharacter(current => { const ready = prepareHpForFight(current, startedAt); return { ...ready, autoCombat: true, targetMob: group.targetMob, huntGroup: group.huntGroup, combatState: { ...ready.combatState, enemyHp: group.targetMob.hp, playerClock: 0, enemyClock: 0, skillClock: 0, enemyRegenClock: 0, poisonSeconds: 0, burnSeconds: 0, slowSeconds: 0, stunSeconds: 0, effectClock: 0 }, lastSimulatedAt: startedAt }; });
     if (next) setCharacter(next);
     const names = targets.map(target => target.name);
     setMessage(`Walka z grupą ${HUNT_GROUP_SIZE} przeciwników: ${huntGroupSlots(targets.length).map(slot => names[slot]).join(', ')}.`);

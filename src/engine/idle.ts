@@ -16,7 +16,7 @@ import { rollDemonMemorialDrop } from '../game/specialMaterialDrops';
 import { addInventoryUnitSafely } from '../game/inventory';
 import { expNeededForLevel, expRewardText, isAtLevelCap, MAX_CHARACTER_LEVEL } from '../game/expCurve';
 import { isMobNameUsable } from '../game/mobNames';
-import { drinkHpPotion, drinkMpPotion } from '../game/potions';
+import { drinkHpPotion, drinkMpPotion, refillHpFromZero } from '../game/potions';
 import { recordLoot, recordSessionKill, recordSessionPotion } from '../game/lootSession';
 import { mapGrantsRewardsDespiteLevelGap } from '../game/huntMaps';
 export { isMobNameUsable };
@@ -47,8 +47,8 @@ export const OVERLEVEL_NO_REWARD_GAP = 20;
 /** Stage 14 (decyzja właściciela 19.12.2026): w walce zawsze 3 przeciwników z 1–3 wybranych rodzajów. */
 export const HUNT_GROUP_SIZE = 3;
 export const HUNT_GROUP_MAX_KINDS = 3;
-/** Przerwa (s) po pokonaniu całej grupy, zanim wróci (autorski balans Idle). */
-export const HUNT_GROUP_RESPAWN_SECONDS = 2;
+/** Przerwa (s) po pokonaniu całej grupy, zanim wróci (decyzja właściciela 19.12.2026: 1 s). */
+export const HUNT_GROUP_RESPAWN_SECONDS = 1;
 
 /** Rozkład 3 miejsc w grupie na wybrane rodzaje: 1 → A,A,A · 2 → A,A,B · 3 → A,B,C. */
 export function huntGroupSlots(kinds: number): number[] {
@@ -825,6 +825,24 @@ export function selectCombatSkillWithPotion(c: CharacterSave, skills: readonly C
 }
 
 /** Y5: wypija Czerwoną Miksturę, gdy PŻ spadły poniżej progu z suwaka; zapis w logu i bilansie sesji. */
+/**
+ * Przed rozpoczęciem walki (polowanie „Walcz na żywo”, boss/Metin, Wieża Demonów): postać z 0 PŻ wypija Czerwone Mikstury
+ * do 100% maks. PŻ i kończy odradzanie. Bez mikstur zwraca postać bez zmian (decyzja właściciela 19.12.2026).
+ */
+export function prepareHpForFight(c: CharacterSave, at: number): CharacterSave {
+  const refill = refillHpFromZero(c, c.maxHp + characterBonuses(c, at).maxHp);
+  if (!refill) return c;
+  let lootSession = refill.character.lootSession;
+  for (const row of refill.used) for (let i = 0; i < row.count; i++) lootSession = recordSessionPotion(lootSession, row.vnum, at);
+  const text = `🧪 Przed walką: ${refill.used.map(row => `${row.name} ×${row.count}`).join(', ')} — +${refill.restored} PŻ.`;
+  return {
+    ...refill.character,
+    lootSession,
+    combatState: { ...refill.character.combatState, respawn: 0, playerPoisonTicksRemaining: 0, playerStunSeconds: 0 },
+    battleLog: addLog(refill.character.battleLog, text, 'heal', at)
+  };
+}
+
 export function autoDrinkHpPotion(c: CharacterSave, effectiveMaxHp: number, at: number): CharacterSave {
   const drunk = drinkHpPotion(c, effectiveMaxHp);
   if (!drunk) return c;

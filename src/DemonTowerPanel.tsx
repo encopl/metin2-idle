@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CharacterSave } from './database/db';
 import { updateCharacter } from './database/save';
+import { prepareHpForFight } from './engine/idle';
 import {
   attemptDemonTowerUpgrade, currentDemonTowerStage, demonTowerFightBlocker, demonTowerUpgradeCandidate,
   DEMON_TOWER_BLACKSMITHS, DEMON_TOWER_ENTRY_LEVEL, DEMON_TOWER_POST_BLACKSMITH_LEVEL,
@@ -52,7 +53,8 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
   }), [character.inventory, protoItems, state.blacksmith]);
   const selected = candidates.find(row => row.entry.id === selectedItemId) ?? candidates[0];
   const targetMob = stage ? protoMobs.find(mob => mob.id === stage.mobIds[state.stageProgress]) : undefined;
-  const blocker = demonTowerFightBlocker(character);
+  // 0 PŻ nie blokuje walki, jeśli są Czerwone Mikstury — postać wypije je do 100% przed walką (decyzja 19.12.2026).
+  const blocker = demonTowerFightBlocker(prepareHpForFight(character, Date.now()));
   const towerProgress = stage ? (state.stageIndex + state.stageProgress / stage.mobIds.length) / 9 * 100 : 100;
 
   // A fight or upgrade is an async write; ignore repeated taps until it settles.
@@ -93,7 +95,7 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
   }
 
   async function clearStage() {
-    const blocked = demonTowerFightBlocker(character);
+    const blocked = demonTowerFightBlocker(prepareHpForFight(character, Date.now()));
     if (blocked) {
       onMessage(blocked);
       return;
@@ -104,7 +106,7 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
         ? 'Przejście jest zamknięte. Najpierw zdobądź Klucz Zin-Bong-In na poprzednim piętrze.'
         : 'Walka nie została rozstrzygnięta. Przeciwnik może mieć niekompletne dane albo walka przekroczyła limit symulacji.';
     const next = await updateCharacter(current => {
-      const result = simulateDemonTowerFight(current, protoMobs, Date.now());
+      const result = simulateDemonTowerFight(prepareHpForFight(current, Date.now()), protoMobs, Date.now());
       if (!result) return current;
       if (result.defeated) {
         resultMessage = `Postać poległa w walce z: ${result.target.name ?? 'przeciwnik'}. Walka w Wieży zakończona porażką; postęp piętra bez zmian. Odrodzenie za kilka sekund.`;

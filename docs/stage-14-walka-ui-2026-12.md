@@ -49,7 +49,7 @@ Wybrana lokacja i filtry zapisują się na urządzeniu (localStorage), jak sorto
 - Zwykły atak trafia aktywnego przeciwnika; **umiejętności obszarowe** (opis Wiki zawiera „obszar…”, np. Wir Miecza,
   Smoczy Wir, Ogniste Uderzenie, Zasadzka) trafiają całą grupę — ten sam wzór obrażeń dla statystyk każdego celu.
 - Każde zabicie rozliczane tą samą funkcją co dotąd (`resolveMobDefeat`): EXP, Yang, drop, zwoje, misje, osiągnięcia.
-- **Grupa wraca po pokonaniu wszystkich** — po przerwie `HUNT_GROUP_RESPAWN_SECONDS` = 2 s (autorski balans Idle).
+- **Grupa wraca po pokonaniu wszystkich** — po przerwie `HUNT_GROUP_RESPAWN_SECONDS` = 1 s (decyzja właściciela 19.12.2026).
   Śmierć postaci odnawia całą grupę z pełnymi PŻ.
 - Balans bez kalibracji (decyzja: „zostaw jak wyjdzie”). Statystyki potworów i nagrody bez zmian.
 - Zapis: nowe opcjonalne pole `huntGroup` w postaci (bez nowej wersji schematu Dexie — indeksy bez zmian). Uszkodzona
@@ -69,22 +69,25 @@ Wybrana lokacja i filtry zapisują się na urządzeniu (localStorage), jak sorto
 | poz. 80, +7 | Pustynny Zawadiaka (68) | 359 · 0 | 394 · 0 | +10% |
 | poz. 95, +7 | Podziemny Lod. Człowiek (83) | 268 · 10 | 315 · 29 | +18% |
 
-Wnioski: przy szybkich zabiciach (wczesne poziomy) 2-sekundowa przerwa grupy obniża tempo o 12–17%, a zużycie
+Wnioski (pomiar przy przerwie 2 s, przed zmianą na 1 s — przy 1 s spadek na wczesnych poziomach będzie mniejszy): przy szybkich zabiciach (wczesne poziomy) przerwa grupy obniżała tempo o 12–17%, a zużycie
 mikstur PŻ rośnie (3 atakujących). Od ok. poz. 75, gdy zabicie trwa dłużej, umiejętności obszarowe dają +10–18% zabić.
 Wynik zależy od klasy: specjalizacje bez umiejętności obszarowych tylko tracą tempo i zdrowie.
 
 ## Testy (rzeczywiste wyniki)
 
-- `npm run build` (testy node + `tsc -b` + Vitest + Vite): OK. Vitest: 66 plików, 956 testów (nowe: 14 w
-  `combatLocations.test.ts`, 8 w `engine/huntGroup.test.ts`, 1 w `save.test.ts`).
-- Chrome headless (build produkcyjny, emulacja telefonu 390×844, dotyk): 55/55 sprawdzeń — zakładki Obecna/Wioska/
+- `npm run build` (testy node + `tsc -b` + Vitest + Vite): OK. Vitest: 66 plików, 961 testów (nowe: 14 w
+  `combatLocations.test.ts`, 13 w `engine/huntGroup.test.ts`, 1 w `save.test.ts`).
+- Chrome headless (build produkcyjny, emulacja telefonu 390×844, dotyk): 56/56 sprawdzeń — zakładki Obecna/Wioska/
   Wszystkie, filtry, podróż, wybór 1, 2 i 3 rodzajów (limit 3, skład grupy), grupa zapisana i pasek grupy na karcie walki, podgląd łupu z nazwą po dotknięciu,
   Anuluj, Walcz na żywo (cel i grupa zapisane w IndexedDB, auto walka wznowiona), Wyzwania (Trop/Rozbij, walka z Metinem
-  rozpoczęta), brak poziomego przewijania i modal w wysokości ekranu przy 320, 390 i 1280 px,
+  rozpoczęta; przy 0 PŻ postać wypiła miksturę do 100% przed walką), brak poziomego przewijania i modal w wysokości ekranu przy 320, 390 i 1280 px,
   zapamiętanie lokacji po przeładowaniu, brak błędów JS.
 - **Nie testowano na fizycznym iPhonie ani w trybie PWA na iOS.**
 
-## Zauważone przy okazji (bez zmian, istniejące zachowanie)
+## Decyzja D-14-2 (właściciel, 19.12.2026): 0 PŻ przy rozpoczęciu walki
 
-- Walkę z bossem/Metinem można rozpocząć w trakcie odradzania postaci (0 PŻ) — kończy się wtedy od razu porażką.
-  Dotyczy też sekcji Bossowie; do decyzji, czy blokować przycisk w czasie odradzania.
+- Gdy postać ma 0 PŻ (np. odradza się) i rozpoczyna walkę — „Walcz na żywo”, boss/Metin (Wyzwania i sekcja Bossowie),
+  walka w Wieży Demonów — wypija Czerwone Mikstury z ekwipunku do 100% maks. PŻ (najmniejsza wystarczająca, w razie
+  potrzeby kolejne) i kończy odradzanie. Niezależnie od progu auto-mikstur. Zużycie trafia do bilansu sesji i dziennika.
+- Bez mikstur — jak dotąd (odradzanie; walka z bossem rozpoczęta przy 0 PŻ kończy się porażką).
+- `refillHpFromZero` (`potions.ts`), `prepareHpForFight` (`engine/idle.ts`), 5 testów.
