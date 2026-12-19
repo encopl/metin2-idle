@@ -2,6 +2,19 @@
 // Wyłącznie prezentacja: kolejność sortowania i blokady są ustawieniami urządzenia (localStorage),
 // nie zmieniają zapisu postaci (Dexie) ani mechaniki gry.
 import type { EquipmentSlot, InventoryEntry } from '../database/db';
+import { DRAGON_SOUL_FRAGMENT_VNUM } from './alchemy';
+import { dragonSoulStoneForVnum } from './dragonSoulAlchemy';
+
+/** Smocze Kamienie i Odłamki Smoczego Kamienia mają osobny ekwipunek w Smoczej Alchemii (tylko widok — zapis bez zmian). */
+export function isAlchemyInventoryItem(entry: Pick<InventoryEntry, 'vnum'>): boolean {
+  return entry.vnum === DRAGON_SOUL_FRAGMENT_VNUM || !!dragonSoulStoneForVnum(entry.vnum);
+}
+export function splitAlchemyInventory<T extends Pick<InventoryEntry, 'vnum'>>(items: readonly T[]): { backpack: T[]; alchemy: T[] } {
+  const backpack: T[] = [];
+  const alchemy: T[] = [];
+  for (const item of items) (isAlchemyInventoryItem(item) ? alchemy : backpack).push(item);
+  return { backpack, alchemy };
+}
 
 /** Układ slotów: kolumna 1–4, wiersz 1–5, `tall` = slot na dwa wiersze (broń, zbroja). */
 export const PAPERDOLL_LAYOUT: readonly { slot: EquipmentSlot; col: number; row: number; tall?: boolean }[] = [

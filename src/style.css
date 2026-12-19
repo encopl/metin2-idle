@@ -438,3 +438,7 @@ input[type=checkbox],input[type=radio]{width:22px;height:22px;min-width:22px}
 .alchemy-wheel-slot.locked{pointer-events:none}
 .alchemy-wheel figcaption{padding:8px 10px;margin:0;line-height:1.45}
 .skill-actions{flex-wrap:wrap}
+.alchemy-board{margin-top:6px}
+.boss-row.stone-row{display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:8px}
+.boss-row.stone-row>div:first-child{flex:1 1 100%;min-width:0}
+.boss-row.stone-row>button{flex:1 1 130px;margin:0}

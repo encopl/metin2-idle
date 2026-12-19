@@ -139,3 +139,7 @@ przeciwników z nazwą-skrótem z mob_proto), chowaniec Fenek, ok. 780 przedmiot
   Fioletowe gniazdo (Ametyst) jest nieaktywne — tego kamienia nie ma w tej wersji gry. Dotknięcie gniazda: bonusy i „Zdejmij”.
   Lista bonusów gniazd przeniesiona do zwijanej sekcji.
 - Ikony przekazywane po VNUM-ie we wszystkich listach (plecak, wyposażenie, dropy, podsumowanie łupów).
+- Smocze Kamienie i Odłamki Smoczego Kamienia (VNUM 30270) nie są pokazywane w plecaku — mają osobny „Ekwipunek alchemii”
+  w zakładce Smocza Alchemia (siatka z ikonami, szczegóły, Załóż/Zdejmij). To podział widoku: zapis postaci bez zmian,
+  automatyczna wymiana odłamków na Cor Draconis działa jak wcześniej. Cor Draconis zostaje w plecaku.
+- Poprawiony układ kart „Twoje Smocze Kamienie” na telefonie (przyciski pod opisem zamiast nachodzenia na tekst).

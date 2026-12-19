@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { InventoryEntry } from '../database/db';
-import { bulkSellRequests, INVENTORY_PAGE_SIZE, loadLockedIds, loadSortMode, pageCount, pageLabel, pageSlice, PAPERDOLL_LAYOUT, saveLockedIds, saveSortMode, sortInventoryForView, toggleId } from './inventoryView';
+import { bulkSellRequests, INVENTORY_PAGE_SIZE, isAlchemyInventoryItem, splitAlchemyInventory, loadLockedIds, loadSortMode, pageCount, pageLabel, pageSlice, PAPERDOLL_LAYOUT, saveLockedIds, saveSortMode, sortInventoryForView, toggleId } from './inventoryView';
 
 const entry = (id: string, vnum: number, name: string, quantity = 1, extra: Partial<InventoryEntry> = {}): InventoryEntry => ({ id, vnum, name, quantity, source: 'server-proto', ...extra });
 const memory = () => { const map = new Map<string, string>(); return { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => void map.set(k, v) }; };
@@ -60,5 +60,16 @@ describe('Ekwipunek — blokady i zbiorcza sprzedaż', () => {
     expect(plan.units).toBe(4);
     expect(plan.yang).toBe(40);
     expect(plan.socketed.map(e => e.id)).toEqual(['b']);
+  });
+});
+
+describe('Ekwipunek alchemii', () => {
+  it('Smocze Kamienie i odłamki idą do osobnego ekwipunku, reszta zostaje w plecaku', () => {
+    const items = [entry('s', 110000, 'Surowy Smoczy Diament'), entry('f', 30270, 'Odłamek Smoczego Kamienia', 7), entry('p', 27001, 'Czerwona Mikstura'), entry('c', 50255, 'Cor Draconis')];
+    const split = splitAlchemyInventory(items);
+    expect(split.alchemy.map(e => e.id)).toEqual(['s', 'f']);
+    expect(split.backpack.map(e => e.id)).toEqual(['p', 'c']);
+    expect(isAlchemyInventoryItem({ vnum: 164004 })).toBe(true);
+    expect(isAlchemyInventoryItem({ vnum: undefined })).toBe(false);
   });
 });
