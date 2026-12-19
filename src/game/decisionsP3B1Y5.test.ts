@@ -60,13 +60,18 @@ describe('Y5 — automatyczne mikstury PŻ', () => {
     }
   });
 
-  it('próg z suwaka: domyślnie 30%, zakres 0–90%, 0 wyłącza; zapis go zachowuje', () => {
-    expect(hpPotionThreshold(character())).toBe(DEFAULT_HP_POTION_THRESHOLD);
+  it('próg z suwaka: domyślnie 50% (decyzja 19.12.2026), zakres 0–90%, 0 wyłącza; zapis zapamiętuje ustawienie', () => {
+    expect(DEFAULT_HP_POTION_THRESHOLD).toBe(50);
+    expect(hpPotionThreshold(character())).toBe(50);
     expect(hpPotionThreshold(character({ autoHpPotionPercent: 55 }))).toBe(55);
     expect(hpPotionThreshold(character({ autoHpPotionPercent: 400 }))).toBe(90);
     const raw = { ...character({ autoHpPotionPercent: 45 }), status: initialStatus('warrior') };
     expect(normalizeCharacter(raw).autoHpPotionPercent).toBe(45);
-    expect(normalizeCharacter({ ...raw, autoHpPotionPercent: undefined }).autoHpPotionPercent).toBe(30);
+    expect(normalizeCharacter({ ...raw, autoHpPotionPercent: undefined }).autoHpPotionPercent).toBe(50);
+    // Wcześniejsze ustawienie gracza (także 30% albo 0%) jest zachowane przy wczytaniu zapisu.
+    expect(normalizeCharacter({ ...raw, autoHpPotionPercent: 30 }).autoHpPotionPercent).toBe(30);
+    expect(normalizeCharacter({ ...raw, autoHpPotionPercent: 0 }).autoHpPotionPercent).toBe(0);
+    expect(normalizeCharacter({ ...raw, autoHpPotionPercent: 90 }).autoHpPotionPercent).toBe(90);
   });
 
   it('pije najmniejszą wystarczającą miksturę tylko poniżej progu', () => {

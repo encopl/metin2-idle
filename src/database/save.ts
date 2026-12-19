@@ -1,3 +1,4 @@
+import { DEFAULT_HP_POTION_THRESHOLD } from '../game/potions';
 import { db, type CharacterSave, type EquipmentSlot, type EquippedItem, type InventoryEntry, type BattleEvent, type MobCombatTarget, type SkillProgressSave } from './db';
 import { initialStatus, statusPointsForLevel, type CharacterStatus } from '../game/status';
 import { isAvailableItemData, isUnavailableItemVnum } from '../game/itemRules';
@@ -476,7 +477,7 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     expedition,
     autoCombat: typeof raw.autoCombat === 'boolean' ? raw.autoCombat : true,
     autoMpPotions: typeof raw.autoMpPotions === 'boolean' ? raw.autoMpPotions : true,
-    autoHpPotionPercent: typeof raw.autoHpPotionPercent === 'number' && Number.isFinite(raw.autoHpPotionPercent) ? Math.max(0, Math.min(90, Math.round(raw.autoHpPotionPercent))) : 30,
+    autoHpPotionPercent: typeof raw.autoHpPotionPercent === 'number' && Number.isFinite(raw.autoHpPotionPercent) ? Math.max(0, Math.min(90, Math.round(raw.autoHpPotionPercent))) : DEFAULT_HP_POTION_THRESHOLD,
     activeCompanionId: typeof raw.activeCompanionId === 'string' && raw.activeCompanionId.trim() ? raw.activeCompanionId : null,
     lootSession: readLootSession(raw.lootSession),
     combatState,

@@ -17,7 +17,7 @@ export const HP_POTIONS = [
 ] as const;
 
 /** Domyślny próg automatycznych mikstur PŻ (% maks. PŻ); 0 wyłącza mechanikę. */
-export const DEFAULT_HP_POTION_THRESHOLD = 30;
+export const DEFAULT_HP_POTION_THRESHOLD = 50;
 export const MAX_HP_POTION_THRESHOLD = 90;
 
 export function hpPotionThreshold(c: Pick<CharacterSave, 'autoHpPotionPercent'>): number {
@@ -56,7 +56,7 @@ export function drinkMpPotion(c: CharacterSave, missingMp: number, effectiveMaxM
 
 /**
  * Automatyczne użycie Czerwonej Mikstury (decyzja Y5, 18.12.2026): gdy PŻ spadną poniżej progu ustawionego suwakiem
- * (`autoHpPotionPercent`, domyślnie 30%, 0 = wyłączone). Wybiera najmniejszą miksturę pokrywającą brak do pełnych PŻ,
+ * (`autoHpPotionPercent`, domyślnie 50% — decyzja 19.12.2026, 0 = wyłączone). Wybiera najmniejszą miksturę pokrywającą brak do pełnych PŻ,
  * a jeśli żadna nie wystarcza — największą. Jedna mikstura na wywołanie (po każdym otrzymanym ciosie lub ticku trucizny).
  */
 export function drinkHpPotion(c: CharacterSave, effectiveMaxHp: number): { character: CharacterSave; potion: (typeof HP_POTIONS)[number]; restored: number } | null {
