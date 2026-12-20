@@ -270,3 +270,37 @@ describe('Stage 18 follow-up — osiągnięcia kolekcji, zlecenia, Pulpit', () =
     expect(buildDashboardAlerts(base).some(a => a.id === 'explorer-goals')).toBe(false);
   });
 });
+
+import { canFightBoss } from '../engine/bosses';
+import { startExpedition } from '../engine/idle';
+import { leaveDemonTower } from './demonTower';
+
+describe('Stage 18 follow-up — Wieża Demonów jako osobna aktywność', () => {
+  const tower = { status: 'active' as const, stageIndex: 2, stageProgress: 1, startedAt: 1, upgradeUsed: false, blacksmith: null, completedRuns: 3 };
+  it('trwający run Wieży blokuje polowanie, bossa i wyprawę, ale nie walki pięter', () => {
+    const c = character({ level: 50, demonTower: tower });
+    expect(characterActivity(c)).toBe('tower');
+    expect(activityBlocker(c, 'hunt')).toContain('Wieży');
+    expect(activityBlocker(c, 'boss')).toContain('Wieży');
+    expect(activityBlocker(c, 'tower')).toBeNull();
+    const boss = { id: '191', name: 'Wódz', level: 10, hp: 100, attack_min: 1, attack_max: 2, defense: 1, exp: 1, yang: 1, source: { url: '', page_id: null } };
+    expect(canFightBoss(c, boss, 1)).toBe(false);
+    expect(() => startExpedition(c, 'W', 3600, 1_000_000, 'training', 'normal')).toThrow();
+  });
+  it('Wieży nie można rozpocząć podczas bossa ani wyprawy', () => {
+    expect(activityBlocker(character({ activeBossFight: { bossId: '191', bossHp: 1, playerClock: 0, bossClock: 0 } }), 'tower')).toContain('boss');
+  });
+  it('w trakcie runu silnik nie poluje; po opuszczeniu Wieży polowanie wraca', () => {
+    const target = { id: 101, name: 'Dziki Pies', mobType: 'MONSTER', level: 1, hp: 50, damageMin: 1, damageMax: 2, defense: 1, exp: 5, goldMin: 1, goldMax: 2 };
+    const start = Date.now();
+    const c = character({ level: 50, targetMob: target, demonTower: tower, combatState: { enemyHp: 50, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0 } });
+    const during = simulate({ ...c, lastSimulatedAt: start }, 60, start + 60_000);
+    expect(during.kills).toBe(c.kills);
+    const left = leaveDemonTower(tower)!;
+    expect(left).toMatchObject({ status: 'idle', stageIndex: 0, stageProgress: 0, completedRuns: 3 });
+    expect(left.lastCompletedAt).toBeUndefined();
+    expect(leaveDemonTower({ ...tower, status: 'idle' })).toBeNull();
+    const after = simulate({ ...c, demonTower: left, lastSimulatedAt: start }, 60, start + 60_000);
+    expect(after.kills).toBeGreaterThan(c.kills);
+  });
+});

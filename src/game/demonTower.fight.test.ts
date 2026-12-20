@@ -101,7 +101,9 @@ describe('Wieża Demonów – regeneracja i cooldown runu', () => {
 
   it('zachowuje regenerację mobów w zwykłym Auto Combat poza Wieżą', () => {
     const target = { id: 8015, name: 'Metin Twardości', mobType: 'STONE', level: 50, hp: 1000, damageMin: 0, damageMax: 0, defense: 0, exp: 10, goldMin: 10, goldMax: 10, regenCycle: 1, regenPercent: 50 };
+    // Poza Wieżą: od 20.12.2026 trwający run Wieży wstrzymuje zwykłe polowanie (jedna aktywność naraz).
     const before = hero({
+      demonTower: { ...startDemonTower(undefined, 75, NOW - 10_000)!, status: 'idle' },
       targetMob: target,
       autoCombat: true,
       combatState: { enemyHp: 500, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 0 }

@@ -274,7 +274,7 @@ export function isBossCombatDataValid(boss: BossRecord): boss is BossRecord & { 
   return boss.hp! > 0 && boss.attack_max! >= boss.attack_min!;
 }
 export function canFightBoss(c: CharacterSave, boss: BossRecord, now = Date.now()) {
-  return isBossCombatDataValid(boss) && bossCooldownLeft(c, boss.id, now) === 0 && !c.activeBossFight && !c.expedition;
+  return isBossCombatDataValid(boss) && bossCooldownLeft(c, boss.id, now) === 0 && !c.activeBossFight && !c.expedition && c.demonTower?.status !== 'active';
 }
 export function startBossFight(c: CharacterSave, boss: BossRecord, now = Date.now()): CharacterSave {
   if (!canFightBoss(c, boss, now)) return c;
