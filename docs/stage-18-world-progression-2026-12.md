@@ -29,12 +29,18 @@ Bestiariusz 2.0 (18D). **Bez zmian balansu, ekonomii, walki, dropu, EXP, Yang, V
 - Grafika: oryginalne portrety z `public/art` (`ArtPic`), dla systemów oryginalne ikony przedmiotów (`ItemPic`). Brak
   grafiki → istniejący fallback (pusta ramka), bez generowanych zastępników.
 - Każdy wpis ma przycisk prowadzący do istniejącego systemu (lokacje walki, Bossowie, Bestiariusz, rozmowa z NPC, widok systemu).
-- Brak nagród i bonusów.
+- Brak bonusów bojowych; nagrody materiałowe przez cele 18B.
 
 ### 18B — Cele odkrywcy (`src/game/explorerGoals.ts`)
 - Progi 10 / 25 / 50 / 75 / 100% każdej kategorii i całej kolekcji; liczby celów wynikają z rozmiaru danych.
 - Na górze kolekcji 4 najbliższe cele z paskiem, pod spodem lista wszystkich celów.
-- **Bez nagród EXP / Yang / przedmiotów** — propozycje w sekcji 7 czekają na decyzję właściciela.
+- **Nagrody (decyzja właściciela 20.12.2026: „Mają być nagrody”)**: progi 25 / 50 / 100% każdej kategorii i całej kolekcji
+  dają jednorazowe nagrody materiałowe, odbierane w Kolekcji Odkrywcy (pojedynczo lub „Odbierz nagrody celów”):
+  - 25%: Zwój Błogosławieństwa ×1, Szkatułka ×1
+  - 50%: Zwój Błogosławieństwa ×2, Szkatułka ×2, Marmur Błogosławieństwa ×1
+  - 100%: Zwój Błogosławieństwa ×3, Szkatułka ×3, Magiczny Kamień ×1, Kamień Kowala ×1
+  Bez EXP, Yang i bonusów bojowych. 7 pul (6 kategorii + cała kolekcja) × 3 progi = maks. 21 odbiorów na postać.
+  Odebrane cele: `discovery.claimedGoalIds` (opcjonalne pole, walidowane przy imporcie).
 
 ### 18C — Tytuły kosmetyczne (`src/game/titles.ts`, Postać → Osiągnięcia → „Tytuły kosmetyczne”)
 - 23 tytuły w 6 kategoriach: Odkrywca, Łowca, Pogromca bossów, Kolekcjoner, Mistrz questów, Specjalista systemów.
@@ -67,14 +73,13 @@ Zmienione: `src/engine/idle.ts`, `src/database/db.ts`, `src/database/save.ts`, `
 - Każda postać ma własną kolekcję i tytuł; równoległy postęp i limit offline 8 h bez zmian (odkrycia zapisują się także w symulacji offline, bo to ta sama funkcja silnika).
 
 ## 6. Testy
-- `npm run build` (testy node, `tsc -b`, Vitest, `vite build`): **67 plików, 991 testów zielonych** (974 → 991, +17 w `stage18.test.ts`).
+- `npm run build` (testy node, `tsc -b`, Vitest, `vite build`): **67 plików, 993 testy zielone** (974 → 993, +19 w `stage18.test.ts`).
 - Chrome headless (vite preview): nowa postać → Kolekcja Odkrywcy (kategorie, NPC), Bestiariusz (filtr mapy), Osiągnięcia → Tytuły.
   Szerokości 320 / 390 / 1280 px: poziomy scroll = 0 px na wszystkich widokach. Błędy JS: brak (jedyny 404 to nieistniejący `favicon.ico`, stan sprzed Stage 18).
 - **Nie testowano na fizycznym iPhonie ani w iOS PWA.**
 
 ## 7. Do decyzji właściciela (nic z tego nie zostało wdrożone)
-1. **Nagrody za cele odkrywcy** — propozycja: materiały bez wpływu na balans walki (np. Zwój Błogosławieństwa / Szkatułka)
-   za progi 25/50/100% kategorii. Obecnie cele dają tylko tytuły.
+1. ~~Nagrody za cele odkrywcy~~ — **zatwierdzone i wdrożone** (20.12.2026), patrz 18B. Do ewentualnej korekty: ilości materiałów.
 2. **Osiągnięcia kategorii „Odkrywanie” za kolekcję** — propozycja: 3 osiągnięcia (25/50/100% kolekcji) w istniejącym systemie osiągnięć; wymaga ustalenia nagród.
 3. **Retroaktywne liczniki pokonań** — stare postacie nie mają licznika per potwór sprzed Stage 18. Można jednorazowo oznaczyć
    jako odkryte potwory z ukończonych zleceń łowieckich (kontrakt zawiera VNUM) — to tylko odkrycie, bez nagród. Do akceptacji.

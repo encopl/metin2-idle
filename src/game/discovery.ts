@@ -16,6 +16,8 @@ export interface DiscoverySave {
   mobKills: Record<string, number>;
   /** NPC z Wiki, z którymi gracz rozmawiał (identyfikatory rekordów Wiki). */
   npcIds: string[];
+  /** Stage 18B: odebrane nagrody celów odkrywcy (decyzja właściciela 20.12.2026). */
+  claimedGoalIds?: string[];
 }
 
 export const MAX_TRACKED_MOBS = 5000;
@@ -57,7 +59,10 @@ export function readDiscoverySave(value: unknown): DiscoverySave | undefined {
   const npcIds = Array.isArray(raw.npcIds)
     ? [...new Set(raw.npcIds.filter((id): id is string => typeof id === 'string' && !!id.trim() && id.length <= 200))].slice(0, MAX_TRACKED_NPCS)
     : [];
-  return { mobKills: kills, npcIds };
+  const claimedGoalIds = Array.isArray(raw.claimedGoalIds)
+    ? [...new Set(raw.claimedGoalIds.filter((id): id is string => typeof id === 'string' && /^[a-z]+-\d{1,3}$/.test(id)))].slice(0, 200)
+    : [];
+  return { mobKills: kills, npcIds, ...(claimedGoalIds.length ? { claimedGoalIds } : {}) };
 }
 
 export type DiscoveryCategory = 'maps' | 'monsters' | 'bosses' | 'metins' | 'npcs' | 'systems';

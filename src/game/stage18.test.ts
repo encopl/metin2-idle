@@ -6,7 +6,7 @@ import { ACHIEVEMENTS } from './achievements';
 import { bestiaryKindOf, filterBestiary } from './bestiary';
 import type { CombatLocation } from './combatLocations';
 import { buildDiscoveryCollection, collectionProgress, defeatsOf, emptyDiscoverySave, GAME_SYSTEMS, isMobDiscovered, MAX_TRACKED_MOBS, readDiscoverySave, recordMobKill, recordNpcVisit } from './discovery';
-import { buildExplorerGoals, nextExplorerGoals } from './explorerGoals';
+import { buildExplorerGoals, claimableExplorerGoals, claimExplorerGoal, EXPLORER_GOAL_REWARDS, nextExplorerGoals } from './explorerGoals';
 import { isTitleUnlocked, readTitleId, titleForId, TITLES, unlockedTitles } from './titles';
 import { SUB_VIEWS } from './uiNavigation';
 // @ts-ignore -- node:fs bez @types/node; testy uruchamia Vitest w Node.
@@ -136,10 +136,39 @@ describe('Stage 18B — cele odkrywcy', () => {
     const progress = collectionProgress(collectionFor(character({ discovery: { mobKills: { '101': 1 }, npcIds: [] } })));
     const goals = buildExplorerGoals(progress);
     const monsterGoals = goals.filter(goal => goal.category === 'monsters');
-    expect(monsterGoals.map(goal => goal.target)).toEqual([1, 2]);
+    expect(monsterGoals.map(goal => goal.id)).toEqual(['monsters-25', 'monsters-50', 'monsters-100']);
+    expect(monsterGoals.map(goal => goal.target)).toEqual([1, 1, 2]);
     expect(monsterGoals[0].done).toBe(true);
     for (const goal of goals) expect(Object.keys(goal)).not.toContain('rewardExp');
+    // Nagrody tylko na progach 25 / 50 / 100% (decyzja właściciela 20.12.2026), wyłącznie przedmioty.
+    for (const goal of goals) expect(!!goal.reward, goal.id).toBe(['25', '50', '100'].includes(goal.id.split('-')[1]));
     expect(nextExplorerGoals(goals).every(goal => !goal.done)).toBe(true);
+  });
+});
+
+describe('Stage 18B — nagrody celów odkrywcy', () => {
+  it('nagrody to tylko przedmioty z ilościami (bez EXP i Yang)', () => {
+    for (const items of Object.values(EXPLORER_GOAL_REWARDS)) for (const item of items) {
+      expect(Object.keys(item).sort()).toEqual(['name', 'quantity', 'vnum']);
+      expect(item.quantity).toBeGreaterThan(0);
+    }
+  });
+
+  it('nagrodę celu można odebrać raz, tylko po ukończeniu; zapis i import zachowują odbiór', () => {
+    const c = character({ discovery: { mobKills: { '101': 1, '102': 1 }, npcIds: [] } });
+    const goals = buildExplorerGoals(collectionProgress(collectionFor(c)), c.discovery?.claimedGoalIds);
+    expect(claimableExplorerGoals(goals).map(goal => goal.id).filter(id => id.startsWith('monsters'))).toEqual(['monsters-25', 'monsters-50', 'monsters-100']);
+    expect(claimExplorerGoal(c, goals, 'bosses-25')).toBeNull();
+    expect(claimExplorerGoal(c, goals, 'monsters-10')).toBeNull();
+    const claim = claimExplorerGoal(c, goals, 'monsters-100')!;
+    expect(claim.items).toEqual(EXPLORER_GOAL_REWARDS[100]);
+    const after = { ...c, discovery: claim.discovery };
+    expect(claimExplorerGoal(after, goals, 'monsters-100')).toBeNull();
+    const reloaded = normalizeCharacter(JSON.parse(JSON.stringify(after)));
+    expect(reloaded.discovery?.claimedGoalIds).toEqual(['monsters-100']);
+    expect(reloaded.discovery?.mobKills).toEqual({ '101': 1, '102': 1 });
+    const regoals = buildExplorerGoals(collectionProgress(collectionFor(reloaded)), reloaded.discovery?.claimedGoalIds);
+    expect(claimableExplorerGoals(regoals).map(goal => goal.id).filter(id => id.startsWith('monsters'))).toEqual(['monsters-25', 'monsters-50']);
   });
 });
 

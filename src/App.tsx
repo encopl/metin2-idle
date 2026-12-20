@@ -62,7 +62,7 @@ import DemonTowerPanel from './DemonTowerPanel';
 import { effectiveRefineLevel, itemDisplayName } from './game/itemRules';
 import { buildCombatLocations } from './game/combatLocations';
 import { buildDiscoveryCollection, collectionProgress, defeatsOf, DISCOVERY_CATEGORIES, isMobDiscovered, recordNpcVisit, type DiscoveryCategory } from './game/discovery';
-import { buildExplorerGoals, nextExplorerGoals } from './game/explorerGoals';
+import { buildExplorerGoals, claimableExplorerGoals, claimExplorerGoal, nextExplorerGoals } from './game/explorerGoals';
 import { isTitleUnlocked, titleForId, titleRequirement, TITLE_CATEGORIES, TITLES } from './game/titles';
 import { bestiaryKindOf, filterBestiary, BESTIARY_KINDS, BESTIARY_LEVEL_BANDS, BESTIARY_STATUSES, type BestiaryFilters } from './game/bestiary';
 
@@ -413,6 +413,28 @@ export default function App() {
     const next = await updateCharacter(current => ({ ...current, titleId }));
     if (next) setCharacter(next);
     setMessage(titleId ? `Wybrano tytuł: ${titleForId(titleId)?.name ?? ''}.` : 'Zdjęto tytuł.');
+  }
+  /** Stage 18B: nagrody celów odkrywcy (decyzja właściciela 20.12.2026) — materiały do plecaka, jak nagrody osiągnięć. */
+  async function claimExplorerGoals(goalIds: string[]) {
+    if (!character || !goalIds.length) return;
+    let granted = 0;
+    const next = await updateCharacter(current => {
+      let updated = current;
+      for (const goalId of goalIds) {
+        const result = claimExplorerGoal(updated, explorerGoals, goalId);
+        if (!result) continue;
+        const inventory = result.items.reduce((items, item) => {
+          const protoItem = protoItems.find(proto => proto.id === item.vnum);
+          const stackable = protoItem ? isStackableItem(protoItem.antiFlag, protoItem.type, protoItem.wear) : false;
+          return addInventoryItem(items, { id: crypto.randomUUID(), name: item.name, quantity: item.quantity, source: 'server-proto', vnum: item.vnum }, { stackable });
+        }, updated.inventory);
+        granted += result.items.reduce((sum, item) => sum + item.quantity, 0);
+        updated = { ...updated, inventory, discovery: result.discovery };
+      }
+      return updated;
+    });
+    if (next) setCharacter(next);
+    setMessage(granted ? `Odebrano nagrody celów odkrywcy: ${granted} przedm.` : 'Brak nagród do odebrania.');
   }
   async function clearHuntTarget() {
     if (!character) return;
@@ -1282,7 +1304,7 @@ export default function App() {
   const bossIdSet = useMemo(() => new Set(fightableBosses.map(b => Number(b.id))), [fightableBosses]);
   const discovery = useMemo(() => character ? buildDiscoveryCollection({ character, locations: worldLocations, mobs: protoMobs, bosses: fightableBosses, maps: (wikiCatalog.maps ?? []) as WikiMapRecord[], npcs: (wikiCatalog.npcs ?? []) as WikiMapRecord[] }) : null, [character, worldLocations, protoMobs, fightableBosses, wikiCatalog.maps, wikiCatalog.npcs]);
   const discoveryProgress = useMemo(() => discovery ? collectionProgress(discovery) : null, [discovery]);
-  const explorerGoals = useMemo(() => discoveryProgress ? buildExplorerGoals(discoveryProgress) : [], [discoveryProgress]);
+  const explorerGoals = useMemo(() => discoveryProgress ? buildExplorerGoals(discoveryProgress, character?.discovery?.claimedGoalIds ?? []) : [], [discoveryProgress, character?.discovery?.claimedGoalIds]);
   const collectionReady = !!wikiCatalog.maps && !!wikiCatalog.npcs && protoMobs.length > 0;
   const equippedTitle = titleForId(character?.titleId);
   const bestiaryMobs = useMemo(() => character ? filterBestiary(protoMobs, bestiaryFilters, catalogQuery, character, bossIdSet, worldLocations) : [], [protoMobs, bestiaryFilters, catalogQuery, character, bossIdSet, worldLocations]);
@@ -1777,13 +1799,14 @@ export default function App() {
       </section>}
       {view==='kolekcja' && <section className="panel discovery-collection">
         <div className="section-kicker">KOLEKCJA ODKRYWCY{discoveryProgress ? ` · ${discoveryProgress.all.discovered.toLocaleString('pl-PL')} / ${discoveryProgress.all.total.toLocaleString('pl-PL')}` : ''}</div><h2>Kolekcja Odkrywcy</h2>
-        <p className="muted tiny">Mapy, potwory, bossowie, Kamienie Metin, NPC i systemy gry pochodzą z istniejących danych (polska Wiki, mob_proto, lista bossów). Wpis odkrywa się, gdy pokonasz przeciwnika, porozmawiasz z NPC lub skorzystasz z systemu. Kolekcja nie daje nagród ani bonusów bojowych — za postęp odblokowujesz kosmetyczne tytuły.</p>
+        <p className="muted tiny">Mapy, potwory, bossowie, Kamienie Metin, NPC i systemy gry pochodzą z istniejących danych (polska Wiki, mob_proto, lista bossów). Wpis odkrywa się, gdy pokonasz przeciwnika, porozmawiasz z NPC lub skorzystasz z systemu. Kolekcja nie daje bonusów bojowych — za postęp odbierasz nagrody celów odkrywcy i odblokowujesz kosmetyczne tytuły.</p>
         {!collectionReady || !discovery || !discoveryProgress ? <div className="empty-state"><strong>Wczytywanie danych świata…</strong></div> : <>
           <div className="collection-summary">{DISCOVERY_CATEGORIES.map(row => <button key={row.id} className={`collection-chip ${collectionCategory === row.id ? 'active' : ''}`} onClick={() => { setCollectionCategory(row.id); setListLimits(prev => ({ ...prev, collection: LIST_STEP })); }}><small>{row.label}</small><strong>{discoveryProgress[row.id].discovered}/{discoveryProgress[row.id].total}</strong><span className="progress-track"><i style={{ width: `${discoveryProgress[row.id].percent}%` }} /></span></button>)}</div>
           <Fold title="Cele odkrywcy" kicker="CELE DŁUGOTERMINOWE" defaultOpen>
-            <p className="muted tiny">Cele liczone z kolekcji. Nie przyznają EXP, Yang ani przedmiotów — część progów odblokowuje tytuł kosmetyczny.</p>
-            <div className="boss-list">{nextExplorerGoals(explorerGoals, 4).map(goal => <div className="boss-row" key={goal.id}><div><strong>{goal.title}</strong><small>{goal.description}</small><div className="progress-track"><i style={{ width: `${Math.floor(goal.progress / goal.target * 100)}%` }} /></div><small>{goal.progress}/{goal.target}{goal.unlocksTitle ? ` · Tytuł: ${goal.unlocksTitle.name}` : ''}</small></div></div>)}</div>
-            <details className="row-more"><summary>Wszystkie cele ({explorerGoals.filter(goal => goal.done).length}/{explorerGoals.length})</summary><div className="boss-list">{explorerGoals.map(goal => <div className={`boss-row ${goal.done ? '' : 'undiscovered'}`} key={goal.id}><div><strong>{goal.done ? '✓ ' : ''}{goal.title}</strong><small>{goal.description} · {goal.progress}/{goal.target}</small></div></div>)}</div></details>
+            <p className="muted tiny">Cele liczone z kolekcji. Progi 25%, 50% i 100% dają jednorazowe nagrody materiałowe (bez EXP i Yang); część progów odblokowuje też tytuł kosmetyczny.</p>
+            {claimableExplorerGoals(explorerGoals).length > 0 && <button className="primary-button" onClick={() => void claimExplorerGoals(claimableExplorerGoals(explorerGoals).map(goal => goal.id))}>Odbierz nagrody celów ({claimableExplorerGoals(explorerGoals).length})</button>}
+            <div className="boss-list">{nextExplorerGoals(explorerGoals, 4).map(goal => <div className="boss-row" key={goal.id}><div><strong>{goal.title}</strong><small>{goal.description}</small><div className="progress-track"><i style={{ width: `${Math.floor(goal.progress / goal.target * 100)}%` }} /></div><small>{goal.progress}/{goal.target}{goal.unlocksTitle ? ` · Tytuł: ${goal.unlocksTitle.name}` : ''}</small>{goal.reward ? <div className="item-grid compact">{goal.reward.map(item => <ItemIcon key={item.vnum} size="sm" name={item.name} proto={protoItemById.get(item.vnum)} vnum={item.vnum} quantity={item.quantity} />)}</div> : null}</div></div>)}</div>
+            <details className="row-more"><summary>Wszystkie cele ({explorerGoals.filter(goal => goal.done).length}/{explorerGoals.length})</summary><div className="boss-list">{explorerGoals.map(goal => <div className={`boss-row ${goal.done ? '' : 'undiscovered'}`} key={goal.id}><div><strong>{goal.done ? '✓ ' : ''}{goal.title}</strong><small>{goal.description} · {goal.progress}/{goal.target}</small>{goal.reward ? <small>Nagroda: {goal.reward.map(item => `${item.name} ×${item.quantity}`).join(', ')}{goal.claimed ? ' · odebrano' : ''}</small> : null}</div>{goal.done && goal.reward && !goal.claimed ? <button className="secondary-button" onClick={() => void claimExplorerGoals([goal.id])}>Odbierz</button> : null}</div>)}</div></details>
           </Fold>
           <InnerTabs label="Kategoria kolekcji" tabs={DISCOVERY_CATEGORIES} active={collectionCategory} onSelect={category => { setCollectionCategory(category); setListLimits(prev => ({ ...prev, collection: LIST_STEP })); }} />
           <p className="muted tiny">{DISCOVERY_CATEGORIES.find(row => row.id === collectionCategory)?.label}: odkryto {discoveryProgress[collectionCategory].discovered} z {discoveryProgress[collectionCategory].total} ({discoveryProgress[collectionCategory].percent}%).</p>
