@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DRAGON_SOUL_ADDITIONAL_APPLIES } from './dragonSoulApplies';
-import { dragonSoulStoneForVnum, DRAGON_SOUL_GRADES, DRAGON_SOUL_TYPES, DRAGON_SOUL_GRADE_REFINE_RULES, DRAGON_SOUL_STEP_REFINE_RULES, DRAGON_SOUL_STRENGTH_MATERIALS, DRAGON_SOUL_WEIGHT_TABLES, canRefineDragonSoulStrength, refineDragonSoulGrade, refineDragonSoulStep, refineDragonSoulStrength } from './dragonSoulAlchemy';
+import type { InventoryEntry } from '../database/db';
+import { DRAGON_SOUL_BEAN_DROP_CHANCE, dragonSoulRefineAvailable, rollDragonSoulBeanDrop, sameDragonSoulClass, dragonSoulStoneForVnum, DRAGON_SOUL_GRADES, DRAGON_SOUL_TYPES, DRAGON_SOUL_GRADE_REFINE_RULES, DRAGON_SOUL_STEP_REFINE_RULES, DRAGON_SOUL_STRENGTH_MATERIALS, DRAGON_SOUL_WEIGHT_TABLES, canRefineDragonSoulStrength, refineDragonSoulGrade, refineDragonSoulStep, refineDragonSoulStrength } from './dragonSoulAlchemy';
 
 describe('Smocza Alchemia', () => {
   it('maps all six proto stone families and five grades to their real VNUMs', () => {
@@ -73,105 +74,11 @@ describe('Smocza Alchemia', () => {
     expect(blocked.inventory).toHaveLength(2);
   });
 
-  it('always consumes the selected stone before other materials, regardless of inventory order', () => {
-    const selected = {
-      id: 'selected', name: 'Diament z bonusem', quantity: 1,
-      source: 'server-proto' as const, vnum: 110137,
-      dragonSoulAdditionalApplies: [{ type: 'MAGIC_ATT_GRADE', value: 15 }]
-    };
-    const classMaterials = Array.from({ length: 15 }, (_, index) => ({
-      id: `class-material-${index}`, name: 'Surowy Smoczy Diament', quantity: 1,
-      source: 'server-proto' as const, vnum: 110000
-    }));
-    const grade = refineDragonSoulGrade([...classMaterials, selected], 'selected', 30_000, () => 0.75);
-    expect(grade.result).toMatchObject({ grade: 1, vnum: 111137 });
-    expect(grade.inventory).toHaveLength(2);
-    expect(grade.inventory.find(item => item.vnum === 110000)).toMatchObject({ quantity: 1 });
-    expect(grade.inventory.find(item => item.vnum === 111137)).toMatchObject({
-      vnum: 111137,
-      dragonSoulAdditionalApplies: [{ type: 'MAGIC_ATT_GRADE', value: 15 }]
-    });
 
-    const stepMaterials = Array.from({ length: 3 }, (_, index) => ({
-      id: `step-material-${index}`, name: 'Surowy Smoczy Diament', quantity: 1,
-      source: 'server-proto' as const, vnum: 110137
-    }));
-    const step = refineDragonSoulStep([...stepMaterials, selected], 'selected', 30_000, () => 0.96);
-    expect(step.result).toMatchObject({ step: 2, vnum: 110237 });
-    expect(step.inventory).toHaveLength(2);
-    expect(step.inventory.find(item => item.id === 'step-material-2')).toMatchObject({ quantity: 1 });
-    expect(step.inventory.find(item => item.vnum === 110237)).toMatchObject({
-      vnum: 110237,
-      dragonSoulAdditionalApplies: [{ type: 'MAGIC_ATT_GRADE', value: 15 }]
-    });
-  });
 
-  it('imports exact class and step refinement costs, counts and outcome weights', () => {
-    expect(DRAGON_SOUL_GRADE_REFINE_RULES).toEqual([
-      { input: 0, needCount: 15, fee: 30000, outcomes: [70, 25, 5, 0, 0] },
-      { input: 1, needCount: 10, fee: 50000, outcomes: [25, 70, 5, 0, 0] },
-      { input: 2, needCount: 5, fee: 70000, outcomes: [8, 15, 75, 2, 0] },
-      { input: 3, needCount: 3, fee: 100000, outcomes: [2, 3, 8, 85, 2] }
-    ]);
-    expect(DRAGON_SOUL_STEP_REFINE_RULES).toEqual([
-      { input: 0, needCount: 4, fee: 20000, outcomes: [70, 25, 5, 0, 0] },
-      { input: 1, needCount: 3, fee: 30000, outcomes: [25, 70, 5, 0, 0] },
-      { input: 2, needCount: 2, fee: 40000, outcomes: [10, 20, 80, 1, 0] },
-      { input: 3, needCount: 1, fee: 50000, outcomes: [2, 3, 5, 89, 1] }
-    ]);
-  });
 
-  it('refines Dragon Stone class using source weights, Yang and the selected VNUM step/strength', () => {
-    const inventory = Array.from({ length: 15 }, (_, index) => ({
-      id: `stone-${index}`, name: 'Surowy Smoczy Diament', quantity: 1,
-      source: 'server-proto' as const, vnum: index === 0 ? 110137 : 110001 + index,
-      ...(index === 0 ? { dragonSoulAdditionalApplies: [{ type: 'MAGIC_ATT_GRADE', value: 15 }] } : {})
-    }));
-    const result = refineDragonSoulGrade(inventory, 'stone-0', 30000, () => 0.75);
-    expect(result.result).toMatchObject({ type: 'diamond', grade: 1, step: 1, strength: 3, variant: 7, vnum: 111137 });
-    expect(result.yang).toBe(0);
-    expect(result.inventory).toHaveLength(1);
-    expect(result.inventory[0]).toMatchObject({ vnum: 111137, quantity: 1, dragonSoulAdditionalApplies: [{ type: 'MAGIC_ATT_GRADE', value: 15 }] });
-  });
 
-  it('refines from an enormous but valid stone stack without unsafe quantity arithmetic', () => {
-    const inventory = [
-      { id: 'large-stack', name: 'Surowy Smoczy Diament', quantity: Number.MAX_SAFE_INTEGER, source: 'server-proto' as const, vnum: 110137 },
-      ...Array.from({ length: 14 }, (_, index) => ({ id: `extra-${index}`, name: 'Surowy Smoczy Diament', quantity: 1, source: 'server-proto' as const, vnum: 110137 }))
-    ];
-    const result = refineDragonSoulGrade(inventory, 'large-stack', 30_000, () => 0);
-    expect(result.result?.grade).toBe(0);
-    expect(result.inventory.find(item => item.id === 'large-stack')?.quantity).toBe(Number.MAX_SAFE_INTEGER - 15);
-    expect(result.inventory.filter(item => item.id.startsWith('extra-'))).toHaveLength(14);
-    expect(result.inventory.some(item => item.id !== 'large-stack' && item.vnum === 110137 && item.quantity === 1)).toBe(true);
-  });
 
-  it('grants the full type-specific bonus set when class refinement reaches legendary', () => {
-    const inventory = Array.from({ length: 3 }, (_, index) => ({
-      id: `ancient-${index}`, name: 'Antyczny Smoczy Diament', quantity: 1,
-      source: 'server-proto' as const, vnum: 113137,
-      ...(index === 0 ? { dragonSoulAdditionalApplies: [{ type: 'MAGIC_ATT_GRADE', value: 15 }] } : {})
-    }));
-    const result = refineDragonSoulGrade(inventory, 'ancient-0', 100000, () => 0.99);
-    expect(result.result).toMatchObject({ type: 'diamond', grade: 4, vnum: 114137 });
-    expect(result.inventory[0].dragonSoulAdditionalApplies).toEqual([
-      { type: 'MAGIC_ATT_GRADE', value: 15 }, { type: 'MAGIC_DEF_GRADE', value: 15 },
-      { type: 'SKILL_DAMAGE_BONUS', value: 15 }, { type: 'SKILL_DEFEND_BONUS', value: 15 }
-    ]);
-  });
-
-  it('refines Dragon Stone step using the source outcome weights', () => {
-    const inventory = Array.from({ length: 3 }, (_, index) => ({
-      id: `step-${index}`, name: 'Surowy Smoczy Diament', quantity: 1,
-      source: 'server-proto' as const, vnum: 110137 + index * 10,
-      ...(index === 0 ? { dragonSoulAdditionalApplies: [{ type: 'NORMAL_HIT_DAMAGE_BONUS', value: 15 }] } : {})
-    }));
-    const result = refineDragonSoulStep(inventory, 'step-0', 30000, () => 0.96);
-    expect(result.result).toMatchObject({ type: 'diamond', grade: 0, step: 2, strength: 3, variant: 7, vnum: 110237 });
-    expect(result.yang).toBe(0);
-    expect(result.inventory).toHaveLength(1);
-    expect(result.inventory[0]).toMatchObject({ dragonSoulAdditionalApplies: [{ type: 'NORMAL_HIT_DAMAGE_BONUS', value: 15 }] });
-  });
 
   it('uses the three real MATERIAL_DS_REFINE items and their exact strength chances', () => {
     expect(DRAGON_SOUL_STRENGTH_MATERIALS).toEqual([
@@ -255,15 +162,6 @@ describe('Smocza Alchemia', () => {
     expect(refineDragonSoulStrength([lower[0]], 'stone', 100300, 10000, () => 0).reason).toBe('missing-material');
   });
 
-  it('protects equipped stones and checks Yang and required counts before refinement', () => {
-    const inventory = Array.from({ length: 15 }, (_, index) => ({
-      id: `protected-${index}`, name: 'Surowy Smoczy Rubin', quantity: 1,
-      source: 'server-proto' as const, vnum: 120000
-    }));
-    expect(refineDragonSoulGrade(inventory, 'protected-0', 30000, () => 0, ['protected-0']).reason).toBe('equipped');
-    expect(refineDragonSoulGrade(inventory, 'protected-0', 29999, () => 0).reason).toBe('yang');
-    expect(refineDragonSoulGrade(inventory.slice(0, 14), 'protected-0', 30000, () => 0).reason).toBe('quantity');
-  });
 
   it('allows the final +5 to +6 attempt from RefineStrengthTables', () => {
     const inventory = [
@@ -277,22 +175,6 @@ describe('Smocza Alchemia', () => {
     expect(refineDragonSoulStrength(finalUpgrade.inventory, 'stone-plus-five', 100300, 10000, () => 0).reason).toBe('max-strength');
   });
 
-  it('keeps Dragon Soul stones permanent while still rejecting expired refinement Beans', () => {
-    const expiredAt = Date.now() - 1;
-    const expiredStones = Array.from({ length: 15 }, (_, index) => ({ id: `expired-stone-${index}`, name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110000, expiresAt: expiredAt }));
-    const classResult = refineDragonSoulGrade(expiredStones, 'expired-stone-0', 30000, () => 0.75);
-    expect(classResult.result).toMatchObject({ vnum: 111000 });
-    expect(classResult.inventory[0].expiresAt).toBeUndefined();
-
-    const expiredStepStones = Array.from({ length: 4 }, (_, index) => ({ id: `expired-step-${index}`, name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110000, expiresAt: expiredAt }));
-    const stepResult = refineDragonSoulStep(expiredStepStones, 'expired-step-0', 20000, () => 0.75);
-    expect(stepResult.result).toMatchObject({ vnum: 110100 });
-    expect(stepResult.inventory[0].expiresAt).toBeUndefined();
-
-    const validStone = { id: 'valid-stone', name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110000 };
-    const expiredBean = { id: 'expired-bean', name: 'Fasola', quantity: 1, source: 'server-proto' as const, vnum: 100300, expiresAt: expiredAt };
-    expect(refineDragonSoulStrength([validStone, expiredBean], 'valid-stone', 100300, 10000, () => 0).reason).toBe('missing-material');
-  });
 
   it('rejects maximum class and maximum step refinements', () => {
     const legendary = [{ id: 'legendary', name: 'Legendarny Rubin', quantity: 1, source: 'server-proto' as const, vnum: 124000 }];
@@ -326,22 +208,6 @@ describe('Smocza Alchemia', () => {
   });
 
 
-  it('preserves malformed stone stacks during successful class refinement', () => {
-    const malformed = [
-      { id: 'fractional', name: 'Nieprawidłowy Diament', quantity: 1.5, source: 'server-proto' as const, vnum: 110000 },
-      { id: 'negative', name: 'Nieprawidłowy Diament', quantity: -2, source: 'server-proto' as const, vnum: 110000 }
-    ];
-    const valid = Array.from({ length: 15 }, (_, index) => ({
-      id: `valid-${index}`, name: 'Surowy Diament', quantity: 1,
-      source: 'server-proto' as const, vnum: 110000
-    }));
-    const result = refineDragonSoulGrade([...malformed, ...valid], 'valid-0', 30000, () => 0.75);
-    expect(result.result).toMatchObject({ type: 'diamond', grade: 1 });
-    expect(result.inventory.find(item => item.id === 'fractional')?.quantity).toBe(1.5);
-    expect(result.inventory.find(item => item.id === 'negative')?.quantity).toBe(-2);
-    expect(result.inventory.filter(item => item.id.startsWith('valid-'))).toHaveLength(0);
-    expect(result.inventory.some(item => item.vnum === 111000)).toBe(true);
-  });
 
 });
 
@@ -369,16 +235,6 @@ describe('Dragon Soul invalid refinement rolls', () => {
 
 
 describe('Dragon Soul material stack integrity', () => {
-  it('does not consume modified stones as class/step refinement materials', () => {
-    const target = { id: 'target', name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110000, dragonSoulAdditionalApplies: [{ type: 'BLOCK', value: 10 }] };
-    const modified = Array.from({ length: 14 }, (_, index) => ({
-      id: 'modified-' + index, name: 'Diament', quantity: 1, source: 'server-proto' as const,
-      vnum: 110000, dragonSoulAdditionalApplies: [{ type: 'DODGE', value: 5 }]
-    }));
-    const result = refineDragonSoulGrade([target, ...modified], 'target', 30_000, () => 0);
-    expect(result.reason).toBe('quantity');
-    expect(result.inventory).toEqual([target, ...modified]);
-  });
 
   it('allows unexpired beans and treats Dragon Soul stones as permanent despite legacy expiry fields', () => {
     const stone = { id: 'stone', name: 'Diament', quantity: 1, source: 'server-proto' as const, vnum: 110000 };
@@ -397,28 +253,6 @@ describe('Dragon Soul material stack integrity', () => {
 
 
 describe('ochrona materiałów Smoczej Alchemii', () => {
-  it('traktuje kamienie z legacy expiresAt jako permanentne przy ulepszaniu klasy i stopnia', () => {
-    const now = Date.now();
-    const gradeInventory = Array.from({ length: 15 }, (_, index) => ({
-      id: `legacy-grade-${index}`, name: 'Surowy Smoczy Diament', quantity: 1,
-      source: 'server-proto' as const, vnum: 110137, expiresAt: now - 1
-    }));
-    const grade = refineDragonSoulGrade(gradeInventory, 'legacy-grade-0', 30_000, () => 0.75);
-    expect(grade.result).toMatchObject({ grade: 1, vnum: 111137 });
-    expect(grade.yang).toBe(0);
-    expect(grade.inventory).toHaveLength(1);
-    expect(grade.inventory[0].expiresAt).toBeUndefined();
-
-    const stepInventory = Array.from({ length: 3 }, (_, index) => ({
-      id: `legacy-step-${index}`, name: 'Surowy Smoczy Diament', quantity: 1,
-      source: 'server-proto' as const, vnum: 110137, expiresAt: now - 1
-    }));
-    const step = refineDragonSoulStep(stepInventory, 'legacy-step-0', 30_000, () => 0.96);
-    expect(step.result).toMatchObject({ step: 2, vnum: 110237 });
-    expect(step.yang).toBe(0);
-    expect(step.inventory).toHaveLength(1);
-    expect(step.inventory[0].expiresAt).toBeUndefined();
-  });
 
   it('nie pozwala ulepszać już ulepszonego kamienia jako wybranego przedmiotu', () => {
     const refined = [{ id: 'refined', name: 'Diament +1', quantity: 1, source: 'server-proto' as const, vnum: 110137, refineLevel: 1 }];
@@ -426,5 +260,86 @@ describe('ochrona materiałów Smoczej Alchemii', () => {
     expect(result.reason).toBe('quantity');
     expect(result.inventory).toEqual(refined);
     expect(result.yang).toBe(30_000);
+  });
+});
+
+describe('Smocza Alchemia — klasa i szlif: 2 kamienie, 60% (decyzja 20.12.2026)', () => {
+  const stone = (id: string, vnum: number, extra: Partial<InventoryEntry> = {}): InventoryEntry => ({ id, name: 'Kamień', quantity: 1, source: 'server-proto', vnum, ...extra });
+  const applies = [{ type: 'MAX_HP', value: 100 }] as InventoryEntry['dragonSoulAdditionalApplies'];
+  it('reguły: 2 kamienie, 60%, porażka zabiera 1 kamień, opłaty bez zmian', () => {
+    for (const rule of [...DRAGON_SOUL_GRADE_REFINE_RULES, ...DRAGON_SOUL_STEP_REFINE_RULES]) {
+      expect(rule).toMatchObject({ needCount: 2, successChance: 60, failureLoss: 1 });
+    }
+    expect(DRAGON_SOUL_GRADE_REFINE_RULES.map(rule => rule.fee)).toEqual([30_000, 50_000, 70_000, 100_000]);
+    expect(DRAGON_SOUL_STEP_REFINE_RULES.map(rule => rule.fee)).toEqual([20_000, 30_000, 40_000, 50_000]);
+  });
+  it('kamienie z bonusami dodatkowymi (z Cor Draconis) liczą się jako materiał', () => {
+    const inventory = [stone('a', 110_000, { dragonSoulAdditionalApplies: applies }), stone('b', 110_003, { dragonSoulAdditionalApplies: applies })];
+    expect(dragonSoulRefineAvailable(inventory, 'a', sameDragonSoulClass)).toBe(2);
+    const result = refineDragonSoulGrade(inventory, 'a', 30_000, () => 0.1);
+    expect(result.success).toBe(true);
+    expect(result.result?.grade).toBe(1);
+    expect(result.inventory).toHaveLength(1);
+    expect(result.inventory[0].vnum).toBe(111_000);
+    expect(result.yang).toBe(0);
+  });
+  it('sukces przy losie < 60, porażka przy ≥ 60: przepada 1 materiał, wybrany zostaje', () => {
+    const inventory = [stone('a', 120_000), stone('b', 120_001), stone('c', 120_002)];
+    expect(refineDragonSoulGrade(inventory, 'a', 50_000, () => 0.599).success).toBe(true);
+    const fail = refineDragonSoulGrade(inventory, 'a', 50_000, () => 0.6);
+    expect(fail.success).toBe(false);
+    expect(fail.result?.vnum).toBe(120_000);
+    expect(fail.inventory.map(item => item.id)).toContain('a');
+    expect(fail.inventory).toHaveLength(2);
+    expect(fail.yang).toBe(20_000);
+  });
+  it('materiał: najpierw nadmiar w stosie wybranego, potem najsłabszy pasujący; inne rodzaje i klasy nietknięte', () => {
+    const stacked = refineDragonSoulGrade([stone('a', 110_000, { quantity: 3 }), stone('b', 110_000)], 'a', 30_000, () => 0);
+    expect(stacked.inventory.find(item => item.id === 'a')?.quantity).toBe(1);
+    expect(stacked.inventory.find(item => item.id === 'b')?.quantity).toBe(1);
+    const weakest = refineDragonSoulGrade([stone('a', 110_000), stone('strong', 110_020), stone('weak', 110_000), stone('ruby', 120_000), stone('other-class', 111_000)], 'a', 30_000, () => 0);
+    expect(weakest.inventory.map(item => item.id).sort()).toEqual(['other-class', 'ruby', 'strong', expect.any(String)].sort());
+    expect(weakest.inventory.some(item => item.id === 'weak')).toBe(false);
+  });
+  it('wynik zachowuje szlif, siłę i bonusy wybranego kamienia', () => {
+    const r = refineDragonSoulGrade([stone('a', 110_212, { dragonSoulAdditionalApplies: applies }), stone('b', 110_000)], 'a', 30_000, () => 0);
+    expect(r.result).toMatchObject({ grade: 1, step: 2, strength: 1, variant: 2 });
+    expect(r.inventory.at(-1)!.dragonSoulAdditionalApplies?.[0]).toEqual(applies![0]);
+  });
+  it('szlif wymaga 2 kamieni tego samego rodzaju, klasy i szlifu', () => {
+    expect(refineDragonSoulStep([stone('a', 130_000), stone('b', 130_100)], 'a', 20_000, () => 0).reason).toBe('quantity');
+    const r = refineDragonSoulStep([stone('a', 130_000), stone('b', 130_005)], 'a', 20_000, () => 0);
+    expect(r.result?.step).toBe(1);
+    expect(r.result?.vnum).toBe(130_100);
+  });
+  it('pojedynczy kamień, brak Yang, założony kamień i zły los blokują bez zmian', () => {
+    expect(refineDragonSoulGrade([stone('a', 110_000)], 'a', 99_999, () => 0).reason).toBe('quantity');
+    const pair = [stone('a', 110_000), stone('b', 110_000)];
+    expect(refineDragonSoulGrade(pair, 'a', 29_999, () => 0).reason).toBe('yang');
+    expect(refineDragonSoulGrade(pair, 'a', 30_000, () => 0, ['a']).reason).toBe('equipped');
+    expect(refineDragonSoulGrade(pair, 'a', 30_000, () => 0, ['b']).reason).toBe('quantity');
+    const bad = refineDragonSoulGrade(pair, 'a', 30_000, () => Number.NaN);
+    expect(bad.reason).toBe('invalid-roll');
+    expect(bad.inventory).toBe(pair);
+    expect(refineDragonSoulGrade([stone('a', 110_000, { refineLevel: 1 }), stone('b', 110_000)], 'a', 30_000, () => 0).reason).toBe('quantity');
+    expect(refineDragonSoulGrade([stone('a', 114_000), stone('b', 114_000)], 'a', 1e9, () => 0).reason).toBe('max-grade');
+  });
+  it('kamienie z legacy expiresAt są trwałe i mogą być materiałem', () => {
+    const r = refineDragonSoulGrade([stone('a', 110_000, { expiresAt: 1 }), stone('b', 110_000, { expiresAt: 1 })], 'a', 30_000, () => 0);
+    expect(r.success).toBe(true);
+    expect(r.inventory.at(-1)!.expiresAt).toBeUndefined();
+  });
+});
+
+describe('Smocza Fasola z bossów i Metinów (decyzja 20.12.2026)', () => {
+  it('25% szans, rodzaj zależny od poziomu', () => {
+    expect(DRAGON_SOUL_BEAN_DROP_CHANCE).toBe(0.25);
+    expect(rollDragonSoulBeanDrop(50, () => 0.25)).toBeNull();
+    expect(rollDragonSoulBeanDrop(50, () => 0.1)?.vnum).toBe(100300);
+    const seq = (...v: number[]) => () => v.shift()!;
+    expect(rollDragonSoulBeanDrop(70, seq(0.1, 0.8))?.vnum).toBe(100400);
+    expect(rollDragonSoulBeanDrop(95, seq(0.1, 0.9))?.vnum).toBe(100500);
+    expect(rollDragonSoulBeanDrop(59, seq(0.1, 0.99))?.vnum).toBe(100300);
+    expect(rollDragonSoulBeanDrop(95, () => Number.NaN)).toBeNull();
   });
 });
