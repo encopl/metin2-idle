@@ -634,3 +634,17 @@ input[type=checkbox],input[type=radio]{width:22px;height:22px;min-width:22px}
 .row-more[open]>summary::after{transform:rotate(-135deg) translateY(-2px)}
 .row-more>small{color:var(--muted,#aaa);font-size:11px}
 .row-more>*:not(summary){display:block;margin-top:5px}.row-more>.item-grid{display:grid}
+/* ===== Stage 16 — czytelność na iPhonie i drobne poprawki ===== */
+/* Najmniejszy tekst w grze 11 px (dolna nawigacja ma własny rozmiar z audytu iOS) */
+.section-kicker{font-size:11px;letter-spacing:1.5px}
+.tiny{font-size:11px!important}
+.status-bar-id small,.status-bars span,.status-bar-foot{font-size:11px}
+.stat-grid small{font-size:11px}
+.pd-label{font-size:10px}
+.subtab-dot,.nav-badge,.loc-count{font-size:11px}
+/* Plecak: strony I–X zawsze widoczne (2 rzędy po 5 na wąskich ekranach zamiast ukrytego przewijania) */
+@media (max-width:430px){.inv-pages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}.inv-pages button{min-width:0;border-bottom:1px solid #2b2620}.inv-pages button:nth-child(5n){border-right:0}}
+/* Pulpit: kompaktowa karta postaci (3 statystyki) */
+.dash-status .dash-mini{grid-template-columns:repeat(3,minmax(0,1fr))}
+.soul-stone-panel .empty-state{margin-top:8px}
+.notice{font-size:12px;line-height:1.45}.status-pill{font-size:11px}.paperdoll .pd-label,.pd-slot .pd-label{font-size:10px}

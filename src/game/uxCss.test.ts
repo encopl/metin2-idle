@@ -41,3 +41,14 @@ describe('Stage 15: okna i zakładki', () => {
     expect(css).toMatch(/\.primary-button\{min-height:48px/);
   });
 });
+
+describe('Stage 16: czytelność i plecak', () => {
+  it('nagłówki sekcji, drobny tekst i komunikaty mają co najmniej 11 px', () => {
+    expect(css).toMatch(/\.section-kicker\{font-size:11px/);
+    expect(css).toMatch(/\.tiny\{font-size:11px!important\}/);
+    expect(css).toMatch(/\.notice\{font-size:12px/);
+  });
+  it('strony plecaka I–X mieszczą się na wąskim ekranie (2 rzędy po 5)', () => {
+    expect(css).toMatch(/@media \(max-width:430px\)\{\.inv-pages\{display:grid;grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+  });
+});

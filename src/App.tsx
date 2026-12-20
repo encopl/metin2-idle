@@ -1371,9 +1371,10 @@ export default function App() {
 
       {view==='pulpit' && <div className="dashboard">
         <section className="panel dash-card dash-status">
-          <div className="panel-heading"><div><div className="section-kicker">STATUS POSTACI</div><h2>{character.name}</h2></div><span className={`status-pill ${character.autoCombat ? 'live' : ''}`}>AUTO {character.autoCombat ? 'ON' : 'OFF'}</span></div>
-          <div className="exp-line"><span>DOŚWIADCZENIE · POZ. {character.level}</span><b>{isAtLevelCap(character.level) ? `Poziom maksymalny (${MAX_CHARACTER_LEVEL})` : `${progress.toFixed(2)}%`}</b></div><div className="progress-track"><span style={{width:`${progress}%`}}/></div>
-          <div className="stat-grid dash-stats dash-mini"><div><small>ATAK</small><strong>{fmt(character.attack + characterBonuses(character).attack)}</strong></div><div><small>OBRONA</small><strong>{fmt(character.defense + characterBonuses(character).defense)}</strong></div><div><small>YANG</small><strong>{fmt(character.yang)}</strong></div><div><small>POKONANI</small><strong>{fmt(character.kills)}</strong></div></div>
+          {/* Stage 16: imię, poziom, PŻ/PE/EXP, Yang i stan walki są stale w pasku postaci — tu tylko to, czego tam nie ma. */}
+          <div className="section-kicker">POSTAĆ · STATYSTYKI BOJOWE</div>
+          <div className="stat-grid dash-stats dash-mini"><div><small>ATAK</small><strong>{fmt(character.attack + characterBonuses(character).attack)}</strong></div><div><small>OBRONA</small><strong>{fmt(character.defense + characterBonuses(character).defense)}</strong></div><div><small>POKONANI</small><strong>{fmt(character.kills)}</strong></div></div>
+          {isAtLevelCap(character.level) ? <p className="muted tiny">Poziom maksymalny ({MAX_CHARACTER_LEVEL}) — potwory nie dają już EXP.</p> : null}
           <div className="dash-actions"><button className="secondary-button" onClick={() => openView('karta')}>Postać{character.statusPoints > 0 ? ` · ${character.statusPoints} pkt` : ''}</button><button className="secondary-button" onClick={() => openView('plecak')}>Ekwipunek</button></div>
         </section>
 
