@@ -173,7 +173,7 @@ Bossowie: Gnoll Lord (103), Główny Gnoll Strażnik (105), Arges (104), Polifem
 - **Ryzyko:** brak (opcja informacyjna jest czysto UI).
 
 ## 7. Testy
-- `npm run build` (testy node + `tsc -b` + Vitest + Vite): OK — 66 plików, 968 testów.
+- `npm run build` (testy node + `tsc -b` + Vitest + Vite): OK — 66 plików, 970 testów.
 - Chrome headless (build produkcyjny): regresja Stage 14 **56/56**, Stage 15 **45/45** (320 × 568, 390 × 844, 1280 × 900:
   wszystkie 24 widoki bez poziomego scrolla, okna w ekranie ze stałą stopką, zapis nienaruszony, brak błędów JS);
   przegląd Stage 16 przy 320 px: brak emoji, brak niewczytanych grafik, brak paneli bez nagłówka, brak elementów poza ekranem
