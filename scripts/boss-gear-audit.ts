@@ -53,7 +53,9 @@ export function withBossHpPotions(c: CharacterSave): CharacterSave {
   const potion = HP_POTIONS[2];
   return { ...c, autoHpPotionPercent: HP_THRESHOLD, inventory: [...c.inventory, { id: 'audit-hp', name: potion.name, quantity: HP_POTION_STOCK, source: 'server-proto', vnum: potion.vnum }] };
 }
-const build = (spec: string, level: number, refine: number) => withBossHpPotions(buildCharacter(SPEC_CLASS[spec], spec, level, { gearLevel: level, refine, stoneGrade: null, alchemyGrade: null, biologistUpTo: null, companion: null, potions: true, pool: 'obtainable' }));
+/** R3 (decyzja właściciela 20.12.2026): `--alchemy-grade 2` — kalibracja z kompletem kamieni Smoczej Alchemii tej klasy (Rzadka). */
+const ALCHEMY_GRADE = (() => { const v = arg('--alchemy-grade', ''); return v === '' ? null : Number(v); })();
+const build = (spec: string, level: number, refine: number) => withBossHpPotions(buildCharacter(SPEC_CLASS[spec], spec, level, { gearLevel: level, refine, stoneGrade: null, alchemyGrade: ALCHEMY_GRADE, biologistUpTo: null, companion: null, potions: true, pool: 'obtainable' }));
 const power = BOSS_POWER as Record<string, number>;
 const CAL_LEVELS = (() => { const v = arg('--levels', ''); const m = v.match(/^(\d+)-(\d+)$/); return m ? [Number(m[1]), Number(m[2])] as const : null; })();
 if (process.argv.includes('--calibrate')) {

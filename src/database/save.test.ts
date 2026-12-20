@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeCharacter, normalizeImportedCharacters } from './save';
+import { activeCharacterId, MAX_CHARACTERS, pickActiveCharacter, setActiveCharacterId, normalizeCharacter, normalizeImportedCharacters } from './save';
 
 const validSave = (overrides: Record<string, unknown> = {}) => ({
   id: 'character-1',
@@ -591,5 +591,30 @@ describe('import zapisu – progresja zadań i osiągnięć', () => {
       unlockedIds: ['first-blood'], claimedIds: [], claimedItemIds: ['first-blood']
     });
     expect(character.huntQuests).toEqual({ active: null, completedIds: ['hunt-1'] });
+  });
+});
+
+describe('Stage 17: do 4 postaci', () => {
+  const store = () => { const data = new Map<string, string>(); return { getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => { data.set(key, value); } }; };
+  const rows = [
+    { id: 'a', updatedAt: '2026-12-20T10:00:00.000Z' },
+    { id: 'b', updatedAt: '2026-12-20T12:00:00.000Z' },
+    { id: 'c', updatedAt: '2026-12-20T11:00:00.000Z' }
+  ];
+  it('limit postaci to 4', () => { expect(MAX_CHARACTERS).toBe(4); });
+  it('aktywna postać: zapamiętana na urządzeniu, inaczej ostatnio zapisana', () => {
+    expect(pickActiveCharacter(rows, 'c')?.id).toBe('c');
+    expect(pickActiveCharacter(rows, null)?.id).toBe('b');
+    expect(pickActiveCharacter(rows, 'usunięta')?.id).toBe('b');
+    expect(pickActiveCharacter([], 'a')).toBeNull();
+  });
+  it('stary zapis z jedną postacią działa bez ustawienia', () => {
+    expect(pickActiveCharacter([{ id: 'jedyna' }], null)?.id).toBe('jedyna');
+  });
+  it('identyfikator aktywnej postaci zapisuje się na urządzeniu', () => {
+    const s = store();
+    expect(activeCharacterId(s)).toBeNull();
+    setActiveCharacterId('b', s);
+    expect(activeCharacterId(s)).toBe('b');
   });
 });

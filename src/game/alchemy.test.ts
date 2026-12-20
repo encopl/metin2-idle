@@ -248,11 +248,16 @@ describe('Dragon Soul alchemy', () => {
     expect(dragonSoulBonusValue(10, 0)).toBe(10);
     expect(dragonSoulBonusValue(10, 1)).toBe(12);
     expect(dragonSoulBonusValue(10, 4)).toBe(18);
+    // Decyzja R1 (20.12.2026): szlif +5% i „+” +4% za stopień, mnożone przez wartość z klasy.
+    expect(dragonSoulBonusValue(10, 4, 4, 6)).toBe(26);
+    expect(dragonSoulBonusValue(1500, 2, 2, 0)).toBe(2310);
+    expect(dragonSoulBonusValue(10, 0, 0, 3)).toBe(11);
+    expect(dragonSoulBonusValue(10, 0, 99, 99)).toBe(14);
     const now = 4000;
     const inventory: InventoryEntry[] = [{ id: 'antique-diamond', name: 'Antyczny Smoczy Diament', quantity: 1, source: 'server-proto', vnum: 113050 }];
     const equipped = equipDragonSoul(emptyAlchemySave(now), inventory, 'antique-diamond')!;
     const active = equipped;
-    expect(activeDragonSoulBonuses(active, inventory, now).int).toBe(16);
+    expect(activeDragonSoulBonuses(active, inventory, now).int).toBe(19); // R1: siła +5 → 16 × 1,20
     expect(activeDragonSoulBonuses(active, inventory, now).resistances.ice).toBe(16);
   });
 
@@ -402,4 +407,15 @@ it('preserves individually modified Dragon Soul fragment stacks during automatic
   const result = autoConvertDragonSoulFragments([modified], emptyAlchemySave(now), 1, now);
   expect(result.corCreated).toBe(0);
   expect(result.inventory).toEqual([modified]);
+});
+
+describe('R1: szlif i „+” podnoszą bonus główny założonego kamienia', () => {
+  it('Rubin Legendarny szlif 4 / +6 daje więcej SIŁ niż ten sam kamień bez szlifu i „+”', () => {
+    const alchemy = { ...emptyAlchemySave(0), equippedStoneIds: { ruby: 'r' } };
+    const plain = activeDragonSoulBonuses(alchemy, [{ id: 'r', name: 'Rubin', quantity: 1, source: 'server-proto', vnum: 124_000 }], 0);
+    const refined = activeDragonSoulBonuses(alchemy, [{ id: 'r', name: 'Rubin', quantity: 1, source: 'server-proto', vnum: 124_460 }], 0);
+    expect(plain.str).toBe(18);
+    expect(refined.str).toBe(26);
+    expect(refined.resistances.fire).toBe(plain.resistances.fire);
+  });
 });

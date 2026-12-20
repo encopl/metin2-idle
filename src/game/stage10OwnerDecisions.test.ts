@@ -120,9 +120,10 @@ describe('D-10-0: pytanie o próg mikstur przed walką z bossem', () => {
 describe('D-10-4: kalibracja bossów 103–110 po biżuterii 85–100', () => {
   it('bossowie 103–110 mają nowe mnożniki; Razador silniejszy; bossowie spoza zakresu i Beran bez zmian', async () => {
     const { BOSS_POWER } = await import('./bossPower');
-    expect(BOSS_POWER['6091']).toBe(5.79); // Razador (108), kalibracja na +9 (D-B1)
-    expect(BOSS_POWER['3090']).toBe(8.15); // Gnoll Lord (103)
-    expect(BOSS_POWER['3591']).toBe(8.03); // Czerwony Wódz (105)
+    expect(BOSS_POWER['6091']).toBe(7.49); // Razador (108), kalibracja na +9 (D-B1) i alchemię Rzadką (R3)
+    // R3 (20.12.2026): 103–110 przeliczone na +7 i Smoczą Alchemię klasy Rzadkiej.
+    expect(BOSS_POWER['3090']).toBe(9.98); // Gnoll Lord (103)
+    expect(BOSS_POWER['3591']).toBe(10.12); // Czerwony Wódz (105)
     expect(BOSS_POWER['693']).toBe(7.39); // Wódz Orków (50) — bez zmian
     expect(BOSS_POWER['691']).toBe(14.15); // bez zmian
     expect(BOSS_POWER['2493']).toBe(9.57); // Beran-Setaou — bez zmian

@@ -527,7 +527,8 @@ describe('aktywna Smocza Alchemia', () => {
     const inactive = character({ inventory, alchemy: emptyAlchemySave(now) });
     const active = character({ inventory, alchemy });
     expect(characterBonuses(active).attack).toBeGreaterThan(characterBonuses(inactive).attack);
-    expect(characterBonuses(active).maxHp).toBe(characterBonuses(inactive).maxHp + 1500);
+    // R1 (20.12.2026): Granat 150059 ma „+5” → 1500 × (1 + 5 × 4%) = 1800 PŻ.
+    expect(characterBonuses(active).maxHp).toBe(characterBonuses(inactive).maxHp + 1800);
   });
 
   it('stosuje dodatkowe APPLY kamieni do ataku, obrony, magii oraz maksymalnych zasobów', () => {
