@@ -18,6 +18,11 @@ export interface DiscoverySave {
   npcIds: string[];
   /** Stage 18B: odebrane nagrody celów odkrywcy (decyzja właściciela 20.12.2026). */
   claimedGoalIds?: string[];
+  /**
+   * Procent całej Kolekcji Odkrywcy (0–100) zapamiętany przez widok gry po wczytaniu danych świata. Silnik nie ma
+   * katalogów map i NPC, więc osiągnięcia kolekcji czytają tę wartość (decyzja właściciela 20.12.2026).
+   */
+  collectionPercent?: number;
 }
 
 export const MAX_TRACKED_MOBS = 5000;
@@ -62,7 +67,8 @@ export function readDiscoverySave(value: unknown): DiscoverySave | undefined {
   const claimedGoalIds = Array.isArray(raw.claimedGoalIds)
     ? [...new Set(raw.claimedGoalIds.filter((id): id is string => typeof id === 'string' && /^[a-z]+-\d{1,3}$/.test(id)))].slice(0, 200)
     : [];
-  return { mobKills: kills, npcIds, ...(claimedGoalIds.length ? { claimedGoalIds } : {}) };
+  const collectionPercent = Number.isSafeInteger(raw.collectionPercent) && (raw.collectionPercent as number) >= 0 && (raw.collectionPercent as number) <= 100 ? raw.collectionPercent as number : undefined;
+  return { mobKills: kills, npcIds, ...(claimedGoalIds.length ? { claimedGoalIds } : {}), ...(collectionPercent !== undefined ? { collectionPercent } : {}) };
 }
 
 export type DiscoveryCategory = 'maps' | 'monsters' | 'bosses' | 'metins' | 'npcs' | 'systems';
@@ -117,9 +123,23 @@ export function defeatsOf(character: CharacterSave, mobId: number): number {
   return kills + victories;
 }
 
-/** Potwór jest odkryty po pierwszym pokonaniu albo gdy jest obecnym celem polowania (gracz go spotkał). */
+/**
+ * VNUM-y potworów z ukończonych zleceń łowieckich (id `hunt-<VNUM>-tier-<n>`). Zlecenie wymaga pokonań, więc potwór był
+ * pokonany także przed Stage 18 — stare postacie odzyskują te odkrycia bez nowego zapisu (decyzja właściciela 20.12.2026).
+ */
+export function huntContractMobIds(character: Pick<CharacterSave, 'huntQuests'>): Set<number> {
+  const ids = new Set<number>();
+  for (const id of character.huntQuests?.completedIds ?? []) {
+    const match = /^hunt-(\d+)-tier-\d+$/.exec(id);
+    if (match) ids.add(Number(match[1]));
+  }
+  return ids;
+}
+
+/** Potwór jest odkryty po pierwszym pokonaniu, ukończonym zleceniu na niego albo gdy jest obecnym celem polowania. */
 export function isMobDiscovered(character: CharacterSave, mobId: number): boolean {
   if (defeatsOf(character, mobId) > 0) return true;
+  if (huntContractMobIds(character).has(mobId)) return true;
   if (character.targetMob?.id === mobId) return true;
   return !!character.huntGroup?.targets.some(target => target.id === mobId);
 }

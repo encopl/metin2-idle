@@ -107,6 +107,8 @@ export type DashboardAlertInput = {
   /** Punkty umiejętności, które da się teraz rozdać (poziom ≥ 5 i umiejętność poniżej limitu). */
   spendableSkillPoints: number;
   claimableAchievements: number;
+  /** Stage 18B: nagrody celów odkrywcy do odebrania. */
+  explorerRewards?: number;
   lootSessionUnits: number;
   pendingStoryDecision: boolean;
   storyQuestToAccept: boolean;
@@ -136,6 +138,7 @@ export function buildDashboardAlerts(input: DashboardAlertInput): DashboardAlert
   if (positive(input.statusPoints)) alerts.push({ id: 'status-points', text: `${input.statusPoints} ${plural(input.statusPoints, 'punkt statusu', 'punkty statusu', 'punktów statusu')} do rozdania`, view: 'karta', actionLabel: 'Postać', tone: 'action' });
   if (positive(input.spendableSkillPoints)) alerts.push({ id: 'skill-points', text: `${input.spendableSkillPoints} ${plural(input.spendableSkillPoints, 'punkt umiejętności', 'punkty umiejętności', 'punktów umiejętności')} do rozdania`, view: 'umiejetnosci', actionLabel: 'Umiejętności', tone: 'action' });
   if (positive(input.claimableAchievements)) alerts.push({ id: 'achievements', text: `Gotowe nagrody osiągnięć: ${input.claimableAchievements}`, view: 'osiagniecia', actionLabel: 'Osiągnięcia', tone: 'reward' });
+  if (positive(input.explorerRewards ?? 0)) alerts.push({ id: 'explorer-goals', text: `Nagrody celów odkrywcy do odebrania: ${input.explorerRewards}`, view: 'kolekcja', actionLabel: 'Kolekcja', tone: 'reward' });
   if (positive(input.lootSessionUnits)) alerts.push({ id: 'loot', text: `Łupy z sesji walki: ${input.lootSessionUnits} szt. do przejrzenia`, view: 'plecak', actionLabel: 'Podsumowanie', tone: 'reward', special: 'loot-summary' });
   if (positive(input.chestsToOpen)) alerts.push({ id: 'chests', text: `Skrzynie do otwarcia: ${input.chestsToOpen}`, view: 'plecak', actionLabel: 'Plecak', tone: 'reward' });
   if (positive(input.corsToOpen)) alerts.push({ id: 'cors', text: `Cor Draconis do otwarcia: ${input.corsToOpen}`, view: 'alchemia', actionLabel: 'Alchemia', tone: 'reward' });
