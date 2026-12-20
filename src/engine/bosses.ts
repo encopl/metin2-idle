@@ -6,6 +6,7 @@ import { bossPowerMultiplier } from '../game/bossPower';
 import { bossYangReward } from '../game/bossRewards';
 import { expRewardText, isAtLevelCap } from '../game/expCurve';
 import { activeDragonSoulBonuses, BOSS_COR_DRACONIS_NAME, BOSS_COR_DRACONIS_DROP_CHANCE } from '../game/alchemy';
+import { rollDragonSoulBeanDrop } from '../game/dragonSoulAlchemy';
 import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { rollRefineScrollDrop } from '../game/refineScrollDrops';
 import { addInventoryUnitSafely } from '../game/inventory';
@@ -336,6 +337,13 @@ export function simulateBossFight(c: CharacterSave, boss: BossRecord | undefined
         source: 'game-balance'
       });
       loot.dropped.push({ id: crypto.randomUUID(), name: BOSS_COR_DRACONIS_NAME, quantity: 1, source: 'game-balance' });
+    }
+    // Smocza Fasola (materiał wzmocnienia „+” kamieni Smoczej Alchemii) — decyzja właściciela 20.12.2026.
+    const bean = rollDragonSoulBeanDrop(boss.level);
+    if (bean) {
+      const beanEntry = { id: '', name: bean.name, quantity: 1, source: 'server-proto' as const, vnum: bean.vnum };
+      n.inventory = addInventoryUnitSafely(n.inventory, beanEntry);
+      loot.dropped.push({ ...beanEntry, id: crypto.randomUUID() });
     }
     const scrollLoot = rollRefineScrollDrop(n.inventory, {
       source: 'boss',
