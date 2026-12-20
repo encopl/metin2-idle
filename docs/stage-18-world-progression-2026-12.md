@@ -88,3 +88,20 @@ Zmienione: `src/engine/idle.ts`, `src/database/db.ts`, `src/database/save.ts`, `
 - Mapy bez potworów w Wiki (areny, wydarzenia) nie są liczone — tak samo jak w zakładce Walka.
 - Kilka NPC z Wiki nie ma portretu w `public/art/npcs` — pokazywana jest pusta ramka (istniejący fallback).
 - Kategoria „Potwory” obejmuje potwory przypisane do map świata; pozostałe wpisy mob_proto są w Bestiariuszu (filtr „Wszystkie”).
+
+## 9. Stage 18 — uzupełnienie (decyzje właściciela 20.12.2026, PR po #65)
+- **Ilości nagród celów odkrywcy:** bez zmian (zatwierdzone).
+- **Osiągnięcia kolekcji** (kategoria „Odkrywanie”): „Ciekawy świata” (25%), „Wytrawny odkrywca” (50%), „Kronikarz Świata” (100% całej kolekcji).
+  Nagrody na poziomie innych osiągnięć „Odkrywanie”: 3000 EXP / 2500 Yang + Magiczny Kamień ×1, Szkatułka ×2; 8000 EXP / 6000 Yang + Kamień Kowala ×1,
+  Magiczny Kamień ×1, Szkatułka ×3; 15 000 EXP / 12 000 Yang + Kamień Kowala ×2, Magiczny Kamień ×2, Szkatułka ×5.
+  Silnik nie ma katalogów map/NPC, więc gra zapamiętuje % kolekcji w `discovery.collectionPercent` (rośnie, nie maleje).
+- **Odkrycia ze starych zleceń:** potwory z ukończonych zleceń łowieckich (`hunt-<VNUM>-tier-<n>`) są odkryte bez nowego zapisu; licznik pokonań się nie zmienia.
+- **Pulpit:** powiadomienie „Nagrody celów odkrywcy do odebrania” → Kolekcja Odkrywcy. Mapy i NPC (≈430 KB, cache PWA) wczytywane także na Pulpicie.
+- **Jedna aktywność walki naraz** (`src/game/activity.ts`): boss, Kamień Metin, wyprawa albo polowanie na potworach.
+  Audyt: silnik już wstrzymywał polowanie podczas bossa i wyprawy, a start bossa/wyprawy był blokowany wzajemnie; jednak polowanie
+  dało się rozpocząć, zmienić lub włączyć w trakcie walki z bossem/Metinem albo wyprawy (z Walki, z Bestiariusza i przyciskiem auto walki),
+  przez co wyglądało to na dwie walki w różnych miejscach. Teraz te akcje są zablokowane z komunikatem, a w Polowaniu widać
+  „Polowanie wstrzymane”. Pasek statusu rozróżnia „Boss” i „Metin”. Po zakończeniu bossa/wyprawy wybrana grupa wraca do walki
+  (zatwierdzone wcześniej zachowanie offline — test „pozostały czas wraca do zwykłego polowania”). Wieża Demonów: bez zmian (walki
+  piętra są natychmiastowe i już blokowane podczas bossa i wyprawy).
+- Testy: 998 zielonych.

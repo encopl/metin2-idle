@@ -11,7 +11,8 @@ type AchievementRule =
   | { kind: 'campaign'; value: number }
   | { kind: 'hunt'; value: number }
   | { kind: 'bossVictory'; bossId: string; value: number }
-  | { kind: 'towerRuns'; value: number };
+  | { kind: 'towerRuns'; value: number }
+  | { kind: 'collection'; value: number };
 
 export interface AchievementRewardItem { vnum: number; name: string; quantity: number }
 export interface AchievementWeaponOption { id: string; vnum: number; name: string; requiredLevel: number }
@@ -111,6 +112,11 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id:'reaper-slayer',title:'Pogromca Umarłego Rozpruwacza',description:'Pokonaj Umarłego Rozpruwacza (VNUM 1093) przynajmniej raz.',category:'Walka',rule:{kind:'bossVictory',bossId:'1093',value:1},rewardExp:40000,rewardYang:100000 },
   { id:'reaper-legend',title:'Postrach Szczytu Wieży',description:'Pokonaj Umarłego Rozpruwacza 10 razy.',category:'Walka',rule:{kind:'bossVictory',bossId:'1093',value:10},rewardExp:200000,rewardYang:750000 },
   { id:'reaper-conqueror',title:'Koszmar Umarłego Rozpruwacza',description:'Pokonaj Umarłego Rozpruwacza 25 razy.',category:'Walka',rule:{kind:'bossVictory',bossId:'1093',value:25},rewardExp:500000,rewardYang:2000000 },
+  // Stage 18 (decyzja właściciela 20.12.2026): osiągnięcia Kolekcji Odkrywcy. Nagrody na poziomie innych osiągnięć „Odkrywanie”
+  // (symboliczny EXP/Yang jak „Wędrowiec opowieści”, materiały z tej samej puli); postęp to % całej kolekcji (discovery.collectionPercent).
+  { id:'collection-25',title:'Ciekawy świata',description:'Odkryj 25% Kolekcji Odkrywcy.',category:'Odkrywanie',rule:{kind:'collection',value:25},rewardExp:3000,rewardYang:2500,rewardItems:[{vnum:25041,name:'Magiczny Kamień',quantity:1},{vnum:70009,name:'Szkatułka',quantity:2}] },
+  { id:'collection-50',title:'Wytrawny odkrywca',description:'Odkryj 50% Kolekcji Odkrywcy.',category:'Odkrywanie',rule:{kind:'collection',value:50},rewardExp:8000,rewardYang:6000,rewardItems:[{vnum:39015,name:'Kamień Kowala',quantity:1},{vnum:25041,name:'Magiczny Kamień',quantity:1},{vnum:70009,name:'Szkatułka',quantity:3}] },
+  { id:'collection-100',title:'Kronikarz Świata',description:'Odkryj całą Kolekcję Odkrywcy.',category:'Odkrywanie',rule:{kind:'collection',value:100},rewardExp:15000,rewardYang:12000,rewardItems:[{vnum:39015,name:'Kamień Kowala',quantity:2},{vnum:25041,name:'Magiczny Kamień',quantity:2},{vnum:70009,name:'Szkatułka',quantity:5}] },
   { id:'secret-keeper',title:'Ten, który zna prawdę',description:'Ukończ sekretny epilog swojej ścieżki.',category:'Odkrywanie',rule:{kind:'sideQuest',ids:['side-secret-reveal','side-secret-protect','side-secret-unite']},rewardExp:3000,rewardYang:2200,rewardItems:[{vnum:25041,name:'Magiczny Kamień',quantity:1},{vnum:39015,name:'Kamień Kowala',quantity:1},{vnum:70009,name:'Szkatułka',quantity:2}],secret:true }
 ];
 
@@ -125,6 +131,7 @@ function progressFor(rule: AchievementRule, character: CharacterSave): number {
   if (rule.kind === 'campaign') return character.campaign?.completedChapterIds.length ?? 0;
   if (rule.kind === 'hunt') return character.huntQuests?.completedIds.length ?? 0;
   if (rule.kind === 'towerRuns') return character.demonTower?.completedRuns ?? 0;
+  if (rule.kind === 'collection') return character.discovery?.collectionPercent ?? 0;
   return character.bossVictories?.[rule.bossId] ?? 0;
 }
 

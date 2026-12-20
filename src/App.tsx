@@ -61,6 +61,7 @@ import { openDemonTowerReaperChest, DEMON_TOWER_REAPER_CHEST_VNUM } from './game
 import DemonTowerPanel from './DemonTowerPanel';
 import { effectiveRefineLevel, itemDisplayName } from './game/itemRules';
 import { buildCombatLocations } from './game/combatLocations';
+import { activityBlocker, characterActivity } from './game/activity';
 import { buildDiscoveryCollection, collectionProgress, defeatsOf, DISCOVERY_CATEGORIES, isMobDiscovered, recordNpcVisit, type DiscoveryCategory } from './game/discovery';
 import { buildExplorerGoals, claimableExplorerGoals, claimExplorerGoal, nextExplorerGoals } from './game/explorerGoals';
 import { isTitleUnlocked, titleForId, titleRequirement, TITLE_CATEGORIES, TITLES } from './game/titles';
@@ -151,6 +152,8 @@ export default function App() {
   const [bosses, setBosses] = useState<BossRecord[]>([]);
   const [protoItems, setProtoItems] = useState<ProtoItem[]>([]);
   const [protoMobs, setProtoMobs] = useState<ProtoMob[]>([]);
+  const metinIds = useMemo(() => new Set(protoMobs.filter(mob => mob.type === 'STONE').map(mob => mob.id)), [protoMobs]);
+  const isMetinId = (id: number) => metinIds.has(id);
   const [refineRecipes, setRefineRecipes] = useState<RefineRecipe[]>([]);
   const [refineRecipeRejected, setRefineRecipeRejected] = useState(0);
   const [catalogQuery, setCatalogQuery] = useState('');
@@ -277,7 +280,7 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [message]);
   useEffect(() => {
-    const kinds = view === 'questy' ? ['quests','npcs'] : view === 'swiat' ? ['maps','skills'] : view === 'polowanie' ? ['maps'] : view === 'mieszkancy' ? ['npcs'] : view === 'przedmioty' ? ['items','weapons','armors'] : view === 'bestiariusz' ? ['monsters','maps'] : view === 'kolekcja' || view === 'osiagniecia' ? ['maps','npcs'] : [];
+    const kinds = view === 'questy' ? ['quests','npcs'] : view === 'swiat' ? ['maps','skills'] : view === 'polowanie' ? ['maps'] : view === 'mieszkancy' ? ['npcs'] : view === 'przedmioty' ? ['items','weapons','armors'] : view === 'bestiariusz' ? ['monsters','maps'] : view === 'kolekcja' || view === 'osiagniecia' ? ['maps','npcs'] : view === 'pulpit' ? ['maps','npcs'] : [];
     const missing = kinds.filter(kind => !wikiCatalog[kind]);
     if (!missing.length) return;
     Promise.all(missing.map(async kind => {
@@ -395,6 +398,8 @@ export default function App() {
   }
   async function chooseHuntTarget(mob: ProtoMob) {
     if (mob.type !== 'MONSTER' && mob.type !== 'STONE') { setMessage('Można wybrać wyłącznie potwora lub kamień Metin.'); return; }
+    const busy = character ? activityBlocker(character, 'hunt', isMetinId) : null;
+    if (busy) { setMessage(busy); return; }
     if (!character || mob.hp === null || mob.damageMin === null || mob.damageMax === null || mob.defense === null || mob.exp === null || mob.goldMin === null || mob.goldMax === null) { setMessage('Ten potwór nie ma kompletnych statystyk walki w źródłowym prototypie.'); return; }
     const target = hydrateMobCombatTarget({ id: mob.id, name: mob.name ?? `Potwór ${mob.id}`, level: mob.level, hp: mob.hp, damageMin: mob.damageMin, damageMax: mob.damageMax, defense: mob.defense, exp: mob.exp, goldMin: mob.goldMin, goldMax: mob.goldMax }, mob);
     const next = await updateCharacter(current => ({ ...current, targetMob: target, huntGroup: null, combatState: { ...current.combatState, enemyHp: target.hp, playerClock: 0, enemyClock: 0, skillClock: 0, respawn: 0, enemyRegenClock: 0 }, lastSimulatedAt: Date.now() }));
@@ -868,7 +873,9 @@ export default function App() {
   }
   async function toggleAuto() {
     if (!character) return;
-    const next = await updateCharacter(current => ({ ...current, autoCombat: !current.autoCombat, lastSimulatedAt: Date.now() }));
+    const blocked = !character.autoCombat ? activityBlocker(character, 'hunt', isMetinId) : null;
+    if (blocked) { setMessage(blocked); return; }
+    const next = await updateCharacter(current => (!current.autoCombat && activityBlocker(current, 'hunt', isMetinId)) ? current : ({ ...current, autoCombat: !current.autoCombat, lastSimulatedAt: Date.now() }));
     if (next && !next.autoCombat && next.lootSession?.items.length) setLootSummaryOpen(true);
     if (next) setCharacter(next);
   }
@@ -1279,6 +1286,8 @@ export default function App() {
   /** Stage 14: „Walcz na żywo” — grupa 3 przeciwników z 1–3 wybranych rodzajów i wznowienie auto walki. */
   async function startLiveHunt(mobs: ProtoMob[]) {
     if (!character || !mobs.length) return;
+    const busy = activityBlocker(character, 'hunt', isMetinId);
+    if (busy) { setMessage(busy); return; }
     const invalid = mobs.find(mob => mob.type !== 'MONSTER' && mob.type !== 'STONE');
     if (invalid) { setMessage('Można wybrać wyłącznie potwory lub kamienie Metin.'); return; }
     const incomplete = mobs.find(mob => mob.hp === null || mob.damageMin === null || mob.damageMax === null || mob.defense === null || mob.exp === null || mob.goldMin === null || mob.goldMax === null);
@@ -1306,6 +1315,13 @@ export default function App() {
   const discoveryProgress = useMemo(() => discovery ? collectionProgress(discovery) : null, [discovery]);
   const explorerGoals = useMemo(() => discoveryProgress ? buildExplorerGoals(discoveryProgress, character?.discovery?.claimedGoalIds ?? []) : [], [discoveryProgress, character?.discovery?.claimedGoalIds]);
   const collectionReady = !!wikiCatalog.maps && !!wikiCatalog.npcs && protoMobs.length > 0;
+  // Stage 18: % całej kolekcji zapamiętany w zapisie, żeby osiągnięcia kolekcji działały także w silniku (offline).
+  useEffect(() => {
+    if (!collectionReady || !discoveryProgress || !character) return;
+    const percent = discoveryProgress.all.percent;
+    if ((character.discovery?.collectionPercent ?? 0) >= percent) return;
+    void updateCharacter(current => (current.discovery?.collectionPercent ?? 0) >= percent ? current : { ...current, discovery: { ...(current.discovery ?? { mobKills: {}, npcIds: [] }), collectionPercent: percent } }).then(next => { if (next) setCharacter(next); });
+  }, [collectionReady, discoveryProgress?.all.percent, character?.id, character?.discovery?.collectionPercent]);
   const equippedTitle = titleForId(character?.titleId);
   const bestiaryMobs = useMemo(() => character ? filterBestiary(protoMobs, bestiaryFilters, catalogQuery, character, bossIdSet, worldLocations) : [], [protoMobs, bestiaryFilters, catalogQuery, character, bossIdSet, worldLocations]);
   const bestiaryDiscovered = useMemo(() => character ? protoMobs.filter(mob => bestiaryKindOf(mob, bossIdSet) !== 'other' && isMobDiscovered(character, mob.id)).length : 0, [protoMobs, character, bossIdSet]);
@@ -1420,6 +1436,7 @@ export default function App() {
       statusPoints: character.statusPoints,
       spendableSkillPoints: canSpendSkill ? character.skillPoints : 0,
       claimableAchievements: achievementSummary.claimable,
+      explorerRewards: claimableExplorerGoals(explorerGoals).length,
       lootSessionUnits: character.lootSession?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0,
       pendingStoryDecision: Boolean(storySave.pendingDecisionId),
       storyQuestToAccept: !storySave.activeQuestId && Boolean(currentStoryQuest(storySave, character.level)),
@@ -1439,7 +1456,7 @@ export default function App() {
   const avatarSkill = character ? skillsForSpecialization(character.specializationId)[0] : undefined;
   const avatarClassName = character ? classes.find(row => row.id === character.classId)?.name : undefined;
   const classAvatar = avatarClassName && artUrl('classes', avatarClassName) ? <ArtPic kind="classes" name={avatarClassName} size={64} className="avatar-art" /> : avatarSkill ? <SkillIcon skill={avatarSkill} size="lg" /> : null;
-  const activityLabel = !character ? '' : character.activeBossFight ? `Boss: ${enemyName}` : character.expedition ? `Wyprawa · ${now >= character.expedition.endsAt ? 'rozliczanie' : formatDuration(Math.ceil((character.expedition.endsAt - now) / 1000))}` : character.demonTower?.status === 'active' ? 'Wieża Demonów' : character.autoCombat ? enemyName : 'Walka wstrzymana';
+  const activityLabel = !character ? '' : character.activeBossFight ? `${characterActivity(character, isMetinId) === 'metin' ? 'Metin' : 'Boss'}: ${enemyName}` : character.expedition ? `Wyprawa · ${now >= character.expedition.endsAt ? 'rozliczanie' : formatDuration(Math.ceil((character.expedition.endsAt - now) / 1000))}` : character.demonTower?.status === 'active' ? 'Wieża Demonów' : character.autoCombat ? enemyName : 'Walka wstrzymana';
   const showCreate = !character || creatingCharacter;
   return <main className={`app-shell${showCreate ? '' : ' has-nav'}`}>
     {showCreate && <header className="topbar"><div className="brand-mark" aria-hidden="true">SC</div><div><div className="brand-title">STONES <span>CHRONICLES</span></div><div className="brand-sub">IDLE MMORPG</div></div><div className={`connection ${online?'online':'offline'}`}>{online?'ONLINE':'OFFLINE'}</div></header>}
@@ -1583,6 +1600,7 @@ export default function App() {
         <div className="boss-list">{WEAPON_SKINS.map(skin => { const unlocked = isWeaponSkinUnlocked(skin.id, character.level, character.achievements?.unlockedIds); const selected = character.weaponSkinId === skin.id; return <div className={`boss-row skin-card${unlocked ? '' : ' locked'}`} key={skin.id}><div className="skin-row"><span className="skin-row-look"><WeaponSkinLook skinId={skin.id} weaponVnum={character.equipment?.weapon?.vnum} size={64} />{skin.artMob && artUrl('mobs', skin.artMob) ? <ArtPic kind="mobs" name={skin.artMob} size={26} className="skin-boss-badge" /> : null}</span><strong>{skin.name}</strong><small>{skin.description}</small><small>{unlocked ? 'Odblokowana' : (skin.unlockLevel > 0 ? 'Wymagany poziom ' + skin.unlockLevel : 'Wymagane osiągnięcie') + (skin.unlockAchievementId ? ': ' + (ACHIEVEMENTS.find(row => row.id === skin.unlockAchievementId)?.title ?? skin.unlockAchievementId) : '')}</small></div><div>{unlocked && <button className="secondary-button" disabled={selected} onClick={() => void equipWeaponSkin(skin.id)}>{selected ? 'Założona' : 'Załóż'}</button>}</div></div>; })}</div></section>}
 
       {view==='polowanie' && <>
+        {(character.activeBossFight || character.expedition) && <div className="notice activity-lock" role="status"><strong>Polowanie wstrzymane.</strong> {activityBlocker(character, 'hunt', isMetinId)} Postać prowadzi jedną walkę naraz: boss, Kamień Metin, wyprawa albo polowanie na potworach. Wybrana grupa wróci do walki po zakończeniu.</div>}
         <CombatLocationsPanel character={character} mobs={protoMobs} bosses={bosses.filter(b => isBossNameUsable(b.name) && ['MONSTER','STONE'].includes(protoMobs.find(m => m.id === Number(b.id))?.type ?? ''))} wikiMaps={wikiCatalog.maps as WikiMapRecord[] | undefined} missions={combatMissions} protoItemById={protoItemById} now={now} onHunt={mobs => startLiveHunt(mobs)} onBossFight={boss => void beginBossFight(boss)} />
         <section className="panel"><div className="section-kicker">AUTO WALKA</div><h2>Aktualna walka</h2>
           <div className={`enemy-card theme-${specializationTheme} ${character.activeBossFight ? 'boss-enemy' : ''}`} aria-label="Aktualny przeciwnik">

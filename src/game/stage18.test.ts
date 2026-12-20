@@ -224,3 +224,49 @@ describe('Stage 18 — nawigacja', () => {
     expect(readFileSync('src/App.tsx', 'utf8')).toContain("view==='kolekcja'");
   });
 });
+
+import { activityBlocker, characterActivity } from './activity';
+import { ACHIEVEMENTS as ALL_ACHIEVEMENTS, evaluateAchievements } from './achievements';
+import { buildDashboardAlerts } from './uiNavigation';
+import { huntContractMobIds } from './discovery';
+
+describe('Stage 18 follow-up — jedna aktywność walki naraz', () => {
+  const fight = { bossId: '191', bossHp: 10, playerClock: 0, bossClock: 0 };
+  const expedition = { id: 'e', name: 'W', kind: 'training' as const, difficulty: 'normal' as const, startedAt: 0, endsAt: 1, durationSeconds: 1 };
+  it('rozpoznaje bossa, Metina, wyprawę i polowanie', () => {
+    expect(characterActivity(character({ activeBossFight: fight }), id => id === 8001)).toBe('boss');
+    expect(characterActivity(character({ activeBossFight: { ...fight, bossId: '8001' } }), id => id === 8001)).toBe('metin');
+    expect(characterActivity({ ...character(), expedition })).toBe('expedition');
+    expect(characterActivity(character({ autoCombat: true }))).toBe('hunt');
+    expect(characterActivity(character({ autoCombat: false }))).toBe('idle');
+  });
+  it('blokuje polowanie podczas bossa, Metina i wyprawy', () => {
+    expect(activityBlocker(character({ activeBossFight: fight }), 'hunt')).toContain('boss');
+    expect(activityBlocker(character({ activeBossFight: { ...fight, bossId: '8001' } }), 'hunt', id => id === 8001)).toContain('Metin');
+    expect(activityBlocker({ ...character(), expedition }, 'hunt')).toContain('wyprawie');
+    expect(activityBlocker(character(), 'hunt')).toBeNull();
+    expect(activityBlocker(character(), 'boss')).toBeNull();
+  });
+});
+
+describe('Stage 18 follow-up — osiągnięcia kolekcji, zlecenia, Pulpit', () => {
+  it('osiągnięcia kolekcji odblokowują się z procentu kolekcji zapisanego w postaci', () => {
+    const ids = ['collection-25', 'collection-50', 'collection-100'];
+    expect(ids.every(id => ALL_ACHIEVEMENTS.some(row => row.id === id && row.category === 'Odkrywanie'))).toBe(true);
+    const unlocked = evaluateAchievements(character({ discovery: { mobKills: {}, npcIds: [], collectionPercent: 52 } })).unlocked.map(row => row.id);
+    expect(unlocked).toContain('collection-50');
+    expect(unlocked).not.toContain('collection-100');
+    expect(readDiscoverySave({ mobKills: {}, npcIds: [], collectionPercent: 140 })?.collectionPercent).toBeUndefined();
+  });
+  it('ukończone zlecenia łowieckie odkrywają potwora u starej postaci (bez licznika pokonań)', () => {
+    const c = character({ huntQuests: { active: null, completedIds: ['hunt-102-tier-1', 'zle-id'] } });
+    expect([...huntContractMobIds(c)]).toEqual([102]);
+    expect(isMobDiscovered(c, 102)).toBe(true);
+    expect(defeatsOf(c, 102)).toBe(0);
+  });
+  it('Pulpit pokazuje nagrody celów odkrywcy do odebrania', () => {
+    const base = { statusPoints: 0, spendableSkillPoints: 0, claimableAchievements: 0, lootSessionUnits: 0, pendingStoryDecision: false, storyQuestToAccept: false, sideQuestToAccept: false, biologistReady: false, chestsToOpen: 0, corsToOpen: 0, hpPotionThreshold: 0, hpPotionStock: 0, autoCombat: true, busy: false };
+    expect(buildDashboardAlerts({ ...base, explorerRewards: 3 }).find(a => a.id === 'explorer-goals')).toMatchObject({ view: 'kolekcja', tone: 'reward' });
+    expect(buildDashboardAlerts(base).some(a => a.id === 'explorer-goals')).toBe(false);
+  });
+});
