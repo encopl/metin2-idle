@@ -602,6 +602,9 @@ describe('Stage 17: do 4 postaci', () => {
     { id: 'c', updatedAt: '2026-12-20T11:00:00.000Z' }
   ];
   it('limit postaci to 4', () => { expect(MAX_CHARACTERS).toBe(4); });
+  it('po usunięciu aktywnej postaci wybierana jest ostatnio zapisana z pozostałych', () => {
+    expect(pickActiveCharacter(rows.filter(row => row.id !== 'b'), 'b')?.id).toBe('c');
+  });
   it('aktywna postać: zapamiętana na urządzeniu, inaczej ostatnio zapisana', () => {
     expect(pickActiveCharacter(rows, 'c')?.id).toBe('c');
     expect(pickActiveCharacter(rows, null)?.id).toBe('b');

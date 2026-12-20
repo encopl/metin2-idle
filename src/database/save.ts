@@ -610,6 +610,10 @@ export async function listCharacters(): Promise<CharacterSave[]> {
   return (await db.characters.toArray()).sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
 }
 export async function getCharacter() { return pickActiveCharacter(await db.characters.toArray(), activeCharacterId()); }
+/** Usuwa postać (prośba właściciela 20.12.2026). Czeka na zapisy w kolejce, żeby autozapis nie przywrócił usuniętej postaci. */
+export async function deleteCharacter(id: string): Promise<void> {
+  await enqueueCharacterWrite(id, async () => { await db.characters.delete(id); });
+}
 
 // Serialize every character mutation through one queue. A mutation reads the latest
 // persisted value inside a Dexie read/write transaction, so it cannot apply a

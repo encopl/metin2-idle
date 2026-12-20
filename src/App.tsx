@@ -3,7 +3,7 @@ import { classes } from './game/classes';
 import { formatBossDropChance } from './game/bossDropChance';
 import { expiryForEquip, isEquippedItemExpired } from './game/timedCostumes';
 import { canClassUseItem, canEquipItemData, equipmentSlotForItem, hasTimedEquipmentDuration, compareItemBonuses, formatBlockedClasses, isAvailableItemData, isStackableItem } from './game/itemRules';
-import { exportSave, flushCharacterWrites, getCharacter, importSave, listCharacters, MAX_CHARACTERS, saveCharacter, setActiveCharacterId, updateCharacter } from './database/save';
+import { deleteCharacter, exportSave, flushCharacterWrites, getCharacter, importSave, listCharacters, MAX_CHARACTERS, saveCharacter, setActiveCharacterId, updateCharacter } from './database/save';
 import type { BossRecord, CharacterSave, EquipmentSlot, EquippedItem, InventoryEntry, MobCombatTarget } from './database/db';
 import { bossCooldownLeft, isBossCombatDataValid, isBossNameUsable, bossElementResistance, bossRaceDamageBonus, canFightBoss, enrichBossesFromWiki, enrichBossesWithDropTables, enrichBossesWithProto, equipmentBossBonusSummary, formatCooldown, retreatFromBossFight, simulateBossFight, startBossFight } from './engine/bosses';
 import { prepareHpForFight, createHuntGroup, HUNT_GROUP_MAX_KINDS, HUNT_GROUP_SIZE, huntGroupSlots, characterBonuses, grantExp, addYangReward, clampVitalsToEquipment, equipmentBonuses, equipmentApplyResistance, metin2CombatChance, classifyMobRaceFlags, hydrateMobCombatTarget, mobElementResistance, mobRaceDamageBonus, mobWeaponResistance, mobDropChancePercent, rankHuntTargets, expNeededFor, formatDuration, elapsedSimulationSeconds, simulate, startExpedition as createExpedition, expeditionRewards, openPetChest, EXPEDITION_DIFFICULTIES, EXPEDITION_KINDS } from './engine/idle';
@@ -319,18 +319,38 @@ export default function App() {
     return () => { active = false; window.clearInterval(timer); };
   }, [!!character, bosses]);
   /**
-   * Przełączenie postaci. Postępy robi tylko aktywna postać (jak w Metin2 gra zalogowana postać): wracająca postać
-   * zaczyna od „teraz”, bez nagrody za czas, gdy grana była inna. Odliczania w czasie rzeczywistym (wyprawa, odnowienia bossów) biegną dalej.
+   * Przełączenie postaci. Decyzja właściciela (20.12.2026): wszystkie postacie robią postęp w tym samym czasie — wracająca
+   * postać rozlicza czas nieobecności tak jak po zamknięciu gry (walka, wyprawy, walka z bossem; limit offline 8 h).
    */
   async function switchCharacter(id: string) {
     if (character?.id === id) return;
     await flushCharacterWrites();
     setActiveCharacterId(id);
-    const next = await updateCharacter(current => ({ ...current, lastSimulatedAt: Date.now() }));
+    const switchedAt = Date.now();
+    let elapsed = 0;
+    const next = await updateCharacter(current => {
+      elapsed = elapsedSimulationSeconds(current.lastSimulatedAt || switchedAt, switchedAt);
+      const trained = simulate(current, elapsed, switchedAt);
+      return simulateBossFight(trained, bosses.find(b => b.id === trained.activeBossFight?.bossId), elapsed, switchedAt);
+    });
     if (!next) return;
     setCharacter(next); setCreatingCharacter(false); setView('pulpit');
-    setMessage(`Grasz postacią ${next.name}.`);
+    setMessage(elapsed > 10 ? `Grasz postacią ${next.name}. Rozliczono ${formatDuration(elapsed)} postępu pod Twoją nieobecność.` : `Grasz postacią ${next.name}.`);
+    if (elapsed > 10 && next.lootSession?.items.length) setLootSummaryOpen(true);
     if (typeof window.scrollTo === 'function') window.scrollTo({ top: 0 });
+  }
+  /** Usunięcie postaci po potwierdzeniu; po usunięciu aktywnej gra przechodzi na inną albo do tworzenia postaci. */
+  async function removeCharacter(target: CharacterSave) {
+    if (typeof window.confirm === 'function' && !window.confirm(`Usunąć postać ${target.name} (poz. ${target.level})? Postać, jej ekwipunek i postęp zostaną skasowane z tego urządzenia. Tej operacji nie można cofnąć.`)) return;
+    await flushCharacterWrites();
+    await deleteCharacter(target.id);
+    const remaining = await listCharacters();
+    setRoster(remaining);
+    setMessage(`Usunięto postać ${target.name}.`);
+    if (character?.id !== target.id) return;
+    const fallback = remaining[0];
+    if (fallback) { await switchCharacter(fallback.id); return; }
+    setCharacter(null); setCreatingCharacter(false); setView('pulpit');
   }
   async function createCharacter() {
     if (!name.trim()) { setMessage('Wpisz nazwę postaci.'); return; }
@@ -1726,11 +1746,11 @@ export default function App() {
       </section>}
       {view==='ustawienia' && <section className="panel character-roster" aria-label="Postacie">
         <div className="section-kicker">POSTACIE · {roster.length} / {MAX_CHARACTERS}</div><h2>Twoje postacie</h2>
-        <p className="muted tiny">Grasz jedną postacią naraz. Postępy (także offline) robi tylko aktywna postać; po zmianie wracająca postać zaczyna od teraz.</p>
+        <p className="muted tiny">Wszystkie postacie robią postęp w tym samym czasie: po przełączeniu postać rozlicza czas nieobecności jak po zamknięciu gry (do 8 h).</p>
         <div className="roster-list">{roster.map(row => { const klass = classes.find(c => c.id === row.classId); const spec = klass?.specs.find(sp => sp.id === row.specializationId); const active = row.id === character.id; return <div className={`roster-row ${active ? 'active' : ''}`} key={row.id}>
           <ArtPic kind="classes" name={klass?.name} size={48} className="row-art" />
           <span className="roster-main"><strong>{row.name}</strong><small>{klass?.name ?? ''} · {spec?.name ?? ''} · Poz. {row.level}</small></span>
-          {active ? <span className="status-pill live">Aktywna</span> : <button className="secondary-button" onClick={() => void switchCharacter(row.id)}>Graj</button>}
+          <span className="roster-actions">{active ? <span className="status-pill live">Aktywna</span> : <button className="secondary-button" onClick={() => void switchCharacter(row.id)}>Graj</button>}<button className="secondary-button roster-delete" onClick={() => void removeCharacter(row)} aria-label={`Usuń postać ${row.name}`}>Usuń</button></span>
         </div>; })}</div>
         <button className="primary-button" disabled={roster.length >= MAX_CHARACTERS} onClick={() => { setName(''); setCreatingCharacter(true); if (typeof window.scrollTo === 'function') window.scrollTo({ top: 0 }); }}>{roster.length >= MAX_CHARACTERS ? `Limit ${MAX_CHARACTERS} postaci` : 'Nowa postać'}</button>
       </section>}

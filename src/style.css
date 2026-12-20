@@ -656,3 +656,6 @@ input[type=checkbox],input[type=radio]{width:22px;height:22px;min-width:22px}
 .roster-main{display:grid;gap:3px;min-width:0}.roster-main strong{font:600 16px Cinzel,serif;color:#f0dfc4;overflow-wrap:break-word}.roster-main small{color:#a89f92;font-size:12px}
 .roster-row .secondary-button{min-width:84px;margin:0}
 .create-cancel{margin-top:10px;width:100%}
+.roster-actions{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.roster-actions .status-pill{text-align:center;justify-content:center}
+.roster-delete{min-height:36px!important;border-color:#7a2f2a!important;color:#e0827a!important;font-size:13px}
