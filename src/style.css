@@ -648,3 +648,11 @@ input[type=checkbox],input[type=radio]{width:22px;height:22px;min-width:22px}
 .dash-status .dash-mini{grid-template-columns:repeat(3,minmax(0,1fr))}
 .soul-stone-panel .empty-state{margin-top:8px}
 .notice{font-size:12px;line-height:1.45}.status-pill{font-size:11px}.paperdoll .pd-label,.pd-slot .pd-label{font-size:10px}
+/* Stage 17: lista postaci (do 4) */
+.roster-list{display:grid;gap:8px;margin:10px 0 12px}
+.roster-row{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border:1px solid #2f2a24;border-radius:6px;background:#17161a}
+.roster-row.active{border-color:#c9a35c;background:linear-gradient(90deg,#2a2317,#17161a)}
+.roster-row .art-pic{width:48px!important;height:48px!important}
+.roster-main{display:grid;gap:3px;min-width:0}.roster-main strong{font:600 16px Cinzel,serif;color:#f0dfc4;overflow-wrap:break-word}.roster-main small{color:#a89f92;font-size:12px}
+.roster-row .secondary-button{min-width:84px;margin:0}
+.create-cancel{margin-top:10px;width:100%}

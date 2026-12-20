@@ -3,9 +3,17 @@ import { dragonSoulStoneForVnum } from './dragonSoulAlchemy';
 import type { DragonSoulType } from './dragonSoulApplies';
 
 /** Idle balance: each stone grade adds 20% to its primary bonus. */
-export function dragonSoulBonusValue(baseValue: number, grade: number): number {
-  const safeGrade = Math.max(0, Math.min(4, Math.floor(Number.isFinite(grade) ? grade : 0)));
-  return Math.round(baseValue * (1 + safeGrade * 0.2));
+export const DRAGON_SOUL_STEP_BONUS = 0.05;
+export const DRAGON_SOUL_STRENGTH_BONUS = 0.04;
+/**
+ * Bonus główny kamienia. Klasa: +20% za każdy stopień. Decyzja właściciela R1 (20.12.2026): szlif (krok 0–4) dodaje
+ * +5% za stopień, a „+” (siła 0–6) +4% za stopień — mnożone przez wartość z klasy. Opór żywiołu i bonusy dodatkowe
+ * zależą wyłącznie od klasy.
+ */
+export function dragonSoulBonusValue(baseValue: number, grade: number, step = 0, strength = 0): number {
+  const clamp = (value: number, max: number) => Math.max(0, Math.min(max, Math.floor(Number.isFinite(value) ? value : 0)));
+  const fromGrade = baseValue * (1 + clamp(grade, 4) * 0.2);
+  return Math.round(fromGrade * (1 + clamp(step, 4) * DRAGON_SOUL_STEP_BONUS + clamp(strength, 6) * DRAGON_SOUL_STRENGTH_BONUS));
 }
 
 export const DRAGON_SOUL_FRAGMENT_VNUM = 30270;
@@ -212,7 +220,7 @@ export function activeDragonSoulBonuses(save: AlchemySave | undefined, inventory
     const stone = dragonSoulStoneForVnum(entry?.vnum);
     const definition = definitions.get(type as DragonSoulType);
     if (!entry || !stone || !definition || stone.type !== type) return sum;
-    const value = dragonSoulBonusValue(definition.value, stone.grade);
+    const value = dragonSoulBonusValue(definition.value, stone.grade, stone.step, stone.strength);
     for (const apply of dragonSoulAdditionalAppliesForStone(stone.type, stone.grade, entry.dragonSoulAdditionalApplies ?? [])) {
       if (!Number.isFinite(apply.value)) continue;
       sum.additionalApplies[apply.type] = (sum.additionalApplies[apply.type] ?? 0) + apply.value;

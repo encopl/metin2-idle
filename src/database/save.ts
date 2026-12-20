@@ -589,7 +589,27 @@ function readTargetMob(value: unknown): MobCombatTarget {
   };
 }
 
-export async function getCharacter() { return (await db.characters.toArray())[0] ?? null; }
+// Stage 17: do 4 postaci (prośba właściciela 20.12.2026). Wszystkie są w tabeli `characters` (bez zmiany schematu Dexie);
+// która jest aktywna, pamięta urządzenie (localStorage), jak inne ustawienia widoku. Zapis i eksport obejmują wszystkie postacie.
+export const MAX_CHARACTERS = 4;
+const ACTIVE_CHARACTER_KEY = 'stones-chronicles:active-character';
+type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;
+const deviceStorage = (): StorageLike | null => { try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; } };
+export function activeCharacterId(store: StorageLike | null = deviceStorage()): string | null {
+  try { return store?.getItem(ACTIVE_CHARACTER_KEY) || null; } catch { return null; }
+}
+export function setActiveCharacterId(id: string, store: StorageLike | null = deviceStorage()): void {
+  try { store?.setItem(ACTIVE_CHARACTER_KEY, id); } catch { /* tryb prywatny Safari: zostaje ostatnio grana postać */ }
+}
+/** Aktywna postać: zapamiętana na urządzeniu, a gdy jej brak (stary zapis, import) — ostatnio zapisana. */
+export function pickActiveCharacter<T extends { id: string; updatedAt?: string }>(characters: readonly T[], activeId: string | null): T | null {
+  if (!characters.length) return null;
+  return characters.find(row => row.id === activeId) ?? [...characters].sort((a, b) => String(b.updatedAt ?? '').localeCompare(String(a.updatedAt ?? '')))[0];
+}
+export async function listCharacters(): Promise<CharacterSave[]> {
+  return (await db.characters.toArray()).sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+}
+export async function getCharacter() { return pickActiveCharacter(await db.characters.toArray(), activeCharacterId()); }
 
 // Serialize every character mutation through one queue. A mutation reads the latest
 // persisted value inside a Dexie read/write transaction, so it cannot apply a
