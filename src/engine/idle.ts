@@ -1001,7 +1001,7 @@ export function simulate(
   character: CharacterSave,
   elapsedSeconds: number,
   now = Date.now(),
-  options: { disableEnemyRegeneration?: boolean; overlevelGap?: number; disablePlayerRegeneration?: boolean } = {}
+  options: { disableEnemyRegeneration?: boolean; overlevelGap?: number; disablePlayerRegeneration?: boolean; towerFight?: boolean } = {}
 ): CharacterSave {
   const seconds = Number.isFinite(elapsedSeconds)
     ? Math.max(0, Math.min(Math.floor(elapsedSeconds), IDLE_BALANCE.offlineCapSeconds))
@@ -1148,6 +1148,8 @@ export function simulate(
     }
     if (c.expedition) continue;
     if (c.activeBossFight) continue; // boss hunt replaces normal training combat
+    // Jedna aktywność naraz (decyzja właściciela 20.12.2026): w trakcie runu Wieży Demonów polowanie czeka.
+    if (c.demonTower?.status === 'active' && !options.towerFight) continue;
     if (!c.autoCombat) continue;
     if (state.respawn > 0) { state.respawn--; if (state.respawn === 0) c.hp = c.maxHp + characterBonuses(c, t).maxHp; continue; }
     // A character can reach 0 HP outside this loop (e.g. a boss killed by reflect on the same hit).
@@ -1580,7 +1582,7 @@ export function startExpedition(c: CharacterSave, name: string, durationSeconds:
   if (!Number.isSafeInteger(durationSeconds) || durationSeconds <= 0 || !Number.isSafeInteger(now) || !Number.isSafeInteger(endsAt)) {
     throw new Error('Czas wyprawy jest nieprawidłowy.');
   }
-  if (c.expedition || c.activeBossFight) throw new Error('Nie można rozpocząć wyprawy podczas innej aktywności.');
+  if (c.expedition || c.activeBossFight || c.demonTower?.status === 'active') throw new Error('Nie można rozpocząć wyprawy podczas innej aktywności.');
   if (!Object.prototype.hasOwnProperty.call(EXPEDITION_KINDS, kind) || !Object.prototype.hasOwnProperty.call(EXPEDITION_DIFFICULTIES, difficulty)) throw new Error('Nieprawidłowy typ lub trudność wyprawy.');
   if (c.level < EXPEDITION_DIFFICULTIES[difficulty].minLevel) throw new Error(`Wymagany poziom postaci: ${EXPEDITION_DIFFICULTIES[difficulty].minLevel}.`);
   const expedition: ExpeditionSave = { id: crypto.randomUUID(), name: normalizedName, kind, difficulty, startedAt: now, endsAt, durationSeconds };

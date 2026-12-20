@@ -8,13 +8,14 @@ import {
   DEMON_TOWER_REAPER_CHEST_NAME, DEMON_TOWER_REAPER_CHEST_REWARDS, DEMON_TOWER_OPENING_STONE_VNUM, DEMON_TOWER_ZIN_BONG_IN_KEY_VNUM,
   DEMON_TOWER_ZIN_SA_GUI_MAP_VNUM,
   demonTowerCooldownRemaining, demonTowerItemQuantity, demonTowerUpgradeChance,
-  demonTowerUpgradeYangCost, emptyDemonTowerSave, simulateDemonTowerFight, startDemonTower,
+  demonTowerUpgradeYangCost, emptyDemonTowerSave, leaveDemonTower, simulateDemonTowerFight, startDemonTower,
   type DemonTowerItem, type DemonTowerMob
 } from './game/demonTower';
 import { ACHIEVEMENTS, achievementProgress } from './game/achievements';
 import { itemDisplayName } from './game/itemRules';
 import { expRewardText } from './game/expCurve';
 import { ItemIcon } from './ItemIcon';
+import { activityBlocker } from './game/activity';
 
 type Props = {
   character: CharacterSave;
@@ -83,15 +84,28 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
   }
 
   async function beginRun() {
+    // Jedna aktywność naraz (decyzja właściciela 20.12.2026): Wieża nie rusza podczas bossa, Metina ani wyprawy.
+    const busy = activityBlocker(character, 'tower');
+    if (busy) { onMessage(busy); return; }
     const remaining = demonTowerCooldownRemaining(character.demonTower, Date.now());
     if (remaining > 0) {
       onMessage(`Kolejny run Wieży Demonów będzie dostępny za ${formatTowerCooldown(remaining)}.`);
       return;
     }
     await mutate(current => {
+      if (activityBlocker(current, 'tower')) return current;
       const next = startDemonTower(current.demonTower, current.level, Date.now());
       return next ? { ...current, demonTower: next, lastSimulatedAt: Date.now() } : current;
     }, 'Rozpoczęto nowy run Wieży Demonów.');
+  }
+
+  /** Opuszczenie runu: bez nagrody i bez przerwy; polowanie wraca do walki. */
+  async function leaveRun() {
+    if (typeof window !== 'undefined' && typeof window.confirm === 'function' && !window.confirm('Opuścić Wieżę Demonów? Postęp tego runu przepadnie (bez nagrody i bez przerwy na kolejny run). Zdobyte łupy zostają.')) return;
+    await mutate(current => {
+      const next = leaveDemonTower(current.demonTower);
+      return next ? { ...current, demonTower: next, lastSimulatedAt: Date.now() } : current;
+    }, 'Opuszczono Wieżę Demonów. Polowanie może wrócić do walki.');
   }
 
   async function clearStage() {
@@ -192,6 +206,7 @@ export default function DemonTowerPanel({ character, protoMobs, protoItems, onSa
     {state.status === 'active' && stage ? <>
       <div className="section-kicker spaced">POSTĘP WYPRAWY · {stage.floor === 0 ? 'PARTER' : `PIĘTRO ${stage.floor} / 8`}</div>
       <div className="mini-track"><i style={{ width: `${Math.min(100, towerProgress)}%` }} /></div>
+      <div className="notice"><strong>Trwa run Wieży Demonów.</strong> Polowanie, bossowie, Metiny i wyprawy czekają do ukończenia lub opuszczenia Wieży.<button className="secondary-button" disabled={busy} onClick={() => void once(leaveRun)}>Opuść Wieżę</button></div>
       <div className="boss-row tower-target">
         <div><strong>{stage.title}</strong><small>{stage.description}</small>
           <small className="muted">Cel {state.stageProgress + 1} / {stage.mobIds.length}: {targetMob?.name ?? `VNUM ${stage.mobIds[state.stageProgress]}`}</small>

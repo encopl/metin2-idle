@@ -105,3 +105,15 @@ Zmienione: `src/engine/idle.ts`, `src/database/db.ts`, `src/database/save.ts`, `
   (zatwierdzone wcześniej zachowanie offline — test „pozostały czas wraca do zwykłego polowania”). Wieża Demonów: bez zmian (walki
   piętra są natychmiastowe i już blokowane podczas bossa i wyprawy).
 - Testy: 998 zielonych.
+
+## 10. Wieża Demonów jako osobna aktywność (decyzja właściciela 20.12.2026)
+- Aktywności wykluczają się: boss, Kamień Metin, wyprawa, **Wieża Demonów**, polowanie na potworach.
+- Trwający run Wieży (`demonTower.status === 'active'`): silnik wstrzymuje zwykłe polowanie (także offline), nie da się rozpocząć
+  bossa / Metina (`canFightBoss`), wyprawy (`startExpedition`) ani włączyć / zmienić polowania. Walki pięter działają normalnie
+  (symulacja Wieży przekazuje `towerFight: true`).
+- Wieży nie da się rozpocząć w trakcie bossa, Metina ani wyprawy (wcześniej blokowane były tylko walki pięter).
+- Nowy przycisk **„Opuść Wieżę”** (z potwierdzeniem): run przepada bez nagrody i bez 30-minutowej przerwy; łupy, zwycięstwa i licznik
+  ukończonych runów zostają. Bez tego niedokończony run blokowałby postać na stałe.
+- Po ukończeniu lub opuszczeniu Wieży wybrana grupa polowania wraca do walki.
+- Test „regeneracja mobów poza Wieżą” dostał bezczynny stan Wieży (dotąd polowanie trwało równolegle z runem).
+- Testy: 1001 zielonych.

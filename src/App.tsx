@@ -1447,7 +1447,7 @@ export default function App() {
       hpPotionThreshold: hpPotionThreshold(character),
       hpPotionStock: hpPotionStock(character.inventory),
       autoCombat: character.autoCombat,
-      busy: Boolean(character.expedition || character.activeBossFight)
+      busy: Boolean(character.expedition || character.activeBossFight || character.demonTower?.status === 'active')
     });
   }, [character, now, achievementSummary, rawCorCount, bossCorCount]);
   const tabBadges = badgeCounts(dashboardAlerts);
@@ -1600,7 +1600,7 @@ export default function App() {
         <div className="boss-list">{WEAPON_SKINS.map(skin => { const unlocked = isWeaponSkinUnlocked(skin.id, character.level, character.achievements?.unlockedIds); const selected = character.weaponSkinId === skin.id; return <div className={`boss-row skin-card${unlocked ? '' : ' locked'}`} key={skin.id}><div className="skin-row"><span className="skin-row-look"><WeaponSkinLook skinId={skin.id} weaponVnum={character.equipment?.weapon?.vnum} size={64} />{skin.artMob && artUrl('mobs', skin.artMob) ? <ArtPic kind="mobs" name={skin.artMob} size={26} className="skin-boss-badge" /> : null}</span><strong>{skin.name}</strong><small>{skin.description}</small><small>{unlocked ? 'Odblokowana' : (skin.unlockLevel > 0 ? 'Wymagany poziom ' + skin.unlockLevel : 'Wymagane osiągnięcie') + (skin.unlockAchievementId ? ': ' + (ACHIEVEMENTS.find(row => row.id === skin.unlockAchievementId)?.title ?? skin.unlockAchievementId) : '')}</small></div><div>{unlocked && <button className="secondary-button" disabled={selected} onClick={() => void equipWeaponSkin(skin.id)}>{selected ? 'Założona' : 'Załóż'}</button>}</div></div>; })}</div></section>}
 
       {view==='polowanie' && <>
-        {(character.activeBossFight || character.expedition) && <div className="notice activity-lock" role="status"><strong>Polowanie wstrzymane.</strong> {activityBlocker(character, 'hunt', isMetinId)} Postać prowadzi jedną walkę naraz: boss, Kamień Metin, wyprawa albo polowanie na potworach. Wybrana grupa wróci do walki po zakończeniu.</div>}
+        {(character.activeBossFight || character.expedition || character.demonTower?.status === 'active') && <div className="notice activity-lock" role="status"><strong>Polowanie wstrzymane.</strong> {activityBlocker(character, 'hunt', isMetinId)} Postać prowadzi jedną walkę naraz: boss, Kamień Metin, wyprawa, Wieża Demonów albo polowanie na potworach. Wybrana grupa wróci do walki po zakończeniu.</div>}
         <CombatLocationsPanel character={character} mobs={protoMobs} bosses={bosses.filter(b => isBossNameUsable(b.name) && ['MONSTER','STONE'].includes(protoMobs.find(m => m.id === Number(b.id))?.type ?? ''))} wikiMaps={wikiCatalog.maps as WikiMapRecord[] | undefined} missions={combatMissions} protoItemById={protoItemById} now={now} onHunt={mobs => startLiveHunt(mobs)} onBossFight={boss => void beginBossFight(boss)} />
         <section className="panel"><div className="section-kicker">AUTO WALKA</div><h2>Aktualna walka</h2>
           <div className={`enemy-card theme-${specializationTheme} ${character.activeBossFight ? 'boss-enemy' : ''}`} aria-label="Aktualny przeciwnik">

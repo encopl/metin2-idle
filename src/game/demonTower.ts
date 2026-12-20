@@ -210,6 +210,15 @@ export function startDemonTower(save: DemonTowerSave | null | undefined, level: 
   return { ...state, status: 'active', stageIndex: 0, stageProgress: 0, startedAt: now, upgradeUsed: false, blacksmith: null };
 }
 
+/**
+ * Opuszczenie trwającego runu (Stage 18, decyzja właściciela 20.12.2026 — Wieża jest osobną aktywnością).
+ * Run przepada bez nagrody i bez 30-minutowej przerwy; zdobyte wcześniej łupy, zwycięstwa i ukończone runy zostają.
+ */
+export function leaveDemonTower(save: DemonTowerSave | null | undefined): DemonTowerSave | null {
+  if (!save || save.status !== 'active') return null;
+  return { ...save, status: 'idle', stageIndex: 0, stageProgress: 0, startedAt: null, upgradeUsed: false, blacksmith: null };
+}
+
 export function currentDemonTowerStage(save: DemonTowerSave | null | undefined): DemonTowerStage | null {
   const state = save ?? emptyDemonTowerSave();
   if (state.status !== 'active' || !Number.isSafeInteger(state.stageIndex) ||
@@ -451,7 +460,7 @@ export function simulateDemonTowerFight(
     // Every tick uses the real wall clock. Advancing into the future would expire
     // timed items early and freeze idle training until the clock caught up.
     // Regeneracja PŻ gracza i przeciwnika jest w Wieży wyłączona (zatwierdzony balans Wieży).
-    fighter = simulate(fighter, 1, now, { disableEnemyRegeneration: true, overlevelGap: DEMON_TOWER_OVERLEVEL_GAP, disablePlayerRegeneration: true });
+    fighter = simulate(fighter, 1, now, { disableEnemyRegeneration: true, overlevelGap: DEMON_TOWER_OVERLEVEL_GAP, disablePlayerRegeneration: true, towerFight: true });
     // Decyzja właściciela 18.12.2026: śmierć postaci kończy walkę w Wieży porażką. Postęp piętra się nie zmienia,
     // postać odradza się jak po zwykłej śmierci, a zużyte PE i mikstury przepadają.
     if (fighter.hp <= 0 || (fighter.combatState.respawn ?? 0) > 0) {
