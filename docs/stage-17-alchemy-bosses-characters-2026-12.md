@@ -33,15 +33,16 @@ Cor bossa (100%) i mnożnik Yang ×20 dla bossów 103–110 zostają.
   postacią działają bez zmian. Bez zapamiętanej — gra wybiera ostatnio zapisaną.
 - **Ustawienia i zapis → „Twoje postacie”** (także zębatka w pasku postaci): lista z grafiką klasy, klasą, specjalizacją
   i poziomem; „Graj” przełącza, „Nowa postać” otwiera ekran tworzenia (z „Wróć do postaci …”), limit 4.
-- Zasada: **postępy robi tylko aktywna postać** (także offline), jak zalogowana postać w Metin2. Wracająca postać zaczyna od
-  „teraz” — bez nagrody za czas, gdy grana była inna (inaczej 4 postacie dawałyby 4× postęp). Odliczania w czasie
-  rzeczywistym (wyprawy, odnowienia bossów) biegną dalej.
-- Usuwania postaci nie dodano (nie było w prośbie).
+- **Postęp równoległy (decyzja właściciela 20.12.2026, zastępuje pierwotne „tylko aktywna”):** wszystkie postacie robią
+  postęp w tym samym czasie. Po przełączeniu postać rozlicza czas nieobecności dokładnie jak po zamknięciu gry (walka,
+  walka z bossem, wyprawy; ten sam limit offline 8 h) i pokazuje podsumowanie łupów.
+- **Usuwanie postaci:** przycisk „Usuń” przy każdej postaci, z potwierdzeniem (operacja nieodwracalna). Po usunięciu aktywnej
+  gra przechodzi na ostatnio zapisaną z pozostałych (z rozliczeniem jej nieobecności); po usunięciu ostatniej — ekran tworzenia.
 
 ## Testy
-- `npm run build` (testy node + `tsc -b` + Vitest + Vite): OK — 66 plików, 973 testy (nowe: R1 ×2, wiele postaci ×4;
+- `npm run build` (testy node + `tsc -b` + Vitest + Vite): OK — 66 plików, 974 testy (nowe: R1 ×2, wiele postaci ×5;
   zaktualizowane oczekiwania R1/R3: bonus PŻ Granatu „+5”, mnożniki bossów 103–110 i Razadora).
-- Chrome headless: postacie 24/24 (320 i 390 px: tworzenie 4 postaci różnych klas, limit, przełączanie, brak nagrody
+- Chrome headless: postacie 32/32 (także postęp równoległy: 1 h nieobecności → ok. 800 zabić po przełączeniu; usuwanie nieaktywnej, aktywnej i wszystkich) (320 i 390 px: tworzenie 4 postaci różnych klas, limit, przełączanie, brak nagrody
   offline po przełączeniu, zapamiętanie po przeładowaniu, brak poziomego scrolla), regresja Stage 14 56/56, Stage 15 45/45,
   alchemia 6/6; brak błędów JS.
 - **Nie testowano na fizycznym iPhonie ani w trybie PWA na iOS.**
