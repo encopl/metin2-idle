@@ -659,3 +659,19 @@ input[type=checkbox],input[type=radio]{width:22px;height:22px;min-width:22px}
 .roster-actions{display:flex;flex-direction:column;align-items:stretch;gap:6px}
 .roster-actions .status-pill{text-align:center;justify-content:center}
 .roster-delete{min-height:36px!important;border-color:#7a2f2a!important;color:#e0827a!important;font-size:13px}
+/* Stage 18: Kolekcja Odkrywcy, Bestiariusz 2.0, tytuły kosmetyczne (styl Stage 15: ciemne tło, złote ramki, Cinzel/Inter). */
+.progress-track i{display:block;height:100%;background:linear-gradient(90deg,#98703f,#e2bd7b);transition:width .3s}
+.status-bar-id .title-badge{font:italic 600 10px Cinzel,serif;color:#e2bd7b;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.collection-progress{display:grid;gap:6px;margin:10px 0 14px;padding:11px;background:#15161c;border:1px solid #8a6c3a55;border-radius:9px}
+.collection-progress small{color:#9b958c;letter-spacing:1px}.collection-progress strong{font:600 16px Cinzel,serif;color:#f0dfc4;display:block}
+.filter-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+.filter-row label{display:grid;gap:4px;min-width:0}.filter-row label span{font-size:10px;letter-spacing:1px;color:#a98b63}
+.filter-row select{width:100%;min-width:0;padding:10px;background:#111218;border:1px solid #44414a;border-radius:8px;color:#eee;font:inherit;font-size:12px}
+.collection-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:12px 0}
+.collection-chip{display:grid;gap:4px;text-align:left;background:#17181e;border:1px solid #48434a;border-radius:9px;padding:9px;color:#eee;min-width:0}
+.collection-chip.active{border-color:#c59b5f;background:#3a2e20}
+.collection-chip small{font-size:10px;letter-spacing:1px;color:#a98b63}.collection-chip strong{font:600 14px Cinzel,serif;color:#f0dfc4}
+.boss-row.undiscovered .row-art{filter:grayscale(1) brightness(.55)}.boss-row.undiscovered strong{color:#9b958c}
+.title-current{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
+.title-current .secondary-button{width:auto;margin:0;padding:9px 12px}
+.title-row .secondary-button{width:auto;flex:0 0 auto;padding:9px 12px;margin:0}

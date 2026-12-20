@@ -11,7 +11,7 @@ export type View =
   | 'plecak' | 'kamienie' | 'alchemia' | 'wyglad'
   | 'polowanie' | 'bossowie' | 'wieza' | 'wyprawy'
   | 'handlarz' | 'kowal' | 'ewolucje' | 'alchemik' | 'biolog' | 'mieszkancy'
-  | 'questy' | 'bestiariusz' | 'swiat' | 'przedmioty' | 'ustawienia';
+  | 'questy' | 'kolekcja' | 'bestiariusz' | 'swiat' | 'przedmioty' | 'ustawienia';
 
 /** `art` — oryginalna ikona przedmiotu Metin2 zapisana w grze (public/icons/items). */
 export const MAIN_TABS: readonly { id: MainTab; label: string; icon: string; art: string }[] = [
@@ -54,6 +54,7 @@ export const SUB_VIEWS: Record<MainTab, readonly { id: View; label: string }[]> 
   ],
   wiecej: [
     { id: 'questy', label: 'Questy' },
+    { id: 'kolekcja', label: 'Kolekcja Odkrywcy' },
     { id: 'bestiariusz', label: 'Bestiariusz' },
     { id: 'swiat', label: 'Mapa i świat' },
     { id: 'przedmioty', label: 'Przedmioty' },

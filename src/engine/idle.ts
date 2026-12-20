@@ -7,6 +7,7 @@ import { recordStoryQuestKill, STORY_QUESTS } from '../game/storyQuests';
 import { rollBiologistQuestDrops, rollSoulStoneDrop } from '../game/questItemDrops';
 import { recordSideQuestKill } from '../game/sideQuests';
 import { evaluateAchievements } from '../game/achievements';
+import { recordMobKill } from '../game/discovery';
 import { skillAttributeDamageMultiplier, skillDamageRatio, skillForSpecialization, skillsForSpecialization, skillProgressFor } from '../game/classSkills';
 import { statusBonuses, statusPointsForLevel } from '../game/status';
 import { isMetinStoneName, rollRefineScrollDrop } from '../game/refineScrollDrops';
@@ -867,6 +868,8 @@ function resolveMobDefeat(
 ): CharacterSave {
   let c = { ...character };
   c.kills = addSafeIntegerCount(c.kills, 1);
+  // Stage 18A: licznik Bestiariusza / Kolekcji Odkrywcy (tylko zapis odkrycia, bez wpływu na nagrody).
+  if (c.targetMob) c.discovery = recordMobKill(c.discovery, c.targetMob.id);
   c = applyDragonSoulKillRecovery(c, at);
   const levelGap = c.targetMob?.level == null ? null : c.level - c.targetMob.level;
   // Mapa T1 (Przylądek Smoczego Ognia): nagrody do poz. 120 mimo granicy 20 poziomów — tylko przy ogólnej zasadzie,
