@@ -36,7 +36,12 @@ export function SoulStonePanel({ character, protoById, onSocket }: Props) {
   });
   const targets = [...equippedTargets, ...inventoryTargets];
   const socketed = targets.filter(target => target.used > 0);
-  if (!stones.length && !socketed.length) return null;
+  // Stage 16: zamiast pustego panelu — nagłówek i informacja, skąd wziąć Kamienie Duszy.
+  if (!stones.length && !socketed.length) return <div className="soul-stone-panel">
+    <div className="section-kicker">KAMIENIE DUSZY · OSADZANIE</div>
+    <h2>Kamienie Duszy</h2>
+    <div className="empty-state"><strong>Nie masz jeszcze Kamieni Duszy.</strong><span>Wypadają z kamieni Metin. Osadzisz je tutaj w założonej broni i zbroi.</span></div>
+  </div>;
   return <div className="soul-stone-panel">
     <div className="section-kicker spaced">KAMIENIE DUSZY · OSADZANIE</div>
     <p className="muted tiny">Kamienie z kamieni Metin osadzisz w broni (kamienie broni) i zbroi (Uchylenia, Uniku, Magii, Obrony, Przysp.). Liczba gniazd wynika z item_proto (maks. 3). Osadzenie zawsze się udaje, zużywa 1 kamień, a kamienia nie można wyjąć. Bonus działa, gdy przedmiot jest założony.</p>
