@@ -64,6 +64,10 @@ export interface CharacterSave {
   bossCooldowns?: Record<string, number>; activeBossFight?: BossFightSave | null; targetMob?: MobCombatTarget | null;
   /** Stage 14: walka z grupą 3 przeciwników (aktywny jest `targetMob`, tu pozostali członkowie grupy). */
   huntGroup?: HuntGroupSave | null; timedExpeditionBuffs?: TimedExpeditionBuff[];
+  /** Stage 18A: Kolekcja Odkrywcy — pokonania zwykłych potworów i odwiedzeni NPC (pole opcjonalne, nieindeksowane). */
+  discovery?: import('../game/discovery').DiscoverySave;
+  /** Stage 18C: wybrany tytuł kosmetyczny (bez wpływu na statystyki). */
+  titleId?: string | null;
 }
 class GameDatabase extends Dexie {
   characters!: Table<CharacterSave, string>;

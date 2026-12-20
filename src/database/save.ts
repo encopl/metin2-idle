@@ -3,6 +3,8 @@ import { isAtLevelCap } from '../game/expCurve';
 import { db, type CharacterSave, type EquipmentSlot, type EquippedItem, type InventoryEntry, type BattleEvent, type HuntGroupSave, type MobCombatTarget, type SkillProgressSave } from './db';
 import { initialStatus, statusPointsForLevel, type CharacterStatus } from '../game/status';
 import { isAvailableItemData, isUnavailableItemVnum } from '../game/itemRules';
+import { readDiscoverySave } from '../game/discovery';
+import { readTitleId } from '../game/titles';
 import { emptyAlchemySave, normalizeAlchemySave, type AlchemySave, type DragonSoulType } from '../game/alchemy';
 import { dragonSoulStoneForVnum } from '../game/dragonSoulAlchemy';
 import { emptyBiologistSave, type BiologistSave } from '../game/biologist';
@@ -486,7 +488,9 @@ export function normalizeCharacter(raw: unknown): CharacterSave {
     bossCooldowns: isRecord(raw.bossCooldowns) ? Object.fromEntries(Object.entries(raw.bossCooldowns).filter(([, timestamp]) => typeof timestamp === 'number' && Number.isSafeInteger(timestamp) && timestamp >= 0)) as Record<string, number> : {},
     activeBossFight,
     targetMob: raw.targetMob === null || raw.targetMob === undefined ? null : readTargetMob(raw.targetMob),
-    huntGroup: readHuntGroup(raw.huntGroup)
+    huntGroup: readHuntGroup(raw.huntGroup),
+    discovery: readDiscoverySave(raw.discovery),
+    titleId: readTitleId(raw.titleId)
   };
   return item;
 }

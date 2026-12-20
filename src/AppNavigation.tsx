@@ -40,14 +40,14 @@ export function Fold({ title, kicker, defaultOpen = false, children }: { title: 
 const pct = (value: number, max: number) => `${Math.max(0, Math.min(100, max > 0 ? value / max * 100 : 0))}%`;
 
 /** Górny pasek statusu postaci — widoczny na każdej zakładce. */
-export function StatusBar({ icon, name, subtitle, level, hp, maxHp, mp, maxMp, expPercent, yang, autoCombat, activity, onOpen, onSettings }: {
-  icon: ReactNode; name: string; subtitle: string; level: number; hp: number; maxHp: number; mp: number; maxMp: number;
+export function StatusBar({ icon, name, title, subtitle, level, hp, maxHp, mp, maxMp, expPercent, yang, autoCombat, activity, onOpen, onSettings }: {
+  icon: ReactNode; name: string; title?: string | null; subtitle: string; level: number; hp: number; maxHp: number; mp: number; maxMp: number;
   expPercent: number; yang: string; autoCombat: boolean; activity: string; onOpen: () => void; onSettings?: () => void;
 }) {
   return <section className="status-bar" aria-label="Status postaci">
     <button className="status-bar-main" onClick={onOpen} aria-label="Otwórz kartę postaci">
       <span className="avatar">{icon}</span>
-      <span className="status-bar-id"><strong>{name}</strong><small>{subtitle}</small></span>
+      <span className="status-bar-id">{title ? <em className="title-badge">{title}</em> : null}<strong>{name}</strong><small>{subtitle}</small></span>
       <span className="level">POZ. <b>{level}</b></span>
     </button>
     {onSettings ? <button className="status-settings" onClick={onSettings} aria-label="Ustawienia i zapis"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.4 2.4-1c.5.4 1.1.8 1.7 1l.4 2.5h4l.4-2.5c.6-.2 1.2-.6 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)" /></svg></button> : null}
